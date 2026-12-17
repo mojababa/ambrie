@@ -1,0 +1,5 @@
+# The domain language follows the design system; code identifiers keep their old names
+
+When Little Nook became Ambrie, the glossary and all interface copy moved to the Ambrie design system's language: an inventory **item** is now a **Material**, a pattern's material **slot** is a **Requirement**, a **project material** is a **Planned use**, and the **Done** status is now **Finished**. (ADR-0002 predates this and uses the old words.) Code identifiers (tables, columns, types, functions, routes such as `/inventory/items/[id]`, status values such as `done`) keep their old names, because renaming them means migrations and touching most of the codebase for no change in behaviour.
+
+So `items` / `item` in code is a Material, `pattern_material_slots` holds Requirements, `project_materials` holds Planned uses, and status `done` is Finished. `isFinished()` and `finishedStatuses` in `src/lib/projects.ts` cover Done **and** Sold, which is wider than the glossary's Finished (Sold projects no longer count as Finished). Don't "fix" the gap piecemeal: rename an identifier only as part of a deliberate refactor that renames it everywhere.
