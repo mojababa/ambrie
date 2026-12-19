@@ -884,7 +884,7 @@
         "done": "Done"
       },
       "partRows": "{done} of {total, plural, one {# row} other {# rows}}",
-      "hint": "Tap a stitch to bookmark where you stopped: the stitches before it and the rows above turn green. Tick a row once it's done.",
+      "hint": "Tap a stitch to bookmark where you stopped: the stitches before it and the rows above turn pink. Tick a row once it's done.",
       "rowDone": "Row {number} done",
       "stitchesOf": "Stitches of row {number}",
       "bookmarkStitch": "Bookmark stitch {stitch} of row {number}: {label}",

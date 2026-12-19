@@ -54,7 +54,7 @@ function BellLink({ unread, label }: { unread: number; label: string }) {
       {unread > 0 && (
         <span
           aria-hidden
-          className="absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[0.65rem] leading-none font-semibold text-white"
+          className="absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose px-1 text-[0.65rem] leading-none font-semibold text-on-accent"
         >
           {unread > 99 ? "99+" : unread}
         </span>

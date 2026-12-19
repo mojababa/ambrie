@@ -1,11 +1,11 @@
 "use client";
 
-import { cn } from "cn";
 import { ExternalLink, PanelRight, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export type ViewedLink = {
   id: string;

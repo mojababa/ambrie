@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "cn";
 import { TriangleAlert } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 
@@ -10,6 +9,7 @@ import {
   type ParsedRow,
 } from "@/lib/notation/crochet";
 import type { Terminology } from "@/lib/notation/terminology";
+import { cn } from "@/lib/utils";
 
 /** The stitches a row adds up to, and the different count expected of it. */
 export type CountMismatch = { parsed: number; expected: number };
@@ -43,7 +43,7 @@ export function CountMismatchWarning({
     <p
       id={id}
       className={cn(
-        "flex items-start gap-1.5 text-sm text-amber-700 dark:text-amber-400",
+        "flex items-start gap-1.5 rounded-md bg-low-stock-bg px-2 py-1 text-sm text-ink",
         className,
       )}
     >
@@ -85,7 +85,7 @@ export function RowPreview({
           <li
             key={index}
             className={cn(
-              "rounded-md border bg-muted/50 px-1.5 py-0.5 font-mono text-xs",
+              "rounded-md border bg-muted/50 px-1.5 py-0.5 text-xs",
               // Leaves no stitch of its own (a ring, chain or slip stitch).
               token.count === 0 && "border-dashed bg-transparent",
             )}

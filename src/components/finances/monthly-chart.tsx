@@ -1,9 +1,9 @@
-import { cn } from "cn";
 import { useFormatter, useTranslations } from "next-intl";
 
 import type { Currency } from "@/lib/currencies";
 import { startOfDay } from "@/lib/dates";
 import { fromMinorUnits, moneyFormat } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import type { MonthTotals } from "@/server/finances/reports";
 
 /**
@@ -47,7 +47,7 @@ export function MonthlyChart({
   return (
     <figure className="flex flex-col gap-4">
       <figcaption className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-lg font-semibold tracking-tight">
+        <span className="font-heading text-lg font-semibold tracking-tight">
           {t("byMonth")}
         </span>
         <span className="flex gap-4 text-sm text-muted-foreground">
@@ -154,7 +154,7 @@ export function MonthlyChart({
           {t("showTable")}
         </summary>
         <div className="mt-2 overflow-x-auto">
-          <table className="w-full text-left tabular-nums">
+          <table className="w-full text-left">
             <thead className="text-muted-foreground">
               <tr>
                 <th className="py-1 pr-4 font-medium">{t("month")}</th>
@@ -173,13 +173,13 @@ export function MonthlyChart({
                   <td className="py-1 pr-4">
                     {monthName(month.month, "long")}
                   </td>
-                  <td className="py-1 pr-4 text-right">
+                  <td className="py-1 pr-4 text-right tabular-nums">
                     {money(month.income)}
                   </td>
-                  <td className="py-1 pr-4 text-right">
+                  <td className="py-1 pr-4 text-right tabular-nums">
                     {money(month.expenses)}
                   </td>
-                  <td className="py-1 text-right">
+                  <td className="py-1 text-right tabular-nums">
                     {money(month.income - month.expenses, true)}
                   </td>
                 </tr>

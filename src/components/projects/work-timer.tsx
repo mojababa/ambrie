@@ -115,11 +115,11 @@ export function WorkTimer({
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <span
                 aria-hidden
-                className="size-2 animate-pulse rounded-full bg-green-600"
+                className="size-2 animate-pulse rounded-full bg-pink"
               />
               {t("running")}
               {now !== null && (
-                <span className="font-mono tabular-nums">
+                <span className="tabular-nums">
                   {clock(runningMs(myRunning))}
                 </span>
               )}

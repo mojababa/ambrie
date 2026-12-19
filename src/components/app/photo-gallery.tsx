@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "cn";
 import {
   Camera,
   ChevronLeft,
@@ -20,6 +19,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { acceptedTypes, fileLimits, type FileKind } from "@/lib/files";
+import { cn } from "@/lib/utils";
 import type {
   PreparedUpload,
   Upload,

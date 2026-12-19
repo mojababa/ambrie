@@ -16,7 +16,6 @@ import {
   type KeyboardCoordinateGetter,
   type UniqueIdentifier,
 } from "@dnd-kit/core";
-import { cn } from "cn";
 import { GripVertical } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
@@ -40,6 +39,7 @@ import {
   projectStatuses,
   type ProjectStatus,
 } from "@/lib/projects";
+import { cn } from "@/lib/utils";
 import type { ProjectCard } from "@/server/projects/projects";
 
 import { MoveConfirmation } from "./move-confirmation";
@@ -233,7 +233,7 @@ function Column({
       className={cn(
         "flex w-64 shrink-0 snap-start flex-col gap-2 rounded-lg border bg-muted/40 p-2 transition-opacity",
         refuses && draggedFrom !== status && "opacity-40",
-        isOver && !refuses && "border-primary bg-primary/5",
+        isOver && !refuses && "border-pink-deep bg-pink-tint",
       )}
     >
       <h2 className="flex items-baseline justify-between gap-2 px-1 text-sm font-semibold">

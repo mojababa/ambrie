@@ -4,125 +4,326 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-chart-income: var(--chart-income);
-  --color-chart-expenses: var(--chart-expenses);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+/*
+ * The Ambrie design system's tokens, under their own names and with their
+ * exact values (its tokens.json). Change them there first, then here.
+ */
+
+/* Tokens named like Tailwind's own theme variables, so each is already a
+   utility: rounded-arch, shadow-toast, ease-settle, text-title-lg. */
+@theme static {
+  --font-display:
+    var(--font-outfit), var(--font-dm-sans), system-ui, sans-serif;
+  --font-body:
+    var(--font-dm-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --text-display: 60px;
+  --text-display--line-height: 1.05;
+  --text-display--font-weight: 500;
+  --text-display--letter-spacing: -1px;
+  --text-title-xl: 44px;
+  --text-title-xl--line-height: 1.1;
+  --text-title-xl--font-weight: 500;
+  --text-title-xl--letter-spacing: -0.5px;
+  --text-title-lg: 36px;
+  --text-title-lg--line-height: 1.1;
+  --text-title-lg--font-weight: 500;
+  --text-title-lg--letter-spacing: -0.5px;
+  --text-stat: 36px;
+  --text-stat--line-height: 1;
+  --text-stat--font-weight: 500;
+  --text-title-md: 20px;
+  --text-title-md--line-height: 1.25;
+  --text-title-md--font-weight: 500;
+  --text-title-sm: 18px;
+  --text-title-sm--line-height: 1.2;
+  --text-title-sm--font-weight: 500;
+  --text-wordmark: 31px;
+  --text-wordmark--line-height: 0.82;
+  --text-wordmark--font-weight: 600;
+  --text-wordmark--letter-spacing: -0.5px;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 1.5;
+  --text-body-lg--font-weight: 400;
+  --text-body: 15px;
+  --text-body--line-height: 1.5;
+  --text-body--font-weight: 400;
+  --text-label: 15px;
+  --text-label--line-height: 1.2;
+  --text-label--font-weight: 600;
+  --text-small: 14px;
+  --text-small--line-height: 1.45;
+  --text-small--font-weight: 400;
+  --text-caption: 13px;
+  --text-caption--line-height: 1.4;
+  --text-caption--font-weight: 400;
+  --text-eyebrow: 12px;
+  --text-eyebrow--line-height: 1.3;
+  --text-eyebrow--font-weight: 600;
+  --text-eyebrow--letter-spacing: 1.2px;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-card-sm: 14px;
+  --radius-card: 16px;
+  --radius-card-lg: 18px;
+  --radius-panel: 20px;
+  --radius-arch: 80px;
+  --radius-pill: 999px;
+
+  --shadow-toast: 0 8px 24px rgba(28, 26, 34, 0.25);
+  --shadow-shelf: 0 5px 0 #d29ab0, 0 16px 18px rgba(28, 26, 34, 0.14);
+  --shadow-niche: inset 0 12px 28px rgba(28, 26, 34, 0.14);
+
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  /* Income vs expenses: categorical slots 1 and 2 (blue, orange), checked
-     for colour-blind separation; dark mode has its own steps. */
+  --pink: #ec4f9c;
+  --pink-deep: #b02a6f;
+  --rose: #f7a8c8;
+  --pink-tint: #fbe1ec;
+  --lemon: #ffd45c;
+  --mint: #6fd3a0;
+  --lavender: #c9a7f0;
+  --periwinkle: #a3b4f2;
+  --on-accent: #1c1a22;
+  --action: var(--rose);
+  --action-on: var(--on-accent);
+  --surface-ground: #fbf3f1;
+  --surface-sidebar: #f5e8ec;
+  --surface-card: #fffdfc;
+  --surface-inner: #fff8f6;
+  --surface-track: #f0dee5;
+  --border: #eedde2;
+  --border-strong: #a08089;
+  --border-dashed: #c9aeb7;
+  --ink: #1c1a22;
+  --ink-secondary: #3d3844;
+  --ink-muted: #5f5868;
+  --ink-inverse: #fbf3f1;
+  --night: #1c1a22;
+  --paper: #fbf3f1;
+  --shelf: #ebc3d2;
+  --shelf-shadow: #d29ab0;
+  --low-stock-bg: #fff1c2;
+  --calm-bg: #e2f5ea;
+  --error: #7b2fa8;
+  --error-bg: #f3e6fa;
+  --hobby-crochet: #f27db3;
+  --hobby-knitting: var(--lemon);
+  --hobby-cross-stitch: var(--mint);
+  --hobby-sewing: var(--lavender);
+  --hobby-crochet-tint: #fbe1ec;
+  --hobby-knitting-tint: #fff1c2;
+  --hobby-cross-stitch-tint: #e2f5ea;
+  --hobby-sewing-tint: #efe5fb;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+
+  --motion-fast: 150ms;
+  --motion-base: 240ms;
+  --motion-slow: 360ms;
+  --press-scale: 0.96;
+  --loader-delay: 400ms;
+
+  /* Sizes. `--sidebar` is the sidebar's width here, not shadcn's colour of
+     that name, which is only `--color-sidebar` below. */
+  --control: 44px;
+  --control-lg: 48px;
+  --sidebar: 232px;
+  --content-max: 1080px;
+}
+
+/* The theme class goes on <html>: the aliases below are resolved there. */
+.dark {
+  --pink: #ff7ab8;
+  --pink-deep: #ffa3cc;
+  --pink-tint: #33232f;
+  --action: var(--lemon);
+  --surface-ground: #1c1a22;
+  --surface-sidebar: #16141b;
+  --surface-card: #27242e;
+  --surface-inner: #211e27;
+  --surface-track: #3b3743;
+  --border: #37333f;
+  --border-strong: #6e6878;
+  --border-dashed: #5a5463;
+  --ink: #fbf3f1;
+  --ink-secondary: #dcd6e0;
+  --ink-muted: #beb9c6;
+  --ink-inverse: #1c1a22;
+  --shelf: #4a3a44;
+  --shelf-shadow: #3a2c35;
+  --low-stock-bg: #3a321c;
+  --calm-bg: #1f3329;
+  --error: #d7a8f5;
+  --error-bg: #2e2238;
+  --hobby-crochet-tint: #3a2431;
+  --hobby-knitting-tint: #3a321c;
+  --hobby-cross-stitch-tint: #1f3329;
+  --hobby-sewing-tint: #2c2540;
+}
+
+/* The other tokens as utilities, by name: bg-surface-card, p-space-4,
+   min-h-control, duration-motion-fast, scale-press-scale, delay-loader-delay. */
+@theme inline {
+  --color-pink: var(--pink);
+  --color-pink-deep: var(--pink-deep);
+  --color-rose: var(--rose);
+  --color-pink-tint: var(--pink-tint);
+  --color-lemon: var(--lemon);
+  --color-mint: var(--mint);
+  --color-lavender: var(--lavender);
+  --color-periwinkle: var(--periwinkle);
+  --color-on-accent: var(--on-accent);
+  --color-action: var(--action);
+  --color-action-on: var(--action-on);
+  --color-surface-ground: var(--surface-ground);
+  --color-surface-sidebar: var(--surface-sidebar);
+  --color-surface-card: var(--surface-card);
+  --color-surface-inner: var(--surface-inner);
+  --color-surface-track: var(--surface-track);
+  --color-border-strong: var(--border-strong);
+  --color-border-dashed: var(--border-dashed);
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-inverse: var(--ink-inverse);
+  --color-night: var(--night);
+  --color-paper: var(--paper);
+  --color-shelf: var(--shelf);
+  --color-shelf-shadow: var(--shelf-shadow);
+  --color-low-stock-bg: var(--low-stock-bg);
+  --color-calm-bg: var(--calm-bg);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-hobby-crochet: var(--hobby-crochet);
+  --color-hobby-knitting: var(--hobby-knitting);
+  --color-hobby-cross-stitch: var(--hobby-cross-stitch);
+  --color-hobby-sewing: var(--hobby-sewing);
+  --color-hobby-crochet-tint: var(--hobby-crochet-tint);
+  --color-hobby-knitting-tint: var(--hobby-knitting-tint);
+  --color-hobby-cross-stitch-tint: var(--hobby-cross-stitch-tint);
+  --color-hobby-sewing-tint: var(--hobby-sewing-tint);
+
+  --spacing-space-1: var(--space-1);
+  --spacing-space-2: var(--space-2);
+  --spacing-space-3: var(--space-3);
+  --spacing-space-4: var(--space-4);
+  --spacing-space-5: var(--space-5);
+  --spacing-space-6: var(--space-6);
+  --spacing-space-7: var(--space-7);
+  --spacing-space-8: var(--space-8);
+  --spacing-space-10: var(--space-10);
+  --spacing-space-14: var(--space-14);
+  --spacing-control: var(--control);
+  --spacing-control-lg: var(--control-lg);
+  --spacing-sidebar: var(--sidebar);
+  --spacing-content-max: var(--content-max);
+
+  --transition-duration-motion-fast: var(--motion-fast);
+  --transition-duration-motion-base: var(--motion-base);
+  --transition-duration-motion-slow: var(--motion-slow);
+  --transition-delay-loader-delay: var(--loader-delay);
+  --scale-press-scale: var(--press-scale);
+}
+
+/*
+ * shadcn's semantic names, as aliases of the tokens above. `--border` is a
+ * token itself.
+ */
+:root {
+  --background: var(--surface-ground);
+  --foreground: var(--ink);
+  --card: var(--surface-card);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-card);
+  --popover-foreground: var(--ink);
+  --primary: var(--action);
+  --primary-foreground: var(--action-on);
+  --secondary: var(--surface-track);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-track);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--surface-track);
+  --accent-foreground: var(--ink);
+  --destructive: var(--error);
+  --input: var(--border-strong);
+  --ring: var(--pink-deep);
+  --radius: var(--radius-lg);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--rose);
+  --sidebar-primary-foreground: var(--on-accent);
+  --sidebar-accent: var(--surface-track);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--pink-deep);
+  --chart-1: var(--pink);
+  --chart-2: var(--lemon);
+  --chart-3: var(--mint);
+  --chart-4: var(--lavender);
+  --chart-5: var(--periwinkle);
+  /* Income vs expenses, the app's own: blue and orange stay apart for
+     colour-blind readers, and each is at least 3:1 on surface-ground and
+     surface-card. Dark has its own blue. */
   --chart-income: #257de0;
-  --chart-expenses: #f47230;
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --chart-expenses: #e76624;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
   --chart-income: #338ced;
-  --chart-expenses: #e76624;
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--surface-sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-income: var(--chart-income);
+  --color-chart-expenses: var(--chart-expenses);
+  --radius-xl: var(--radius-card);
 }
 
 @layer base {
@@ -134,5 +335,20 @@
   }
   html {
     @apply font-sans;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+  }
+}
+
+@layer components {
+  /* Figures that line up are in Outfit: DM Sans has no tabular figures. A
+     plain rule beside Tailwind's utility, which keeps its place in the
+     class order. */
+  .tabular-nums {
+    font-family: var(--font-display);
   }
 }

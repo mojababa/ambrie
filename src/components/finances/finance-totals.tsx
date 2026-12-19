@@ -21,7 +21,7 @@ export function FinanceTotals({
     <dl className="grid gap-3 sm:grid-cols-3">
       <div className="flex flex-col gap-1 rounded-lg border p-4">
         <dt className="text-sm text-muted-foreground">{t("profit")}</dt>
-        <dd className="text-3xl font-semibold">
+        <dd className="font-display text-3xl font-semibold">
           {format.number(fromMinorUnits(totals.profit, currency), {
             ...moneyFormat(currency),
             signDisplay: "exceptZero",
@@ -61,7 +61,7 @@ function Tile({
   return (
     <div className="flex flex-col gap-1 rounded-lg border p-4">
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="text-2xl font-semibold">{total}</dd>
+      <dd className="font-display text-2xl font-semibold">{total}</dd>
       <dd>
         <dl className="flex flex-col gap-0.5 text-xs text-muted-foreground">
           {parts.map(([name, amount]) => (

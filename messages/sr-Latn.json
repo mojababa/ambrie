@@ -884,7 +884,7 @@
         "done": "Gotov"
       },
       "partRows": "{done} od {total, plural, one {# reda} few {# reda} other {# redova}}",
-      "hint": "Dodirni bod da označiš gde je rad stao: bodovi pre njega i redovi iznad postaju zeleni. Štikliraj red kad ga završiš.",
+      "hint": "Dodirni bod da označiš gde je rad stao: bodovi pre njega i redovi iznad postaju roze. Štikliraj red kad ga završiš.",
       "rowDone": "Red {number} gotov",
       "stitchesOf": "Bodovi reda {number}",
       "bookmarkStitch": "Obeleži bod {stitch} reda {number}: {label}",

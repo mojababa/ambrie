@@ -70,7 +70,7 @@ export function StitchBar({
           // Keeps the focus, and a phone's keyboard, in the instruction.
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => onInsert(insertion)}
-          className="h-9 min-w-11 font-mono"
+          className="h-9 min-w-11"
         >
           {text}
         </Button>

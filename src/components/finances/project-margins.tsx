@@ -40,7 +40,7 @@ export function ProjectMargins({
             <th className="p-3 text-right font-medium">{t("hourlyRate")}</th>
           </tr>
         </thead>
-        <tbody className="divide-y tabular-nums">
+        <tbody className="divide-y">
           {projects.map((project) => (
             <tr key={project.id}>
               <td className="p-3">
@@ -59,17 +59,21 @@ export function ProjectMargins({
                   })}
                 </span>
               </td>
-              <td className="p-3 text-right">{money(project.price)}</td>
-              <td className="p-3 text-right">{money(project.materialCost)}</td>
-              <td className="p-3 text-right font-medium">
+              <td className="p-3 text-right tabular-nums">
+                {money(project.price)}
+              </td>
+              <td className="p-3 text-right tabular-nums">
+                {money(project.materialCost)}
+              </td>
+              <td className="p-3 text-right font-medium tabular-nums">
                 {money(project.margin, true)}
               </td>
-              <td className="p-3 text-right">
+              <td className="p-3 text-right tabular-nums">
                 {project.workedMs
                   ? tTimer("total", hoursAndMinutes(project.workedMs))
                   : t("noTimeWorked")}
               </td>
-              <td className="p-3 text-right">
+              <td className="p-3 text-right tabular-nums">
                 {project.hourlyRate === null
                   ? t("noHourlyRate")
                   : t("perHour", {

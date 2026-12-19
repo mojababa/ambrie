@@ -21,12 +21,9 @@ export function ShortfallWarning({
   return (
     <div
       role="status"
-      className="flex gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm"
+      className="flex gap-3 rounded-lg border bg-low-stock-bg px-4 py-3 text-sm text-ink"
     >
-      <TriangleAlert
-        aria-hidden
-        className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400"
-      />
+      <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
       <div className="flex flex-col gap-1">
         <p className="font-medium">{t("Projects.shortfall.title")}</p>
         <ul>
