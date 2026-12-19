@@ -14,7 +14,7 @@ describe("local file store", () => {
   let store: LocalFileStore;
 
   beforeEach(async () => {
-    dir = await mkdtemp(path.join(tmpdir(), "little-nook-files-"));
+    dir = await mkdtemp(path.join(tmpdir(), "ambrie-files-"));
     store = localFileStore({ dir, secret: "test-secret" });
   });
   afterEach(() => rm(dir, { recursive: true, force: true }));
@@ -123,7 +123,7 @@ describe("local file store", () => {
 describe("S3 file store", () => {
   const store = s3FileStore({
     endpoint: "https://account.r2.cloudflarestorage.com",
-    bucket: "little-nook",
+    bucket: "ambrie",
     accessKeyId: "AKIDEXAMPLE",
     secretAccessKey: "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY",
   });
@@ -135,7 +135,7 @@ describe("S3 file store", () => {
     });
     const url = new URL(target.url);
     expect(url.origin + url.pathname).toBe(
-      `https://account.r2.cloudflarestorage.com/little-nook/${key}`,
+      `https://account.r2.cloudflarestorage.com/ambrie/${key}`,
     );
     expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe(
       "content-length;content-type;host",

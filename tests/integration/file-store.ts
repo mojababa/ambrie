@@ -14,7 +14,7 @@ const origin = "http://localhost:3000";
  * the browser does.
  */
 export function createTestFileStore() {
-  const dir = mkdtempSync(path.join(tmpdir(), "little-nook-files-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "ambrie-files-"));
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
   const store = localFileStore({ dir, secret: "integration-test-secret" });
 

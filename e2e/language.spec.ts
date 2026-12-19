@@ -23,7 +23,7 @@ test("visitor switches the public pages to Serbian and back", async ({
   // Dates are written the Serbian way.
   await footer.getByRole("link", { name: "Politika privatnosti" }).click();
   await expect(page).toHaveURL("/privacy");
-  await expect(page).toHaveTitle("Politika privatnosti · Little Nook");
+  await expect(page).toHaveTitle("Politika privatnosti · Ambrie");
   await expect(
     page.getByText("Poslednja izmena: 24. novembar 2026."),
   ).toBeVisible();

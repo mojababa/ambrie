@@ -1,1 +1,1 @@
-CREATE DATABASE little_nook_test;
+CREATE DATABASE ambrie_test;

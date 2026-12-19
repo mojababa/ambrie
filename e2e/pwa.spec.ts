@@ -1,9 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("browser reports Little Nook as installable", async ({
-  page,
-  request,
-}) => {
+test("browser reports Ambrie as installable", async ({ page, request }) => {
   await page.goto("/");
   await page.evaluate(() => navigator.serviceWorker.ready);
 
@@ -13,7 +10,8 @@ test("browser reports Little Nook as installable", async ({
   expect(manifestHref).toBeTruthy();
   const manifest = await (await request.get(manifestHref!)).json();
   expect(manifest).toMatchObject({
-    name: "Little Nook",
+    name: "Ambrie",
+    short_name: "Ambrie",
     start_url: "/",
     display: "standalone",
   });
@@ -78,9 +76,11 @@ test("a new build replaces the previous build's cached app shell", async ({
     });
   });
   await expect.poll(activeWorkerUrl).toContain("v=previous-build");
-  await expect.poll(cacheNames).toContain("little-nook-shell-previous-build");
+  await expect.poll(cacheNames).toContain("ambrie-shell-previous-build");
+  // Builds from before the app was renamed used another cache name prefix.
+  await page.evaluate(() => caches.open("former-name-shell-older-build"));
 
-  // Visiting the current build installs its worker, which drops the old shell.
+  // Visiting the current build installs its worker, which drops the old caches.
   await page.reload();
   await expect.poll(activeWorkerUrl).not.toContain("v=previous-build");
   const version = new URL((await activeWorkerUrl())!).searchParams.get("v");
@@ -88,9 +88,7 @@ test("a new build replaces the previous build's cached app shell", async ({
   // The new worker reports as active while it is still clearing old caches.
   await expect
     .poll(async () =>
-      (await cacheNames()).filter((name) =>
-        name.startsWith("little-nook-shell-"),
-      ),
+      (await cacheNames()).filter((name) => !name.startsWith("ambrie-assets-")),
     )
-    .toEqual([`little-nook-shell-${version}`]);
+    .toEqual([`ambrie-shell-${version}`]);
 });

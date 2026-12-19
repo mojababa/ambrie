@@ -23,7 +23,7 @@ import type { FileStore } from "@/server/files/store";
 export type AuthDeps = {
   db: Db;
   mailer: Mailer;
-  /** The app's public origin, e.g. https://littlenook.app. */
+  /** The app's public origin, e.g. https://app.example.com. */
   baseURL: string;
   secret: string;
   /**
@@ -55,7 +55,7 @@ function translator<N extends "Emails" | "Workspace">(
 }
 
 /**
- * Better Auth configured for Little Nook: email + password with required email
+ * Better Auth configured for Ambrie: email + password with required email
  * verification and password reset by email, and "Continue with Google" when a
  * Google client is configured. Signing up with email also creates the user's
  * personal workspace in the currency they chose (`currency` in the sign-up
@@ -82,7 +82,7 @@ export function createAuth({
   files,
 }: AuthDeps) {
   return betterAuth({
-    appName: "Little Nook",
+    appName: "Ambrie",
     baseURL,
     secret,
     database: drizzleAdapter(db, { provider: "pg", schema, usePlural: true }),

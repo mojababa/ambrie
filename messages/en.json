@@ -1,26 +1,26 @@
 {
   "Metadata": {
-    "title": "Little Nook",
-    "titleTemplate": "%s · Little Nook",
+    "title": "Ambrie",
+    "titleTemplate": "%s · Ambrie",
     "description": "Your crochet workshop in one place: supplies, patterns, projects and what they earn."
   },
   "Manifest": {
-    "name": "Little Nook",
-    "shortName": "Little Nook",
+    "name": "Ambrie",
+    "shortName": "Ambrie",
     "description": "Your crochet workshop in one place: supplies, patterns, projects and what they earn."
   },
   "PublicHeader": {
-    "home": "Little Nook",
+    "home": "Ambrie",
     "logIn": "Log in"
   },
   "PublicFooter": {
     "label": "Legal",
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
-    "copyright": "© Little Nook"
+    "copyright": "© Ambrie"
   },
   "LandingPage": {
-    "title": "Little Nook",
+    "title": "Ambrie",
     "tagline": "Your crochet workshop in one place.",
     "description": "Keep track of your yarn and supplies, write up patterns row by row, follow every project from wishlist to sold, and see what your work really costs and earns.",
     "signUp": "Sign up",
@@ -44,12 +44,12 @@
         "body": "Get a suggested price from materials and hours, and see spending, income and profit per piece."
       }
     },
-    "install": "Add Little Nook to your phone's home screen to keep it next to your crochet work."
+    "install": "Add Ambrie to your phone's home screen to keep it next to your crochet work."
   },
   "PrivacyPage": {
     "title": "Privacy Policy",
     "lastUpdated": "Last updated: {date, date, long}",
-    "intro": "This policy explains what information Little Nook collects when you use it, why, and what you can do about it.",
+    "intro": "This policy explains what information Ambrie collects when you use it, why, and what you can do about it.",
     "sections": {
       "collect": {
         "title": "What we collect",
@@ -57,7 +57,7 @@
       },
       "use": {
         "title": "How we use it",
-        "body": "Only to run Little Nook for you: to sign you in, store and show your workspace, send account emails such as verification and password reset, and keep the service secure. We do not sell your data or use it for advertising."
+        "body": "Only to run Ambrie for you: to sign you in, store and show your workspace, send account emails such as verification and password reset, and keep the service secure. We do not sell your data or use it for advertising."
       },
       "cookies": {
         "title": "Cookies and local storage",
@@ -84,7 +84,7 @@
   "TermsPage": {
     "title": "Terms of Service",
     "lastUpdated": "Last updated: {date, date, long}",
-    "intro": "These terms apply when you create an account or use Little Nook. By using it, you agree to them.",
+    "intro": "These terms apply when you create an account or use Ambrie. By using it, you agree to them.",
     "sections": {
       "account": {
         "title": "Your account",
@@ -96,19 +96,19 @@
       },
       "use": {
         "title": "Acceptable use",
-        "body": "Don't use Little Nook to break the law, to infringe other people's rights, or to disrupt or try to gain unauthorised access to the service."
+        "body": "Don't use Ambrie to break the law, to infringe other people's rights, or to disrupt or try to gain unauthorised access to the service."
       },
       "service": {
         "title": "The service",
-        "body": "Little Nook needs an internet connection. We work to keep it available and your data safe, but the service is provided as is, and we may change or discontinue features."
+        "body": "Ambrie needs an internet connection. We work to keep it available and your data safe, but the service is provided as is, and we may change or discontinue features."
       },
       "liability": {
         "title": "Responsibility",
-        "body": "Prices, costs and stock figures in Little Nook are estimates based on what you enter. Check them before relying on them for business decisions. To the extent the law allows, we are not liable for indirect losses."
+        "body": "Prices, costs and stock figures in Ambrie are estimates based on what you enter. Check them before relying on them for business decisions. To the extent the law allows, we are not liable for indirect losses."
       },
       "ending": {
         "title": "Ending your use",
-        "body": "You can stop using Little Nook and delete your account at any time. We may suspend accounts that break these terms."
+        "body": "You can stop using Ambrie and delete your account at any time. We may suspend accounts that break these terms."
       },
       "changes": {
         "title": "Changes to these terms",
@@ -142,15 +142,15 @@
     "continueWithGoogle": "Continue with Google",
     "or": "or",
     "googleErrors": {
-      "account_not_linked": "There's already a Little Nook account with this email. Log in with your password (or reset it from the log-in page), then link Google in Settings.",
+      "account_not_linked": "There's already an Ambrie account with this email. Log in with your password (or reset it from the log-in page), then link Google in Settings.",
       "email_not_verified": "Your Google account's email isn't verified yet. We've sent you a link to confirm it.",
-      "account_already_linked_to_different_user": "That Google account is already linked to another Little Nook account.",
+      "account_already_linked_to_different_user": "That Google account is already linked to another Ambrie account.",
       "default": "Signing in with Google didn't work. Please try again."
     }
   },
   "SignupPage": {
     "title": "Sign up",
-    "intro": "Create your Little Nook workspace.",
+    "intro": "Create your Ambrie workspace.",
     "submit": "Create account",
     "submitting": "Creating account…",
     "haveAccount": "Already have an account?",
@@ -159,7 +159,7 @@
   },
   "CheckEmailPage": {
     "title": "Check your email",
-    "body": "We've sent you a link to confirm your email address. Open it on this device to start using Little Nook.",
+    "body": "We've sent you a link to confirm your email address. Open it on this device to start using Ambrie.",
     "hint": "No email? Check your spam folder, or log in to get a new link.",
     "logIn": "Log in"
   },
@@ -168,12 +168,12 @@
     "submit": "Log in",
     "submitting": "Logging in…",
     "forgotPassword": "Forgot your password?",
-    "noAccount": "New to Little Nook?",
+    "noAccount": "New to Ambrie?",
     "signUp": "Sign up",
     "passwordReset": "Your password has been changed. Log in with your new password."
   },
   "WelcomePage": {
-    "title": "Welcome to Little Nook",
+    "title": "Welcome to Ambrie",
     "intro": "One last step: choose the currency for your workspace.",
     "submit": "Create my workspace",
     "submitting": "Creating workspace…"
@@ -341,21 +341,21 @@
   },
   "Emails": {
     "verifyEmail": {
-      "subject": "Confirm your email for Little Nook",
-      "body": "Hi {name},\n\nWelcome to Little Nook! Confirm your email address to start using your workspace:\n\n{url}\n\nThe link is valid for one hour. If you didn't sign up, you can ignore this email."
+      "subject": "Confirm your email for Ambrie",
+      "body": "Hi {name},\n\nWelcome to Ambrie! Confirm your email address to start using your workspace:\n\n{url}\n\nThe link is valid for one hour. If you didn't sign up, you can ignore this email."
     },
     "changeEmail": {
-      "subject": "Confirm your new email for Little Nook",
-      "body": "Hi {name},\n\nYou asked to change your Little Nook email address to this one. Confirm it here, and you'll log in with it from then on:\n\n{url}\n\nThe link is valid for one hour. If you didn't ask for this, you can ignore this email and nothing changes."
+      "subject": "Confirm your new email for Ambrie",
+      "body": "Hi {name},\n\nYou asked to change your Ambrie email address to this one. Confirm it here, and you'll log in with it from then on:\n\n{url}\n\nThe link is valid for one hour. If you didn't ask for this, you can ignore this email and nothing changes."
     },
     "resetPassword": {
-      "subject": "Reset your Little Nook password",
-      "body": "Hi {name},\n\nWe received a request to reset your Little Nook password. Choose a new one here:\n\n{url}\n\nThe link is valid for one hour. If you didn't ask for this, you can ignore this email and your password stays the same."
+      "subject": "Reset your Ambrie password",
+      "body": "Hi {name},\n\nWe received a request to reset your Ambrie password. Choose a new one here:\n\n{url}\n\nThe link is valid for one hour. If you didn't ask for this, you can ignore this email and your password stays the same."
     }
   },
   "OfflinePage": {
     "title": "You're offline",
-    "body": "Little Nook needs an internet connection. Check your connection and try again.",
+    "body": "Ambrie needs an internet connection. Check your connection and try again.",
     "retry": "Try again"
   },
   "Inventory": {

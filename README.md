@@ -1,4 +1,4 @@
-# little-nook
+# Ambrie
 
 A mobile-first web app for people who crochet: supplies, patterns, projects and what they earn. Next.js (App Router) + TypeScript, Postgres + Drizzle, Tailwind + shadcn/ui, next-intl.
 
@@ -13,7 +13,7 @@ A mobile-first web app for people who crochet: supplies, patterns, projects and 
 ```sh
 pnpm install
 cp .env.example .env.local     # defaults match compose.yaml
-docker compose up -d --wait    # Postgres 17 on localhost:5433, with little_nook and little_nook_test
+docker compose up -d --wait    # Postgres 17 on localhost:5433, with ambrie and ambrie_test
 pnpm db:migrate                # apply migrations to the dev database
 pnpm dev                       # http://localhost:3000
 ```
@@ -29,7 +29,7 @@ Compose publishes Postgres on port **5433** so it doesn't clash with a locally i
 | `BETTER_AUTH_SECRET`   | Signs sessions and email links (required at runtime)                                |
 | `BETTER_AUTH_URL`      | The app's public origin; defaults to the Vercel deployment URL, else `localhost`    |
 | `RESEND_API_KEY`       | Sends verification and password-reset email through Resend (required in prod)       |
-| `EMAIL_FROM`           | Sender address for that email, e.g. `Little Nook <hello@…>`                         |
+| `EMAIL_FROM`           | Sender address for that email, e.g. `Ambrie <hello@…>`                              |
 | `EMAIL_OUTBOX_DIR`     | Without Resend: write emails as JSON files here instead of printing them to stdout  |
 | `GOOGLE_CLIENT_ID`     | Google OAuth client for “Continue with Google”; off unless both Google vars are set |
 | `GOOGLE_CLIENT_SECRET` | Its secret                                                                          |
@@ -46,7 +46,7 @@ Locally, without `RESEND_API_KEY`, verification and reset emails (with their lin
 
 “Continue with Google” needs an OAuth client from the [Google Cloud console](https://console.cloud.google.com/apis/credentials):
 
-1. **OAuth consent screen** (Google Auth Platform → Branding): app name _Little Nook_, the app's home page, and the **Privacy Policy** and **Terms of Service** links: `<origin>/privacy` and `<origin>/terms`. Add the origin's domain under _Authorized domains_. Scopes: `openid`, `email`, `profile` only.
+1. **OAuth consent screen** (Google Auth Platform → Branding): app name _Ambrie_, the app's home page, and the **Privacy Policy** and **Terms of Service** links: `<origin>/privacy` and `<origin>/terms`. Add the origin's domain under _Authorized domains_. Scopes: `openid`, `email`, `profile` only.
 2. **Credentials → Create OAuth client ID → Web application**, with an _Authorized redirect URI_ per environment: `<origin>/api/auth/callback/google` (e.g. `http://localhost:3000/api/auth/callback/google` locally).
 3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Pages read them at build time to show the button, so redeploy after setting them.
 
@@ -60,7 +60,7 @@ Without `R2_BUCKET` (locally, in tests and in CI) files are kept on disk instead
 
 To set up R2:
 
-1. Create a bucket (e.g. `little-nook`) and an API token with **Object Read & Write** on it; set `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`.
+1. Create a bucket (e.g. `ambrie`) and an API token with **Object Read & Write** on it; set `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`.
 2. Add a CORS policy to the bucket, so the browser can upload to it and the PDF viewer can read from it:
 
    ```json
@@ -158,7 +158,7 @@ The interface is in English (`en`) and Serbian in Latin script (`sr-Latn`), list
 
 ### PWA
 
-Little Nook is installable but online-only. The manifest is `src/app/manifest.ts`, icons live in `public/icons/` (plus `src/app/icon.svg`, `apple-icon.png` and `favicon.ico`), and the brand colours in `src/lib/brand.ts`. The service worker (`public/sw.js`, registered in production builds only) caches the app shell: the `/offline` page shown when a page can't load, and the build's static assets. It never caches page HTML or data and leaves non-GET requests alone. It is registered as `/sw.js?v=<build version>` (Vercel deployment ID, else the git commit; see `next.config.ts`), so each deploy installs a fresh worker and drops the previous build's caches.
+Ambrie is installable but online-only. The manifest is `src/app/manifest.ts`, icons live in `public/icons/` (plus `src/app/icon.svg`, `apple-icon.png` and `favicon.ico`), and the brand colours in `src/lib/brand.ts`. The service worker (`public/sw.js`, registered in production builds only) caches the app shell: the `/offline` page shown when a page can't load, and the build's static assets. It never caches page HTML or data and leaves non-GET requests alone. It is registered as `/sw.js?v=<build version>` (Vercel deployment ID, else the git commit; see `next.config.ts`), so each deploy installs a fresh worker and drops the previous build's caches.
 
 ### UI components
 

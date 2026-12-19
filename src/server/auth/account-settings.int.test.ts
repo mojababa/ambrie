@@ -66,7 +66,7 @@ describe("changing the email address", () => {
 
     expect(response.status).toBe(200);
     const sent = outbox.findLast((each) => each.to === newEmail);
-    expect(sent?.subject).toBe("Confirm your new email for Little Nook");
+    expect(sent?.subject).toBe("Confirm your new email for Ambrie");
     expect(await browser.currentUser()).toMatchObject({ email });
 
     const landing = await browser.request(linkIn(sent!.text));

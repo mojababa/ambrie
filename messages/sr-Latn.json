@@ -1,26 +1,26 @@
 {
   "Metadata": {
-    "title": "Little Nook",
-    "titleTemplate": "%s · Little Nook",
+    "title": "Ambrie",
+    "titleTemplate": "%s · Ambrie",
     "description": "Tvoja heklerska radionica na jednom mestu: materijal, šeme, projekti i ono što zarađuju."
   },
   "Manifest": {
-    "name": "Little Nook",
-    "shortName": "Little Nook",
+    "name": "Ambrie",
+    "shortName": "Ambrie",
     "description": "Tvoja heklerska radionica na jednom mestu: materijal, šeme, projekti i ono što zarađuju."
   },
   "PublicHeader": {
-    "home": "Little Nook",
+    "home": "Ambrie",
     "logIn": "Prijava"
   },
   "PublicFooter": {
     "label": "Pravne informacije",
     "privacy": "Politika privatnosti",
     "terms": "Uslovi korišćenja",
-    "copyright": "© Little Nook"
+    "copyright": "© Ambrie"
   },
   "LandingPage": {
-    "title": "Little Nook",
+    "title": "Ambrie",
     "tagline": "Tvoja heklerska radionica na jednom mestu.",
     "description": "Prati svoju vunu i pribor, zapisuj šeme red po red, vodi svaki projekat od želje do prodaje i vidi koliko te rad zaista košta i koliko donosi.",
     "signUp": "Registruj se",
@@ -44,12 +44,12 @@
         "body": "Dobij predlog cene na osnovu materijala i sati rada i vidi troškove, prihode i zaradu po svakom komadu."
       }
     },
-    "install": "Dodaj Little Nook na početni ekran telefona, da ti bude pri ruci dok hekliraš."
+    "install": "Dodaj Ambrie na početni ekran telefona, da ti bude pri ruci dok hekliraš."
   },
   "PrivacyPage": {
     "title": "Politika privatnosti",
     "lastUpdated": "Poslednja izmena: {date, date, long}",
-    "intro": "Ova politika objašnjava koje podatke Little Nook prikuplja dok ga koristiš, zašto, i šta možeš da uradiš povodom toga.",
+    "intro": "Ova politika objašnjava koje podatke Ambrie prikuplja dok ga koristiš, zašto, i šta možeš da uradiš povodom toga.",
     "sections": {
       "collect": {
         "title": "Šta prikupljamo",
@@ -57,7 +57,7 @@
       },
       "use": {
         "title": "Kako ih koristimo",
-        "body": "Isključivo da bi Little Nook radio za tebe: da te prijavimo, čuvamo i prikazujemo tvoj radni prostor, šaljemo imejlove o nalogu, poput potvrde adrese i promene lozinke, i održavamo bezbednost usluge. Ne prodajemo tvoje podatke i ne koristimo ih za reklame."
+        "body": "Isključivo da bi Ambrie radio za tebe: da te prijavimo, čuvamo i prikazujemo tvoj radni prostor, šaljemo imejlove o nalogu, poput potvrde adrese i promene lozinke, i održavamo bezbednost usluge. Ne prodajemo tvoje podatke i ne koristimo ih za reklame."
       },
       "cookies": {
         "title": "Kolačići i lokalno skladište",
@@ -84,7 +84,7 @@
   "TermsPage": {
     "title": "Uslovi korišćenja",
     "lastUpdated": "Poslednja izmena: {date, date, long}",
-    "intro": "Ovi uslovi važe kada otvoriš nalog ili koristiš Little Nook. Korišćenjem usluge prihvataš ih.",
+    "intro": "Ovi uslovi važe kada otvoriš nalog ili koristiš Ambrie. Korišćenjem usluge prihvataš ih.",
     "sections": {
       "account": {
         "title": "Tvoj nalog",
@@ -96,19 +96,19 @@
       },
       "use": {
         "title": "Prihvatljivo korišćenje",
-        "body": "Ne koristi Little Nook za kršenje zakona ili tuđih prava, niti za ometanje usluge ili pokušaje neovlašćenog pristupa njoj."
+        "body": "Ne koristi Ambrie za kršenje zakona ili tuđih prava, niti za ometanje usluge ili pokušaje neovlašćenog pristupa njoj."
       },
       "service": {
         "title": "Usluga",
-        "body": "Za Little Nook je potrebna internet veza. Trudimo se da usluga bude dostupna, a tvoji podaci bezbedni, ali usluga se pruža takva kakva jeste i možemo da menjamo ili ukidamo pojedine funkcije."
+        "body": "Za Ambrie je potrebna internet veza. Trudimo se da usluga bude dostupna, a tvoji podaci bezbedni, ali usluga se pruža takva kakva jeste i možemo da menjamo ili ukidamo pojedine funkcije."
       },
       "liability": {
         "title": "Odgovornost",
-        "body": "Cene, troškovi i stanje zaliha u Little Nook-u su procene zasnovane na onome što uneseš. Proveri ih pre nego što se na njih osloniš u poslovnim odlukama. U meri u kojoj zakon dozvoljava, ne odgovaramo za posrednu štetu."
+        "body": "Cene, troškovi i stanje zaliha u aplikaciji Ambrie su procene zasnovane na onome što uneseš. Proveri ih pre nego što se na njih osloniš u poslovnim odlukama. U meri u kojoj zakon dozvoljava, ne odgovaramo za posrednu štetu."
       },
       "ending": {
         "title": "Prestanak korišćenja",
-        "body": "Možeš da prestaneš da koristiš Little Nook i obrišeš nalog u bilo kom trenutku. Naloge koji krše ove uslove možemo da suspendujemo."
+        "body": "Možeš da prestaneš da koristiš Ambrie i obrišeš nalog u bilo kom trenutku. Naloge koji krše ove uslove možemo da suspendujemo."
       },
       "changes": {
         "title": "Izmene ovih uslova",
@@ -142,15 +142,15 @@
     "continueWithGoogle": "Nastavi sa Google-om",
     "or": "ili",
     "googleErrors": {
-      "account_not_linked": "Već postoji Little Nook nalog sa ovom imejl adresom. Prijavi se lozinkom (ili je promeni sa stranice za prijavu), pa poveži Google u Podešavanjima.",
+      "account_not_linked": "Već postoji Ambrie nalog sa ovom imejl adresom. Prijavi se lozinkom (ili je promeni sa stranice za prijavu), pa poveži Google u Podešavanjima.",
       "email_not_verified": "Imejl adresa tvog Google naloga još nije potvrđena. Poslali smo ti link da je potvrdiš.",
-      "account_already_linked_to_different_user": "Taj Google nalog je već povezan sa drugim Little Nook nalogom.",
+      "account_already_linked_to_different_user": "Taj Google nalog je već povezan sa drugim Ambrie nalogom.",
       "default": "Prijava preko Google-a nije uspela. Pokušaj ponovo."
     }
   },
   "SignupPage": {
     "title": "Registracija",
-    "intro": "Napravi svoj Little Nook radni prostor.",
+    "intro": "Napravi svoj Ambrie radni prostor.",
     "submit": "Napravi nalog",
     "submitting": "Pravimo nalog…",
     "haveAccount": "Već imaš nalog?",
@@ -159,7 +159,7 @@
   },
   "CheckEmailPage": {
     "title": "Proveri imejl",
-    "body": "Poslali smo ti link za potvrdu imejl adrese. Otvori ga na ovom uređaju i počni da koristiš Little Nook.",
+    "body": "Poslali smo ti link za potvrdu imejl adrese. Otvori ga na ovom uređaju i počni da koristiš Ambrie.",
     "hint": "Nema imejla? Proveri folder za neželjenu poštu ili se prijavi da dobiješ novi link.",
     "logIn": "Prijavi se"
   },
@@ -168,12 +168,12 @@
     "submit": "Prijavi se",
     "submitting": "Prijavljivanje…",
     "forgotPassword": "Zaboravljena lozinka?",
-    "noAccount": "Prvi put u Little Nook-u?",
+    "noAccount": "Prvi put u aplikaciji Ambrie?",
     "signUp": "Registruj se",
     "passwordReset": "Lozinka je promenjena. Prijavi se novom lozinkom."
   },
   "WelcomePage": {
-    "title": "Dobro došli u Little Nook",
+    "title": "Dobro došli u Ambrie",
     "intro": "Još samo jedan korak: izaberi valutu svog radnog prostora.",
     "submit": "Napravi moj radni prostor",
     "submitting": "Pravimo radni prostor…"
@@ -341,21 +341,21 @@
   },
   "Emails": {
     "verifyEmail": {
-      "subject": "Potvrdi svoj imejl za Little Nook",
-      "body": "Zdravo, {name},\n\nDobro došli u Little Nook! Potvrdi svoju imejl adresu i počni da koristiš svoj radni prostor:\n\n{url}\n\nLink važi sat vremena. Ako nalog nije tvoj, slobodno zanemari ovaj imejl."
+      "subject": "Potvrdi svoj imejl za Ambrie",
+      "body": "Zdravo, {name},\n\nDobro došli u Ambrie! Potvrdi svoju imejl adresu i počni da koristiš svoj radni prostor:\n\n{url}\n\nLink važi sat vremena. Ako nalog nije tvoj, slobodno zanemari ovaj imejl."
     },
     "changeEmail": {
-      "subject": "Potvrdi svoj novi imejl za Little Nook",
-      "body": "Zdravo, {name},\n\nStigao nam je zahtev da tvoja Little Nook imejl adresa postane ova. Potvrdi je ovde i od tada se prijavljuješ njome:\n\n{url}\n\nLink važi sat vremena. Ako zahtev nije od tebe, slobodno zanemari ovaj imejl i ništa se neće promeniti."
+      "subject": "Potvrdi svoj novi imejl za Ambrie",
+      "body": "Zdravo, {name},\n\nStigao nam je zahtev da tvoja Ambrie imejl adresa postane ova. Potvrdi je ovde i od tada se prijavljuješ njome:\n\n{url}\n\nLink važi sat vremena. Ako zahtev nije od tebe, slobodno zanemari ovaj imejl i ništa se neće promeniti."
     },
     "resetPassword": {
-      "subject": "Promena lozinke za Little Nook",
-      "body": "Zdravo, {name},\n\nStigao nam je zahtev za promenu tvoje Little Nook lozinke. Novu lozinku izaberi ovde:\n\n{url}\n\nLink važi sat vremena. Ako zahtev nije od tebe, slobodno zanemari ovaj imejl i lozinka ostaje ista."
+      "subject": "Promena lozinke za Ambrie",
+      "body": "Zdravo, {name},\n\nStigao nam je zahtev za promenu tvoje Ambrie lozinke. Novu lozinku izaberi ovde:\n\n{url}\n\nLink važi sat vremena. Ako zahtev nije od tebe, slobodno zanemari ovaj imejl i lozinka ostaje ista."
     }
   },
   "OfflinePage": {
     "title": "Nisi na mreži",
-    "body": "Za Little Nook je potrebna internet veza. Proveri vezu i pokušaj ponovo.",
+    "body": "Za Ambrie je potrebna internet veza. Proveri vezu i pokušaj ponovo.",
     "retry": "Pokušaj ponovo"
   },
   "Inventory": {
