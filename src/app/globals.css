@@ -6,7 +6,9 @@
 
 /*
  * The Ambrie design system's tokens, under their own names and with their
- * exact values (its tokens.json). Change them there first, then here.
+ * exact values (its tokens.json). Change them there first, then here, and
+ * list any new text, radius, shadow, easing, spacing, size or motion name in
+ * src/lib/utils.ts too, so `cn` knows it.
  */
 
 /* Tokens named like Tailwind's own theme variables, so each is already a
@@ -278,13 +280,14 @@
   --chart-5: var(--periwinkle);
   /* Income vs expenses, the app's own: blue and orange stay apart for
      colour-blind readers, and each is at least 3:1 on surface-ground and
-     surface-card. Dark has its own blue. */
+     surface-card, hovered months included. */
   --chart-income: #257de0;
-  --chart-expenses: #e76624;
+  --chart-expenses: #de5813;
 }
 
 .dark {
   --chart-income: #338ced;
+  --chart-expenses: #e76624;
 }
 
 @theme inline {
@@ -345,9 +348,9 @@
 }
 
 @layer components {
-  /* Figures that line up are in Outfit: DM Sans has no tabular figures. A
-     plain rule beside Tailwind's utility, which keeps its place in the
-     class order. */
+  /* Figures that line up are in Outfit: DM Sans has no tabular figures. So
+     Tailwind's utility sets the font too; put it on the figures only, not on
+     a whole table. */
   .tabular-nums {
     font-family: var(--font-display);
   }
