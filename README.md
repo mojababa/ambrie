@@ -18,7 +18,7 @@ pnpm db:migrate                # apply migrations to the dev database
 pnpm dev                       # http://localhost:3000
 ```
 
-Compose publishes Postgres on port **5433** so it doesn't clash with a locally installed Postgres on 5432.
+Compose publishes Postgres on port **5433** so it doesn't clash with a locally installed Postgres on 5432. It creates the two databases only when its volume is empty: if yours was set up under other database names, rename them (`ALTER DATABASE … RENAME TO …`), or start over with `docker compose down -v`, which deletes your local data.
 
 ### Environment variables
 
@@ -158,7 +158,7 @@ The interface is in English (`en`) and Serbian in Latin script (`sr-Latn`), list
 
 ### PWA
 
-Ambrie is installable but online-only. The manifest is `src/app/manifest.ts`, icons live in `public/icons/` (plus `src/app/icon.svg`, `apple-icon.png` and `favicon.ico`), and the brand colours in `src/lib/brand.ts`. The service worker (`public/sw.js`, registered in production builds only) caches the app shell: the `/offline` page shown when a page can't load, and the build's static assets. It never caches page HTML or data and leaves non-GET requests alone. It is registered as `/sw.js?v=<build version>` (Vercel deployment ID, else the git commit; see `next.config.ts`), so each deploy installs a fresh worker and drops the previous build's caches.
+Ambrie is installable but online-only. The manifest is `src/app/manifest.ts`, icons live in `public/icons/` (plus `src/app/icon.svg`, `apple-icon.png` and `favicon.ico`), and the brand colours in `src/lib/brand.ts`. The service worker (`public/sw.js`, registered in production builds only) caches the app shell: the `/offline` page shown when a page can't load, and the build's static assets. It never caches page HTML or data and leaves non-GET requests alone. It is registered as `/sw.js?v=<build version>` (Vercel deployment ID, else the git commit; see `next.config.ts`), so each deploy installs a fresh worker, which drops every cache on the origin but its own: anything else the app keeps in Cache Storage would be lost on the next deploy.
 
 ### UI components
 
