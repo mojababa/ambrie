@@ -48,7 +48,7 @@ describe("signing up", () => {
       "Sigurnosne oči",
     ]);
     expect(outbox.find((sent) => sent.to === email)?.subject).toBe(
-      "Potvrdi svoj imejl za Little Nook",
+      "Potvrdi svoj imejl za Ambrie",
     );
   });
 
@@ -133,6 +133,6 @@ test("password reset emails are in the account's language", async () => {
   });
 
   const reset = testAuth.outbox.findLast((sent) => sent.to === email);
-  expect(reset?.subject).toBe("Promena lozinke za Little Nook");
+  expect(reset?.subject).toBe("Promena lozinke za Ambrie");
   expect(reset?.text).toMatch(/^Zdravo, Ana,/);
 });

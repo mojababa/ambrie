@@ -1,19 +1,21 @@
-// Little Nook service worker. Registered by
+// Ambrie service worker. Registered by
 // src/components/pwa/service-worker-registration.tsx.
 //
 // It caches the app shell only: the offline page with its scripts, styles and
-// fonts, and the build's static assets. Little Nook is
-// online-only, so page HTML and data requests always go to the network and are
-// never cached, and non-GET requests (writes) are left alone: they fail
-// normally when offline and are never queued or replayed.
+// fonts, and the build's static assets. Ambrie is online-only, so page HTML and
+// data requests always go to the network and are never cached, and non-GET
+// requests (writes) are left alone: they fail normally when offline and are
+// never queued or replayed.
 //
 // The worker is registered as /sw.js?v=<build version>. A new build means a new
 // script URL, so the browser installs a new worker, which precaches that
-// build's offline page; activating it drops the previous build's caches.
+// build's offline page; activating it drops every other cache. Nothing else in
+// the app uses Cache Storage, so those are all from earlier builds, whatever
+// name prefix they used.
 
 const VERSION = new URL(self.location.href).searchParams.get("v") ?? "local";
-const SHELL_CACHE = `little-nook-shell-${VERSION}`;
-const ASSET_CACHE = `little-nook-assets-${VERSION}`;
+const SHELL_CACHE = `ambrie-shell-${VERSION}`;
+const ASSET_CACHE = `ambrie-assets-${VERSION}`;
 const MAX_ASSET_ENTRIES = 150;
 
 const OFFLINE_URL = "/offline";
@@ -44,9 +46,7 @@ self.addEventListener("activate", (event) => {
       const names = await caches.keys();
       await Promise.all(
         names
-          .filter(
-            (name) => name.startsWith("little-nook-") && !current.has(name),
-          )
+          .filter((name) => !current.has(name))
           .map((name) => caches.delete(name)),
       );
       await self.clients.claim();

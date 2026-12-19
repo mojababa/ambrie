@@ -6,7 +6,7 @@ import type { Auth } from "@/server/auth/auth";
 
 import { testBaseUrl, uniqueEmail } from "./fixtures";
 
-/** The parts of a Google ID token Little Nook reads. */
+/** The parts of a Google ID token Ambrie reads. */
 export type GoogleProfile = {
   sub: string;
   email: string;
