@@ -3,6 +3,18 @@ import { expect, test, type Page } from "@playwright/test";
 import { signUp, verifyEmail } from "./support/account";
 import { newEmailAddress } from "./support/mailbox";
 
+/** Slows what the page downloads, as a poor connection does, until undone. */
+async function slowDownloads(page: Page) {
+  const network = await page.context().newCDPSession(page);
+  await network.send("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: 0,
+    downloadThroughput: 20_000,
+    uploadThroughput: -1,
+  });
+  return () => network.detach();
+}
+
 /** The pattern's material slots as listed. */
 function slots(page: Page) {
   return page.getByRole("main").getByRole("listitem");
@@ -35,6 +47,9 @@ test("maker lists the materials a pattern needs", async ({ page }) => {
   // Picking the item takes its unit.
   await add.getByLabel("Suggested item").selectOption({ label: "Cotton DK" });
   await expect(add.getByLabel("Unit")).toHaveValue("gram");
+  // Once the form is blank, the next one can be filled in: nothing of it is
+  // lost when the page is done updating, however long that takes.
+  const fullSpeed = await slowDownloads(page);
   await add.getByRole("button", { name: "Add material" }).click();
   await expect(add.getByLabel("Name")).toHaveValue("");
 
@@ -45,6 +60,7 @@ test("maker lists the materials a pattern needs", async ({ page }) => {
   // The quantity is marked with the unit chosen.
   await expect(add.getByText("pcs", { exact: true })).toBeVisible();
   await add.getByRole("button", { name: "Add material" }).click();
+  await fullSpeed();
   const quantity = add.getByLabel("Quantity");
   await expect(quantity).toHaveAttribute("aria-invalid", "true");
   await expect(quantity).toHaveAccessibleDescription(
