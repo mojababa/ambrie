@@ -103,7 +103,12 @@ export function InstructionsEditor({
         <h2 id={addPartId} className="font-semibold">
           {t("addPart")}
         </h2>
-        <PartForm target={{ patternId }} />
+        {/* The one primary button, until there are parts: then any number of
+            forms can be open, none of them the main one. */}
+        <PartForm
+          target={{ patternId }}
+          variant={parts.length ? "outline" : "default"}
+        />
       </section>
     </div>
   );
@@ -292,7 +297,7 @@ function RowItem({
         aria-expanded={selected}
         aria-controls={actionsId}
         onClick={onSelect}
-        className="-mx-2 flex gap-3 rounded-md px-2 py-2 text-left hover:bg-muted aria-expanded:bg-muted"
+        className="-mx-2 flex min-h-control items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-muted aria-expanded:bg-muted"
       >
         <RowText row={row} />
       </button>
@@ -306,14 +311,14 @@ function RowItem({
           aria-label={t("rowActions", { number: row.number })}
           className="flex flex-wrap gap-1 pb-2 pl-9"
         >
-          <Button type="button" variant="outline" size="sm" onClick={onEdit}>
+          <Button type="button" variant="outline" onClick={onEdit}>
             <Pencil aria-hidden />
             {t("editRow")}
           </Button>
           <ArrangeButton
             arrange={arrange}
             fields={target}
-            small
+            boxed
             intent="move"
             to={row.number - 1}
             icon={ArrowUp}
@@ -323,7 +328,7 @@ function RowItem({
           <ArrangeButton
             arrange={arrange}
             fields={target}
-            small
+            boxed
             intent="move"
             to={row.number + 1}
             icon={ArrowDown}
@@ -333,7 +338,7 @@ function RowItem({
           <ArrangeButton
             arrange={arrange}
             fields={target}
-            small
+            boxed
             intent="duplicate"
             icon={Copy}
             label={t("duplicate")}
@@ -343,7 +348,7 @@ function RowItem({
           <ArrangeButton
             arrange={arrange}
             fields={target}
-            small
+            boxed
             intent="delete"
             icon={Trash2}
             label={t("delete")}
@@ -363,10 +368,13 @@ function RowItem({
  */
 function PartForm({
   target,
+  variant,
   onDone,
   onCancel,
 }: {
   target: { patternId: string } | { part: PatternPart };
+  /** Of its submit button. */
+  variant?: "default" | "outline";
   onDone?: () => void;
   onCancel?: () => void;
 }) {
@@ -439,6 +447,7 @@ function PartForm({
       <PatternFormError code={state.error} />
       <FormButtons
         pending={pending}
+        variant={variant}
         label={adding ? t("addPart") : t("save")}
         pendingLabel={adding ? t("addingPart") : t("saving")}
         onCancel={onCancel}
@@ -562,7 +571,7 @@ function RowForm({
               if (!pending) event.currentTarget.form?.requestSubmit();
             }
           }}
-          className="min-h-10"
+          className="min-h-control"
         />
         <RefusalMessage
           id={`${instructionId}-error`}
@@ -603,7 +612,6 @@ function RowForm({
             onChange={(event) =>
               setDraft({ ...draft, note: event.target.value })
             }
-            className="h-10"
           />
         </div>
         <RefusalMessage
@@ -638,29 +646,25 @@ function RowForm({
 
 function FormButtons({
   pending,
+  variant = "outline",
   label,
   pendingLabel,
   onCancel,
 }: {
   pending: boolean;
+  variant?: "default" | "outline";
   label: string;
   pendingLabel: string;
   onCancel?: () => void;
 }) {
   const t = useTranslations("Patterns.instructions");
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button type="submit" size="lg" className="h-10" disabled={pending}>
+    <div className="flex flex-wrap gap-3">
+      <Button type="submit" variant={variant} disabled={pending}>
         {pending ? pendingLabel : label}
       </Button>
       {onCancel && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="lg"
-          className="h-10"
-          onClick={onCancel}
-        >
+        <Button type="button" variant="text" onClick={onCancel}>
           {t("cancel")}
         </Button>
       )}

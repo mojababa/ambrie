@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleAlert } from "lucide-react";
 import { useLocale } from "next-intl";
 import { useId } from "react";
 
@@ -10,9 +11,9 @@ import { editableNumber } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 // The inputs of forms whose inputs the server checks one by one. Once it
-// refuses what was typed in one, it is marked invalid (the outline), with
-// the message right under it, which assistive technology reads as its
-// description.
+// refuses what was typed in one, it is marked invalid (the outline), with an
+// icon and the message right under it, which assistive technology reads as
+// its description.
 
 type CheckedInputProps = Omit<React.ComponentProps<typeof Input>, "id"> & {
   id?: string;
@@ -47,11 +48,10 @@ export function CheckedInput({
             [error && errorId, describedBy].filter(Boolean).join(" ") ||
             undefined
           }
-          className="h-10"
           // Room for the marker, however long its word.
           style={
             marker
-              ? { paddingRight: `calc(${marker.length}ch + 1.25rem)`, ...style }
+              ? { paddingRight: `calc(${marker.length}ch + 1.75rem)`, ...style }
               : style
           }
           {...input}
@@ -60,7 +60,7 @@ export function CheckedInput({
           <span
             aria-hidden
             data-slot="input-marker"
-            className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5 text-sm text-muted-foreground"
+            className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-small text-ink-muted"
           >
             {marker}
           </span>
@@ -87,7 +87,14 @@ export function RefusalMessage({
 }) {
   if (!error) return null;
   return (
-    <p id={id} className={cn("text-xs text-destructive", className)}>
+    <p
+      id={id}
+      className={cn(
+        "flex items-start gap-1.5 text-small font-medium text-error",
+        className,
+      )}
+    >
+      <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
       {error}
     </p>
   );

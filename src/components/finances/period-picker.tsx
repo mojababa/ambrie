@@ -37,7 +37,6 @@ export function PeriodPicker({ current }: { current: ResolvedPeriod }) {
           name="period"
           value={choice}
           onChange={(event) => setChoice(event.target.value as PeriodChoice)}
-          className="[&_select]:h-10"
         >
           {periodChoices.map((option) => (
             <NativeSelectOption key={option} value={option}>
@@ -56,7 +55,6 @@ export function PeriodPicker({ current }: { current: ResolvedPeriod }) {
               name="from"
               required
               defaultValue={current.from}
-              className="h-10"
             />
           </div>
           <div className="flex flex-col gap-2">
@@ -67,12 +65,11 @@ export function PeriodPicker({ current }: { current: ResolvedPeriod }) {
               name="to"
               required
               defaultValue={current.to}
-              className="h-10"
             />
           </div>
         </>
       )}
-      <Button type="submit" className="h-10">
+      <Button type="submit" variant="outline">
         {t("show")}
       </Button>
     </Form>

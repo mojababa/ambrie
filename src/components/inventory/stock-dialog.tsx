@@ -24,6 +24,7 @@ import {
   DialogClose,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -95,7 +96,7 @@ export function StockDialog({
   unit: ItemUnit;
   currency: Currency;
   label: string;
-  variant?: "default" | "outline" | "ghost";
+  variant?: "default" | "outline" | "text";
 }) {
   const t = useTranslations("Inventory");
   const [open, setOpen] = useState(false);
@@ -111,14 +112,7 @@ export function StockDialog({
         setOpen(next);
       }}
     >
-      <DialogTrigger
-        render={
-          <Button
-            variant={variant}
-            size={variant === "ghost" ? "sm" : "default"}
-          />
-        }
-      >
+      <DialogTrigger render={<Button variant={variant} />}>
         {label}
       </DialogTrigger>
       <DialogContent showCloseButton={false} className="sm:max-w-md">
@@ -222,9 +216,12 @@ function StockForm({
         )}
 
         {type === "adjustment" && (
-          <fieldset className="flex flex-wrap gap-x-4 gap-y-2">
+          <fieldset className="flex flex-wrap gap-x-4">
             {directions.map((option) => (
-              <label key={option} className="flex items-center gap-2 text-sm">
+              <label
+                key={option}
+                className="flex min-h-control items-center gap-2"
+              >
                 <input
                   type="radio"
                   name="direction"
@@ -297,20 +294,19 @@ function StockForm({
             name="note"
             defaultValue={editing?.note}
             placeholder={t(copy[type].notePlaceholder)}
-            className="h-10"
           />
         </div>
 
         <InventoryFormError code={state.error} />
 
-        <div className="flex gap-2">
+        <DialogFooter>
           <Button type="submit" disabled={pending}>
             {pending ? t("stock.saving") : t("stock.save")}
           </Button>
           <DialogClose render={<Button type="button" variant="outline" />}>
             {t("stock.cancel")}
           </DialogClose>
-        </div>
+        </DialogFooter>
       </form>
       {editing && <DeleteTransaction id={editing.id} onDeleted={onDone} />}
     </>

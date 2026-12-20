@@ -4,7 +4,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -41,7 +41,7 @@ export function TransactionFilters({
             id="transactions-type"
             name="type"
             defaultValue={current.type}
-            className="w-full [&_select]:h-10"
+            className="w-full"
           >
             <NativeSelectOption value="">
               {t("filters.allTypes")}
@@ -59,7 +59,7 @@ export function TransactionFilters({
             id="transactions-category"
             name="category"
             defaultValue={current.category}
-            className="w-full [&_select]:h-10"
+            className="w-full"
           >
             <NativeSelectOption value="">
               {t("filters.allCategories")}
@@ -80,7 +80,6 @@ export function TransactionFilters({
             type="date"
             name="from"
             defaultValue={current.from}
-            className="h-10"
           />
         </div>
         <div className="flex flex-col gap-2">
@@ -90,16 +89,17 @@ export function TransactionFilters({
             type="date"
             name="to"
             defaultValue={current.to}
-            className="h-10"
           />
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit">{t("filters.filter")}</Button>
+        <Button type="submit" variant="outline">
+          {t("filters.filter")}
+        </Button>
         {filtered && (
           <Link
             href="/finances/transactions"
-            className="text-sm underline-offset-4 hover:underline"
+            className={buttonVariants({ variant: "text" })}
           >
             {t("filters.clear")}
           </Link>

@@ -4,7 +4,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -43,7 +43,6 @@ export function PatternFilters({ current }: { current: PatternSearchParams }) {
             name="q"
             defaultValue={current.q}
             placeholder={t("searchPlaceholder")}
-            className="h-10"
           />
         </div>
         <div className="flex flex-col gap-2">
@@ -53,7 +52,7 @@ export function PatternFilters({ current }: { current: PatternSearchParams }) {
             name="content"
             defaultValue={current.content}
             onChange={(event) => event.currentTarget.form?.requestSubmit()}
-            className="w-full [&_select]:h-10"
+            className="w-full"
           >
             <NativeSelectOption value="">{t("anyContent")}</NativeSelectOption>
             {patternContentTypes.map((type) => (
@@ -64,22 +63,23 @@ export function PatternFilters({ current }: { current: PatternSearchParams }) {
           </NativeSelect>
         </div>
       </div>
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex min-h-control items-center gap-2 text-body">
         <input
           type="checkbox"
           name="archived"
           value="1"
           defaultChecked={current.archived}
-          className="size-4"
         />
         {t("showArchived")}
       </label>
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit">{t("filter")}</Button>
+        <Button type="submit" variant="outline">
+          {t("filter")}
+        </Button>
         {filtered && (
           <Link
             href="/patterns"
-            className="text-sm underline-offset-4 hover:underline"
+            className={buttonVariants({ variant: "text" })}
           >
             {t("clearFilters")}
           </Link>

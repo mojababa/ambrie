@@ -65,7 +65,6 @@ export function PatternViewer({
                     <Button
                       type="button"
                       variant="outline"
-                      size="sm"
                       // Only wide screens have room beside the pattern.
                       className="hidden lg:inline-flex"
                       aria-pressed={playing?.id === link.id}
@@ -92,7 +91,7 @@ export function PatternViewer({
             </span>
             <Button
               type="button"
-              variant="ghost"
+              variant="text"
               size="icon"
               aria-label={t("closeVideo")}
               onClick={() => setPlaying(undefined)}

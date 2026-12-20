@@ -29,8 +29,8 @@ export function RunningTimerLink({
       href={`/projects/${timer.projectId}`}
       title={label}
       className={cn(
-        "flex min-w-0 items-center gap-2 rounded-lg border bg-surface-track text-sm text-ink hover:bg-surface-track/70",
-        compact ? "h-9 px-2.5" : "px-3 py-2",
+        "flex min-h-control min-w-0 items-center gap-2 rounded-lg border bg-surface-track text-sm text-ink hover:bg-surface-track/70",
+        compact ? "px-2.5" : "px-3",
       )}
     >
       <span

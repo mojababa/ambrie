@@ -47,14 +47,14 @@ function BellLink({ unread, label }: { unread: number; label: string }) {
   return (
     <Link
       href="/notifications"
-      className="relative inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+      className="relative inline-flex size-control items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
     >
       <Bell className="size-5" aria-hidden />
       <span className="sr-only">{label}</span>
       {unread > 0 && (
         <span
           aria-hidden
-          className="absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose px-1 text-[0.65rem] leading-none font-semibold text-on-accent"
+          className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose px-1 text-[0.65rem] leading-none font-semibold text-on-accent"
         >
           {unread > 99 ? "99+" : unread}
         </span>

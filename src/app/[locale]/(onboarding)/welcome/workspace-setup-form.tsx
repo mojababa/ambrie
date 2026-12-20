@@ -18,7 +18,7 @@ export function WorkspaceSetupForm() {
     <form action={action} className="flex flex-col gap-5">
       <CurrencyField />
       <FormError code={state.error} />
-      <Button type="submit" size="lg" className="h-10" disabled={pending}>
+      <Button type="submit" size="lg" disabled={pending}>
         {pending ? t("submitting") : t("submit")}
       </Button>
     </form>

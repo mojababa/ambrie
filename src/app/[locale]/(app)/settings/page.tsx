@@ -50,7 +50,7 @@ export default function SettingsPage() {
           {t("language.title")}
         </h2>
         <LanguageSwitcher
-          className="w-full max-w-xs [&_select]:h-10"
+          className="w-full max-w-xs"
           aria-describedby="settings-language-hint"
         />
         <p

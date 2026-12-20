@@ -15,7 +15,7 @@ import {
   useFocusOnRefusedInput,
 } from "@/components/forms/refused-inputs";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Label, Legend } from "@/components/ui/label";
 import {
   NativeSelect,
   NativeSelectOption,
@@ -95,7 +95,7 @@ export function ItemForm(props: ItemFormProps) {
           name="unit"
           value={unit}
           onChange={(event) => setUnit(event.target.value as ItemUnit)}
-          className="w-full [&_select]:h-10"
+          className="w-full"
         >
           {itemUnits.map((option) => (
             <NativeSelectOption key={option} value={option}>
@@ -139,9 +139,7 @@ export function ItemForm(props: ItemFormProps) {
       )}
       {props.mode === "create" && props.fields.length > 0 && (
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-3 text-sm font-medium">
-            {t("item.details")}
-          </legend>
+          <Legend className="mb-3">{t("item.details")}</Legend>
           <FieldInputs
             fields={props.fields}
             values={sentFieldValues(sent)}
@@ -153,7 +151,12 @@ export function ItemForm(props: ItemFormProps) {
       <InventoryFormError code={state.error} />
       <SavedNotice saved={state.saved} />
       <div>
-        <Button type="submit" size="lg" className="h-10" disabled={pending}>
+        <Button
+          type="submit"
+          // Editing, it sits among the item's other actions.
+          variant={props.mode === "create" ? "default" : "outline"}
+          disabled={pending}
+        >
           {props.mode === "create"
             ? pending
               ? t("item.creating")

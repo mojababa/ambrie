@@ -3,6 +3,7 @@
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useRef } from "react";
 
 import { Field, FormError, useAuthSubmit } from "@/components/auth/form-parts";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ export function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
   const t = useTranslations("AppPages.settings.deleteAccount");
   const router = useRouter();
   const { error, pending, submit } = useAuthSubmit();
+  const cancelRef = useRef<HTMLButtonElement>(null);
 
   function deleteAccount(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,7 +57,8 @@ export function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
           <Trash2 aria-hidden />
           {t("open")}
         </DialogTrigger>
-        <DialogContent>
+        {/* With no password to type, focus starts on Cancel. */}
+        <DialogContent initialFocus={hasPassword ? undefined : cancelRef}>
           <form onSubmit={deleteAccount} className="flex flex-col gap-4">
             <DialogHeader>
               <DialogTitle>{t("confirmTitle")}</DialogTitle>
@@ -74,12 +77,15 @@ export function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
             )}
             <FormError code={error} />
             <DialogFooter>
-              <DialogClose render={<Button variant="outline" />}>
-                {t("cancel")}
-              </DialogClose>
               <Button type="submit" variant="destructive" disabled={pending}>
                 {pending ? t("deleting") : t("confirm")}
               </Button>
+              <DialogClose
+                ref={cancelRef}
+                render={<Button variant="outline" />}
+              >
+                {t("cancel")}
+              </DialogClose>
             </DialogFooter>
           </form>
         </DialogContent>

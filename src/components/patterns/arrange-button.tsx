@@ -7,9 +7,9 @@ import { IconButton } from "./icon-button";
 /**
  * Moves (to place `to`), duplicates or deletes (`intent`) what `fields`
  * name, e.g. its id, through an editor's shared action `arrange`, asking
- * first when given `confirm`. A large icon, or with `small` a small one,
- * matching small Edit buttons, with the label shown beside the icon when
- * `labelled`.
+ * first when given `confirm`. An icon alone, or with `boxed` an outlined
+ * button, matching outlined Edit buttons, with the label shown beside the
+ * icon when `labelled`.
  */
 export function ArrangeButton({
   arrange,
@@ -20,7 +20,7 @@ export function ArrangeButton({
   label,
   disabled,
   confirm,
-  small = false,
+  boxed = false,
   labelled = false,
 }: {
   arrange: (form: FormData) => void;
@@ -31,7 +31,7 @@ export function ArrangeButton({
   label: string;
   disabled: boolean;
   confirm?: string;
-  small?: boolean;
+  boxed?: boolean;
   labelled?: boolean;
 }) {
   const button = {
@@ -48,25 +48,23 @@ export function ArrangeButton({
       ))}
       <input type="hidden" name="intent" value={intent} />
       {to !== undefined && <input type="hidden" name="to" value={to} />}
-      {!small ? (
-        <IconButton icon={Icon} label={label} {...button} />
+      {!boxed ? (
+        <IconButton
+          icon={Icon}
+          label={label}
+          className={intent === "delete" ? "text-error" : undefined}
+          {...button}
+        />
       ) : labelled ? (
         <Button
           variant={intent === "delete" ? "destructive" : "outline"}
-          size="sm"
           {...button}
         >
           <Icon aria-hidden />
           {label}
         </Button>
       ) : (
-        <IconButton
-          icon={Icon}
-          label={label}
-          variant="outline"
-          size="icon-sm"
-          {...button}
-        />
+        <IconButton icon={Icon} label={label} variant="outline" {...button} />
       )}
     </form>
   );

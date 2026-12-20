@@ -86,7 +86,7 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
           </h1>
           <PatternFacts pattern={pattern} />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           {!pattern.archived && (
             <Link
               href={`/projects/new?pattern=${pattern.id}`}
@@ -125,7 +125,7 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
           </h2>
           <Link
             href={`/patterns/${pattern.id}/materials`}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={buttonVariants({ variant: "outline" })}
           >
             {slots.length ? tMaterials("edit") : tMaterials("list")}
           </Link>
@@ -146,7 +146,7 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
           </h2>
           <Link
             href={`/patterns/${pattern.id}/instructions`}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={buttonVariants({ variant: "outline" })}
           >
             {parts.length ? tInstructions("edit") : tInstructions("write")}
           </Link>

@@ -66,7 +66,7 @@ function SidebarNav({ isCurrent }: { isCurrent: IsCurrent }) {
               <Link
                 href={href}
                 aria-current={isCurrent(href) ? "page" : undefined}
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:font-medium aria-[current=page]:text-foreground"
+                className="flex min-h-control items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:font-medium aria-[current=page]:text-foreground"
               >
                 <Icon className="size-4" aria-hidden />
                 {t(key)}
@@ -99,7 +99,7 @@ function TabBarNav({ isCurrent }: { isCurrent: IsCurrent }) {
       aria-label={t("label")}
       className="fixed inset-x-0 bottom-0 z-10 border-t bg-background pb-[env(safe-area-inset-bottom)]"
     >
-      <ul className="grid grid-cols-6">
+      <ul className="grid grid-cols-6 p-1">
         {appSections
           .filter(({ key }) => key !== "settings")
           .map(({ key, href }) => {
@@ -109,7 +109,7 @@ function TabBarNav({ isCurrent }: { isCurrent: IsCurrent }) {
                 <Link
                   href={href}
                   aria-current={isCurrent(href) ? "page" : undefined}
-                  className="flex flex-col items-center gap-1 px-1 py-2 text-[0.7rem] text-muted-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"
+                  className="flex flex-col items-center gap-1 rounded-lg py-1 text-[0.7rem] text-muted-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"
                 >
                   <Icon className="size-5" aria-hidden />
                   <span className="max-w-full truncate">{t(key)}</span>
@@ -141,7 +141,7 @@ function SettingsIconLink({ isCurrent }: { isCurrent: IsCurrent }) {
       href="/settings"
       aria-label={t("settings")}
       aria-current={isCurrent("/settings") ? "page" : undefined}
-      className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground"
+      className="inline-flex size-control items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground"
     >
       <Settings className="size-5" aria-hidden />
     </Link>

@@ -31,6 +31,7 @@ import {
   DialogClose,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -126,7 +127,7 @@ export function WorkTimer({
             </p>
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           <Button
             type="button"
             variant={runningHere ? "destructive" : "default"}
@@ -260,8 +261,7 @@ function SessionDialog({
       <DialogTrigger
         render={
           <Button
-            variant={editing ? "ghost" : "outline"}
-            size={editing ? "sm" : "default"}
+            variant={editing ? "text" : "outline"}
             aria-label={ariaLabel}
           />
         }
@@ -380,14 +380,14 @@ function SessionForm({
 
         <ProjectFormError code={state.error} />
 
-        <div className="flex gap-2">
+        <DialogFooter>
           <Button type="submit" disabled={pending}>
             {pending ? t("saving") : t("save")}
           </Button>
           <DialogClose render={<Button type="button" variant="outline" />}>
             {t("cancel")}
           </DialogClose>
-        </div>
+        </DialogFooter>
       </form>
       {editing && <DeleteSession id={editing.id} onDeleted={onDone} />}
     </>

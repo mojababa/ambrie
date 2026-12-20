@@ -98,7 +98,11 @@ export function MaterialsEditor({
           {t("add")}
         </h2>
         {choices.length ? (
-          <SlotForm target={{ patternId }} choices={choices} />
+          <SlotForm
+            target={{ patternId }}
+            choices={choices}
+            variant={editing ? "outline" : "default"}
+          />
         ) : (
           <p className="text-sm text-muted-foreground">
             <Link
@@ -221,11 +225,14 @@ function upsert<T extends { id: string }>(list: T[], entry: T): T[] {
 function SlotForm({
   target,
   choices: inUse,
+  variant = "default",
   onDone,
   onCancel,
 }: {
   target: { patternId: string } | { slot: MaterialSlot };
   choices: MaterialChoice[];
+  /** Of its submit button. */
+  variant?: "default" | "outline";
   onDone?: () => void;
   onCancel?: () => void;
 }) {
@@ -329,7 +336,7 @@ function SlotForm({
                 suggestedVariantId: "",
               })
             }
-            className="w-full [&_select]:h-10"
+            className="w-full"
           >
             <NativeSelectOption value="">{t("choose")}</NativeSelectOption>
             {choices.map((choice) => (
@@ -381,7 +388,7 @@ function SlotForm({
             onChange={(event) =>
               setDraft({ ...draft, unit: event.target.value })
             }
-            className="w-full [&_select]:h-10"
+            className="w-full"
           >
             <NativeSelectOption value="">{t("choose")}</NativeSelectOption>
             {itemUnits.map((unit) => (
@@ -413,7 +420,7 @@ function SlotForm({
                   unit: draft.unit || picked?.unit || "",
                 });
               }}
-              className="w-full [&_select]:h-10"
+              className="w-full"
             >
               <NativeSelectOption value="">
                 {t("noSuggestion")}
@@ -438,7 +445,7 @@ function SlotForm({
                 onChange={(event) =>
                   setDraft({ ...draft, suggestedVariantId: event.target.value })
                 }
-                className="w-full [&_select]:h-10"
+                className="w-full"
               >
                 <NativeSelectOption value="">
                   {t("noSuggestion")}
@@ -454,8 +461,8 @@ function SlotForm({
         </div>
       )}
       <PatternFormError code={state.error} />
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" size="lg" className="h-10" disabled={pending}>
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" variant={variant} disabled={pending}>
           {pending
             ? adding
               ? t("adding")
@@ -465,13 +472,7 @@ function SlotForm({
               : t("save")}
         </Button>
         {onCancel && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="lg"
-            className="h-10"
-            onClick={onCancel}
-          >
+          <Button type="button" variant="text" onClick={onCancel}>
             {t("cancel")}
           </Button>
         )}

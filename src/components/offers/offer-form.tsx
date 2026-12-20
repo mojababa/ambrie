@@ -148,7 +148,7 @@ export function OfferForm({
           name="patternId"
           value={details.patternId}
           onChange={change("patternId")}
-          className="w-full [&_select]:h-10"
+          className="w-full"
           aria-describedby={`${ids.pattern}-hint`}
         >
           <NativeSelectOption value="">{t("noPattern")}</NativeSelectOption>
@@ -213,7 +213,6 @@ export function OfferForm({
             <Button
               type="button"
               variant="outline"
-              size="sm"
               onClick={() =>
                 setDetails({
                   ...details,
@@ -228,7 +227,7 @@ export function OfferForm({
       </div>
       <OfferFormError code={state.error} />
       <div>
-        <Button type="submit" size="lg" className="h-10" disabled={pending}>
+        <Button type="submit" disabled={pending}>
           {offer
             ? pending
               ? t("saving")

@@ -25,7 +25,7 @@ export function PatternFiles({
         <h2 className="text-lg font-semibold tracking-tight">{t("title")}</h2>
         <Link
           href={`/patterns/${patternId}/files`}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          className={buttonVariants({ variant: "outline" })}
         >
           {attachments.length ? t("manage") : t("add")}
         </Link>

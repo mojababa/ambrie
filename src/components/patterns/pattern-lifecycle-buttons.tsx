@@ -33,7 +33,7 @@ export function PatternLifecycleButtons({
   return (
     <form action={formAction} className="flex flex-col gap-2">
       <input type="hidden" name="id" value={id} />
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-3">
         <Button
           type="submit"
           name="intent"

@@ -74,7 +74,7 @@ async function Transactions({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           <OtherTransactionDialog
             target={{ record: "other_expense" }}
             currency={workspace.currency}

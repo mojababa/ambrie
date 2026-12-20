@@ -58,13 +58,12 @@ export function ProjectMove({
       >
         <input type="hidden" name="id" value={id} />
         <Label htmlFor={selectId}>{t("project.status")}</Label>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           <NativeSelect
             id={selectId}
             name="to"
             defaultValue={status}
             disabled={targets.length < 2}
-            className="[&_select]:h-9"
           >
             {targets.map((to) => (
               <NativeSelectOption key={to} value={to}>
@@ -101,7 +100,7 @@ export function ProjectLifecycleButtons({ id }: { id: string }) {
   return (
     <form action={action} className="flex flex-col gap-2">
       <input type="hidden" name="id" value={id} />
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-3">
         <Button
           type="submit"
           name="intent"

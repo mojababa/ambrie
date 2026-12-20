@@ -72,7 +72,12 @@ function ChangePasswordForm() {
       {changed && (
         <SettingsNoticeText>{t("passwordChanged")}</SettingsNoticeText>
       )}
-      <Button type="submit" className="self-start" disabled={pending}>
+      <Button
+        type="submit"
+        variant="outline"
+        className="self-start"
+        disabled={pending}
+      >
         {pending ? t("submittingPassword") : t("submitPassword")}
       </Button>
     </form>

@@ -18,6 +18,7 @@ import {
   useRefusedRows,
 } from "@/components/forms/refused-inputs";
 import { Button } from "@/components/ui/button";
+import { Legend } from "@/components/ui/label";
 import {
   NativeSelect,
   NativeSelectOption,
@@ -104,7 +105,7 @@ export function CategoryForm({ category }: { category?: Category }) {
         required
       />
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-sm font-medium">{t("fields")}</legend>
+        <Legend>{t("fields")}</Legend>
         <p className="text-xs text-muted-foreground">{t("fieldsHint")}</p>
         <ul className="flex flex-col gap-2">
           {rows.map((row, index) => (
@@ -138,7 +139,7 @@ export function CategoryForm({ category }: { category?: Category }) {
                   onChange={(event) =>
                     update(index, { kind: event.target.value as FieldKind })
                   }
-                  className="w-28 [&_select]:h-10"
+                  className="w-28"
                 >
                   <NativeSelectOption value="text">
                     {t("kinds.text")}
@@ -151,7 +152,7 @@ export function CategoryForm({ category }: { category?: Category }) {
               <div className="flex">
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="text"
                   size="icon"
                   aria-label={t("moveUp")}
                   disabled={index === 0}
@@ -161,7 +162,7 @@ export function CategoryForm({ category }: { category?: Category }) {
                 </Button>
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="text"
                   size="icon"
                   aria-label={t("moveDown")}
                   disabled={index === rows.length - 1}
@@ -171,7 +172,7 @@ export function CategoryForm({ category }: { category?: Category }) {
                 </Button>
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="text"
                   size="icon"
                   aria-label={t("removeField")}
                   onClick={() => setRows(rows.filter((_, i) => i !== index))}
@@ -212,7 +213,7 @@ export function CategoryForm({ category }: { category?: Category }) {
       <InventoryFormError code={state.error} />
       <SavedNotice saved={state.saved} />
       <div>
-        <Button type="submit" size="lg" className="h-10" disabled={pending}>
+        <Button type="submit" disabled={pending}>
           {category
             ? pending
               ? tItem("saving")

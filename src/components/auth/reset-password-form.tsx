@@ -27,10 +27,7 @@ export function ResetPasswordForm() {
         <p role="alert" className="text-sm text-destructive">
           {t("invalidLink")}
         </p>
-        <Link
-          href="/forgot-password"
-          className={buttonVariants({ size: "lg", className: "h-10" })}
-        >
+        <Link href="/forgot-password" className={buttonVariants()}>
           {t("requestNew")}
         </Link>
       </div>
@@ -62,7 +59,7 @@ export function ResetPasswordForm() {
         required
       />
       <FormError code={error} />
-      <Button type="submit" size="lg" className="h-10" disabled={pending}>
+      <Button type="submit" disabled={pending}>
         {pending ? t("submitting") : t("submit")}
       </Button>
     </form>

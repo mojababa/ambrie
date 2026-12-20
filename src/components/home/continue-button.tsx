@@ -30,7 +30,7 @@ export function ContinueButton({ bookmarks }: { bookmarks: ContinuePoint[] }) {
       {t("continue")}
     </>
   );
-  const style = buttonVariants({ size: "lg", className: "self-start px-4" });
+  const style = buttonVariants({ size: "lg", className: "self-start" });
 
   if (bookmarks.length === 0) return null;
   if (bookmarks.length === 1) {

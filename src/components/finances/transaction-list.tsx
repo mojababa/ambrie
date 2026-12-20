@@ -147,7 +147,7 @@ function EditTransaction({
         }}
         currency={currency}
         label={t("edit")}
-        variant="ghost"
+        variant="text"
       />
     );
   }
@@ -173,7 +173,7 @@ function EditTransaction({
       unit={stock.unit}
       currency={currency}
       label={t("edit")}
-      variant="ghost"
+      variant="text"
     />
   );
 }

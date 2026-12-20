@@ -283,7 +283,7 @@ function DraggableCard({ card }: { card: ProjectCard }) {
         {...attributes}
         onKeyDown={onKeyDown as React.KeyboardEventHandler | undefined}
         aria-label={t("moveCard", { name: card.name })}
-        className="absolute top-2 right-1 flex size-7 cursor-grab items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+        className="absolute top-0 right-0 flex size-control cursor-grab items-center justify-center rounded-md text-muted-foreground hover:text-ink"
       >
         <GripVertical aria-hidden className="size-4" />
       </button>
@@ -301,7 +301,7 @@ function CardBody({ card, lifted }: { card: ProjectCard; lifted?: boolean }) {
   return (
     <div
       className={cn(
-        "flex cursor-grab touch-manipulation gap-3 rounded-md border bg-background py-3 pr-9 pl-3 text-sm select-none [-webkit-touch-callout:none]",
+        "flex cursor-grab touch-manipulation gap-3 rounded-md border bg-background py-3 pr-11 pl-3 text-sm select-none [-webkit-touch-callout:none]",
         lifted && "cursor-grabbing shadow-lg",
       )}
     >

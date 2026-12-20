@@ -2,7 +2,7 @@
 
 import { FileText, ImagePlus, Star, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useActionState, useId } from "react";
+import { useActionState } from "react";
 
 import {
   attachmentAction,
@@ -17,7 +17,8 @@ import {
   useUploadQueue,
 } from "@/components/app/file-uploads";
 import { StoredImage } from "@/components/app/stored-image";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { FileButton } from "@/components/ui/file-button";
 import { acceptedTypes, fileLimits } from "@/lib/files";
 import { patternAttachmentKinds } from "@/lib/patterns";
 import type { PatternAttachment } from "@/server/patterns/attachments";
@@ -39,7 +40,6 @@ export function AttachmentsEditor({
 }) {
   const t = useTranslations("Patterns.files");
   const tErrors = useTranslations("Patterns.errors");
-  const inputId = useId();
   const { uploads, uploading, upload } = useUploadQueue<PatternError>(
     (file) =>
       uploadFile(file, patternAttachmentKinds, {
@@ -53,28 +53,16 @@ export function AttachmentsEditor({
   return (
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-2 rounded-lg border border-dashed p-3 sm:p-4">
-        <label
-          htmlFor={inputId}
-          className={buttonVariants({
-            className: "self-start has-disabled:opacity-50",
-          })}
+        <FileButton
+          className="self-start"
+          multiple
+          accept={acceptedTypes(patternAttachmentKinds)}
+          disabled={uploading}
+          onPick={(files) => void upload(files)}
         >
           <ImagePlus aria-hidden />
           {t("choose")}
-        </label>
-        <input
-          id={inputId}
-          type="file"
-          multiple
-          accept={acceptedTypes(patternAttachmentKinds)}
-          className="sr-only"
-          disabled={uploading}
-          onChange={(event) => {
-            const files = [...(event.target.files ?? [])];
-            event.target.value = "";
-            void upload(files);
-          }}
-        />
+        </FileButton>
         <p className="text-sm text-muted-foreground">
           {t("limits", fileLimits)}
         </p>
@@ -111,7 +99,7 @@ export function AttachmentsEditor({
                 action={act}
                 role="group"
                 aria-label={t("fileActions", { name: attachment.name })}
-                className="flex flex-wrap gap-2"
+                className="flex flex-wrap gap-3"
               >
                 <input type="hidden" name="id" value={attachment.id} />
                 {attachment.kind === "image" && !attachment.cover && (
@@ -120,7 +108,6 @@ export function AttachmentsEditor({
                     name="intent"
                     value="cover"
                     variant="outline"
-                    size="sm"
                     disabled={acting}
                   >
                     <Star aria-hidden />
@@ -132,7 +119,6 @@ export function AttachmentsEditor({
                   name="intent"
                   value="remove"
                   variant="destructive"
-                  size="sm"
                   disabled={acting}
                   onClick={(event) => {
                     if (

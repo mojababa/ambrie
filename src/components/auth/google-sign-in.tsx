@@ -24,8 +24,6 @@ function ContinueWithGoogle({ returnTo }: { returnTo: "/login" | "/signup" }) {
       <Button
         type="button"
         variant="outline"
-        size="lg"
-        className="h-10"
         disabled={pending}
         onClick={() =>
           submit(
