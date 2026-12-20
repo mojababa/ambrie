@@ -11,7 +11,8 @@ import {
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { FileButton } from "@/components/ui/file-button";
 import {
   Dialog,
   DialogClose,
@@ -19,7 +20,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { acceptedTypes, fileLimits, type FileKind } from "@/lib/files";
-import { cn } from "@/lib/utils";
 import type {
   PreparedUpload,
   Upload,
@@ -94,32 +94,19 @@ export function PhotoGallery<E extends string>({
   const openIndex = photos.findIndex((photo) => photo.id === openId);
 
   const picker = (camera: boolean) => (
-    <label
-      className={buttonVariants({
-        variant: camera ? "outline" : "default",
-        className: cn(
-          "has-disabled:opacity-50",
-          // Only phones and tablets take a photo there and then.
-          camera && "hidden pointer-coarse:inline-flex",
-        ),
-      })}
+    <FileButton
+      variant="outline"
+      // Only phones and tablets take a photo there and then.
+      className={camera ? "hidden pointer-coarse:inline-flex" : undefined}
+      multiple={!camera}
+      capture={camera ? "environment" : undefined}
+      accept={acceptedTypes(kinds)}
+      disabled={uploading}
+      onPick={(files) => void upload(files)}
     >
       {camera ? <Camera aria-hidden /> : <ImagePlus aria-hidden />}
       {t(camera ? "takePhoto" : "add")}
-      <input
-        type="file"
-        multiple={!camera}
-        capture={camera ? "environment" : undefined}
-        accept={acceptedTypes(kinds)}
-        className="sr-only"
-        disabled={uploading}
-        onChange={(event) => {
-          const files = [...(event.target.files ?? [])];
-          event.target.value = "";
-          void upload(files);
-        }}
-      />
-    </label>
+    </FileButton>
   );
 
   return (
@@ -129,7 +116,7 @@ export function PhotoGallery<E extends string>({
         <p className="text-sm text-muted-foreground">{hint}</p>
       </div>
       <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           {picker(false)}
           {picker(true)}
         </div>
@@ -153,7 +140,7 @@ export function PhotoGallery<E extends string>({
               <button
                 type="button"
                 aria-label={t("open", { number: index + 1, name: photo.name })}
-                className="block w-full overflow-hidden rounded-md border outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="block w-full overflow-hidden rounded-md border"
                 onClick={() => setOpenId(photo.id)}
               >
                 <StoredImage
@@ -287,7 +274,6 @@ function PhotoActions<E extends string>({
             name="intent"
             value="cover"
             variant="outline"
-            size="sm"
             disabled={acting}
           >
             <Star aria-hidden />
@@ -299,7 +285,6 @@ function PhotoActions<E extends string>({
           name="intent"
           value="delete"
           variant="destructive"
-          size="sm"
           disabled={acting}
           onClick={(event) => {
             if (!window.confirm(t("confirmDelete"))) event.preventDefault();

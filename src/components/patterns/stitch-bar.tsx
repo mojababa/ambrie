@@ -64,13 +64,12 @@ export function StitchBar({
           key={text}
           type="button"
           variant="outline"
-          size="sm"
           aria-label={t("insert", { text: label ?? text })}
           title={label}
           // Keeps the focus, and a phone's keyboard, in the instruction.
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => onInsert(insertion)}
-          className="h-9 min-w-11"
+          className="min-w-control px-3"
         >
           {text}
         </Button>

@@ -18,7 +18,7 @@ import {
   useRefusedRows,
 } from "@/components/forms/refused-inputs";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Label, Legend } from "@/components/ui/label";
 import {
   NativeSelect,
   NativeSelectOption,
@@ -128,7 +128,7 @@ export function PatternForm({ pattern }: { pattern?: Pattern }) {
             name="difficulty"
             value={details.difficulty}
             onChange={change("difficulty")}
-            className="w-full [&_select]:h-10"
+            className="w-full"
           >
             <NativeSelectOption value="">
               {t("pattern.noDifficulty")}
@@ -163,7 +163,7 @@ export function PatternForm({ pattern }: { pattern?: Pattern }) {
         />
       </div>
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-sm font-medium">{t("pattern.links")}</legend>
+        <Legend>{t("pattern.links")}</Legend>
         <p className="text-xs text-muted-foreground">
           {t("pattern.linksHint")}
         </p>
@@ -195,7 +195,7 @@ export function PatternForm({ pattern }: { pattern?: Pattern }) {
               <div className="flex">
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="text"
                   size="icon"
                   aria-label={t("pattern.moveUp")}
                   disabled={index === 0}
@@ -205,7 +205,7 @@ export function PatternForm({ pattern }: { pattern?: Pattern }) {
                 </Button>
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="text"
                   size="icon"
                   aria-label={t("pattern.moveDown")}
                   disabled={index === rows.length - 1}
@@ -215,7 +215,7 @@ export function PatternForm({ pattern }: { pattern?: Pattern }) {
                 </Button>
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="text"
                   size="icon"
                   aria-label={t("pattern.removeLink")}
                   onClick={() => setRows(rows.filter((_, i) => i !== index))}
@@ -239,7 +239,7 @@ export function PatternForm({ pattern }: { pattern?: Pattern }) {
       </fieldset>
       <PatternFormError code={state.error} />
       <div>
-        <Button type="submit" size="lg" className="h-10" disabled={pending}>
+        <Button type="submit" disabled={pending}>
           {pattern
             ? pending
               ? t("pattern.saving")

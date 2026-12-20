@@ -90,7 +90,6 @@ export function Field({
       <Label htmlFor={id}>{label}</Label>
       <Input
         id={id}
-        className="h-10"
         aria-describedby={hint ? `${id}-hint` : undefined}
         {...input}
       />
@@ -128,7 +127,7 @@ export function CurrencyField({
         name="currency"
         defaultValue={defaultValue}
         disabled={disabled}
-        className="w-full [&_select]:h-10"
+        className="w-full"
         aria-describedby={`${id}-hint`}
       >
         {currencies.map((code) => (

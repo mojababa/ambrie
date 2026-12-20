@@ -305,15 +305,23 @@ function RowTracker({
       id={holdsBookmark ? bookmarkAnchor(partId) : undefined}
       className="flex scroll-mt-20 gap-3"
     >
-      <input
-        type="checkbox"
-        checked={done}
-        onChange={(event) =>
-          send({ partId, kind: "row", row: index, done: event.target.checked })
-        }
-        aria-label={t("rowDone", { number })}
-        className="mt-0.5 size-5 shrink-0 accent-pink"
-      />
+      {/* 44px to tap, taking no more room than the checkbox. */}
+      <label className="-mx-3 -mt-2.5 -mb-3 flex size-control shrink-0 items-center justify-center">
+        <input
+          type="checkbox"
+          checked={done}
+          onChange={(event) =>
+            send({
+              partId,
+              kind: "row",
+              row: index,
+              done: event.target.checked,
+            })
+          }
+          aria-label={t("rowDone", { number })}
+          className="size-5 accent-pink"
+        />
+      </label>
       <span
         aria-hidden
         className="w-7 shrink-0 text-right text-muted-foreground tabular-nums"
@@ -365,7 +373,7 @@ function RowTracker({
                   })}
                   aria-current={isBookmark ? "step" : undefined}
                   className={cn(
-                    "flex min-h-8 min-w-8 items-center justify-center gap-1 rounded-md border px-1.5 text-xs transition-colors",
+                    "flex min-h-control min-w-control items-center justify-center gap-1 rounded-md border px-1.5 text-xs transition-colors",
                     row.parsed && "bg-muted/50",
                     token.empty && "border-dashed bg-transparent",
                     stitch < stitches && "border-pink bg-pink-tint text-ink",
@@ -433,8 +441,8 @@ export function RowCounter({
         <Button
           type="button"
           variant="outline"
-          size="icon-lg"
-          className="size-12"
+          size="icon"
+          className="size-control-lg"
           aria-label={t("countDown")}
           disabled={shown === 0}
           onClick={() => countBy(-1)}
@@ -449,8 +457,9 @@ export function RowCounter({
         </p>
         <Button
           type="button"
-          size="icon-lg"
-          className="size-12"
+          variant="outline"
+          size="icon"
+          className="size-control-lg"
           aria-label={t("countUp")}
           onClick={() => countBy(1)}
         >

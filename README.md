@@ -162,7 +162,11 @@ Ambrie is installable but online-only. The manifest is `src/app/manifest.ts`, ic
 
 ### UI components
 
-shadcn/ui components are added with `pnpm dlx shadcn@latest add <component>` and live in `src/components/ui/`.
+shadcn/ui components are added with `pnpm dlx shadcn@latest add <component>` and live in `src/components/ui/`, restyled to the Ambrie design system:
+
+- A view has at most one `default` button, its main action. The rest are `outline`, `text` or `destructive`; in a row, the main one comes first.
+- Controls are at least 44px tall (`min-h-control`).
+- Keyboard focus is styled once, in `globals.css`: don't remove or restyle the outline in a component.
 
 ## CI
 

@@ -89,11 +89,7 @@ export function VariantForm({
       <InventoryFormError code={state.error} />
       {!adding && <SavedNotice saved={state.saved} />}
       <div>
-        <Button
-          type="submit"
-          variant={adding ? "outline" : "default"}
-          disabled={pending}
-        >
+        <Button type="submit" variant="outline" disabled={pending}>
           {adding
             ? pending
               ? t("variants.adding")

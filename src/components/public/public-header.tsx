@@ -10,7 +10,7 @@ export function PublicHeader() {
       <Link href="/" className="text-lg font-semibold tracking-tight">
         {t("home")}
       </Link>
-      <Link href="/login" className={buttonVariants({ variant: "ghost" })}>
+      <Link href="/login" className={buttonVariants({ variant: "text" })}>
         {t("logIn")}
       </Link>
     </header>

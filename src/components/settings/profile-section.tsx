@@ -2,7 +2,7 @@
 
 import { ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useActionState, useId, useState, useTransition } from "react";
+import { useActionState, useState, useTransition } from "react";
 
 import {
   prepareAvatarUploadAction,
@@ -20,7 +20,8 @@ import {
   inputMessages,
   useFocusOnRefusedInput,
 } from "@/components/forms/refused-inputs";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { FileButton } from "@/components/ui/file-button";
 import { acceptedTypes, fileLimits } from "@/lib/files";
 
 import {
@@ -79,7 +80,12 @@ export function ProfileSection({
         />
         <SettingsFormError code={state.error} />
         {state.saved && <SettingsNoticeText>{t("saved")}</SettingsNoticeText>}
-        <Button type="submit" className="self-start" disabled={renaming}>
+        <Button
+          type="submit"
+          variant="outline"
+          className="self-start"
+          disabled={renaming}
+        >
           {renaming ? t("saving") : t("save")}
         </Button>
       </form>
@@ -95,7 +101,6 @@ function AvatarEditor({
   avatarId: string | null;
 }) {
   const t = useTranslations("AppPages.settings.profile");
-  const inputId = useId();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<SettingsError | null>(null);
   const [removing, startRemoving] = useTransition();
@@ -113,7 +118,7 @@ function AvatarEditor({
 
   return (
     <div className="flex flex-col gap-3">
-      <span className="text-sm font-medium">{t("picture")}</span>
+      <span className="text-small font-semibold">{t("picture")}</span>
       <div className="flex flex-wrap items-center gap-4">
         {avatarId ? (
           <StoredImage
@@ -130,13 +135,12 @@ function AvatarEditor({
             {name.trim().charAt(0).toUpperCase()}
           </span>
         )}
-        <div className="flex flex-wrap gap-2">
-          <label
-            htmlFor={inputId}
-            className={buttonVariants({
-              variant: "outline",
-              className: "has-disabled:opacity-50",
-            })}
+        <div className="flex flex-wrap gap-3">
+          <FileButton
+            variant="outline"
+            accept={acceptedTypes(["image"])}
+            disabled={busy}
+            onPick={([file]) => void upload(file)}
           >
             {uploading ? (
               <Loader2 aria-hidden className="animate-spin" />
@@ -148,19 +152,7 @@ function AvatarEditor({
               : avatarId
                 ? t("changePicture")
                 : t("choosePicture")}
-          </label>
-          <input
-            id={inputId}
-            type="file"
-            accept={acceptedTypes(["image"])}
-            className="sr-only"
-            disabled={busy}
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              if (file) void upload(file);
-            }}
-          />
+          </FileButton>
           {avatarId && (
             <Button
               variant="destructive"

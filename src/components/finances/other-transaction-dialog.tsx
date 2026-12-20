@@ -24,6 +24,7 @@ import {
   DialogClose,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -64,7 +65,7 @@ export function OtherTransactionDialog({
   target: OtherDialogTarget;
   currency: Currency;
   label: string;
-  variant?: "default" | "outline" | "ghost";
+  variant?: "default" | "outline" | "text";
 }) {
   const t = useTranslations("Finances");
   const [open, setOpen] = useState(false);
@@ -81,14 +82,7 @@ export function OtherTransactionDialog({
         setOpen(next);
       }}
     >
-      <DialogTrigger
-        render={
-          <Button
-            variant={variant}
-            size={variant === "ghost" ? "sm" : "default"}
-          />
-        }
-      >
+      <DialogTrigger render={<Button variant={variant} />}>
         {label}
       </DialogTrigger>
       <DialogContent showCloseButton={false} className="sm:max-w-md">
@@ -201,20 +195,19 @@ function OtherForm({
                 ? "expensePlaceholder"
                 : "incomePlaceholder",
             )}
-            className="h-10"
           />
         </div>
 
         <FinancesFormError code={state.error} />
 
-        <div className="flex gap-2">
+        <DialogFooter>
           <Button type="submit" disabled={pending}>
             {pending ? t("saving") : t("save")}
           </Button>
           <DialogClose render={<Button type="button" variant="outline" />}>
             {t("cancel")}
           </DialogClose>
-        </div>
+        </DialogFooter>
       </form>
       {editing && <DeleteOther id={editing.id} onDeleted={onDone} />}
     </>

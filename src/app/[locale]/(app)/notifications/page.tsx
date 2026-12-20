@@ -113,7 +113,7 @@ function NotificationEntry({ notification }: { notification: Notification }) {
       {!notification.read && (
         <form action={markNotificationReadAction}>
           <input type="hidden" name="id" value={notification.id} />
-          <Button type="submit" variant="ghost" size="sm">
+          <Button type="submit" variant="text">
             {t("markRead")}
           </Button>
         </form>

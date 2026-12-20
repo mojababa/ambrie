@@ -51,7 +51,6 @@ export function StitchTerminologySection({
                 // Back to the saved choice whenever it changes.
                 key={terminology}
                 defaultChecked={option === chosen}
-                className="size-4 accent-pink-deep"
               />
               <span className="flex flex-col">
                 <span className="font-medium">{t(option)}</span>
@@ -67,7 +66,12 @@ export function StitchTerminologySection({
         </p>
         <SettingsFormError code={state.error} />
         {state.saved && <SettingsNoticeText>{t("saved")}</SettingsNoticeText>}
-        <Button type="submit" className="self-start" disabled={saving}>
+        <Button
+          type="submit"
+          variant="outline"
+          className="self-start"
+          disabled={saving}
+        >
           {saving ? t("saving") : t("save")}
         </Button>
       </form>

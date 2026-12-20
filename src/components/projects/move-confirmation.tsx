@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import type { MoveState } from "@/app/[locale]/(app)/projects/actions";
 import {
@@ -62,6 +62,7 @@ export function MoveConfirmation({
   const tError = useTranslations("Projects.errors");
   const format = useFormatter();
   const formRef = useFocusOnRefusedInput(state);
+  const cancelRef = useRef<HTMLButtonElement>(null);
   const errors = inputMessages(state.fieldErrors, tError);
   // The state last dismissed: a new one asking again opens it again.
   const [dismissed, setDismissed] = useState<MoveState>();
@@ -69,6 +70,9 @@ export function MoveConfirmation({
   const open = !!asked && dismissed !== state;
   if (!asked) return null;
   const { confirmation, currency } = asked;
+  // Nothing to fill in: focus starts on Cancel, not on going through.
+  const onlyAsks =
+    confirmation.kind === "reopen" || confirmation.kind === "unsell";
 
   return (
     <Dialog
@@ -77,7 +81,11 @@ export function MoveConfirmation({
         if (!next) setDismissed(state);
       }}
     >
-      <DialogContent showCloseButton={false} className="sm:max-w-md">
+      <DialogContent
+        showCloseButton={false}
+        initialFocus={onlyAsks ? cancelRef : undefined}
+        className="sm:max-w-md"
+      >
         <form
           ref={formRef}
           // Sent from onSubmit, not `action`: a form action resets the
@@ -173,14 +181,17 @@ export function MoveConfirmation({
           )}
           <ProjectFormError code={state.error} />
           <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" />}>
-              {t(`${confirmation.kind}.cancel`)}
-            </DialogClose>
             <Button type="submit" disabled={pending}>
               {pending
                 ? t(`${confirmation.kind}.confirming`)
                 : t(`${confirmation.kind}.confirm`)}
             </Button>
+            <DialogClose
+              ref={cancelRef}
+              render={<Button type="button" variant="outline" />}
+            >
+              {t(`${confirmation.kind}.cancel`)}
+            </DialogClose>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -332,7 +343,7 @@ function OfferField({
         id={id}
         name="offerId"
         defaultValue={offerId ?? ""}
-        className="w-full [&_select]:h-9"
+        className="w-full"
         aria-describedby={`${id}-hint`}
       >
         <NativeSelectOption value="">{t("noOffer")}</NativeSelectOption>

@@ -19,6 +19,7 @@ import {
   DialogClose,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -207,7 +208,7 @@ function MaterialItem({
         <ProjectFormError code={state.error} />
       </div>
       {!finished && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           <MaterialDialog
             target={{ material }}
             choices={choices}
@@ -218,7 +219,7 @@ function MaterialItem({
               <input type="hidden" name="id" value={material.id} />
               <Button
                 type="submit"
-                variant="ghost"
+                variant="text"
                 disabled={removing}
                 onClick={(event) => {
                   if (!window.confirm(t("confirmRemove"))) {
@@ -266,9 +267,7 @@ function MaterialDialog({
         setOpen(next);
       }}
     >
-      <DialogTrigger
-        render={<Button variant={material ? "outline" : "default"} />}
-      >
+      <DialogTrigger render={<Button variant="outline" />}>
         {material ? (mapped ? t("change") : t("choose")) : t("add")}
       </DialogTrigger>
       <DialogContent showCloseButton={false} className="sm:max-w-md">
@@ -418,7 +417,7 @@ function MaterialForm({
             value={variantId}
             required={!material?.slot}
             onChange={(event) => choose(event.target.value)}
-            className="w-full [&_select]:h-10"
+            className="w-full"
           >
             <NativeSelectOption value="">
               {material?.slot ? t("noSupply") : t("pickSupply")}
@@ -484,14 +483,14 @@ function MaterialForm({
         />
       )}
       <ProjectFormError code={state.error} />
-      <div className="flex justify-end gap-2">
-        <DialogClose render={<Button type="button" variant="outline" />}>
-          {t("cancel")}
-        </DialogClose>
+      <DialogFooter>
         <Button type="submit" disabled={pending}>
           {pending ? t("saving") : t("save")}
         </Button>
-      </div>
+        <DialogClose render={<Button type="button" variant="outline" />}>
+          {t("cancel")}
+        </DialogClose>
+      </DialogFooter>
     </form>
   );
 }

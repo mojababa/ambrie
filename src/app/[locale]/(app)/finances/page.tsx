@@ -73,7 +73,7 @@ async function Finances({
 
   return (
     <>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-3">
         <OtherTransactionDialog
           target={{ record: "other_expense" }}
           currency={workspace.currency}
@@ -92,7 +92,7 @@ async function Finances({
       <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold tracking-tight">{days}</h2>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-3">
             <Link
               href={`/finances/transactions?${periodQuery}`}
               className={buttonVariants({ variant: "outline" })}

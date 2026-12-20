@@ -19,14 +19,12 @@ export function LifecycleButtons({
   archived,
   action,
   confirmDelete,
-  size = "default",
 }: {
   id: string;
   archived: boolean;
   /** One of the `…LifecycleAction`s, taking `id` and `intent`. */
   action: (state: FormState, form: FormData) => Promise<FormState>;
   confirmDelete: string;
-  size?: "default" | "sm";
 }) {
   const t = useTranslations("Inventory.lifecycle");
   const [state, formAction, pending] = useActionState(action, initialState);
@@ -34,13 +32,12 @@ export function LifecycleButtons({
   return (
     <form action={formAction} className="flex flex-col gap-2">
       <input type="hidden" name="id" value={id} />
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-3">
         <Button
           type="submit"
           name="intent"
           value={archived ? "restore" : "archive"}
           variant="outline"
-          size={size}
           disabled={pending}
         >
           {archived ? t("restore") : t("archive")}
@@ -50,7 +47,6 @@ export function LifecycleButtons({
           name="intent"
           value="delete"
           variant="destructive"
-          size={size}
           disabled={pending}
           onClick={(event) => {
             if (!window.confirm(confirmDelete)) event.preventDefault();

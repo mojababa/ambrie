@@ -204,7 +204,7 @@ function VariantList({
             values={variant.fieldValues}
           />
           <details className="group">
-            <summary className="cursor-pointer text-sm underline-offset-4 hover:underline">
+            <summary className="cursor-pointer py-3 text-sm underline-offset-4 hover:underline">
               {t("variants.edit")}
             </summary>
             <div className="flex flex-col gap-4 pt-4">
@@ -219,7 +219,6 @@ function VariantList({
                 archived={variant.archived}
                 action={variantLifecycleAction}
                 confirmDelete={t("lifecycle.confirmDeleteVariant")}
-                size="sm"
               />
             </div>
           </details>

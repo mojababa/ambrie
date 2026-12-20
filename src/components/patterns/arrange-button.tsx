@@ -53,7 +53,6 @@ export function ArrangeButton({
       ) : labelled ? (
         <Button
           variant={intent === "delete" ? "destructive" : "outline"}
-          size="sm"
           {...button}
         >
           <Icon aria-hidden />
@@ -64,7 +63,7 @@ export function ArrangeButton({
           icon={Icon}
           label={label}
           variant="outline"
-          size="icon-sm"
+          size="icon"
           {...button}
         />
       )}

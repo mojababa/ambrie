@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { cn } from "@/lib/utils";
 
 export function LogOutButton({ showLabel = false }: { showLabel?: boolean }) {
   const t = useTranslations("AppNav");
@@ -22,12 +23,13 @@ export function LogOutButton({ showLabel = false }: { showLabel?: boolean }) {
 
   return (
     <Button
-      variant="ghost"
-      size={showLabel ? "lg" : "icon-lg"}
+      variant="text"
+      size={showLabel ? "default" : "icon"}
       onClick={logOut}
       disabled={pending}
       aria-label={showLabel ? undefined : t("logOut")}
-      className={showLabel ? "justify-start text-muted-foreground" : undefined}
+      // Quiet, like the navigation around it.
+      className={cn("text-ink-muted", showLabel && "justify-start px-3")}
     >
       <LogOut aria-hidden />
       {showLabel && t("logOut")}

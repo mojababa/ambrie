@@ -331,7 +331,16 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
+  }
+  /* Keyboard focus, on every interactive element: components don't style
+     their own. Text inputs show it however they are focused. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2;
+  }
+  [type="checkbox"],
+  [type="radio"] {
+    @apply size-4.5 shrink-0 accent-pink-deep;
   }
   body {
     @apply bg-background text-foreground;

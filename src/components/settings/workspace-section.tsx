@@ -84,7 +84,12 @@ export function WorkspaceSection({
         {renameState.saved && (
           <SettingsNoticeText>{t("saved")}</SettingsNoticeText>
         )}
-        <Button type="submit" className="self-start" disabled={renaming}>
+        <Button
+          type="submit"
+          variant="outline"
+          className="self-start"
+          disabled={renaming}
+        >
           {renaming ? t("saving") : t("save")}
         </Button>
       </form>
@@ -114,7 +119,12 @@ export function WorkspaceSection({
           <SettingsNoticeText>{t("currencyChanged")}</SettingsNoticeText>
         )}
         {!currencyLocked && (
-          <Button type="submit" className="self-start" disabled={changing}>
+          <Button
+            type="submit"
+            variant="outline"
+            className="self-start"
+            disabled={changing}
+          >
             {changing ? t("changingCurrency") : t("changeCurrency")}
           </Button>
         )}
@@ -204,7 +214,12 @@ function PricingForm({
       />
       <SettingsFormError code={state.error} />
       {state.saved && <SettingsNoticeText>{t("saved")}</SettingsNoticeText>}
-      <Button type="submit" className="self-start" disabled={saving}>
+      <Button
+        type="submit"
+        variant="outline"
+        className="self-start"
+        disabled={saving}
+      >
         {saving ? t("saving") : t("savePricing")}
       </Button>
     </form>

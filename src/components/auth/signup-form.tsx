@@ -52,7 +52,7 @@ export function SignupForm() {
       />
       <CurrencyField />
       <FormError code={error} />
-      <Button type="submit" size="lg" className="h-10" disabled={pending}>
+      <Button type="submit" disabled={pending}>
         {pending ? t("submitting") : t("submit")}
       </Button>
       <p className="text-xs text-muted-foreground">

@@ -34,7 +34,7 @@ export function OfferSellButton({
       <form action={action} className="flex flex-wrap items-center gap-3">
         <input type="hidden" name="id" value={piece.id} />
         <input type="hidden" name="to" value="sold" />
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" variant="outline" disabled={pending}>
           {t("sell")}
         </Button>
         <span className="text-sm text-muted-foreground">

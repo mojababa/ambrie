@@ -51,15 +51,15 @@ export default function InventoryPage({
         <h1 className="text-2xl font-semibold tracking-tight">
           {t("AppPages.inventory.title")}
         </h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-3">
+          <Link href="/inventory/items/new" className={buttonVariants()}>
+            {t("Inventory.newItem")}
+          </Link>
           <Link
             href="/inventory/categories"
             className={buttonVariants({ variant: "outline" })}
           >
             {t("Inventory.categories")}
-          </Link>
-          <Link href="/inventory/items/new" className={buttonVariants()}>
-            {t("Inventory.newItem")}
           </Link>
         </div>
       </div>

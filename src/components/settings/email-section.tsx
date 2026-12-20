@@ -61,7 +61,12 @@ export function EmailSection({ email }: { email: string }) {
             {t("sent", { email: sentTo })}
           </SettingsNoticeText>
         )}
-        <Button type="submit" className="self-start" disabled={pending}>
+        <Button
+          type="submit"
+          variant="outline"
+          className="self-start"
+          disabled={pending}
+        >
           {pending ? t("submitting") : t("submit")}
         </Button>
       </form>

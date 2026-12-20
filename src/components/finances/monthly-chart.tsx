@@ -96,7 +96,7 @@ export function MonthlyChart({
                     income: money(month.income),
                     expenses: money(month.expenses),
                   })}
-                  className="group relative flex h-full flex-1 items-end justify-center gap-0.5 outline-none hover:bg-muted/60 focus-visible:bg-muted/60"
+                  className="group relative flex h-full flex-1 items-end justify-center gap-0.5 hover:bg-muted/60 focus-visible:bg-muted/60"
                 >
                   <Column amount={height(month.income)} income />
                   <Column amount={height(month.expenses)} />
@@ -150,7 +150,7 @@ export function MonthlyChart({
       </div>
 
       <details className="text-sm">
-        <summary className="cursor-pointer text-muted-foreground">
+        <summary className="cursor-pointer py-3 text-muted-foreground">
           {t("showTable")}
         </summary>
         <div className="mt-2 overflow-x-auto">

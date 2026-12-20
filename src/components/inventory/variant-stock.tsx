@@ -47,7 +47,7 @@ export function VariantStock({
       <div className="flex flex-col gap-3">
         <StockSummary variant={variant} unit={unit} currency={currency} />
         {active && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-3">
             <StockDialog
               target={{
                 record: "purchase",
@@ -221,7 +221,7 @@ function HistoryEntry({
           unit={unit}
           currency={currency}
           label={t("stock.edit")}
-          variant="ghost"
+          variant="text"
         />
       )}
     </li>

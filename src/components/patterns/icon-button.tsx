@@ -11,8 +11,8 @@ export function IconButton({
   return (
     <Button
       type="button"
-      variant="ghost"
-      size="icon-lg"
+      variant="text"
+      size="icon"
       aria-label={label}
       title={label}
       {...button}

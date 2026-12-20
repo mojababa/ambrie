@@ -101,7 +101,7 @@ async function OfferDetails({ params }: { params: Promise<{ id: string }> }) {
             </p>
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           {!offer.archived && (
             <Link
               href={`/projects/new?offer=${offer.id}`}

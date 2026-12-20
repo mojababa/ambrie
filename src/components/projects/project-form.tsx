@@ -15,7 +15,7 @@ import {
   useFocusOnRefusedInput,
 } from "@/components/forms/refused-inputs";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Label, Legend } from "@/components/ui/label";
 import {
   NativeSelect,
   NativeSelectOption,
@@ -113,7 +113,7 @@ export function ProjectForm({
             value={details.patternId}
             onChange={change("patternId")}
             disabled={!patterns.length}
-            className="w-full [&_select]:h-10"
+            className="w-full"
             aria-describedby={`${ids.pattern}-hint`}
           >
             <NativeSelectOption value="">{t("freeform")}</NativeSelectOption>
@@ -150,7 +150,7 @@ export function ProjectForm({
                   : details.patternId,
               });
             }}
-            className="w-full [&_select]:h-10"
+            className="w-full"
             aria-describedby={`${ids.offer}-hint`}
           >
             <NativeSelectOption value="">{t("noOffer")}</NativeSelectOption>
@@ -182,7 +182,7 @@ export function ProjectForm({
         required={!fromPattern && !forOffer}
       />
       <fieldset className="flex flex-col gap-4">
-        <legend className="text-sm font-medium">{t("commission")}</legend>
+        <Legend>{t("commission")}</Legend>
         <p className="-mt-2 text-xs text-muted-foreground">
           {t("commissionHint")}
         </p>
@@ -225,7 +225,7 @@ export function ProjectForm({
       </div>
       <ProjectFormError code={state.error} />
       <div>
-        <Button type="submit" size="lg" className="h-10" disabled={pending}>
+        <Button type="submit" disabled={pending}>
           {project
             ? pending
               ? t("saving")
