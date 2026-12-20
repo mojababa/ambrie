@@ -37,25 +37,21 @@ export function TransactionFilters({
         label={t("filters.type")}
         name="type"
         value={current.type}
-        options={[
-          { value: "", label: t("filters.all") },
-          ...transactionTypes.map((type) => ({
-            value: type,
-            label: t(`types.${type}`),
-          })),
-        ]}
+        allLabel={t("filters.all")}
+        options={transactionTypes.map((type) => ({
+          value: type,
+          label: t(`types.${type}`),
+        }))}
       />
       <FilterChips
         label={t("filters.category")}
         name="category"
         value={current.category}
-        options={[
-          { value: "", label: t("filters.all") },
-          ...categories.map(({ id, name, archived }) => ({
-            value: id,
-            label: archived ? t("filters.archivedCategory", { name }) : name,
-          })),
-        ]}
+        allLabel={t("filters.all")}
+        options={categories.map(({ id, name, archived }) => ({
+          value: id,
+          label: archived ? t("filters.archivedCategory", { name }) : name,
+        }))}
       />
       <div key={inputsKey} className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">

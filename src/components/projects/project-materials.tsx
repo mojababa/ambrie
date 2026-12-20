@@ -30,6 +30,7 @@ import {
   NativeSelectOptGroup,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import { Pill } from "@/components/ui/pill";
 import { plannedQuantity } from "@/lib/materials";
 import { editableNumber } from "@/lib/money";
 import { quantityDigits } from "@/lib/units";
@@ -189,14 +190,16 @@ function MaterialItem({
                 quantity: tUnits(variant.unit, { count: variant.available }),
               })}
               {reserving && variant.available < 0 && (
-                <span className="font-medium text-destructive">
+                <>
                   {" · "}
-                  {t("short", {
-                    quantity: tUnits(variant.unit, {
-                      count: -variant.available,
-                    }),
-                  })}
-                </span>
+                  <Pill tone="low">
+                    {t("short", {
+                      quantity: tUnits(variant.unit, {
+                        count: -variant.available,
+                      }),
+                    })}
+                  </Pill>
+                </>
               )}
             </span>
           </>

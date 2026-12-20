@@ -75,4 +75,14 @@ test("maker narrows the inventory by chips and search together", async ({
   await expect(buttons).toBeVisible();
   await pressed("Category", "All");
   await expect(search).toHaveValue("");
+
+  // A filter by what isn't offered doesn't pass for "All".
+  await page.goto(`/inventory?category=${crypto.randomUUID()}`);
+  await expect(chip("Category", "All")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await chip("Category", "All").click();
+  await pressed("Category", "All");
+  await expect(yarn).toBeVisible();
 });

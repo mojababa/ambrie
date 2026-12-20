@@ -22,13 +22,10 @@ import {
 } from "@/components/forms/refused-inputs";
 import { Button } from "@/components/ui/button";
 import { FileButton } from "@/components/ui/file-button";
+import { Notice } from "@/components/ui/notice";
 import { acceptedTypes, fileLimits } from "@/lib/files";
 
-import {
-  SettingsFormError,
-  SettingsNoticeText,
-  SettingsSection,
-} from "./settings-form-parts";
+import { SettingsFormError, SettingsSection } from "./settings-form-parts";
 
 const initialState: FormState = { error: null };
 
@@ -79,7 +76,7 @@ export function ProfileSection({
           required
         />
         <SettingsFormError code={state.error} />
-        {state.saved && <SettingsNoticeText>{t("saved")}</SettingsNoticeText>}
+        {state.saved && <Notice tone="calm">{t("saved")}</Notice>}
         <Button
           type="submit"
           variant="outline"

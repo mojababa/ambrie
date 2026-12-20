@@ -47,8 +47,10 @@ export function InventoryFilters({
     Object.values(current.fieldValues).some(Boolean);
   // The URL may change by a link, or by going back: inputs start over then.
   const inputsKey = JSON.stringify(current);
-  // A field no item has a value for yet can't narrow the list.
-  const usedFields = fields.filter((field) => options[field.id]?.length);
+  // A field no variant has a value for can't narrow the list.
+  const usedFields = fields.filter(
+    (field) => options[field.id]?.length || current.fieldValues[field.id],
+  );
 
   return (
     <Form
@@ -67,10 +69,8 @@ export function InventoryFilters({
         label={t("category")}
         name="category"
         value={current.category}
-        options={[
-          { value: "", label: t("all") },
-          ...categories.map(({ id, name }) => ({ value: id, label: name })),
-        ]}
+        allLabel={t("all")}
+        options={categories.map(({ id, name }) => ({ value: id, label: name }))}
       />
       {usedFields.map((field) => (
         <FilterChips
@@ -78,14 +78,12 @@ export function InventoryFilters({
           label={field.name}
           name={`f.${field.id}`}
           value={current.fieldValues[field.id] ?? ""}
-          options={[
-            { value: "", label: t("all") },
-            ...options[field.id].map((value) => ({
-              value,
-              label:
-                field.kind === "number" ? format.number(Number(value)) : value,
-            })),
-          ]}
+          allLabel={t("all")}
+          options={(options[field.id] ?? []).map((value) => ({
+            value,
+            label:
+              field.kind === "number" ? format.number(Number(value)) : value,
+          }))}
         />
       ))}
       <label className="flex min-h-control items-center gap-2 text-body">

@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 const tones = {
   /** A warning: what may run short, or doesn't add up. */
-  low: { box: "bg-low-stock-bg", icon: "" },
+  low: { box: "bg-low-stock-bg", icon: "text-ink" },
   /** Gentle information, its words alone. */
   calm: { box: "bg-calm-bg", icon: null },
   /** Something didn't work: say what, and what to do about it. */
@@ -39,7 +39,7 @@ function Notice({
       )}
       {...props}
     >
-      {icon !== null && (
+      {icon && (
         <CircleAlert
           aria-hidden
           className={cn("mt-px size-4.5 shrink-0", icon)}

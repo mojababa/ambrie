@@ -43,13 +43,11 @@ export function PatternFilters({ current }: { current: PatternSearchParams }) {
         label={t("content")}
         name="content"
         value={current.content}
-        options={[
-          { value: "", label: t("all") },
-          ...patternContentTypes.map((type) => ({
-            value: type,
-            label: t(`contentTypes.${type}`),
-          })),
-        ]}
+        allLabel={t("all")}
+        options={patternContentTypes.map((type) => ({
+          value: type,
+          label: t(`contentTypes.${type}`),
+        }))}
       />
       <label className="flex min-h-control items-center gap-2 text-body">
         <input

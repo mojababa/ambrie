@@ -14,15 +14,6 @@ export function SettingsFormError({ code }: { code: SettingsError | null }) {
   return <Notice tone="error">{t(code, fileLimits)}</Notice>;
 }
 
-/** A short confirmation once a settings form went through. */
-export function SettingsNoticeText({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return <Notice tone="calm">{children}</Notice>;
-}
-
 /** A settings section: a heading and what it holds. */
 export function SettingsSection({
   title,

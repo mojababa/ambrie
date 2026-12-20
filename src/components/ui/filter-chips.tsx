@@ -11,13 +11,15 @@ function FilterChips({
   label,
   name,
   value,
+  allLabel,
   options,
 }: {
   label: string;
   name: string;
-  /** The choice the list is filtered by now. */
+  /** The choice the list is filtered by now, or "" when by none. */
   value: string;
-  /** The first is for no filter: "All", valued "". */
+  /** The first chip, for no filter. */
+  allLabel: string;
   options: { value: string; label: string }[];
 }) {
   const labelId = useId();
@@ -25,10 +27,6 @@ function FilterChips({
   // Whenever the filter changes, by it or otherwise, the filter wins.
   const [choice, setChoice] = useState({ value, filter: value });
   if (choice.filter !== value) setChoice({ value, filter: value });
-  // A choice no longer offered filters by nothing when sent again.
-  const chosen = options.some((option) => option.value === choice.value)
-    ? choice.value
-    : "";
 
   return (
     <div
@@ -39,13 +37,15 @@ function FilterChips({
       <span id={labelId} className="text-small leading-none font-semibold">
         {label}
       </span>
-      <input type="hidden" name={name} value={chosen} />
+      <input type="hidden" name={name} value={choice.value} />
       <div className="flex flex-wrap gap-space-2">
-        {options.map((option) => (
+        {/* The list may be filtered by a choice no longer offered: no chip is
+            pressed then, "All" least of all. */}
+        {[{ value: "", label: allLabel }, ...options].map((option) => (
           <button
             key={option.value}
             type="button"
-            aria-pressed={option.value === chosen}
+            aria-pressed={option.value === choice.value}
             onClick={(event) => {
               // The form reads the choice from the page.
               flushSync(() =>
