@@ -86,8 +86,11 @@ test("maker attaches a PDF and pictures to a pattern, reads the PDF on a phone a
 
   // The pattern list shows the cover and finds the pattern by its PDF.
   await page.goto("/patterns");
-  await page.getByLabel("Content").selectOption("PDFs");
-  await page.getByRole("button", { name: "Filter" }).click();
+  await page
+    .getByRole("group", { name: "Content" })
+    .getByRole("button", { name: "PDFs" })
+    .click();
+  await expect(page).toHaveURL(/content=/);
   const entry = page.getByRole("listitem").filter({ hasText: "Sleepy bunny" });
   await expect(entry).toContainText("PDFs");
   await expectLoaded(entry.locator("img"));

@@ -99,7 +99,6 @@ async function Transactions({
 
       <section className="flex flex-col gap-4">
         <TransactionFilters
-          key={JSON.stringify(current)}
           current={current}
           // History refers to archived categories too.
           categories={[...active, ...archived].sort((a, b) =>

@@ -7,6 +7,7 @@ import { Suspense } from "react";
 
 import { CategoryForm } from "@/components/inventory/category-form";
 import { LifecycleButtons } from "@/components/inventory/lifecycle-buttons";
+import { Notice } from "@/components/ui/notice";
 import { getCategory } from "@/server/inventory/categories";
 import { requireWorkspaceContext } from "@/server/session";
 
@@ -51,9 +52,7 @@ async function EditCategory({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       {category.archived && (
-        <p className="rounded-lg border bg-muted px-4 py-3 text-sm">
-          {t("categoryPage.archivedNotice")}
-        </p>
+        <Notice tone="calm">{t("categoryPage.archivedNotice")}</Notice>
       )}
       <CategoryForm key={JSON.stringify(category)} category={category} />
       <section className="flex flex-col gap-3 border-t pt-6">

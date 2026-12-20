@@ -138,8 +138,11 @@ test("maker writes a pattern's instructions part by part, row by row", async ({
 
   // And the pattern list finds it by its written rows.
   await page.goto("/patterns");
-  await page.getByLabel("Content").selectOption("Written rows");
-  await page.getByRole("button", { name: "Filter" }).click();
+  await page
+    .getByRole("group", { name: "Content" })
+    .getByRole("button", { name: "Written rows" })
+    .click();
+  await expect(page).toHaveURL(/content=/);
   await expect(page.getByRole("link", { name: /Sleepy bunny/ })).toBeVisible();
 });
 

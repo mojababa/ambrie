@@ -1,0 +1,66 @@
+"use client";
+
+import { useId, useState } from "react";
+import { flushSync } from "react-dom";
+
+/**
+ * A single-choice filter of the form around it, submitted as `name`.
+ * Choosing a chip sends the form at once, with whatever else is in it.
+ */
+function FilterChips({
+  label,
+  name,
+  value,
+  options,
+}: {
+  label: string;
+  name: string;
+  /** The choice the list is filtered by now. */
+  value: string;
+  /** The first is for no filter: "All", valued "". */
+  options: { value: string; label: string }[];
+}) {
+  const labelId = useId();
+  // The chip just pressed shows at once, before the list is filtered by it.
+  // Whenever the filter changes, by it or otherwise, the filter wins.
+  const [choice, setChoice] = useState({ value, filter: value });
+  if (choice.filter !== value) setChoice({ value, filter: value });
+  // A choice no longer offered filters by nothing when sent again.
+  const chosen = options.some((option) => option.value === choice.value)
+    ? choice.value
+    : "";
+
+  return (
+    <div
+      role="group"
+      aria-labelledby={labelId}
+      className="flex flex-col gap-space-2"
+    >
+      <span id={labelId} className="text-small leading-none font-semibold">
+        {label}
+      </span>
+      <input type="hidden" name={name} value={chosen} />
+      <div className="flex flex-wrap gap-space-2">
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={option.value === chosen}
+            onClick={(event) => {
+              // The form reads the choice from the page.
+              flushSync(() =>
+                setChoice({ value: option.value, filter: value }),
+              );
+              event.currentTarget.form?.requestSubmit();
+            }}
+            className="min-h-control cursor-pointer rounded-pill border border-border-strong bg-surface-card px-space-4 text-body font-medium text-ink transition-colors duration-motion-fast ease-settle hover:bg-surface-track aria-pressed:border-lavender aria-pressed:bg-lavender aria-pressed:text-on-accent"
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export { FilterChips };

@@ -1,8 +1,8 @@
 "use client";
 
-import { TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { Notice } from "@/components/ui/notice";
 import type { Shortfall } from "@/server/projects/materials";
 
 import { supplyName } from "./supply-name";
@@ -19,13 +19,9 @@ export function ShortfallWarning({
   const t = useTranslations();
   if (!shortfalls?.length) return null;
   return (
-    <div
-      role="status"
-      className="flex gap-3 rounded-lg border bg-low-stock-bg px-4 py-3 text-sm text-ink"
-    >
-      <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+    <Notice tone="low">
       <div className="flex flex-col gap-1">
-        <p className="font-medium">{t("Projects.shortfall.title")}</p>
+        <p className="font-semibold">{t("Projects.shortfall.title")}</p>
         <ul>
           {shortfalls.map((shortfall) => (
             <li key={shortfall.id}>
@@ -38,8 +34,8 @@ export function ShortfallWarning({
             </li>
           ))}
         </ul>
-        <p className="text-muted-foreground">{t("Projects.shortfall.hint")}</p>
+        <p>{t("Projects.shortfall.hint")}</p>
       </div>
-    </div>
+    </Notice>
   );
 }

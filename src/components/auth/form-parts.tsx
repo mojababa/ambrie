@@ -9,6 +9,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import { Notice } from "@/components/ui/notice";
 import { currencies, currencyName, type Currency } from "@/lib/currencies";
 
 const errorCodes = [
@@ -68,11 +69,7 @@ export function useAuthSubmit({ staysPending = true } = {}) {
 export function FormError({ code }: { code: ErrorCode | null }) {
   const t = useTranslations("Auth.errors");
   if (!code) return null;
-  return (
-    <p role="alert" className="text-sm text-destructive">
-      {t(code)}
-    </p>
-  );
+  return <Notice tone="error">{t(code)}</Notice>;
 }
 
 export function Field({

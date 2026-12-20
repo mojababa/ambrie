@@ -4,17 +4,14 @@ import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import type { SettingsError } from "@/app/[locale]/(app)/settings/errors";
+import { Notice } from "@/components/ui/notice";
 import { fileLimits } from "@/lib/files";
 
 /** Why a settings form was refused, if it was. */
 export function SettingsFormError({ code }: { code: SettingsError | null }) {
   const t = useTranslations("AppPages.settings.errors");
   if (!code) return null;
-  return (
-    <p role="alert" className="text-sm text-destructive">
-      {t(code, fileLimits)}
-    </p>
-  );
+  return <Notice tone="error">{t(code, fileLimits)}</Notice>;
 }
 
 /** A short confirmation once a settings form went through. */
@@ -23,11 +20,7 @@ export function SettingsNoticeText({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <p role="status" className="text-sm text-muted-foreground">
-      {children}
-    </p>
-  );
+  return <Notice tone="calm">{children}</Notice>;
 }
 
 /** A settings section: a heading and what it holds. */

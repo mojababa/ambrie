@@ -5,12 +5,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+import { FilterChips } from "@/components/ui/filter-chips";
+import { SearchField } from "@/components/ui/search-field";
 import { patternContentTypes } from "@/lib/patterns";
 
 export type PatternSearchParams = {
@@ -27,6 +23,8 @@ export type PatternSearchParams = {
 export function PatternFilters({ current }: { current: PatternSearchParams }) {
   const t = useTranslations("Patterns");
   const filtered = current.q || current.content || current.archived;
+  // The URL may change by a link, or by going back: inputs start over then.
+  const inputsKey = JSON.stringify(current);
 
   return (
     <Form
@@ -34,37 +32,28 @@ export function PatternFilters({ current }: { current: PatternSearchParams }) {
       role="search"
       className="flex flex-col gap-4 rounded-lg border p-4"
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="pattern-search">{t("search")}</Label>
-          <Input
-            id="pattern-search"
-            type="search"
-            name="q"
-            defaultValue={current.q}
-            placeholder={t("searchPlaceholder")}
-          />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="pattern-content">{t("content")}</Label>
-          <NativeSelect
-            id="pattern-content"
-            name="content"
-            defaultValue={current.content}
-            onChange={(event) => event.currentTarget.form?.requestSubmit()}
-            className="w-full"
-          >
-            <NativeSelectOption value="">{t("anyContent")}</NativeSelectOption>
-            {patternContentTypes.map((type) => (
-              <NativeSelectOption key={type} value={type}>
-                {t(`contentTypes.${type}`)}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </div>
-      </div>
+      <SearchField
+        key={inputsKey}
+        label={t("search")}
+        name="q"
+        defaultValue={current.q}
+        placeholder={t("searchPlaceholder")}
+      />
+      <FilterChips
+        label={t("content")}
+        name="content"
+        value={current.content}
+        options={[
+          { value: "", label: t("all") },
+          ...patternContentTypes.map((type) => ({
+            value: type,
+            label: t(`contentTypes.${type}`),
+          })),
+        ]}
+      />
       <label className="flex min-h-control items-center gap-2 text-body">
         <input
+          key={inputsKey}
           type="checkbox"
           name="archived"
           value="1"

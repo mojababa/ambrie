@@ -1,8 +1,8 @@
 "use client";
 
-import { TriangleAlert } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 
+import { Notice } from "@/components/ui/notice";
 import {
   loopLabels,
   stitchLabel,
@@ -40,19 +40,12 @@ export function CountMismatchWarning({
   const t = useTranslations("Patterns.instructions");
   const format = useFormatter();
   return (
-    <p
-      id={id}
-      className={cn(
-        "flex items-start gap-1.5 rounded-md bg-low-stock-bg px-2 py-1 text-sm text-ink",
-        className,
-      )}
-    >
-      <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+    <Notice tone="low" id={id} className={className}>
       {t("mismatch", {
         parsed: format.number(mismatch.parsed),
         expected: format.number(mismatch.expected),
       })}
-    </p>
+    </Notice>
   );
 }
 

@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { GoogleErrorNotice } from "@/components/auth/google-sign-in";
+import { Notice } from "@/components/ui/notice";
 
 /** What Better Auth reports when the link to a new email address fails. */
 const emailLinkErrors = [
@@ -24,22 +25,11 @@ export function SettingsNotice() {
   const params = useSearchParams();
   const error = params.get("error");
   if (error && emailLinkErrors.includes(error)) {
-    return (
-      <p
-        role="alert"
-        className="rounded-lg border p-3 text-sm text-destructive"
-      >
-        {t("linkFailed")}
-      </p>
-    );
+    return <Notice tone="error">{t("linkFailed")}</Notice>;
   }
   if (error) return <GoogleErrorNotice />;
   if (params.get("email") === "changed") {
-    return (
-      <p role="status" className="rounded-lg border p-3 text-sm">
-        {t("changed")}
-      </p>
-    );
+    return <Notice tone="calm">{t("changed")}</Notice>;
   }
   return null;
 }

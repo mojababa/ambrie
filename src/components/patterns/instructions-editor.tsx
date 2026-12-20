@@ -302,7 +302,7 @@ function RowItem({
         <RowText row={row} />
       </button>
       {mismatch && (
-        <CountMismatchWarning mismatch={mismatch} className="pb-2 pl-9" />
+        <CountMismatchWarning mismatch={mismatch} className="mb-2 ml-9" />
       )}
       {selected && (
         <div

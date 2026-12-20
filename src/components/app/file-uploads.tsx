@@ -3,6 +3,7 @@
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 
+import { Notice } from "@/components/ui/notice";
 import { fileKindOf, fileKinds, type FileKind } from "@/lib/files";
 import type {
   PreparedUpload,
@@ -99,20 +100,27 @@ export function UploadQueue<E extends string>({
   failedLabel: (name: string, error: E) => string;
 }) {
   if (uploads.length === 0) return null;
+  const sending = uploads.filter((each) => !each.error);
   return (
-    <ul className="flex flex-col gap-1 text-sm" aria-live="polite">
-      {uploads.map((each) =>
-        each.error ? (
-          <li key={each.id} role="alert" className="text-destructive">
-            {failedLabel(each.name, each.error)}
-          </li>
-        ) : (
-          <li key={each.id} className="flex items-center gap-2">
-            <Loader2 aria-hidden className="size-4 animate-spin" />
-            {uploadingLabel(each.name)}
-          </li>
-        ),
+    <div className="flex flex-col gap-2 text-sm" aria-live="polite">
+      {uploads.map(
+        (each) =>
+          each.error && (
+            <Notice key={each.id} tone="error">
+              {failedLabel(each.name, each.error)}
+            </Notice>
+          ),
       )}
-    </ul>
+      {sending.length > 0 && (
+        <ul className="flex flex-col gap-1">
+          {sending.map((each) => (
+            <li key={each.id} className="flex items-center gap-2">
+              <Loader2 aria-hidden className="size-4 animate-spin" />
+              {uploadingLabel(each.name)}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

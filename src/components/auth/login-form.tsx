@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { authClient } from "@/lib/auth-client";
 
 import { Field, FormError, useAuthSubmit } from "./form-parts";
@@ -58,9 +59,5 @@ export function PasswordResetNotice() {
   const t = useTranslations("LoginPage");
   const searchParams = useSearchParams();
   if (searchParams.get("reset") !== "done") return null;
-  return (
-    <p role="status" className="rounded-lg border p-3 text-sm">
-      {t("passwordReset")}
-    </p>
-  );
+  return <Notice tone="calm">{t("passwordReset")}</Notice>;
 }

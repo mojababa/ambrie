@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { authClient } from "@/lib/auth-client";
 
 import { Field, FormError, useAuthSubmit } from "./form-parts";
@@ -28,11 +29,7 @@ export function ForgotPasswordForm() {
   }
 
   if (sent) {
-    return (
-      <p role="status" className="rounded-lg border p-3 text-sm">
-        {t("sent")}
-      </p>
-    );
+    return <Notice tone="calm">{t("sent")}</Notice>;
   }
 
   return (

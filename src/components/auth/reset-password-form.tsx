@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { authClient } from "@/lib/auth-client";
 
 import { Field, FormError, useAuthSubmit } from "./form-parts";
@@ -24,9 +25,7 @@ export function ResetPasswordForm() {
   if (!token || error === "INVALID_TOKEN") {
     return (
       <div className="flex flex-col gap-5">
-        <p role="alert" className="text-sm text-destructive">
-          {t("invalidLink")}
-        </p>
+        <Notice tone="error">{t("invalidLink")}</Notice>
         <Link href="/forgot-password" className={buttonVariants()}>
           {t("requestNew")}
         </Link>
