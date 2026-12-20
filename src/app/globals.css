@@ -343,6 +343,14 @@
   [data-slot="file-button"]:has(:focus-visible) {
     @apply outline-2 outline-offset-2;
   }
+  /* The calendar button inside a date input. Chromium matches no focus
+     selector on it, but draws its own outline there when it has keyboard
+     focus: this only gives that one our look. */
+  ::-webkit-calendar-picker-indicator {
+    outline-width: 2px;
+    outline-offset: 2px;
+    outline-color: var(--ring);
+  }
   [type="checkbox"],
   [type="radio"] {
     @apply size-4.5 shrink-0 accent-pink-deep;
