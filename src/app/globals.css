@@ -151,6 +151,9 @@
 
 /* The theme class goes on <html>: the aliases below are resolved there. */
 .dark {
+  /* For what the browser draws: date pickers, checkboxes, scrollbars. */
+  color-scheme: dark;
+
   --pink: #ff7ab8;
   --pink-deep: #ffa3cc;
   --pink-tint: #33232f;
@@ -334,8 +337,10 @@
     @apply border-border outline-ring;
   }
   /* Keyboard focus, on every interactive element: components don't style
-     their own. Text inputs show it however they are focused. */
-  :focus-visible {
+     their own. Text inputs show it however they are focused, and a file
+     button shows its hidden input's. */
+  :focus-visible,
+  [data-slot="file-button"]:has(:focus-visible) {
     @apply outline-2 outline-offset-2;
   }
   [type="checkbox"],

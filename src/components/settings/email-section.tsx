@@ -3,7 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { Field, FormError, useAuthSubmit } from "@/components/auth/form-parts";
+import { FormError, useAuthSubmit } from "@/components/auth/form-parts";
+import { LabeledInput } from "@/components/forms/inputs";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
@@ -27,12 +28,17 @@ export function EmailSection({ email }: { email: string }) {
 
   function changeEmail(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const newEmail = String(form.get("newEmail") ?? "").trim();
+    const input = event.currentTarget.elements.namedItem(
+      "newEmail",
+    ) as HTMLInputElement;
+    const newEmail = input.value.trim();
     const unchanged = newEmail.toLowerCase() === email.toLowerCase();
     setSentTo(null);
     setSame(unchanged);
-    if (unchanged) return;
+    if (unchanged) {
+      input.focus();
+      return;
+    }
     void submit(
       () => authClient.changeEmail({ newEmail, callbackURL: afterVerifying }),
       () => setSentTo(newEmail),
@@ -43,19 +49,15 @@ export function EmailSection({ email }: { email: string }) {
     <SettingsSection title={t("title")}>
       <p className="text-sm">{t("current", { email })}</p>
       <form onSubmit={changeEmail} className="flex flex-col gap-3">
-        <Field
+        <LabeledInput
           label={t("newEmail")}
           name="newEmail"
           type="email"
           autoComplete="email"
+          error={same ? t("same") : undefined}
           required
         />
         <FormError code={error} />
-        {same && (
-          <p role="alert" className="text-sm text-destructive">
-            {t("same")}
-          </p>
-        )}
         {sentTo && (
           <SettingsNoticeText>
             {t("sent", { email: sentTo })}

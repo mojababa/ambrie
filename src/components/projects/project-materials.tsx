@@ -219,7 +219,7 @@ function MaterialItem({
               <input type="hidden" name="id" value={material.id} />
               <Button
                 type="submit"
-                variant="text"
+                variant="destructive"
                 disabled={removing}
                 onClick={(event) => {
                   if (!window.confirm(t("confirmRemove"))) {

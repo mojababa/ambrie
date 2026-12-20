@@ -2,7 +2,7 @@ import type { LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
-/** A large icon-only button, named by `label` (also its tooltip). */
+/** An icon-only button, named by `label` (also its tooltip). */
 export function IconButton({
   icon: Icon,
   label,

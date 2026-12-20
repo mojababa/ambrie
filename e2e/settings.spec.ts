@@ -76,7 +76,18 @@ test("maker changes their email once they open the link sent to the new address"
 
   const section = page.getByRole("region", { name: "Email", exact: true });
   const newEmail = newEmailAddress();
-  await section.getByLabel("New email address").fill(newEmail);
+  const address = section.getByLabel("New email address");
+
+  // The address they already have is refused where it was typed.
+  await address.fill(email);
+  await section.getByRole("button", { name: "Change email" }).click();
+  await expect(address).toHaveAttribute("aria-invalid", "true");
+  await expect(address).toHaveAccessibleDescription(
+    "That's already your email address.",
+  );
+  await expect(address).toBeFocused();
+
+  await address.fill(newEmail);
   await section.getByRole("button", { name: "Change email" }).click();
   await expect(section.getByRole("status")).toContainText(
     `We've sent a link to ${newEmail}.`,

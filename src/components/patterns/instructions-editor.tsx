@@ -103,8 +103,12 @@ export function InstructionsEditor({
         <h2 id={addPartId} className="font-semibold">
           {t("addPart")}
         </h2>
-        {/* Once there are parts, their rows are the main thing to add. */}
-        <PartForm target={{ patternId }} quiet={parts.length > 0} />
+        {/* The one primary button, until there are parts: then any number of
+            forms can be open, none of them the main one. */}
+        <PartForm
+          target={{ patternId }}
+          variant={parts.length ? "outline" : "default"}
+        />
       </section>
     </div>
   );
@@ -314,7 +318,7 @@ function RowItem({
           <ArrangeButton
             arrange={arrange}
             fields={target}
-            small
+            boxed
             intent="move"
             to={row.number - 1}
             icon={ArrowUp}
@@ -324,7 +328,7 @@ function RowItem({
           <ArrangeButton
             arrange={arrange}
             fields={target}
-            small
+            boxed
             intent="move"
             to={row.number + 1}
             icon={ArrowDown}
@@ -334,7 +338,7 @@ function RowItem({
           <ArrangeButton
             arrange={arrange}
             fields={target}
-            small
+            boxed
             intent="duplicate"
             icon={Copy}
             label={t("duplicate")}
@@ -344,7 +348,7 @@ function RowItem({
           <ArrangeButton
             arrange={arrange}
             fields={target}
-            small
+            boxed
             intent="delete"
             icon={Trash2}
             label={t("delete")}
@@ -364,13 +368,13 @@ function RowItem({
  */
 function PartForm({
   target,
-  quiet,
+  variant,
   onDone,
   onCancel,
 }: {
   target: { patternId: string } | { part: PatternPart };
-  /** Whether the page's main action is elsewhere. */
-  quiet?: boolean;
+  /** Of its submit button. */
+  variant?: "default" | "outline";
   onDone?: () => void;
   onCancel?: () => void;
 }) {
@@ -443,7 +447,7 @@ function PartForm({
       <PatternFormError code={state.error} />
       <FormButtons
         pending={pending}
-        quiet={quiet}
+        variant={variant}
         label={adding ? t("addPart") : t("save")}
         pendingLabel={adding ? t("addingPart") : t("saving")}
         onCancel={onCancel}
@@ -642,13 +646,13 @@ function RowForm({
 
 function FormButtons({
   pending,
-  quiet = false,
+  variant = "outline",
   label,
   pendingLabel,
   onCancel,
 }: {
   pending: boolean;
-  quiet?: boolean;
+  variant?: "default" | "outline";
   label: string;
   pendingLabel: string;
   onCancel?: () => void;
@@ -656,11 +660,7 @@ function FormButtons({
   const t = useTranslations("Patterns.instructions");
   return (
     <div className="flex flex-wrap gap-3">
-      <Button
-        type="submit"
-        variant={quiet ? "outline" : "default"}
-        disabled={pending}
-      >
+      <Button type="submit" variant={variant} disabled={pending}>
         {pending ? pendingLabel : label}
       </Button>
       {onCancel && (

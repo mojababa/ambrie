@@ -86,7 +86,7 @@ function NotificationEntry({ notification }: { notification: Notification }) {
           <input type="hidden" name="id" value={notification.id} />
           <button
             type="submit"
-            className={`text-left underline-offset-4 hover:underline ${notification.read ? "" : "font-semibold"}`}
+            className={`min-h-control text-left underline-offset-4 hover:underline ${notification.read ? "" : "font-semibold"}`}
           >
             {notification.kind === "due-soon" ? (
               <DueSoonTitle notification={notification} />

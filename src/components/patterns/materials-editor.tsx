@@ -101,7 +101,7 @@ export function MaterialsEditor({
           <SlotForm
             target={{ patternId }}
             choices={choices}
-            quiet={editing !== undefined}
+            variant={editing ? "outline" : "default"}
           />
         ) : (
           <p className="text-sm text-muted-foreground">
@@ -225,14 +225,14 @@ function upsert<T extends { id: string }>(list: T[], entry: T): T[] {
 function SlotForm({
   target,
   choices: inUse,
-  quiet = false,
+  variant = "default",
   onDone,
   onCancel,
 }: {
   target: { patternId: string } | { slot: MaterialSlot };
   choices: MaterialChoice[];
-  /** Whether the page's main action is elsewhere. */
-  quiet?: boolean;
+  /** Of its submit button. */
+  variant?: "default" | "outline";
   onDone?: () => void;
   onCancel?: () => void;
 }) {
@@ -462,11 +462,7 @@ function SlotForm({
       )}
       <PatternFormError code={state.error} />
       <div className="flex flex-wrap gap-3">
-        <Button
-          type="submit"
-          variant={quiet ? "outline" : "default"}
-          disabled={pending}
-        >
+        <Button type="submit" variant={variant} disabled={pending}>
           {pending
             ? adding
               ? t("adding")

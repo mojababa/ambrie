@@ -4,7 +4,8 @@ import { buttonVariants } from "./button";
 
 /**
  * A button that picks files. The input itself is hidden inside its label,
- * which shows the input's focus and whether it is disabled.
+ * which shows the input's focus (see globals.css) and whether it is
+ * disabled.
  */
 export function FileButton({
   variant,
@@ -22,7 +23,7 @@ export function FileButton({
       data-slot="file-button"
       className={cn(
         buttonVariants({ variant }),
-        "relative has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-disabled:pointer-events-none has-disabled:opacity-50",
+        "relative has-disabled:pointer-events-none has-disabled:opacity-50",
         className,
       )}
     >
