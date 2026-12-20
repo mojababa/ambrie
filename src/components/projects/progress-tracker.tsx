@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "cn";
 import { Bookmark, Minus, Plus } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import {
@@ -29,6 +28,7 @@ import {
   setRowDone,
   type PartProgress,
 } from "@/lib/progress";
+import { cn } from "@/lib/utils";
 
 import { bookmarkAnchor, isBookmarkAnchor } from "./bookmark-link";
 import { ProjectFormError } from "./project-form-error";
@@ -166,9 +166,12 @@ function bookmarkInUrl(): string | null {
 
 function ProgressBar({ done, total }: { done: number; total: number }) {
   return (
-    <div aria-hidden className="h-2 overflow-hidden rounded-full bg-muted">
+    <div
+      aria-hidden
+      className="h-2 overflow-hidden rounded-full bg-surface-track"
+    >
       <div
-        className="h-full rounded-full bg-green-600 transition-[width] dark:bg-green-500"
+        className="h-full rounded-full bg-pink transition-[width]"
         style={{ width: `${total ? (done / total) * 100 : 0}%` }}
       />
     </div>
@@ -177,9 +180,8 @@ function ProgressBar({ done, total }: { done: number; total: number }) {
 
 const stateStyles = {
   not_started: "bg-muted text-muted-foreground",
-  in_progress:
-    "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100",
-  done: "bg-green-100 text-green-900 dark:bg-green-900/40 dark:text-green-100",
+  in_progress: "bg-pink-tint text-ink",
+  done: "bg-calm-bg text-ink",
 };
 
 /**
@@ -271,7 +273,7 @@ function PartTracker({
 
 /**
  * A row: its checkbox, its instruction, and its stitches to tap. Stitches
- * done are green; the bookmarked one is marked.
+ * done are pink; the bookmarked one is marked.
  */
 function RowTracker({
   partId,
@@ -310,7 +312,7 @@ function RowTracker({
           send({ partId, kind: "row", row: index, done: event.target.checked })
         }
         aria-label={t("rowDone", { number })}
-        className="mt-0.5 size-5 shrink-0 accent-green-600"
+        className="mt-0.5 size-5 shrink-0 accent-pink"
       />
       <span
         aria-hidden
@@ -363,13 +365,12 @@ function RowTracker({
                   })}
                   aria-current={isBookmark ? "step" : undefined}
                   className={cn(
-                    "flex min-h-8 min-w-8 items-center justify-center gap-1 rounded-md border px-1.5 font-mono text-xs transition-colors",
-                    row.parsed ? "bg-muted/50" : "font-sans",
+                    "flex min-h-8 min-w-8 items-center justify-center gap-1 rounded-md border px-1.5 text-xs transition-colors",
+                    row.parsed && "bg-muted/50",
                     token.empty && "border-dashed bg-transparent",
-                    stitch < stitches &&
-                      "border-green-300 bg-green-100 text-green-900 dark:border-green-800 dark:bg-green-900/40 dark:text-green-100",
+                    stitch < stitches && "border-pink bg-pink-tint text-ink",
                     isBookmark &&
-                      "border-primary bg-background font-semibold ring-2 ring-primary",
+                      "border-pink-deep bg-background font-semibold ring-2 ring-pink-deep",
                   )}
                 >
                   {isBookmark && (

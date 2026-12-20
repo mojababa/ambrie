@@ -30,7 +30,7 @@ export function HomeTimer({ timer }: { timer: RunningTimer }) {
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-2 rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-green-900 dark:border-green-800 dark:bg-green-900/30 dark:text-green-100"
+      className="flex flex-col gap-2 rounded-lg border bg-surface-track px-4 py-3 text-ink"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
@@ -40,19 +40,19 @@ export function HomeTimer({ timer }: { timer: RunningTimer }) {
           >
             <span
               aria-hidden
-              className="size-2 shrink-0 animate-pulse rounded-full bg-green-600"
+              className="size-2 shrink-0 animate-pulse rounded-full bg-pink"
             />
             {t("timer")}
           </h2>
           <Link
             href={`/projects/${timer.projectId}`}
-            className="truncate text-lg font-semibold underline-offset-4 hover:underline"
+            className="truncate font-heading text-lg font-semibold underline-offset-4 hover:underline"
           >
             {timer.projectName}
           </Link>
         </div>
         <div className="flex items-center gap-3">
-          <span aria-hidden className="font-mono text-lg tabular-nums">
+          <span aria-hidden className="text-lg tabular-nums">
             {now === null ? "" : clock(now - timer.startedAt.getTime())}
           </span>
           <Button

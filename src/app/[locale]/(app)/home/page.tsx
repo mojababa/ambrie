@@ -149,7 +149,10 @@ function GetStarted({ setUp }: { setUp: Home["setUp"] }) {
           <li key={step.href} className="flex flex-col gap-0.5 px-4 py-3">
             {step.done ? (
               <span className="flex items-center gap-2 font-medium text-muted-foreground">
-                <Check aria-hidden className="size-4 text-green-600" />
+                <Check
+                  aria-hidden
+                  className="size-4 rounded-full bg-mint p-0.5 text-on-accent"
+                />
                 <s>{step.title}</s>
                 <span className="sr-only">({t("stepDone")})</span>
               </span>
@@ -201,10 +204,10 @@ function InProgress({ projects }: { projects: HomeProject[] }) {
                   </span>
                   <div
                     aria-hidden
-                    className="h-1.5 overflow-hidden rounded-full bg-muted"
+                    className="h-1.5 overflow-hidden rounded-full bg-surface-track"
                   >
                     <div
-                      className="h-full rounded-full bg-green-600 dark:bg-green-500"
+                      className="h-full rounded-full bg-pink"
                       style={{
                         width: `${(progress.rowsDone / progress.rows) * 100}%`,
                       }}

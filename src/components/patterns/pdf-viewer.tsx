@@ -226,7 +226,7 @@ function PdfPage({
       ref={canvas}
       role="img"
       aria-label={label}
-      className="rounded-sm border bg-white shadow-sm"
+      className="rounded-sm border bg-paper shadow-sm"
       style={{ width, height: height ?? width * aspect }}
     />
   );

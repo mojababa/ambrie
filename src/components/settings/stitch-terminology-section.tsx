@@ -42,7 +42,7 @@ export function StitchTerminologySection({
           {terminologies.map((option) => (
             <label
               key={option}
-              className="flex items-center gap-3 rounded-lg border p-3 has-checked:border-primary has-checked:bg-muted"
+              className="flex items-center gap-3 rounded-lg border p-3 has-checked:border-pink-deep has-checked:bg-muted"
             >
               <input
                 type="radio"
@@ -51,7 +51,7 @@ export function StitchTerminologySection({
                 // Back to the saved choice whenever it changes.
                 key={terminology}
                 defaultChecked={option === chosen}
-                className="size-4 accent-primary"
+                className="size-4 accent-pink-deep"
               />
               <span className="flex flex-col">
                 <span className="font-medium">{t(option)}</span>

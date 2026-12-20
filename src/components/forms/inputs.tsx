@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "cn";
 import { useLocale } from "next-intl";
 import { useId } from "react";
 
@@ -8,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { minorUnitDigits, type Currency } from "@/lib/currencies";
 import { editableNumber } from "@/lib/money";
+import { cn } from "@/lib/utils";
 
 // The inputs of forms whose inputs the server checks one by one. Once it
 // refuses what was typed in one, it is marked invalid (the outline), with
