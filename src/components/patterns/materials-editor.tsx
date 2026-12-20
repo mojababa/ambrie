@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowUp, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useId, useState } from "react";
+import { startTransition, useActionState, useId, useState } from "react";
 
 import {
   addMaterialSlotAction,
@@ -273,7 +273,10 @@ function SlotForm({
         adding ? addMaterialSlotAction : updateMaterialSlotAction
       )(previous, form);
       if (!next.error && !next.fieldErrors) {
-        if (adding) setDraft(blank);
+        // Blank only once the action is done, as one transition with it: React
+        // then resets the form, and would blank the selects of the next slot
+        // if it was already being filled in.
+        if (adding) startTransition(() => setDraft(blank));
         onDone?.();
       }
       return next;
