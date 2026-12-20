@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Request } from "@playwright/test";
 
 import { signUp, verifyEmail } from "./support/account";
 import { newEmailAddress } from "./support/mailbox";
@@ -12,6 +12,29 @@ async function addRow(page: Page, part: string, instruction: string) {
   await section.getByLabel("Instruction").fill(instruction);
   await section.getByRole("button", { name: "Add row" }).click();
   await expect(section.getByLabel("Instruction")).toHaveValue("");
+}
+
+/**
+ * Makes `count` changes through `change` and waits until each is saved. They
+ * show before that, and a reload would drop those still on their way. They
+ * are counted because Next.js sends them one at a time, so the network can
+ * be idle between two of them.
+ */
+async function saved(page: Page, count: number, change: () => Promise<void>) {
+  const sent = new Set<Request>();
+  let answered = 0;
+  const onSent = (request: Request) => {
+    if (request.headers()["next-action"]) sent.add(request);
+  };
+  const onAnswered = (request: Request) => {
+    if (sent.has(request)) answered++;
+  };
+  page.on("request", onSent);
+  page.on("requestfinished", onAnswered);
+  await change();
+  await expect.poll(() => answered, "changes saved").toBe(count);
+  page.off("request", onSent);
+  page.off("requestfinished", onAnswered);
 }
 
 test("maker follows a pattern row by row with bookmarks and ticks", async ({
@@ -50,35 +73,31 @@ test("maker follows a pattern row by row with bookmarks and ticks", async ({
   const third = body.getByRole("button", {
     name: "Bookmark stitch 3 of row 2: inc",
   });
-  await third.click();
+  await saved(page, 1, () => third.click());
   await expect(third).toHaveAttribute("aria-current", "step");
   await expect(body.getByLabel("Row 1 done")).toBeChecked();
   await expect(body.getByLabel("Row 2 done")).not.toBeChecked();
   await expect(body).toContainText("In progress");
   await expect(region(page, "Arm #1")).toContainText("Not started");
-  // Once the changes shown at once are saved.
-  await page.waitForLoadState("networkidle");
   await page.reload();
   await expect(third).toHaveAttribute("aria-current", "step");
   await expect(main.getByText("0 of 3 parts done · 1 of 4 rows")).toBeVisible();
 
   // Finish the Body by ticking its last row; an arm in any order.
-  await body.getByLabel("Row 2 done").check();
-  await expect(body).toContainText("Done");
-  await region(page, "Arm #2").getByLabel("Row 1 done").check();
+  await saved(page, 2, async () => {
+    await body.getByLabel("Row 2 done").check();
+    await expect(body).toContainText("Done");
+    await region(page, "Arm #2").getByLabel("Row 1 done").check();
+  });
   await expect(region(page, "Arm #2")).toContainText("Done");
   await expect(main.getByText("2 of 3 parts done · 3 of 4 rows")).toBeVisible();
 
   // Untick a row of the done Body: it reopens.
-  // Once the changes shown at once are saved.
-  await page.waitForLoadState("networkidle");
   await page.reload();
   await body.getByText("Show rows").click();
-  await body.getByLabel("Row 2 done").uncheck();
+  await saved(page, 1, () => body.getByLabel("Row 2 done").uncheck());
   await expect(body).toContainText("In progress");
   await expect(body.getByLabel("Row 1 done")).toBeChecked();
-  // Once the changes shown at once are saved.
-  await page.waitForLoadState("networkidle");
   await page.reload();
   await expect(main.getByText("1 of 3 parts done · 2 of 4 rows")).toBeVisible();
 });
@@ -96,12 +115,12 @@ test("maker counts rows of a project without written rows", async ({
 
   const counter = region(page, "Row counter");
   await expect(counter).toContainText("0 rows worked");
-  await counter.getByRole("button", { name: "Count a row" }).click();
-  await counter.getByRole("button", { name: "Count a row" }).click();
-  await counter.getByRole("button", { name: "Take a row back" }).click();
+  await saved(page, 3, async () => {
+    await counter.getByRole("button", { name: "Count a row" }).click();
+    await counter.getByRole("button", { name: "Count a row" }).click();
+    await counter.getByRole("button", { name: "Take a row back" }).click();
+  });
   await expect(counter).toContainText("1 row worked");
-  // Once the changes shown at once are saved.
-  await page.waitForLoadState("networkidle");
   await page.reload();
   await expect(counter).toContainText("1 row worked");
 });
