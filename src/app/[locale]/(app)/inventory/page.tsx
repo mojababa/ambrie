@@ -219,27 +219,15 @@ function EmptyInventory({
   lowStock: boolean;
   filtered: boolean;
 }) {
-  const t = useTranslations();
+  const t = useTranslations("Inventory");
   if (filtered) {
-    return (
-      <EmptyState
-        illustration="search"
-        title={t("EmptyState.search.title")}
-        hint={t("EmptyState.search.hint")}
-      />
-    );
+    return <EmptyState kind="search" />;
   }
   if (archived) {
-    return <EmptyStateInline>{t("Inventory.noArchived")}</EmptyStateInline>;
+    return <EmptyStateInline>{t("noArchived")}</EmptyStateInline>;
   }
   if (lowStock) {
-    return <EmptyStateInline>{t("Inventory.noLowStock")}</EmptyStateInline>;
+    return <EmptyStateInline>{t("noLowStock")}</EmptyStateInline>;
   }
-  return (
-    <EmptyState
-      illustration="materials"
-      title={t("EmptyState.materials.title")}
-      hint={t("EmptyState.materials.hint")}
-    />
-  );
+  return <EmptyState kind="materials" />;
 }

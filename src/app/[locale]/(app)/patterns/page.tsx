@@ -60,7 +60,7 @@ async function Patterns({
   searchParams: Promise<SearchParams>;
 }) {
   const [t, ctx, params] = await Promise.all([
-    getTranslations(),
+    getTranslations("Patterns"),
     requireWorkspaceContext(),
     searchParams,
   ]);
@@ -81,19 +81,11 @@ async function Patterns({
           ))}
         </ul>
       ) : current.q || current.content ? (
-        <EmptyState
-          illustration="search"
-          title={t("EmptyState.search.title")}
-          hint={t("EmptyState.search.hint")}
-        />
+        <EmptyState kind="search" />
       ) : current.archived ? (
-        <EmptyStateInline>{t("Patterns.noArchived")}</EmptyStateInline>
+        <EmptyStateInline>{t("noArchived")}</EmptyStateInline>
       ) : (
-        <EmptyState
-          illustration="patterns"
-          title={t("EmptyState.patterns.title")}
-          hint={t("EmptyState.patterns.hint")}
-        />
+        <EmptyState kind="patterns" />
       )}
     </>
   );

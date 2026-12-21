@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { ProjectBoard } from "@/components/projects/project-board";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { reservingStatuses } from "@/lib/projects";
 import { getBoard } from "@/server/projects/projects";
 import { requireWorkspaceContext } from "@/server/session";
 
@@ -36,27 +37,21 @@ export default function ProjectsPage() {
 
 async function Board() {
   const [t, ctx] = await Promise.all([
-    getTranslations(),
+    getTranslations("Projects"),
     requireWorkspaceContext(),
   ]);
   const board = await getBoard(ctx);
   const empty = Object.values(board).every((cards) => !cards.length);
-  const underway = board.in_progress.length + board.paused.length > 0;
+  const workInProgress = reservingStatuses.some(
+    (status) => board[status].length,
+  );
   return (
     <>
-      {!underway && (
-        <EmptyState
-          illustration="projects"
-          title={t("EmptyState.projects.title")}
-          hint={t("EmptyState.projects.hint")}
-        />
-      )}
+      {!workInProgress && <EmptyState kind="projects" />}
       {/* An empty board has nothing to move. */}
       {!empty && (
         <>
-          <p className="text-sm text-muted-foreground">
-            {t("Projects.dragHint")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("dragHint")}</p>
           <ProjectBoard board={board} />
         </>
       )}
