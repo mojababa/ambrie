@@ -47,7 +47,7 @@ function BellLink({ unread, label }: { unread: number; label: string }) {
   return (
     <Link
       href="/notifications"
-      className="relative inline-flex size-control items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+      className="relative inline-flex size-control items-center justify-center rounded-pill text-ink transition-colors duration-motion-fast ease-settle hover:bg-surface-track"
     >
       <Bell className="size-5" aria-hidden />
       <span className="sr-only">{label}</span>

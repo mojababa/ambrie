@@ -174,6 +174,7 @@ shadcn/ui components are added with `pnpm dlx shadcn@latest add <component>` and
 - What a page tells the user goes in a `Notice`: `low` for warnings, `calm` for information, `error` for what didn't work. A thing's state in a word or two is a `Pill`, and how much of it is done a `ProgressBar`.
 - A list's search is a `SearchField`, and its single-choice filters are `FilterChips`, in a GET form so the URL holds them.
 - The brand is the `Logo` lockup, never the name in plain text; `size="lg"` on public pages. Inside a link it gives the link its name, "Ambrie".
+- Icons are Lucide's, drawn at the design system's 1.8 stroke (set once, by the `LucideProvider` in the root layout). Only the app's sections carry the design system's duotone icons, a line with a soft colour dot behind it: `SectionIcon`.
 
 ## CI
 

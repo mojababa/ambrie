@@ -1,37 +1,20 @@
 "use client";
 
-import {
-  BookOpen,
-  House,
-  Package,
-  Settings,
-  SquareKanban,
-  Tag,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 
-import { appSections, type AppSection } from "@/lib/app-sections";
+import { appSections, isInSection } from "@/lib/app-sections";
+import { cn } from "@/lib/utils";
 
-const icons: Record<AppSection["key"], LucideIcon> = {
-  home: House,
-  inventory: Package,
-  patterns: BookOpen,
-  projects: SquareKanban,
-  offers: Tag,
-  finances: Wallet,
-  settings: Settings,
-};
+import { SectionIcon } from "./section-icon";
 
 type IsCurrent = (href: string) => boolean;
 
 function useIsCurrent(): IsCurrent {
   const pathname = usePathname();
-  return (href) => pathname === href || pathname.startsWith(`${href}/`);
+  return (href) => isInSection(pathname, href);
 }
 
 const noneCurrent: IsCurrent = () => false;
@@ -41,7 +24,14 @@ const noneCurrent: IsCurrent = () => false;
 // at request time, so each navigation prerenders unmarked and the marked one
 // streams in (see usePathname with Cache Components in the Next.js docs).
 
-/** Desktop: every section in a sidebar. */
+/**
+ * The current section is a solid rose row (or tab) with `on-accent` text;
+ * hovering the others tints them.
+ */
+const currentSectionStyle =
+  "aria-[current=page]:bg-rose aria-[current=page]:text-on-accent not-aria-[current=page]:hover:bg-surface-track";
+
+/** Desktop: every section in the sidebar, as the design system's NavItem. */
 export function AppSidebarNav() {
   return (
     <Suspense fallback={<SidebarNav isCurrent={noneCurrent} />}>
@@ -58,22 +48,22 @@ function SidebarNav({ isCurrent }: { isCurrent: IsCurrent }) {
   const t = useTranslations("AppNav");
   return (
     <nav aria-label={t("label")}>
-      <ul className="flex flex-col gap-1">
-        {appSections.map(({ key, href }) => {
-          const Icon = icons[key];
-          return (
-            <li key={key}>
-              <Link
-                href={href}
-                aria-current={isCurrent(href) ? "page" : undefined}
-                className="flex min-h-control items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:font-medium aria-[current=page]:text-foreground"
-              >
-                <Icon className="size-4" aria-hidden />
-                {t(key)}
-              </Link>
-            </li>
-          );
-        })}
+      <ul className="flex flex-col gap-space-1">
+        {appSections.map(({ key, href }) => (
+          <li key={key}>
+            <Link
+              href={href}
+              aria-current={isCurrent(href) ? "page" : undefined}
+              className={cn(
+                "flex min-h-control items-center gap-space-3 rounded-md px-space-3 text-body font-medium text-ink transition-colors duration-motion-fast ease-settle",
+                currentSectionStyle,
+              )}
+            >
+              <SectionIcon section={key} />
+              {t(key)}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   );
@@ -97,26 +87,26 @@ function TabBarNav({ isCurrent }: { isCurrent: IsCurrent }) {
   return (
     <nav
       aria-label={t("label")}
-      className="fixed inset-x-0 bottom-0 z-10 border-t bg-background pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-10 border-t bg-surface-sidebar pb-[env(safe-area-inset-bottom)]"
     >
-      <ul className="grid grid-cols-6 p-1">
+      <ul className="grid grid-cols-6 gap-space-1 p-space-1">
         {appSections
           .filter(({ key }) => key !== "settings")
-          .map(({ key, href }) => {
-            const Icon = icons[key];
-            return (
-              <li key={key}>
-                <Link
-                  href={href}
-                  aria-current={isCurrent(href) ? "page" : undefined}
-                  className="flex flex-col items-center gap-1 rounded-lg py-1 text-[0.7rem] text-muted-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"
-                >
-                  <Icon className="size-5" aria-hidden />
-                  <span className="max-w-full truncate">{t(key)}</span>
-                </Link>
-              </li>
-            );
-          })}
+          .map(({ key, href }) => (
+            <li key={key}>
+              <Link
+                href={href}
+                aria-current={isCurrent(href) ? "page" : undefined}
+                className={cn(
+                  "flex min-h-14 flex-col items-center justify-center gap-space-1 rounded-md px-0.5 text-caption font-medium text-ink transition-colors duration-motion-fast ease-settle",
+                  currentSectionStyle,
+                )}
+              >
+                <SectionIcon section={key} className="size-5" />
+                <span className="max-w-full truncate">{t(key)}</span>
+              </Link>
+            </li>
+          ))}
       </ul>
     </nav>
   );
@@ -141,9 +131,12 @@ function SettingsIconLink({ isCurrent }: { isCurrent: IsCurrent }) {
       href="/settings"
       aria-label={t("settings")}
       aria-current={isCurrent("/settings") ? "page" : undefined}
-      className="inline-flex size-control items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground"
+      className={cn(
+        "inline-flex size-control items-center justify-center rounded-pill text-ink transition-colors duration-motion-fast ease-settle",
+        currentSectionStyle,
+      )}
     >
-      <Settings className="size-5" aria-hidden />
+      <SectionIcon section="settings" className="size-5" />
     </Link>
   );
 }

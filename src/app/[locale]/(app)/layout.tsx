@@ -16,12 +16,18 @@ import { Logo } from "@/components/ui/logo";
 // The logged-in app. The chrome is static; everything under it waits for the
 // session check, which redirects to /login when no one is logged in. Layouts
 // don't re-render on client-side navigation, so pages check the session too.
+//
+// Mobile first: a top bar and a bottom tab bar on phones; from `md` up, the
+// design system's sidebar beside a main column of at most `content-max`.
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-1 flex-col md:flex-row">
-      <aside className="hidden w-60 shrink-0 flex-col gap-6 border-r px-3 py-5 md:flex">
-        <div className="flex items-center justify-between gap-2 pr-1">
-          <Link href="/home" className="px-3">
+      <aside className="hidden w-sidebar shrink-0 flex-col gap-space-6 overflow-y-auto bg-surface-sidebar px-space-3 py-space-6 md:sticky md:top-0 md:flex md:h-dvh">
+        <div className="flex items-center justify-between gap-space-2">
+          <Link
+            href="/home"
+            className="flex min-h-control items-center rounded-md px-space-3"
+          >
             <Logo />
           </Link>
           <NotificationBell />
@@ -33,11 +39,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <LogOutButton showLabel />
       </aside>
 
-      <header className="flex items-center justify-between border-b px-4 py-2 md:hidden">
-        <Link href="/home">
+      <header className="flex items-center justify-between gap-space-2 border-b bg-surface-sidebar px-space-4 py-space-2 md:hidden">
+        <Link href="/home" className="flex min-h-control items-center">
           <Logo />
         </Link>
-        <div className="flex items-center gap-1">
+        <div className="flex min-w-0 items-center gap-space-1">
           <RunningTimer compact />
           <NotificationBell />
           <SettingsLink />
@@ -45,13 +51,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <div className="flex flex-1 flex-col px-4 pt-6 pb-24 md:px-10 md:pb-10">
-        <Suspense>
-          <SessionGate>{children}</SessionGate>
-        </Suspense>
-        <Suspense>
-          <AccountLocaleSync />
-        </Suspense>
+      <div className="flex min-w-0 flex-1 flex-col px-space-4 pt-space-6 pb-24 md:px-[clamp(var(--space-5),4vw,var(--space-14))] md:pt-space-10 md:pb-space-10">
+        <div className="flex w-full max-w-content-max flex-1 flex-col">
+          <Suspense>
+            <SessionGate>{children}</SessionGate>
+          </Suspense>
+          <Suspense>
+            <AccountLocaleSync />
+          </Suspense>
+        </div>
       </div>
 
       <div className="md:hidden">

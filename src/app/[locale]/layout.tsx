@@ -1,3 +1,4 @@
+import { LucideProvider } from "lucide-react";
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Outfit } from "next/font/google";
 import { notFound } from "next/navigation";
@@ -69,7 +70,10 @@ export default async function RootLayout({
         <InlineScript html={themeScript} />
       </head>
       <body className="flex min-h-full flex-col">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        {/* The design system's stroke, for every Lucide icon. */}
+        <LucideProvider strokeWidth={1.8}>
+          <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        </LucideProvider>
         <ServiceWorkerRegistration />
         <ThemeWatcher />
       </body>
