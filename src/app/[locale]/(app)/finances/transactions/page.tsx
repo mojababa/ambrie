@@ -8,6 +8,7 @@ import { OtherTransactionDialog } from "@/components/finances/other-transaction-
 import { TransactionFilters } from "@/components/finances/transaction-filters";
 import { TransactionList } from "@/components/finances/transaction-list";
 import { buttonVariants } from "@/components/ui/button";
+import { EmptyStateInline } from "@/components/ui/empty-state";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { listTransactions } from "@/server/finances/transactions";
 import { listCategories } from "@/server/inventory/categories";
@@ -111,9 +112,9 @@ async function Transactions({
             currency={workspace.currency}
           />
         ) : (
-          <p className="text-muted-foreground">
+          <EmptyStateInline>
             {filtered ? t("noMatches") : t("empty")}
-          </p>
+          </EmptyStateInline>
         )}
       </section>
     </>

@@ -12,6 +12,7 @@ import {
 } from "@/components/patterns/pattern-filters";
 import { PatternFacts } from "@/components/patterns/pattern-facts";
 import { buttonVariants } from "@/components/ui/button";
+import { EmptyState, EmptyStateInline } from "@/components/ui/empty-state";
 import { browsePatterns, type BrowsedPattern } from "@/server/patterns/browse";
 import { requireWorkspaceContext } from "@/server/session";
 
@@ -59,7 +60,7 @@ async function Patterns({
   searchParams: Promise<SearchParams>;
 }) {
   const [t, ctx, params] = await Promise.all([
-    getTranslations("Patterns"),
+    getTranslations(),
     requireWorkspaceContext(),
     searchParams,
   ]);
@@ -79,14 +80,20 @@ async function Patterns({
             <PatternEntry key={pattern.id} pattern={pattern} />
           ))}
         </ul>
+      ) : current.q || current.content ? (
+        <EmptyState
+          illustration="search"
+          title={t("EmptyState.search.title")}
+          hint={t("EmptyState.search.hint")}
+        />
+      ) : current.archived ? (
+        <EmptyStateInline>{t("Patterns.noArchived")}</EmptyStateInline>
       ) : (
-        <p className="text-muted-foreground">
-          {current.q || current.content
-            ? t("noMatches")
-            : current.archived
-              ? t("noArchived")
-              : t("empty")}
-        </p>
+        <EmptyState
+          illustration="patterns"
+          title={t("EmptyState.patterns.title")}
+          hint={t("EmptyState.patterns.hint")}
+        />
       )}
     </>
   );

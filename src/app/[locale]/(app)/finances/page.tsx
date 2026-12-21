@@ -10,6 +10,7 @@ import { OtherTransactionDialog } from "@/components/finances/other-transaction-
 import { PeriodPicker } from "@/components/finances/period-picker";
 import { ProjectMargins } from "@/components/finances/project-margins";
 import { buttonVariants } from "@/components/ui/button";
+import { EmptyStateInline } from "@/components/ui/empty-state";
 import { startOfDay, today } from "@/lib/dates";
 import { resolvePeriod } from "@/lib/periods";
 import { getWorkspace } from "@/server/accounts/workspaces";
@@ -132,7 +133,7 @@ async function Finances({
             currency={workspace.currency}
           />
         ) : (
-          <p className="text-muted-foreground">{t("reports.noProjects")}</p>
+          <EmptyStateInline>{t("reports.noProjects")}</EmptyStateInline>
         )}
       </section>
     </>

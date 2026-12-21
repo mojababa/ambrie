@@ -362,6 +362,24 @@
     "body": "Za Ambrie je potrebna internet veza. Proveri vezu i pokušaj ponovo.",
     "retry": "Pokušaj ponovo"
   },
+  "EmptyState": {
+    "materials": {
+      "title": "Ormarić je još prazan.",
+      "hint": "Dodaj prvo klupko, kalem ili parče tkanine."
+    },
+    "patterns": {
+      "title": "Nema sačuvanih šema.",
+      "hint": "Dodaj jednu iz fajla, sa linka ili iz svojih beleški."
+    },
+    "projects": {
+      "title": "Nijedan projekat nije u toku.",
+      "hint": "Izaberi šemu i kreni, ili počni nešto novo."
+    },
+    "search": {
+      "title": "Ništa se ne poklapa.",
+      "hint": "Probaj boju, vlakno ili ime šeme."
+    }
+  },
   "Inventory": {
     "newItem": "Nova stavka",
     "categories": "Kategorije",
@@ -372,8 +390,6 @@
     "showArchived": "Prikaži samo arhivirano",
     "filter": "Filtriraj",
     "clearFilters": "Poništi filtere",
-    "empty": "Još ništa nije ovde. Dodaj prvu stavku i počni da pratiš svoj materijal.",
-    "noMatches": "Ništa ne odgovara ovim filterima.",
     "noArchived": "Ništa nije arhivirano.",
     "archived": "Arhivirano",
     "unnamed": "Bez naziva",
@@ -579,9 +595,7 @@
     "showArchived": "Prikaži samo arhivirano",
     "filter": "Filtriraj",
     "clearFilters": "Poništi filtere",
-    "empty": "Još nema šema. Dodaj prvu i započni svoju kolekciju.",
     "noArchived": "Nema arhiviranih šema.",
-    "noMatches": "Nijedna šema ne odgovara ovim filterima.",
     "archived": "Arhivirano",
     "hours": "{count, plural, one {# sat} few {# sata} other {# sati}}",
     "difficulties": {
@@ -769,7 +783,6 @@
   },
   "Projects": {
     "newProject": "Novi projekat",
-    "empty": "Još nema projekata. Započni jedan po nekoj od svojih šema, ili bez šeme.",
     "boardLabel": "Tabla projekata",
     "statuses": {
       "wishlist": "Lista želja",
