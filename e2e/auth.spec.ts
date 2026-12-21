@@ -22,18 +22,18 @@ test("visitor signs up, verifies their email, then logs out and back in", async 
   ).toBeVisible();
 
   const nav = page.getByRole("navigation", { name: "Main" });
-  for (const section of [
-    "Inventory",
-    "Patterns",
-    "Projects",
-    "Offers",
-    "Finances",
-    "Settings",
-    "Home",
+  for (const [section, heading = section] of [
+    ["Inventory"],
+    ["Patterns"],
+    ["Projects"],
+    ["Offers"],
+    ["Finances"],
+    ["Settings"],
+    ["Home", "Your ambrie"],
   ]) {
     await nav.getByRole("link", { name: section }).click();
     await expect(
-      page.getByRole("heading", { level: 1, name: section }),
+      page.getByRole("heading", { level: 1, name: heading }),
     ).toBeVisible();
   }
 

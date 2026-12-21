@@ -10,7 +10,7 @@ import {
 import type { ProjectStatus } from "@/lib/projects";
 import type { MemberContext } from "@/server/accounts/workspace-context";
 import type { StorageContext } from "@/server/files/files";
-import { createCategory } from "@/server/inventory/categories";
+import { archiveCategory, createCategory } from "@/server/inventory/categories";
 import { archiveItem, createItem } from "@/server/inventory/items";
 import { recordCount } from "@/server/ledger/transactions";
 import { markAllNotificationsRead } from "@/server/notifications/notifications";
@@ -62,7 +62,11 @@ async function yarn(ctx: MemberContext, name = "Cotton Gold", threshold = "") {
       unit: "skein",
     }),
   );
-  return { itemId: item.id, variantId: item.variantId };
+  return {
+    categoryId: category.id,
+    itemId: item.id,
+    variantId: item.variantId,
+  };
 }
 
 /** A pattern without written rows. */
@@ -159,6 +163,7 @@ describe("Home", () => {
       lowStock: [],
       bookmarks: [],
       setUp: { inventory: false, patterns: false },
+      counts: { materials: 0, patterns: 0, projects: 0 },
     });
   });
 
@@ -364,6 +369,7 @@ describe("Home", () => {
       lowStock: [],
       bookmarks: [],
       setUp: { inventory: false, patterns: false },
+      counts: { materials: 0, patterns: 0, projects: 0 },
     });
   });
 
@@ -376,6 +382,43 @@ describe("Home", () => {
     expect((await getHome(maker)).setUp).toEqual({
       inventory: true,
       patterns: true,
+    });
+  });
+
+  test("counts the materials, patterns and projects", async ({ maker }) => {
+    await yarn(maker, "Cotton Gold");
+    await yarn(maker, "Baby Wool");
+    await yarn(maker, "Merino");
+    await pattern(maker, "Bear");
+    await pattern(maker, "Bunny");
+    await project(maker, { name: "Hat", status: "wishlist" });
+    await project(maker, { name: "Blanket" });
+    await project(maker, { name: "Scarf", status: "paused" });
+    await project(maker, { name: "Mittens", status: "done" });
+
+    expect((await getHome(maker)).counts).toEqual({
+      materials: 3,
+      patterns: 2,
+      projects: 4,
+    });
+  });
+
+  test("doesn't count archived materials, materials in an archived category or archived patterns", async ({
+    maker,
+  }) => {
+    await yarn(maker, "Cotton Gold");
+    const archived = await yarn(maker, "Baby Wool");
+    const shelved = await yarn(maker, "Merino");
+    await pattern(maker, "Bear");
+    const old = await pattern(maker, "Bunny");
+    value(await archiveItem(maker, archived.itemId));
+    value(await archiveCategory(maker, shelved.categoryId));
+    value(await archivePattern(maker, old.id));
+
+    expect((await getHome(maker)).counts).toEqual({
+      materials: 1,
+      patterns: 1,
+      projects: 0,
     });
   });
 

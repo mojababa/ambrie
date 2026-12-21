@@ -206,6 +206,7 @@
   "AppPages": {
     "home": {
       "title": "Home",
+      "heading": "Your ambrie",
       "greeting": "Hi, {name}!",
       "workspace": "You're in {workspace}. Amounts are shown in {currency}, like {example}."
     },
@@ -1181,6 +1182,11 @@
     "markAllRead": "Mark all as read"
   },
   "Home": {
+    "pickUp": "Pick up where you left off",
+    "sections": "Sections",
+    "inventoryTile": "Yarn, hooks and notions.",
+    "patternsTile": "Saved from files, links and notes.",
+    "projectsTile": "From wishlist to done.",
     "continue": "Continue",
     "continueTitle": "Continue from a bookmark",
     "continueIntro": "Several parts have a bookmark. Which one are you working on?",
