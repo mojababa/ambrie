@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { expect, test } from "@playwright/test";
+import { expect, test, type APIRequestContext } from "@playwright/test";
 
 /**
  * SHA-256 of the Ambrie design system's own icon files (its "App icon" asset
@@ -19,8 +19,10 @@ const designSystemIcons = {
     "b2715c82d372d0e8e3cd0eeca21c63c55eab7a5e9c8bde9b995dce02644e82ab",
 };
 
-const sha256 = (bytes: Buffer) =>
-  createHash("sha256").update(bytes).digest("hex");
+async function fetchSha256(request: APIRequestContext, url: string) {
+  const bytes = await (await request.get(url)).body();
+  return createHash("sha256").update(bytes).digest("hex");
+}
 
 test("browser and installed app wear Ambrie's icons and colours", async ({
   page,
@@ -40,7 +42,7 @@ test("browser and installed app wear Ambrie's icons and colours", async ({
       async (icon: { src: string; sizes: string; purpose: string }) => ({
         sizes: icon.sizes,
         purpose: icon.purpose,
-        sha256: sha256(await (await request.get(icon.src)).body()),
+        sha256: await fetchSha256(request, icon.src),
       }),
     ),
   );
@@ -57,18 +59,18 @@ test("browser and installed app wear Ambrie's icons and colours", async ({
     },
   ]);
 
-  const linkedFile = async (selector: string) => {
+  const linkedFileSha256 = async (selector: string) => {
     const href = await page.locator(selector).getAttribute("href");
     expect(href, selector).toBeTruthy();
-    return sha256(await (await request.get(href!)).body());
+    return fetchSha256(request, href!);
   };
-  expect(await linkedFile('link[rel="icon"][type="image/svg+xml"]')).toBe(
+  expect(await linkedFileSha256('link[rel="icon"][type="image/svg+xml"]')).toBe(
     designSystemIcons.faviconSvg,
   );
-  expect(await linkedFile('link[rel="icon"][href^="/favicon.ico"]')).toBe(
+  expect(await linkedFileSha256('link[rel="icon"][href^="/favicon.ico"]')).toBe(
     designSystemIcons.faviconIco,
   );
-  expect(await linkedFile('link[rel="apple-touch-icon"]')).toBe(
+  expect(await linkedFileSha256('link[rel="apple-touch-icon"]')).toBe(
     designSystemIcons.appleTouchIcon,
   );
 });

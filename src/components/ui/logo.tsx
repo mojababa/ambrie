@@ -1,8 +1,11 @@
+import { useTranslations } from "next-intl";
+
 import { cn } from "@/lib/utils";
 
 // The design system's Logo: the niche mark (its "ambrie-mark.svg") reads as the
 // "a", followed by "mbrie" in live Outfit type, baselines aligned. The mark's
-// size and the word's spacing are the guideline's own values.
+// size and the word's spacing are the guideline's own values (its bundle.css);
+// the large size has no token of its own.
 const sizes = {
   /** Sidebar and headers. */
   md: {
@@ -17,19 +20,20 @@ const sizes = {
 };
 
 /**
- * The Ambrie lockup, announced as "Ambrie" (the name is the same in every
- * language). Put it in a link to make it one; the link takes its name.
+ * The Ambrie lockup, announced by the app's name rather than "mbrie". Put it
+ * in a link to make it one; the link takes its name.
  */
 function Logo({
   size = "md",
   className,
   ...props
 }: React.ComponentProps<"span"> & { size?: keyof typeof sizes }) {
+  const t = useTranslations("Metadata");
   return (
     <span
       data-slot="logo"
       role="img"
-      aria-label="Ambrie"
+      aria-label={t("title")}
       // The mark has no baseline of its own, so its bottom edge sits on the
       // word's baseline. Margin, not gap, spaces the word.
       className={cn("inline-flex items-baseline", className)}
