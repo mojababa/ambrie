@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { expectAmbrieLogo } from "./support/logo";
+
 test("visitor reads about Ambrie and finds the sign-up and log-in links", async ({
   page,
 }) => {
@@ -21,6 +23,14 @@ test("visitor reads about Ambrie and finds the sign-up and log-in links", async 
   await expect(main.getByRole("link", { name: "Log in" })).toHaveAttribute(
     "href",
     "/login",
+  );
+});
+
+test("the public header carries the Ambrie logo", async ({ page }) => {
+  await page.goto("/privacy");
+
+  await expectAmbrieLogo(
+    page.getByRole("banner").getByRole("link", { name: "Ambrie" }),
   );
 });
 

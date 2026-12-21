@@ -1,0 +1,53 @@
+import { cn } from "@/lib/utils";
+
+// The design system's Logo: the niche mark (its "ambrie-mark.svg") reads as the
+// "a", followed by "mbrie" in live Outfit type, baselines aligned. The mark's
+// size and the word's spacing are the guideline's own values.
+const sizes = {
+  /** Sidebar and headers. */
+  md: {
+    mark: "h-[30px] w-6",
+    word: "ml-[calc(0.04em-0.5px)] text-wordmark",
+  },
+  /** Three times as big, for public pages. */
+  lg: {
+    mark: "h-[90px] w-[72px]",
+    word: "ml-[calc(0.04em-1.5px)] text-[93px] leading-[0.82] font-semibold tracking-[-1.5px]",
+  },
+};
+
+/**
+ * The Ambrie lockup, announced as "Ambrie" (the name is the same in every
+ * language). Put it in a link to make it one; the link takes its name.
+ */
+function Logo({
+  size = "md",
+  className,
+  ...props
+}: React.ComponentProps<"span"> & { size?: keyof typeof sizes }) {
+  return (
+    <span
+      data-slot="logo"
+      role="img"
+      aria-label="Ambrie"
+      // The mark has no baseline of its own, so its bottom edge sits on the
+      // word's baseline. Margin, not gap, spaces the word.
+      className={cn("inline-flex items-baseline", className)}
+      {...props}
+    >
+      <svg
+        viewBox="0 0 48 60"
+        aria-hidden="true"
+        className={cn("block shrink-0 fill-pink", sizes[size].mark)}
+      >
+        <path d="M0 60V24A24 24 0 0 1 48 24V60H34V26A10 10 0 0 0 14 26V60Z" />
+        <circle cx="24" cy="47" r="5" />
+      </svg>
+      <span className={cn("font-display text-ink", sizes[size].word)}>
+        mbrie
+      </span>
+    </span>
+  );
+}
+
+export { Logo };

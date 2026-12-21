@@ -1,4 +1,77 @@
+import { createHash } from "node:crypto";
+
 import { expect, test } from "@playwright/test";
+
+/**
+ * SHA-256 of the Ambrie design system's own icon files (its "App icon" asset
+ * group), so a redrawn or stale icon fails here.
+ */
+const designSystemIcons = {
+  appIcon192:
+    "7872a365f541b778e36b22560e34526a90382984aac00b3ddefd8e32edc1a20f",
+  appIcon512:
+    "9d281ff6ba9af00eca3687065cd2d96098ab60d4ffaf318707fdad7bc760596d",
+  appleTouchIcon:
+    "c51a62e733d1fa9bdb69af9a769758459265d602cedcb8711b741dd58f0bd7f4",
+  faviconSvg:
+    "593582f6ec25627565caae1a2725ef32bd51a60e7ec7da619b85629eaf1a44d0",
+  faviconIco:
+    "b2715c82d372d0e8e3cd0eeca21c63c55eab7a5e9c8bde9b995dce02644e82ab",
+};
+
+const sha256 = (bytes: Buffer) =>
+  createHash("sha256").update(bytes).digest("hex");
+
+test("browser and installed app wear Ambrie's icons and colours", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+
+  const manifestHref = await page
+    .locator('link[rel="manifest"]')
+    .getAttribute("href");
+  const manifest = await (await request.get(manifestHref!)).json();
+  expect(manifest.theme_color).toBe("#EC4F9C");
+  expect(manifest.background_color).toBe("#FBF3F1");
+
+  const iconHashes = await Promise.all(
+    manifest.icons.map(
+      async (icon: { src: string; sizes: string; purpose: string }) => ({
+        sizes: icon.sizes,
+        purpose: icon.purpose,
+        sha256: sha256(await (await request.get(icon.src)).body()),
+      }),
+    ),
+  );
+  expect(iconHashes).toEqual([
+    {
+      sizes: "192x192",
+      purpose: "any maskable",
+      sha256: designSystemIcons.appIcon192,
+    },
+    {
+      sizes: "512x512",
+      purpose: "any maskable",
+      sha256: designSystemIcons.appIcon512,
+    },
+  ]);
+
+  const linkedFile = async (selector: string) => {
+    const href = await page.locator(selector).getAttribute("href");
+    expect(href, selector).toBeTruthy();
+    return sha256(await (await request.get(href!)).body());
+  };
+  expect(await linkedFile('link[rel="icon"][type="image/svg+xml"]')).toBe(
+    designSystemIcons.faviconSvg,
+  );
+  expect(await linkedFile('link[rel="icon"][href^="/favicon.ico"]')).toBe(
+    designSystemIcons.faviconIco,
+  );
+  expect(await linkedFile('link[rel="apple-touch-icon"]')).toBe(
+    designSystemIcons.appleTouchIcon,
+  );
+});
 
 test("browser reports Ambrie as installable", async ({ page, request }) => {
   await page.goto("/");
