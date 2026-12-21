@@ -13,6 +13,7 @@ import {
 import { ContinueButton } from "@/components/home/continue-button";
 import { HomeTimer } from "@/components/home/home-timer";
 import { LowStockBadge } from "@/components/inventory/low-stock-badge";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { currencyName } from "@/lib/currencies";
 import { dueSoonDays } from "@/lib/projects";
 import { getWorkspace } from "@/server/accounts/workspaces";
@@ -202,17 +203,7 @@ function InProgress({ projects }: { projects: HomeProject[] }) {
                   <span className="text-sm text-muted-foreground">
                     {t("Projects.progress.summary", progress)}
                   </span>
-                  <div
-                    aria-hidden
-                    className="h-1.5 overflow-hidden rounded-full bg-surface-track"
-                  >
-                    <div
-                      className="h-full rounded-full bg-pink"
-                      style={{
-                        width: `${(progress.rowsDone / progress.rows) * 100}%`,
-                      }}
-                    />
-                  </div>
+                  <ProgressBar done={progress.rowsDone} total={progress.rows} />
                 </>
               )}
             </li>

@@ -72,7 +72,7 @@ async function Patterns({
 
   return (
     <>
-      <PatternFilters key={JSON.stringify(current)} current={current} />
+      <PatternFilters current={current} />
       {patterns.length ? (
         <ul className="flex flex-col gap-3">
           {patterns.map((pattern) => (

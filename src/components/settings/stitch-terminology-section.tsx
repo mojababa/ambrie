@@ -9,13 +9,10 @@ import {
 } from "@/app/[locale]/(app)/settings/actions";
 import { useSentValues } from "@/components/app/use-sent-values";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { terminologies, type Terminology } from "@/lib/notation/terminology";
 
-import {
-  SettingsFormError,
-  SettingsNoticeText,
-  SettingsSection,
-} from "./settings-form-parts";
+import { SettingsFormError, SettingsSection } from "./settings-form-parts";
 
 const initialState: FormState = { error: null };
 
@@ -65,7 +62,7 @@ export function StitchTerminologySection({
           {t("hint")}
         </p>
         <SettingsFormError code={state.error} />
-        {state.saved && <SettingsNoticeText>{t("saved")}</SettingsNoticeText>}
+        {state.saved && <Notice tone="calm">{t("saved")}</Notice>}
         <Button
           type="submit"
           variant="outline"

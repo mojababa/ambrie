@@ -364,8 +364,7 @@
     "search": "Pretraga",
     "searchPlaceholder": "Pretraži po nazivu",
     "category": "Kategorija",
-    "allCategories": "Sve kategorije",
-    "any": "Bilo koja",
+    "all": "Sve",
     "showArchived": "Prikaži samo arhivirano",
     "filter": "Filtriraj",
     "clearFilters": "Poništi filtere",
@@ -567,7 +566,7 @@
     "search": "Pretraga",
     "searchPlaceholder": "Naziv ili pregled",
     "content": "Sadržaj",
-    "anyContent": "Bilo koji sadržaj",
+    "all": "Sve",
     "contentTypes": {
       "rows": "Ispisani redovi",
       "pdf": "PDF-ovi",
@@ -1220,11 +1219,10 @@
     },
     "filters": {
       "type": "Vrsta",
-      "allTypes": "Sve vrste",
+      "all": "Sve",
       "from": "Od",
       "to": "Do",
       "category": "Kategorija zaliha",
-      "allCategories": "Sve kategorije",
       "archivedCategory": "{name} (arhivirano)",
       "filter": "Filtriraj",
       "clear": "Poništi filtere"

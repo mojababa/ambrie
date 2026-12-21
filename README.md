@@ -167,6 +167,8 @@ shadcn/ui components are added with `pnpm dlx shadcn@latest add <component>` and
 - A view has at most one `default` button, its main action. The rest are `outline`, `text` or `destructive`; in a row, the main one comes first.
 - Controls are at least 44px tall (`min-h-control`).
 - Keyboard focus is styled once, in `globals.css`: don't remove or restyle the outline in a component.
+- What a page tells the user goes in a `Notice`: `low` for warnings, `calm` for information, `error` for what didn't work. A thing's state in a word or two is a `Pill`, and how much of it is done a `ProgressBar`.
+- A list's search is a `SearchField`, and its single-choice filters are `FilterChips`, in a GET form so the URL holds them.
 
 ## CI
 

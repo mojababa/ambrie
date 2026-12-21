@@ -13,6 +13,7 @@ import {
   StockSummary,
   VariantStock,
 } from "@/components/inventory/variant-stock";
+import { Notice } from "@/components/ui/notice";
 import type { Currency } from "@/lib/currencies";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { fieldValueOptions } from "@/server/inventory/browse";
@@ -80,9 +81,9 @@ async function ItemDetails({ params }: { params: Promise<{ id: string }> }) {
           })}
         </p>
       </div>
-      {item.archived && <Notice>{t("item.archivedNotice")}</Notice>}
+      {item.archived && <Notice tone="calm">{t("item.archivedNotice")}</Notice>}
       {item.category.archived && (
-        <Notice>{t("item.categoryArchivedNotice")}</Notice>
+        <Notice tone="calm">{t("item.categoryArchivedNotice")}</Notice>
       )}
 
       {simple && (
@@ -225,11 +226,5 @@ function VariantList({
         </li>
       ))}
     </ul>
-  );
-}
-
-function Notice({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="rounded-lg border bg-muted px-4 py-3 text-sm">{children}</p>
   );
 }

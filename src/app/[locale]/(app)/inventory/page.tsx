@@ -114,7 +114,6 @@ async function Inventory({
   return (
     <>
       <InventoryFilters
-        key={JSON.stringify(current)}
         current={{ ...current, fieldValues }}
         // The archived view can also narrow to an archived category.
         categories={current.archived ? [...active, ...archived] : active}

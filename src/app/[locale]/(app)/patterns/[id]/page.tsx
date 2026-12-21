@@ -12,6 +12,7 @@ import { PatternFacts } from "@/components/patterns/pattern-facts";
 import { PatternFiles } from "@/components/patterns/pattern-files";
 import { PatternViewer } from "@/components/patterns/pattern-viewer";
 import { buttonVariants } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { embedUrl, linkSite } from "@/lib/pattern-links";
 import { getAttachments } from "@/server/patterns/attachments";
 import { getInstructions } from "@/server/patterns/instructions";
@@ -103,11 +104,7 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
           </Link>
         </div>
       </div>
-      {pattern.archived && (
-        <p className="rounded-lg border bg-muted px-4 py-3 text-sm">
-          {t("archivedNotice")}
-        </p>
-      )}
+      {pattern.archived && <Notice tone="calm">{t("archivedNotice")}</Notice>}
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold tracking-tight">
           {t("overview")}

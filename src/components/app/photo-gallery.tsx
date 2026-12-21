@@ -19,6 +19,7 @@ import {
   DialogContent,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Notice } from "@/components/ui/notice";
 import { acceptedTypes, fileLimits, type FileKind } from "@/lib/files";
 import type {
   PreparedUpload,
@@ -295,9 +296,7 @@ function PhotoActions<E extends string>({
         </Button>
       </form>
       {state.error && (
-        <p role="alert" className="text-sm text-destructive">
-          {actions.describe(state.error)}
-        </p>
+        <Notice tone="error">{actions.describe(state.error)}</Notice>
       )}
     </div>
   );

@@ -18,6 +18,8 @@ import {
 } from "@/app/[locale]/(app)/projects/actions";
 import type { ProjectError } from "@/app/[locale]/(app)/projects/errors";
 import { Button } from "@/components/ui/button";
+import { Pill } from "@/components/ui/pill";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import {
   bookmarkAt,
   isRowDone,
@@ -113,7 +115,7 @@ export function ProgressTracker({ parts }: { parts: TrackedPart[] }) {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
         <p className="font-medium">{t("summary", total)}</p>
-        <ProgressBar done={total.rowsDone} total={total.rows} />
+        <ProgressBar size="lg" done={total.rowsDone} total={total.rows} />
         <p className="text-sm text-muted-foreground">{t("hint")}</p>
       </div>
       {shown.map((part) => (
@@ -164,26 +166,6 @@ function bookmarkInUrl(): string | null {
   return isBookmarkAnchor(id) ? id : null;
 }
 
-function ProgressBar({ done, total }: { done: number; total: number }) {
-  return (
-    <div
-      aria-hidden
-      className="h-2 overflow-hidden rounded-full bg-surface-track"
-    >
-      <div
-        className="h-full rounded-full bg-pink transition-[width]"
-        style={{ width: `${total ? (done / total) * 100 : 0}%` }}
-      />
-    </div>
-  );
-}
-
-const stateStyles = {
-  not_started: "bg-muted text-muted-foreground",
-  in_progress: "bg-pink-tint text-ink",
-  done: "bg-calm-bg text-ink",
-};
-
 /**
  * A part instance with its state and rows. A done part folds its rows
  * away, to be opened again when needed.
@@ -208,14 +190,7 @@ function PartTracker({
       {/* A part without written rows has nothing to track. */}
       {part.rows.length > 0 && (
         <>
-          <span
-            className={cn(
-              "rounded-full px-2 py-0.5 text-xs font-medium",
-              stateStyles[state],
-            )}
-          >
-            {t(`states.${state}`)}
-          </span>
+          <Pill tone="calm">{t(`states.${state}`)}</Pill>
           <span className="text-sm text-muted-foreground tabular-nums">
             {t("partRows", {
               done: rowsDone(part.progress, part.rows.length),

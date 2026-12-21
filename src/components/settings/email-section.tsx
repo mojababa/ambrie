@@ -6,9 +6,10 @@ import { useState } from "react";
 import { FormError, useAuthSubmit } from "@/components/auth/form-parts";
 import { LabeledInput } from "@/components/forms/inputs";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { authClient } from "@/lib/auth-client";
 
-import { SettingsNoticeText, SettingsSection } from "./settings-form-parts";
+import { SettingsSection } from "./settings-form-parts";
 
 /**
  * Where the link in the email to the new address leads, once opened (see
@@ -58,11 +59,7 @@ export function EmailSection({ email }: { email: string }) {
           required
         />
         <FormError code={error} />
-        {sentTo && (
-          <SettingsNoticeText>
-            {t("sent", { email: sentTo })}
-          </SettingsNoticeText>
-        )}
+        {sentTo && <Notice tone="calm">{t("sent", { email: sentTo })}</Notice>}
         <Button
           type="submit"
           variant="outline"

@@ -7,6 +7,7 @@ import { Suspense } from "react";
 
 import { FieldValues } from "@/components/inventory/field-values";
 import { VariantStock } from "@/components/inventory/variant-stock";
+import { Notice } from "@/components/ui/notice";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { takesNewStock } from "@/server/inventory/items";
 import { getVariant } from "@/server/inventory/variants";
@@ -77,11 +78,7 @@ async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
           values={variant.fieldValues}
         />
       </div>
-      {!active && (
-        <p className="rounded-lg border bg-muted px-4 py-3 text-sm">
-          {t("stock.archivedNotice")}
-        </p>
-      )}
+      {!active && <Notice tone="calm">{t("stock.archivedNotice")}</Notice>}
       <VariantStock
         variant={variant}
         unit={item.unit}

@@ -7,9 +7,10 @@ import { useState } from "react";
 
 import { Field, FormError, useAuthSubmit } from "@/components/auth/form-parts";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { authClient } from "@/lib/auth-client";
 
-import { SettingsNoticeText, SettingsSection } from "./settings-form-parts";
+import { SettingsSection } from "./settings-form-parts";
 
 /** Changing the password, and logging out everywhere. */
 export function SecuritySection({ hasPassword }: { hasPassword: boolean }) {
@@ -69,9 +70,7 @@ function ChangePasswordForm() {
         required
       />
       <FormError code={error} />
-      {changed && (
-        <SettingsNoticeText>{t("passwordChanged")}</SettingsNoticeText>
-      )}
+      {changed && <Notice tone="calm">{t("passwordChanged")}</Notice>}
       <Button
         type="submit"
         variant="outline"

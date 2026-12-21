@@ -5,8 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { SearchField } from "@/components/ui/search-field";
 
 export type OfferSearchParams = { q: string; archived: boolean };
 
@@ -24,16 +23,12 @@ export function OfferFilters({ current }: { current: OfferSearchParams }) {
       role="search"
       className="flex flex-col gap-4 rounded-lg border p-4"
     >
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="offer-search">{t("search")}</Label>
-        <Input
-          id="offer-search"
-          type="search"
-          name="q"
-          defaultValue={current.q}
-          placeholder={t("searchPlaceholder")}
-        />
-      </div>
+      <SearchField
+        label={t("search")}
+        name="q"
+        defaultValue={current.q}
+        placeholder={t("searchPlaceholder")}
+      />
       <label className="flex min-h-control items-center gap-2 text-body">
         <input
           type="checkbox"

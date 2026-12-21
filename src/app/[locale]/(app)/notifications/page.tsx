@@ -9,6 +9,7 @@ import {
   variantLabel,
 } from "@/components/app/alert-parts";
 import { Button } from "@/components/ui/button";
+import { Pill } from "@/components/ui/pill";
 import {
   listNotifications,
   type DueSoonNotification,
@@ -100,10 +101,8 @@ function NotificationEntry({ notification }: { notification: Notification }) {
         ) : (
           <LowStockDetails notification={notification} />
         )}
-        <span className="text-xs text-muted-foreground">
-          {!notification.read && (
-            <span className="font-medium text-destructive">{t("new")} · </span>
-          )}
+        <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          {!notification.read && <Pill tone="calm">{t("new")}</Pill>}
           {format.dateTime(notification.createdAt, {
             dateStyle: "medium",
             timeStyle: "short",

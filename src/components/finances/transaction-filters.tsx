@@ -5,12 +5,9 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { Button, buttonVariants } from "@/components/ui/button";
+import { FilterChips } from "@/components/ui/filter-chips";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
 import type { TransactionSearchParams } from "@/app/[locale]/(app)/finances/search-params";
 import { transactionTypes } from "@/lib/transaction-types";
 
@@ -27,6 +24,8 @@ export function TransactionFilters({
 }) {
   const t = useTranslations("Finances");
   const filtered = Object.values(current).some(Boolean);
+  // The URL may change by a link, or by going back: inputs start over then.
+  const inputsKey = JSON.stringify(current);
 
   return (
     <Form
@@ -34,45 +33,27 @@ export function TransactionFilters({
       role="search"
       className="flex flex-col gap-4 rounded-lg border p-4"
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="transactions-type">{t("filters.type")}</Label>
-          <NativeSelect
-            id="transactions-type"
-            name="type"
-            defaultValue={current.type}
-            className="w-full"
-          >
-            <NativeSelectOption value="">
-              {t("filters.allTypes")}
-            </NativeSelectOption>
-            {transactionTypes.map((type) => (
-              <NativeSelectOption key={type} value={type}>
-                {t(`types.${type}`)}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="transactions-category">{t("filters.category")}</Label>
-          <NativeSelect
-            id="transactions-category"
-            name="category"
-            defaultValue={current.category}
-            className="w-full"
-          >
-            <NativeSelectOption value="">
-              {t("filters.allCategories")}
-            </NativeSelectOption>
-            {categories.map((category) => (
-              <NativeSelectOption key={category.id} value={category.id}>
-                {category.archived
-                  ? t("filters.archivedCategory", { name: category.name })
-                  : category.name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </div>
+      <FilterChips
+        label={t("filters.type")}
+        name="type"
+        value={current.type}
+        allLabel={t("filters.all")}
+        options={transactionTypes.map((type) => ({
+          value: type,
+          label: t(`types.${type}`),
+        }))}
+      />
+      <FilterChips
+        label={t("filters.category")}
+        name="category"
+        value={current.category}
+        allLabel={t("filters.all")}
+        options={categories.map(({ id, name, archived }) => ({
+          value: id,
+          label: archived ? t("filters.archivedCategory", { name }) : name,
+        }))}
+      />
+      <div key={inputsKey} className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="transactions-from">{t("filters.from")}</Label>
           <Input

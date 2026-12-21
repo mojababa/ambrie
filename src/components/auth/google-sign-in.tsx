@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { authClient } from "@/lib/auth-client";
 
 import { FormError, useAuthSubmit } from "./form-parts";
@@ -94,11 +95,7 @@ export function GoogleErrorNotice() {
   const code = useSearchParams().get("error");
   if (!code) return null;
   const known = googleErrors.find((error) => error === code);
-  return (
-    <p role="alert" className="rounded-lg border p-3 text-sm text-destructive">
-      {t(known ?? "default")}
-    </p>
-  );
+  return <Notice tone="error">{t(known ?? "default")}</Notice>;
 }
 
 function GoogleLogo() {

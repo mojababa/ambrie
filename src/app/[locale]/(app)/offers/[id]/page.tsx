@@ -10,6 +10,7 @@ import { OfferPhotos } from "@/components/offers/offer-photos";
 import { OfferPricing } from "@/components/offers/offer-pricing";
 import { OfferSellButton } from "@/components/offers/offer-sell-button";
 import { buttonVariants } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { fromMinorUnits, moneyFormat } from "@/lib/money";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { getOffer } from "@/server/offers/offers";
@@ -119,9 +120,7 @@ async function OfferDetails({ params }: { params: Promise<{ id: string }> }) {
         </div>
       </div>
       {offer.archived && (
-        <p className="rounded-lg border bg-muted px-4 py-3 text-sm">
-          {t("offer.archivedNotice")}
-        </p>
+        <Notice tone="calm">{t("offer.archivedNotice")}</Notice>
       )}
       <dl className="grid gap-x-6 gap-y-1 rounded-lg border px-4 py-3 sm:grid-cols-[auto_1fr]">
         {facts.map((fact) => (

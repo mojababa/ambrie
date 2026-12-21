@@ -6,6 +6,7 @@ import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import { useEffect, useRef, useState } from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 
 const zoomLevels = [1, 1.5, 2, 3];
 
@@ -131,9 +132,7 @@ export function PdfViewer({
       </div>
       <div ref={frame} className="overflow-x-auto">
         {failed ? (
-          <p role="alert" className="text-muted-foreground">
-            {t("failed")}
-          </p>
+          <Notice tone="error">{t("failed")}</Notice>
         ) : !pdf ? (
           <p className="text-muted-foreground">{t("loading")}</p>
         ) : (
