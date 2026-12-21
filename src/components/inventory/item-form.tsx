@@ -20,6 +20,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import { useToastAfter } from "@/components/ui/toast";
 import type { CategoryField } from "@/server/inventory/categories";
 import { isItemUnit, itemUnits, type ItemUnit } from "@/lib/units";
 
@@ -54,6 +55,7 @@ export function ItemForm(props: ItemFormProps) {
     props.mode === "create" ? createItemAction : updateItemAction,
     initialState,
   );
+  useToastAfter(state);
   const item = props.mode === "edit" ? props.item : undefined;
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);

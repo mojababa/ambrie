@@ -9,11 +9,7 @@ import { toastCookie, type ToastKind } from "@/lib/toast";
  * once. Only from a server action, before it returns or redirects.
  */
 export async function leaveToast(kind: ToastKind) {
-  (await cookies()).set(toastCookie.name, kind, {
-    path: "/",
-    maxAge: toastCookie.maxAge,
-    sameSite: "lax",
-    // The page reads it, and deletes it once shown.
-    httpOnly: false,
-  });
+  const { name, ...attributes } = toastCookie;
+  // Not httpOnly: the page reads it, and deletes it once shown.
+  (await cookies()).set(name, kind, { ...attributes, httpOnly: false });
 }

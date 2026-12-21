@@ -14,7 +14,9 @@ export const toastCookie = {
   name: "toast",
   /** Seconds: long enough for a slow redirect, short enough to be stale. */
   maxAge: 60,
-};
+  path: "/",
+  sameSite: "lax",
+} as const;
 
 const isToastKind = (value: string): value is ToastKind =>
   (toastKinds as readonly string[]).includes(value);

@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { linkFromEmail } from "./mailbox";
+import { linkFromEmail, newEmailAddress } from "./mailbox";
 
 export const password = "chunky-yarn-2026";
 
@@ -21,6 +21,13 @@ export async function signUp(page: Page, email: string) {
 export async function verifyEmail(page: Page, email: string) {
   await page.goto(await linkFromEmail(email, "Confirm your email"));
   await expect(page).toHaveURL("/home");
+}
+
+/** Signs up a new maker, with a new email address, and logs them in. */
+export async function newMaker(page: Page) {
+  const email = newEmailAddress();
+  await signUp(page, email);
+  await verifyEmail(page, email);
 }
 
 /** Logs in through the (English) log-in page. */

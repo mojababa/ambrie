@@ -1,13 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { signUp, verifyEmail } from "./support/account";
-import { newEmailAddress } from "./support/mailbox";
-
-async function newMaker(page: Page) {
-  const email = newEmailAddress();
-  await signUp(page, email);
-  await verifyEmail(page, email);
-}
+import { newMaker } from "./support/account";
 
 /**
  * The page shows the illustrated empty state with `title` and `hint`. Its

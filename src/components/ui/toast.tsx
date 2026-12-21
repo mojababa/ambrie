@@ -7,26 +7,26 @@ import { Suspense, useEffect, useSyncExternalStore } from "react";
 import { toastCookie, waitingToast, type ToastKind } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
-/** How long a toast stays before it leaves on its own, in ms. */
-const showFor = 2800;
-/** Its way out: the design system's `motion-fast`, in ms. */
-const leaveFor = 150;
+/** How long a toast stays before it leaves on its own. */
+const showMs = 2800;
+/** Its way out: the design system's `motion-fast`. */
+const leaveMs = 150;
 
-type Shown = { id: number; kind: ToastKind; leaving: boolean };
+type Toast = { id: number; kind: ToastKind; leaving: boolean };
 
 /** The toast showing, if any: one at a time. */
-let shown: Shown | null = null;
+let showing: Toast | null = null;
 const listeners = new Set<() => void>();
 let timer: ReturnType<typeof setTimeout> | undefined;
 
-/** Shows `next` in place of what's showing, and has it leave on its own. */
-function setShown(next: Shown | null) {
-  shown = next;
+/** Shows `next` in place of the toast showing, and has it leave on its own. */
+function replaceToast(next: Toast | null) {
+  showing = next;
   clearTimeout(timer);
   if (next) {
     timer = setTimeout(
-      () => setShown(next.leaving ? null : { ...next, leaving: true }),
-      next.leaving ? leaveFor : showFor,
+      () => replaceToast(next.leaving ? null : { ...next, leaving: true }),
+      next.leaving ? leaveMs : showMs,
     );
   }
   for (const listener of listeners) listener();
@@ -39,25 +39,44 @@ function setShown(next: Shown | null) {
 function showWaitingToast() {
   const kind = waitingToast(document.cookie);
   if (!kind) return;
-  document.cookie = `${toastCookie.name}=; Max-Age=0; Path=/; SameSite=Lax`;
-  setShown({ id: (shown?.id ?? 0) + 1, kind, leaving: false });
+  const { name, path, sameSite } = toastCookie;
+  document.cookie = `${name}=; Max-Age=0; Path=${path}; SameSite=${sameSite}`;
+  replaceToast({ id: (showing?.id ?? 0) + 1, kind, leaving: false });
 }
 
-const cookieStore = () =>
+/**
+ * When a cookie changes, as one left by an action arrives with its
+ * response. Every tab hears it: only the one in view takes it.
+ */
+function onCookieChange() {
+  if (document.visibilityState === "visible") showWaitingToast();
+}
+
+const cookieChanges = () =>
   "cookieStore" in window ? window.cookieStore : undefined;
 
-/** One left by an action arrives with its response. */
 function subscribe(listener: () => void) {
   listeners.add(listener);
   if (listeners.size === 1) {
-    cookieStore()?.addEventListener("change", showWaitingToast);
+    cookieChanges()?.addEventListener("change", onCookieChange);
   }
   return () => {
     listeners.delete(listener);
     if (listeners.size === 0) {
-      cookieStore()?.removeEventListener("change", showWaitingToast);
+      cookieChanges()?.removeEventListener("change", onCookieChange);
     }
   };
+}
+
+/**
+ * Shows the toast a form's action left as soon as its `state` comes back:
+ * for a form that saves where it is, without redirecting, in a browser
+ * that can't watch cookies change. (One that redirects never comes back:
+ * its toast shows on arrival.) Safe on a kept page shown again: by then
+ * the toast is taken.
+ */
+export function useToastAfter(state: unknown) {
+  useEffect(() => showWaitingToast(), [state]);
 }
 
 /**
@@ -71,14 +90,15 @@ export function Toaster() {
   const t = useTranslations("Toast");
   const toast = useSyncExternalStore(
     subscribe,
-    () => shown,
+    () => showing,
     () => null,
   );
 
   return (
     <>
-      {/* Always there, so what appears in it is announced. Above the tab
-          bar on phones; centred on the main column beside the sidebar. */}
+      {/* Always there, so what appears in it is announced. Clear of the
+          tab bar (`min-h-14` and padding) on phones; centred on the main
+          column beside the sidebar. */}
       <div
         role="status"
         className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-space-4 md:bottom-space-8 md:pl-sidebar"
