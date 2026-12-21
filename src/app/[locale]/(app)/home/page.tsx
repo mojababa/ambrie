@@ -13,6 +13,7 @@ import {
 import { ContinueButton } from "@/components/home/continue-button";
 import { HomeTimer } from "@/components/home/home-timer";
 import { LowStockBadge } from "@/components/inventory/low-stock-badge";
+import { EmptyStateInline } from "@/components/ui/empty-state";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { currencyName } from "@/lib/currencies";
 import { dueSoonDays } from "@/lib/projects";
@@ -117,11 +118,6 @@ function Section({
       {children}
     </section>
   );
-}
-
-/** Text for a section with nothing in it. */
-function Empty({ children }: { children: ReactNode }) {
-  return <p className="text-ink-muted">{children}</p>;
 }
 
 const listStyle =
@@ -266,12 +262,12 @@ function InProgress({ projects }: { projects: HomeProject[] }) {
   return (
     <Section id="in-progress" title={t("Home.inProgress")}>
       {projects.length === 0 ? (
-        <Empty>
+        <EmptyStateInline>
           {t("Home.noneInProgress")}{" "}
           <Link href="/projects/new" className={linkStyle}>
             {t("Home.startProject")}
           </Link>
-        </Empty>
+        </EmptyStateInline>
       ) : (
         <ul className={listStyle}>
           {projects.map(({ id, name, progress }) => (
@@ -304,7 +300,9 @@ function DueSoon({ projects }: { projects: DueProject[] }) {
   return (
     <Section id="due-soon" title={t("dueSoon")}>
       {projects.length === 0 ? (
-        <Empty>{t("noneDueSoon", { days: dueSoonDays })}</Empty>
+        <EmptyStateInline>
+          {t("noneDueSoon", { days: dueSoonDays })}
+        </EmptyStateInline>
       ) : (
         <ul className={listStyle}>
           {projects.map((project) => {
@@ -374,14 +372,14 @@ function LowStock({
           ))}
         </ul>
       ) : hasInventory ? (
-        <Empty>{t("Home.noneLow")}</Empty>
+        <EmptyStateInline>{t("Home.noneLow")}</EmptyStateInline>
       ) : (
-        <Empty>
+        <EmptyStateInline>
           {t("Home.noInventory")}{" "}
           <Link href="/inventory/items/new" className={linkStyle}>
             {t("Home.addInventory")}
           </Link>
-        </Empty>
+        </EmptyStateInline>
       )}
     </Section>
   );

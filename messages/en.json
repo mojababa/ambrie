@@ -362,6 +362,24 @@
     "body": "Ambrie needs an internet connection. Check your connection and try again.",
     "retry": "Try again"
   },
+  "EmptyState": {
+    "materials": {
+      "title": "Nothing in the cupboard yet.",
+      "hint": "Add your first skein, spool or scrap of fabric."
+    },
+    "patterns": {
+      "title": "No patterns saved.",
+      "hint": "Add one from a file, a link or your own notes."
+    },
+    "projects": {
+      "title": "No projects underway.",
+      "hint": "Pick a pattern and cast on, or start something new."
+    },
+    "search": {
+      "title": "Nothing matches that.",
+      "hint": "Try a colour, a fibre or a pattern name."
+    }
+  },
   "Inventory": {
     "newItem": "New item",
     "categories": "Categories",
@@ -372,8 +390,6 @@
     "showArchived": "Show archived only",
     "filter": "Filter",
     "clearFilters": "Clear filters",
-    "empty": "Nothing here yet. Add your first item to start keeping track of your supplies.",
-    "noMatches": "Nothing matches these filters.",
     "noArchived": "Nothing is archived.",
     "archived": "Archived",
     "unnamed": "Unnamed",
@@ -579,9 +595,7 @@
     "showArchived": "Show only archived",
     "filter": "Filter",
     "clearFilters": "Clear filters",
-    "empty": "No patterns yet. Add the first one to start your collection.",
     "noArchived": "No archived patterns.",
-    "noMatches": "No patterns match these filters.",
     "archived": "Archived",
     "hours": "{count, plural, one {# hour} other {# hours}}",
     "difficulties": {
@@ -769,7 +783,6 @@
   },
   "Projects": {
     "newProject": "New project",
-    "empty": "No projects yet. Start one from one of your patterns, or freeform.",
     "boardLabel": "Project board",
     "statuses": {
       "wishlist": "Wishlist",

@@ -12,6 +12,7 @@ import {
 } from "@/components/patterns/pattern-filters";
 import { PatternFacts } from "@/components/patterns/pattern-facts";
 import { buttonVariants } from "@/components/ui/button";
+import { EmptyState, EmptyStateInline } from "@/components/ui/empty-state";
 import { browsePatterns, type BrowsedPattern } from "@/server/patterns/browse";
 import { requireWorkspaceContext } from "@/server/session";
 
@@ -79,14 +80,12 @@ async function Patterns({
             <PatternEntry key={pattern.id} pattern={pattern} />
           ))}
         </ul>
+      ) : current.q || current.content ? (
+        <EmptyState kind="search" />
+      ) : current.archived ? (
+        <EmptyStateInline>{t("noArchived")}</EmptyStateInline>
       ) : (
-        <p className="text-muted-foreground">
-          {current.q || current.content
-            ? t("noMatches")
-            : current.archived
-              ? t("noArchived")
-              : t("empty")}
-        </p>
+        <EmptyState kind="patterns" />
       )}
     </>
   );

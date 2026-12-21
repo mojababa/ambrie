@@ -11,6 +11,7 @@ import {
   type OfferSearchParams,
 } from "@/components/offers/offer-filters";
 import { buttonVariants } from "@/components/ui/button";
+import { EmptyStateInline } from "@/components/ui/empty-state";
 import { fromMinorUnits, moneyFormat } from "@/lib/money";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { browseOffers } from "@/server/offers/browse";
@@ -122,13 +123,13 @@ async function Offers({
           ))}
         </ul>
       ) : (
-        <p className="text-muted-foreground">
+        <EmptyStateInline>
           {current.q
             ? t("noMatches")
             : current.archived
               ? t("noArchived")
               : t("empty")}
-        </p>
+        </EmptyStateInline>
       )}
     </>
   );

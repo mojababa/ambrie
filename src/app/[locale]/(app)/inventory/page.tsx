@@ -12,6 +12,7 @@ import {
   type InventorySearchParams,
 } from "@/components/inventory/inventory-filters";
 import { buttonVariants } from "@/components/ui/button";
+import { EmptyState, EmptyStateInline } from "@/components/ui/empty-state";
 import { browseInventory, fieldValueOptions } from "@/server/inventory/browse";
 import { listCategories, type Category } from "@/server/inventory/categories";
 import { requireWorkspaceContext } from "@/server/session";
@@ -219,15 +220,14 @@ function EmptyInventory({
   filtered: boolean;
 }) {
   const t = useTranslations("Inventory");
-  return (
-    <p className="text-muted-foreground">
-      {filtered
-        ? t("noMatches")
-        : archived
-          ? t("noArchived")
-          : lowStock
-            ? t("noLowStock")
-            : t("empty")}
-    </p>
-  );
+  if (filtered) {
+    return <EmptyState kind="search" />;
+  }
+  if (archived) {
+    return <EmptyStateInline>{t("noArchived")}</EmptyStateInline>;
+  }
+  if (lowStock) {
+    return <EmptyStateInline>{t("noLowStock")}</EmptyStateInline>;
+  }
+  return <EmptyState kind="materials" />;
 }
