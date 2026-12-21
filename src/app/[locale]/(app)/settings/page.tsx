@@ -13,6 +13,7 @@ import { SecuritySection } from "@/components/settings/security-section";
 import { SettingsNotice } from "@/components/settings/settings-notice";
 import { StitchTerminologySection } from "@/components/settings/stitch-terminology-section";
 import { WorkspaceSection } from "@/components/settings/workspace-section";
+import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { getStitchTerminology } from "@/server/accounts/preferences";
 import { getProfile } from "@/server/accounts/profile";
 import { getWorkspace } from "@/server/accounts/workspaces";
@@ -58,6 +59,21 @@ export default function SettingsPage() {
           className="text-sm text-muted-foreground"
         >
           {t("language.hint")}
+        </p>
+      </section>
+      <section className="flex flex-col gap-3">
+        <h2
+          id="settings-theme"
+          className="text-lg font-semibold tracking-tight"
+        >
+          {t("theme.title")}
+        </h2>
+        <ThemeSwitcher
+          className="w-full max-w-xs"
+          aria-describedby="settings-theme-hint"
+        />
+        <p id="settings-theme-hint" className="text-sm text-muted-foreground">
+          {t("theme.hint")}
         </p>
       </section>
       <Suspense>

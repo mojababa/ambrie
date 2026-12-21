@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 
 export function PublicFooter() {
   const t = useTranslations("PublicFooter");
@@ -15,8 +16,11 @@ export function PublicFooter() {
           {t("terms")}
         </Link>
       </nav>
-      <div className="flex items-center justify-between gap-6">
-        <LanguageSwitcher />
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="flex flex-wrap gap-3">
+          <LanguageSwitcher />
+          <ThemeSwitcher />
+        </div>
         <p>{t("copyright")}</p>
       </div>
     </footer>

@@ -242,6 +242,10 @@
         "title": "Jezik",
         "hint": "Čuva se na tvom nalogu, pa važi na svakom uređaju na kom se prijaviš."
       },
+      "theme": {
+        "title": "Tema",
+        "hint": "Čuva se samo na ovom uređaju."
+      },
       "stitches": {
         "title": "Nazivi bodova",
         "hint": "Nazivi bodova kojima pišeš i čitaš redove. Američki i britanski šabloni različito nazivaju bodove: američki single crochet (sc) je britanski double crochet (dc).",
@@ -1154,6 +1158,14 @@
   },
   "LanguageSwitcher": {
     "label": "Jezik"
+  },
+  "ThemeSwitcher": {
+    "label": "Tema",
+    "options": {
+      "system": "Podešavanje uređaja",
+      "light": "Svetla",
+      "dark": "Tamna"
+    }
   },
   "Notifications": {
     "title": "Obaveštenja",

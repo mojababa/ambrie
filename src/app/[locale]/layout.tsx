@@ -6,8 +6,11 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { ServiceWorkerRegistration } from "@/components/pwa/service-worker-registration";
+import { InlineScript } from "@/components/theme/inline-script";
+import { ThemeWatcher } from "@/components/theme/theme-watcher";
 import { isLocale, locales } from "@/i18n/config";
 import { themeColor } from "@/lib/brand";
+import { themeScript } from "@/lib/theme";
 
 import "../globals.css";
 
@@ -57,10 +60,18 @@ export default async function RootLayout({
     <html
       lang={locale}
       className={`${outfit.variable} ${dmSans.variable} h-full antialiased`}
+      // The theme script adds the `dark` class before React hydrates.
+      suppressHydrationWarning
     >
+      <head>
+        {/* The theme is chosen on each device, so the server can't render
+            it: setting it here, before first paint, keeps pages static. */}
+        <InlineScript html={themeScript} />
+      </head>
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
         <ServiceWorkerRegistration />
+        <ThemeWatcher />
       </body>
     </html>
   );

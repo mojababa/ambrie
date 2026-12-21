@@ -156,6 +156,10 @@ The interface is in English (`en`) and Serbian in Latin script (`sr-Latn`), list
 - The language is saved on the user (`users.locale`). New users get the one they were browsing in; logging in sets the device's cookie from the account; `AccountLocaleSync` in the app layouts catches devices that stayed logged in while it changed elsewhere. Emails and the personal workspace name use the account's language.
 - Users switch language with `LanguageSwitcher` (in settings and the public footer). The language is the root segment, so switching reloads the page.
 
+### Theme
+
+The design system's light and dark tokens are in `src/app/globals.css`; the `dark` class on `<html>` switches between them, so components use tokens and never `dark:` variants or literal colours. The preference (Device setting, Light or Dark; `src/lib/theme.ts`) is kept per device in localStorage, not on the account. The server can't know it, so pages prerender with no theme, and an inline script in the root layout's `<head>` sets the class before first paint. `ThemeWatcher` then keeps it right as the device's colour scheme changes or another tab switches, and `ThemeSwitcher` (in settings and the public footer) changes it.
+
 ### PWA
 
 Ambrie is installable but online-only. The manifest is `src/app/manifest.ts`, icons live in `public/icons/` (plus `src/app/icon.svg`, `apple-icon.png` and `favicon.ico`), and the brand colours in `src/lib/brand.ts`. The icons are the Ambrie design system's own files (its App icon asset group), copied unchanged: `e2e/pwa.spec.ts` checks their checksums, so replace them from the design system, never by redrawing. The service worker (`public/sw.js`, registered in production builds only) caches the app shell: the `/offline` page shown when a page can't load, and the build's static assets. It never caches page HTML or data and leaves non-GET requests alone. It is registered as `/sw.js?v=<build version>` (Vercel deployment ID, else the git commit; see `next.config.ts`), so each deploy installs a fresh worker, which drops every cache on the origin but its own: anything else the app keeps in Cache Storage would be lost on the next deploy.
