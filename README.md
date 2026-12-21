@@ -158,7 +158,7 @@ The interface is in English (`en`) and Serbian in Latin script (`sr-Latn`), list
 
 ### PWA
 
-Ambrie is installable but online-only. The manifest is `src/app/manifest.ts`, icons live in `public/icons/` (plus `src/app/icon.svg`, `apple-icon.png` and `favicon.ico`), and the brand colours in `src/lib/brand.ts`. The service worker (`public/sw.js`, registered in production builds only) caches the app shell: the `/offline` page shown when a page can't load, and the build's static assets. It never caches page HTML or data and leaves non-GET requests alone. It is registered as `/sw.js?v=<build version>` (Vercel deployment ID, else the git commit; see `next.config.ts`), so each deploy installs a fresh worker, which drops every cache on the origin but its own: anything else the app keeps in Cache Storage would be lost on the next deploy.
+Ambrie is installable but online-only. The manifest is `src/app/manifest.ts`, icons live in `public/icons/` (plus `src/app/icon.svg`, `apple-icon.png` and `favicon.ico`), and the brand colours in `src/lib/brand.ts`. The icons are the Ambrie design system's own files (its App icon asset group), copied unchanged: `e2e/pwa.spec.ts` checks their checksums, so replace them from the design system, never by redrawing. The service worker (`public/sw.js`, registered in production builds only) caches the app shell: the `/offline` page shown when a page can't load, and the build's static assets. It never caches page HTML or data and leaves non-GET requests alone. It is registered as `/sw.js?v=<build version>` (Vercel deployment ID, else the git commit; see `next.config.ts`), so each deploy installs a fresh worker, which drops every cache on the origin but its own: anything else the app keeps in Cache Storage would be lost on the next deploy.
 
 ### UI components
 
@@ -169,6 +169,7 @@ shadcn/ui components are added with `pnpm dlx shadcn@latest add <component>` and
 - Keyboard focus is styled once, in `globals.css`: don't remove or restyle the outline in a component.
 - What a page tells the user goes in a `Notice`: `low` for warnings, `calm` for information, `error` for what didn't work. A thing's state in a word or two is a `Pill`, and how much of it is done a `ProgressBar`.
 - A list's search is a `SearchField`, and its single-choice filters are `FilterChips`, in a GET form so the URL holds them.
+- The brand is the `Logo` lockup, never the name in plain text; `size="lg"` on public pages. Inside a link it gives the link its name, "Ambrie".
 
 ## CI
 

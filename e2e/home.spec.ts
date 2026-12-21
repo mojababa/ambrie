@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { signUp, verifyEmail } from "./support/account";
+import { expectAmbrieLogo } from "./support/logo";
 import { newEmailAddress } from "./support/mailbox";
 
 const region = (page: Page, name: string) =>
@@ -135,4 +136,18 @@ test("maker continues from their bookmarks and stops the timer from home", async
   await expect(timer.getByRole("link", { name: "Bear" })).toBeVisible();
   await timer.getByRole("button", { name: "Stop" }).click();
   await expect(timer).toHaveCount(0);
+});
+
+test("the app's Ambrie logo leads home", async ({ page }) => {
+  const email = newEmailAddress();
+  await signUp(page, email);
+  await verifyEmail(page, email);
+  await page.goto("/settings");
+
+  const logo = page
+    .getByRole("complementary")
+    .getByRole("link", { name: "Ambrie", exact: true });
+  await expectAmbrieLogo(logo);
+  await logo.click();
+  await expect(page).toHaveURL("/home");
 });

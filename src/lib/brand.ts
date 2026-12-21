@@ -1,4 +1,8 @@
-/** Brand colour: browser toolbar, installed-app title bar and icon background. */
-export const themeColor = "#b85c44";
-/** Splash-screen background of the installed app; matches the page background. */
-export const backgroundColor = "#ffffff";
+// The Ambrie design system's brand colours, as literals for the manifest and
+// the viewport: `--pink` and `--paper` in globals.css (light theme) hold the
+// same values. They stay fixed in the dark theme, like the app icon.
+
+/** Browser toolbar and installed-app title bar: hot `pink`, the app icon's ground. */
+export const themeColor = "#EC4F9C";
+/** Splash screen of the installed app: the cream page ground (`paper`). */
+export const backgroundColor = "#FBF3F1";
