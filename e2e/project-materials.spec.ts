@@ -59,7 +59,7 @@ test("maker maps a project's materials and reserves them", async ({ page }) => {
   // Starting work reserves it, with a warning that 1 skein is missing.
   await page.getByLabel("Column").selectOption({ label: "In progress" });
   await page.getByRole("button", { name: "Move" }).click();
-  await expect(page.getByRole("status")).toContainText(
+  await expect(page.getByRole("main").getByRole("status")).toContainText(
     "Cotton DK: short by 1 skein",
   );
   await expect(colorA).toContainText("Available: -1 skein · Short by 1 skein");

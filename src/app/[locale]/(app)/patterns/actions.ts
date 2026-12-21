@@ -51,6 +51,7 @@ import {
   requireUser,
   requireWorkspaceContext,
 } from "@/server/session";
+import { leaveToast } from "@/server/toast";
 
 import type { PatternError } from "./errors";
 
@@ -122,6 +123,7 @@ export async function createPatternAction(
   const { input, rows } = await patternInput(form);
   const result = await createPattern(ctx, input);
   if (!result.ok) return patternRefusal(result, rows, form);
+  await leaveToast("saved");
   redirect(`/patterns/${result.value.id}`);
 }
 
@@ -134,6 +136,7 @@ export async function updatePatternAction(
   const { input, rows } = await patternInput(form);
   const result = await updatePattern(ctx, { id, ...input });
   if (!result.ok) return patternRefusal(result, rows, form);
+  await leaveToast("saved");
   redirect(`/patterns/${id}`);
 }
 
@@ -360,6 +363,7 @@ export async function patternLifecycleAction(
   if (intent === "delete") {
     const result = await deletePattern(await requireStorageContext(), id);
     if (!result.ok) return refusal(result.error, form);
+    await leaveToast("removed");
     redirect("/patterns");
   }
   const result =

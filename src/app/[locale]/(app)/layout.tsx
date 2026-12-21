@@ -12,6 +12,7 @@ import { RunningTimer } from "@/components/app/running-timer";
 import { SessionGate } from "@/components/app/session-gate";
 import { AccountLocaleSync } from "@/components/i18n/account-locale-sync";
 import { Logo } from "@/components/ui/logo";
+import { Toaster } from "@/components/ui/toast";
 
 // The logged-in app. The chrome is static; everything under it waits for the
 // session check, which redirects to /login when no one is logged in. Layouts
@@ -61,6 +62,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </Suspense>
         </div>
       </div>
+
+      <Toaster />
 
       <div className="md:hidden">
         <AppTabBarNav />

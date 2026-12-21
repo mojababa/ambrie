@@ -29,6 +29,7 @@ import {
   requireUser,
   requireWorkspaceContext,
 } from "@/server/session";
+import { leaveToast } from "@/server/toast";
 
 import type { OfferError } from "./errors";
 
@@ -68,6 +69,7 @@ export async function createOfferAction(
   const ctx = await requireWorkspaceContext();
   const result = await createOffer(ctx, await offerInput(form));
   if (!result.ok) return inputsRefusal(result, form);
+  await leaveToast("saved");
   redirect(`/offers/${result.value.id}`);
 }
 
@@ -79,6 +81,7 @@ export async function updateOfferAction(
   const id = text(form, "id");
   const result = await updateOffer(ctx, { id, ...(await offerInput(form)) });
   if (!result.ok) return inputsRefusal(result, form);
+  await leaveToast("saved");
   redirect(`/offers/${id}`);
 }
 
@@ -93,6 +96,7 @@ export async function offerLifecycleAction(
   if (intent === "delete") {
     const result = await deleteOffer(await requireStorageContext(), id);
     if (!result.ok) return refusal(result.error, form);
+    await leaveToast("removed");
     redirect("/offers");
   }
   const result =

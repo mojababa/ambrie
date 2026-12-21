@@ -47,6 +47,7 @@ import {
   requireUser,
   requireWorkspaceContext,
 } from "@/server/session";
+import { leaveToast } from "@/server/toast";
 
 import type { ProjectError } from "./errors";
 
@@ -118,6 +119,7 @@ export async function createProjectAction(
   const unmapped = (await getProjectMaterials(ctx, id)).some(
     (material) => !material.variant,
   );
+  await leaveToast("saved");
   redirect(`/projects/${id}${unmapped ? "#materials" : ""}`);
 }
 
@@ -132,6 +134,7 @@ export async function updateProjectAction(
     ...(await detailsInput(form)),
   });
   if (!result.ok) return inputsRefusal(result, form);
+  await leaveToast("saved");
   redirect(`/projects/${id}`);
 }
 
@@ -229,6 +232,7 @@ export async function projectAction(
     case "delete": {
       const result = await deleteProject(ctx, id);
       if (!result.ok) return refusal(result.error, form);
+      await leaveToast("removed");
       redirect("/projects");
     }
     default:
