@@ -242,6 +242,10 @@
         "title": "Language",
         "hint": "Saved to your account, so it follows you to every device you log in on."
       },
+      "theme": {
+        "title": "Theme",
+        "hint": "Saved on this device only."
+      },
       "stitches": {
         "title": "Stitch terminology",
         "hint": "The stitch names you write rows in and read them back in. US and UK patterns name stitches differently: a US single crochet (sc) is a UK double crochet (dc).",
@@ -1154,6 +1158,14 @@
   },
   "LanguageSwitcher": {
     "label": "Language"
+  },
+  "ThemeSwitcher": {
+    "label": "Theme",
+    "options": {
+      "system": "Device setting",
+      "light": "Light",
+      "dark": "Dark"
+    }
   },
   "Notifications": {
     "title": "Notifications",
