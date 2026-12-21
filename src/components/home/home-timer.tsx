@@ -30,23 +30,23 @@ export function HomeTimer({ timer }: { timer: RunningTimer }) {
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-2 rounded-lg border bg-surface-track px-4 py-3 text-ink"
+      className="flex flex-col gap-space-2 rounded-card border bg-surface-card px-space-4 py-space-3 text-ink"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-space-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h2
+          <h3
             id={headingId}
-            className="flex items-center gap-2 text-sm font-medium"
+            className="flex items-center gap-space-2 text-small font-medium"
           >
             <span
               aria-hidden
               className="size-2 shrink-0 animate-pulse rounded-full bg-pink"
             />
             {t("timer")}
-          </h2>
+          </h3>
           <Link
             href={`/projects/${timer.projectId}`}
-            className="truncate font-heading text-lg font-semibold underline-offset-4 hover:underline"
+            className="truncate font-heading text-title-sm underline-offset-4 hover:underline"
           >
             {timer.projectName}
           </Link>

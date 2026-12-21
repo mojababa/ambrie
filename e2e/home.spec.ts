@@ -7,6 +7,13 @@ import { newEmailAddress } from "./support/mailbox";
 const region = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
 
+/** Home's arch tiles, leading to the sections. */
+const tiles = (page: Page) =>
+  page.getByRole("navigation", { name: "Sections" }).getByRole("link");
+
+/** Home's panel of where to pick up. */
+const pickUp = (page: Page) => region(page, "Pick up where you left off");
+
 /** The app's Home link, in its main navigation. */
 const home = (page: Page) =>
   page
@@ -27,6 +34,20 @@ test("a new maker's home guides them to set up their nook", async ({
   const email = newEmailAddress();
   await signUp(page, email);
   await verifyEmail(page, email);
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Your ambrie" }),
+  ).toBeVisible();
+  await expect(home(page)).toHaveAttribute("aria-current", "page");
+  await expect(tiles(page)).toHaveText([
+    "0 Inventory Yarn, hooks and notions.",
+    "0 Patterns Saved from files, links and notes.",
+    "0 Projects From wishlist to done.",
+  ]);
+  for (const [i, href] of ["/inventory", "/patterns", "/projects"].entries()) {
+    await expect(tiles(page).nth(i)).toHaveAttribute("href", href);
+  }
+  await expect(pickUp(page)).toHaveCount(0);
 
   const getStarted = region(page, "Get started");
   await expect(
@@ -102,7 +123,12 @@ test("maker continues from their bookmarks and stops the timer from home", async
   await expect(region(page, "In progress")).toContainText(
     "0 of 3 parts done · 1 of 6 rows",
   );
-  await page.getByRole("link", { name: "Continue" }).click();
+  await expect(tiles(page)).toHaveText([
+    /^0 Inventory/,
+    /^1 Patterns/,
+    /^1 Projects/,
+  ]);
+  await pickUp(page).getByRole("link", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/projects\/.+#bookmark-/);
   await expect(third).toBeInViewport();
 
@@ -110,7 +136,7 @@ test("maker continues from their bookmarks and stops the timer from home", async
   await region(page, "Arm #1").getByLabel("Row 1 done").check();
   await page.waitForLoadState("networkidle");
   await home(page).click();
-  await page.getByRole("button", { name: "Continue" }).click();
+  await pickUp(page).getByRole("button", { name: "Continue" }).click();
   const chooser = page.getByRole("dialog", {
     name: "Continue from a bookmark",
   });
@@ -132,10 +158,12 @@ test("maker continues from their bookmarks and stops the timer from home", async
     region(page, "Time worked").getByRole("button", { name: "Stop timer" }),
   ).toBeVisible();
   await home(page).click();
-  const timer = region(page, "Timer running");
+  const timer = pickUp(page).getByRole("region", { name: "Timer running" });
   await expect(timer.getByRole("link", { name: "Bear" })).toBeVisible();
   await timer.getByRole("button", { name: "Stop" }).click();
   await expect(timer).toHaveCount(0);
+  // The bookmarks are still there to pick up from.
+  await expect(pickUp(page)).toBeVisible();
 });
 
 test("the app's Ambrie logo leads home", async ({ page }) => {

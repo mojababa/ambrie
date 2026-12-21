@@ -53,6 +53,11 @@ export type Home = {
   bookmarks: ContinuePoint[];
   /** What the workspace has, to guide a new user to set it up. */
   setUp: { inventory: boolean; patterns: boolean };
+  /**
+   * How many materials (not archived, nor in an archived category),
+   * patterns (not archived) and projects the workspace has.
+   */
+  counts: { materials: number; patterns: number; projects: number };
 };
 
 /** A project in progress, as Home lists it. */
@@ -91,13 +96,13 @@ export async function getHome(
   ctx: MemberContext,
   now = new Date(),
 ): Promise<Home> {
-  const [timer, { inProgress, bookmarks }, dueSoon, notifications, setUp] =
+  const [timer, { inProgress, bookmarks }, dueSoon, notifications, counts] =
     await Promise.all([
       runningTimer(ctx),
       workInProgress(ctx),
       projectsDueSoon(ctx, today(now)),
       listNotifications(ctx),
-      whatIsSetUp(ctx),
+      sectionCounts(ctx),
     ]);
   return {
     timer,
@@ -107,7 +112,8 @@ export async function getHome(
       notification.kind === "low-stock" ? [notification.variant] : [],
     ),
     bookmarks,
-    setUp,
+    setUp: { inventory: counts.materials > 0, patterns: counts.patterns > 0 },
+    counts,
   };
 }
 
@@ -206,14 +212,11 @@ async function projectsDueSoon(
   );
 }
 
-/**
- * Whether the workspace has inventory and patterns: any that aren't
- * archived.
- */
-async function whatIsSetUp(ctx: WorkspaceContext): Promise<Home["setUp"]> {
-  const [item, pattern] = await Promise.all([
+/** Home's `counts`: what the workspace keeps in each section. */
+async function sectionCounts(ctx: WorkspaceContext): Promise<Home["counts"]> {
+  const [[materialTotal], [patternTotal], [projectTotal]] = await Promise.all([
     ctx.db
-      .select({ id: items.id })
+      .select({ total: count() })
       .from(items)
       .innerJoin(categories, eq(categories.id, items.categoryId))
       .where(
@@ -222,18 +225,24 @@ async function whatIsSetUp(ctx: WorkspaceContext): Promise<Home["setUp"]> {
           isNull(items.archivedAt),
           isNull(categories.archivedAt),
         ),
-      )
-      .limit(1),
+      ),
     ctx.db
-      .select({ id: patterns.id })
+      .select({ total: count() })
       .from(patterns)
       .where(
         and(
           eq(patterns.workspaceId, ctx.workspaceId),
           isNull(patterns.archivedAt),
         ),
-      )
-      .limit(1),
+      ),
+    ctx.db
+      .select({ total: count() })
+      .from(projects)
+      .where(eq(projects.workspaceId, ctx.workspaceId)),
   ]);
-  return { inventory: item.length > 0, patterns: pattern.length > 0 };
+  return {
+    materials: materialTotal.total,
+    patterns: patternTotal.total,
+    projects: projectTotal.total,
+  };
 }

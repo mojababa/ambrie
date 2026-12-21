@@ -206,6 +206,7 @@
   "AppPages": {
     "home": {
       "title": "Početna",
+      "heading": "Tvoj ambrie",
       "greeting": "Zdravo, {name}!",
       "workspace": "Nalaziš se u radnom prostoru {workspace}. Valuta je {currency}, na primer {example}."
     },
@@ -1181,6 +1182,11 @@
     "markAllRead": "Označi sve kao pročitano"
   },
   "Home": {
+    "pickUp": "Nastavi tamo gde je stalo",
+    "sections": "Odeljci",
+    "inventoryTile": "Pređa, heklice i sitnice.",
+    "patternsTile": "Iz fajlova, linkova i beleški.",
+    "projectsTile": "Od liste želja do završenih.",
     "continue": "Nastavi",
     "continueTitle": "Nastavi od obeleživača",
     "continueIntro": "Više delova ima obeleživač. Na kom radiš?",

@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 
@@ -33,11 +33,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const t = await getTranslations("AppPages");
   return (
-    <main className="flex max-w-3xl flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t("home.title")}
-        </h1>
+    <main className="flex max-w-3xl flex-col gap-space-8">
+      <div className="flex flex-col gap-space-2">
+        <h1 className="text-title-lg">{t("home.heading")}</h1>
         <Suspense>
           <Welcome />
         </Suspense>
@@ -62,8 +60,8 @@ async function Welcome() {
   const workspace = await getWorkspace(ctx);
   return (
     <>
-      <p className="text-lg">{t("greeting", { name: user.name })}</p>
-      <p className="text-muted-foreground">
+      <p className="text-body-lg">{t("greeting", { name: user.name })}</p>
+      <p className="text-ink-muted">
         {t("workspace", {
           workspace: workspace.name,
           currency: currencyName(workspace.currency, locale),
@@ -78,17 +76,20 @@ async function Welcome() {
 }
 
 /**
- * What matters on opening the app: Continue, the running timer, a new
- * user's first steps, then the projects in progress, client orders due
- * soon and supplies running low.
+ * What matters on opening the app: where to pick up (Continue and the
+ * running timer), the sections with their counts, a new user's first
+ * steps, then the projects in progress, client orders due soon and
+ * supplies running low.
  */
 async function Dashboard() {
   const home = await getHome(await requireWorkspaceContext());
   const settingUp = !home.setUp.inventory || !home.setUp.patterns;
   return (
     <>
-      <ContinueButton bookmarks={home.bookmarks} />
-      {home.timer && <HomeTimer timer={home.timer} />}
+      {(home.bookmarks.length > 0 || home.timer) && (
+        <PickUp bookmarks={home.bookmarks} timer={home.timer} />
+      )}
+      <SectionTiles counts={home.counts} />
       {settingUp && <GetStarted setUp={home.setUp} />}
       <InProgress projects={home.inProgress} />
       <DueSoon projects={home.dueSoon} />
@@ -109,8 +110,8 @@ function Section({
 }) {
   const headingId = `home-${id}`;
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <h2 id={headingId} className="text-lg font-semibold tracking-tight">
+    <section aria-labelledby={headingId} className="flex flex-col gap-space-3">
+      <h2 id={headingId} className="text-title-md">
         {title}
       </h2>
       {children}
@@ -120,10 +121,95 @@ function Section({
 
 /** Text for a section with nothing in it. */
 function Empty({ children }: { children: ReactNode }) {
-  return <p className="text-muted-foreground">{children}</p>;
+  return <p className="text-ink-muted">{children}</p>;
 }
 
-const listStyle = "flex flex-col divide-y rounded-lg border";
+const listStyle =
+  "flex flex-col divide-y rounded-card border bg-surface-card text-ink";
+
+/** A link in running text. */
+const linkStyle =
+  "font-semibold text-pink-deep underline underline-offset-4 transition-colors duration-motion-fast ease-settle hover:text-ink";
+
+/** The name of what a list item leads to. */
+const itemLinkStyle =
+  "font-medium break-words underline-offset-4 hover:underline";
+
+/**
+ * Where to pick up: Continue from the bookmarks, and the running timer.
+ * Only when there's either.
+ */
+function PickUp({ bookmarks, timer }: Pick<Home, "bookmarks" | "timer">) {
+  const t = useTranslations("Home");
+  return (
+    <section
+      aria-labelledby="home-pick-up"
+      className="flex flex-col gap-space-4 rounded-panel bg-pink-tint p-space-5 text-ink md:p-space-6"
+    >
+      <h2 id="home-pick-up" className="text-title-md">
+        {t("pickUp")}
+      </h2>
+      <ContinueButton bookmarks={bookmarks} />
+      {timer && <HomeTimer timer={timer} />}
+    </section>
+  );
+}
+
+/**
+ * The sections as the design system's arch tiles: how many of each the
+ * workspace has, leading to it.
+ */
+function SectionTiles({ counts }: { counts: Home["counts"] }) {
+  const t = useTranslations();
+  const format = useFormatter();
+  const tiles = [
+    {
+      key: "inventory",
+      href: "/inventory",
+      count: counts.materials,
+      description: t("Home.inventoryTile"),
+    },
+    {
+      key: "patterns",
+      href: "/patterns",
+      count: counts.patterns,
+      description: t("Home.patternsTile"),
+    },
+    {
+      key: "projects",
+      href: "/projects",
+      count: counts.projects,
+      description: t("Home.projectsTile"),
+    },
+  ] as const;
+  return (
+    <nav aria-label={t("Home.sections")}>
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-space-4">
+        {tiles.map((tile) => (
+          <li key={tile.key} className="flex">
+            <Link
+              href={tile.href}
+              className="flex min-h-[150px] flex-1 flex-col items-start justify-end gap-1.5 rounded-t-arch rounded-b-card border bg-surface-card p-space-5 text-ink transition-[background-color,transform] duration-motion-fast ease-settle hover:bg-surface-track active:scale-press-scale motion-reduce:transition-colors motion-reduce:active:scale-100"
+            >
+              {/* The spaces keep the parts apart in the link's name. The
+                  label's 17px is the design system's ArchTile's own, off
+                  the type scale. */}
+              <span className="font-heading text-stat">
+                {format.number(tile.count)}
+              </span>{" "}
+              <span className="text-[17px] leading-tight font-semibold">
+                {t(`AppNav.${tile.key}`)}
+              </span>{" "}
+              <span className="text-caption text-ink-muted">
+                {tile.description}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
 
 /** A new user's first steps: adding inventory and writing up a pattern. */
 function GetStarted({ setUp }: { setUp: Home["setUp"] }) {
@@ -144,12 +230,15 @@ function GetStarted({ setUp }: { setUp: Home["setUp"] }) {
   ];
   return (
     <Section id="get-started" title={t("getStarted")}>
-      <p className="text-muted-foreground">{t("getStartedIntro")}</p>
+      <p className="text-ink-muted">{t("getStartedIntro")}</p>
       <ol className={listStyle}>
         {steps.map((step) => (
-          <li key={step.href} className="flex flex-col gap-0.5 px-4 py-3">
+          <li
+            key={step.href}
+            className="flex flex-col gap-0.5 px-space-4 py-space-3"
+          >
             {step.done ? (
-              <span className="flex items-center gap-2 font-medium text-muted-foreground">
+              <span className="flex items-center gap-space-2 font-medium text-ink-muted">
                 <Check
                   aria-hidden
                   className="size-4 rounded-full bg-mint p-0.5 text-on-accent"
@@ -159,15 +248,10 @@ function GetStarted({ setUp }: { setUp: Home["setUp"] }) {
               </span>
             ) : (
               <>
-                <Link
-                  href={step.href}
-                  className="font-medium underline underline-offset-4"
-                >
+                <Link href={step.href} className={linkStyle}>
                   {step.title}
                 </Link>
-                <span className="text-sm text-muted-foreground">
-                  {step.hint}
-                </span>
+                <span className="text-small text-ink-muted">{step.hint}</span>
               </>
             )}
           </li>
@@ -184,23 +268,23 @@ function InProgress({ projects }: { projects: HomeProject[] }) {
       {projects.length === 0 ? (
         <Empty>
           {t("Home.noneInProgress")}{" "}
-          <Link href="/projects/new" className="underline underline-offset-4">
+          <Link href="/projects/new" className={linkStyle}>
             {t("Home.startProject")}
           </Link>
         </Empty>
       ) : (
         <ul className={listStyle}>
           {projects.map(({ id, name, progress }) => (
-            <li key={id} className="flex flex-col gap-1.5 px-4 py-3">
-              <Link
-                href={`/projects/${id}`}
-                className="font-medium break-words underline-offset-4 hover:underline"
-              >
+            <li
+              key={id}
+              className="flex flex-col gap-1.5 px-space-4 py-space-3"
+            >
+              <Link href={`/projects/${id}`} className={itemLinkStyle}>
                 {name}
               </Link>
               {progress.rows > 0 && (
                 <>
-                  <span className="text-sm text-muted-foreground">
+                  <span className="text-small text-ink-muted">
                     {t("Projects.progress.summary", progress)}
                   </span>
                   <ProgressBar done={progress.rowsDone} total={progress.rows} />
@@ -227,19 +311,22 @@ function DueSoon({ projects }: { projects: DueProject[] }) {
             const date = dueDate(project.dueDate);
             const { overdue } = project;
             return (
-              <li key={project.id} className="flex flex-col gap-0.5 px-4 py-3">
+              <li
+                key={project.id}
+                className="flex flex-col gap-0.5 px-space-4 py-space-3"
+              >
                 <Link
                   href={`/projects/${project.id}`}
-                  className="font-medium break-words underline-offset-4 hover:underline"
+                  className={itemLinkStyle}
                 >
                   {project.name}
                 </Link>
-                <span className="text-sm">
+                <span className="text-small">
                   <span className={overdue ? "text-destructive" : undefined}>
                     {overdue ? t("overdue", { date }) : t("due", { date })}
                   </span>
                   {project.clientName && (
-                    <span className="text-muted-foreground">
+                    <span className="text-ink-muted">
                       {" · "}
                       {t("forClient", { client: project.clientName })}
                     </span>
@@ -269,16 +356,16 @@ function LowStock({
           {lowStock.map((variant) => (
             <li
               key={variant.id}
-              className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3"
+              className="flex flex-wrap items-center justify-between gap-x-space-3 gap-y-space-1 px-space-4 py-space-3"
             >
               <div className="flex min-w-0 flex-col gap-0.5">
                 <Link
                   href={`/inventory/variants/${variant.id}`}
-                  className="font-medium break-words underline-offset-4 hover:underline"
+                  className={itemLinkStyle}
                 >
                   {variantLabel(variant)}
                 </Link>
-                <span className="text-sm">
+                <span className="text-small">
                   <StockLeft variant={variant} />
                 </span>
               </div>
@@ -291,10 +378,7 @@ function LowStock({
       ) : (
         <Empty>
           {t("Home.noInventory")}{" "}
-          <Link
-            href="/inventory/items/new"
-            className="underline underline-offset-4"
-          >
+          <Link href="/inventory/items/new" className={linkStyle}>
             {t("Home.addInventory")}
           </Link>
         </Empty>
