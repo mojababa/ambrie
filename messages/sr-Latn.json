@@ -2,7 +2,7 @@
   "Metadata": {
     "title": "Ambrie",
     "titleTemplate": "%s · Ambrie",
-    "description": "Tvoja heklerska radionica na jednom mestu: materijal, šeme, projekti i ono što zarađuju."
+    "description": "Dom za tvoje rukotvorine."
   },
   "LinkPreview": {
     "tagline": "Dom za tvoje rukotvorine.",
@@ -11,7 +11,7 @@
   "Manifest": {
     "name": "Ambrie",
     "shortName": "Ambrie",
-    "description": "Tvoja heklerska radionica na jednom mestu: materijal, šeme, projekti i ono što zarađuju."
+    "description": "Dom za tvoje rukotvorine."
   },
   "PublicHeader": {
     "logIn": "Prijava"
@@ -24,15 +24,15 @@
   },
   "LandingPage": {
     "title": "Ambrie",
-    "tagline": "Tvoja heklerska radionica na jednom mestu.",
-    "description": "Prati svoju vunu i pribor, zapisuj šeme red po red, vodi svaki projekat od želje do prodaje i vidi koliko te rad zaista košta i koliko donosi.",
+    "tagline": "Dom za tvoje rukotvorine.",
+    "description": "Drži zalihe, šeme i projekte na jednom mestu, prati svaki rad od liste želja do gotovog komada i vidi koliko zaista košta i koliko donosi.",
     "signUp": "Registruj se",
     "logIn": "Prijavi se",
-    "featuresTitle": "Sve što tvom hobiju treba",
+    "featuresTitle": "Mesto za sve što praviš",
     "features": {
       "inventory": {
         "title": "Zalihe",
-        "body": "Svako klupko, heklica i sigurnosno oko na jednom mestu, sa stanjem zaliha, cenama i upozorenjem kad nešto ponestaje."
+        "body": "Svako klupko, heklica i sigurnosno oko na jednom mestu: koliko imaš, koliko je koštalo i tiha napomena kad je nešto pri kraju."
       },
       "patterns": {
         "title": "Šeme",
@@ -40,14 +40,15 @@
       },
       "projects": {
         "title": "Projekti",
-        "body": "Pomeraj radove po tabli, štikliraj redove, označi gde je rad stao i meri vreme rada."
+        "body": "Štikliraj redove, označi bod na kom je rad stao i meri vreme rada. Započeti radovi te čekaju tačno tamo gde su stali."
       },
       "finances": {
         "title": "Ponude i finansije",
-        "body": "Dobij predlog cene na osnovu materijala i sati rada i vidi troškove, prihode i zaradu po svakom komadu."
+        "body": "Dobij predlog cene na osnovu materijala i sati rada, i vidi koliko trošiš i koliko donosi svaki komad."
       }
     },
-    "install": "Dodaj Ambrie na početni ekran telefona, da ti bude pri ruci dok hekliraš."
+    "nameStory": "Ambrie (im.): stara engleska reč za ormarić u kom se čuvaju dragocene stvari.",
+    "install": "Dodaj Ambrie na početni ekran telefona, da ti bude pri ruci uz heklicu i pređu."
   },
   "PrivacyPage": {
     "title": "Politika privatnosti",
@@ -153,7 +154,7 @@
   },
   "SignupPage": {
     "title": "Registracija",
-    "intro": "Napravi svoj Ambrie radni prostor.",
+    "intro": "Napravi dom za svoje zalihe, šeme i projekte.",
     "submit": "Napravi nalog",
     "submitting": "Pravimo nalog…",
     "haveAccount": "Već imaš nalog?",
@@ -162,8 +163,8 @@
   },
   "CheckEmailPage": {
     "title": "Proveri imejl",
-    "body": "Poslali smo ti link za potvrdu imejl adrese. Otvori ga na ovom uređaju i počni da koristiš Ambrie.",
-    "hint": "Nema imejla? Proveri folder za neželjenu poštu ili se prijavi da dobiješ novi link.",
+    "body": "Poslali smo ti link za potvrdu imejl adrese. Otvori ga na ovom uređaju i tvoj ambrie je spreman.",
+    "hint": "Imejl još nije stigao? Pogledaj folder za neželjenu poštu ili se prijavi da dobiješ novi link.",
     "logIn": "Prijavi se"
   },
   "LoginPage": {
@@ -171,13 +172,13 @@
     "submit": "Prijavi se",
     "submitting": "Prijavljivanje…",
     "forgotPassword": "Zaboravljena lozinka?",
-    "noAccount": "Prvi put u aplikaciji Ambrie?",
+    "noAccount": "Prvi put si ovde?",
     "signUp": "Registruj se",
     "passwordReset": "Lozinka je promenjena. Prijavi se novom lozinkom."
   },
   "WelcomePage": {
-    "title": "Dobro došli u Ambrie",
-    "intro": "Još samo jedan korak: izaberi valutu svog radnog prostora.",
+    "title": "Ambrie ti želi dobrodošlicu",
+    "intro": "Mesto na kom su tvoji materijali, šeme i projekti zajedno. Izaberi valutu svog radnog prostora i tvoj je.",
     "submit": "Napravi moj radni prostor",
     "submitting": "Pravimo radni prostor…"
   },
@@ -211,7 +212,7 @@
     "home": {
       "title": "Početna",
       "heading": "Tvoj ambrie",
-      "greeting": "Zdravo, {name}!",
+      "greeting": "Zdravo, {name}.",
       "workspace": "Nalaziš se u radnom prostoru {workspace}. Valuta je {currency}, na primer {example}."
     },
     "inventory": {
@@ -241,7 +242,7 @@
         "linking": "Otvaramo Google…",
         "unlink": "Ukloni vezu",
         "unlinking": "Uklanjamo vezu…",
-        "onlyMethod": "Ovo je jedini način da se prijaviš, pa veza ne može da se ukloni."
+        "onlyMethod": "Ovo je jedini način da se prijaviš, pa ostaje povezan."
       },
       "language": {
         "title": "Jezik",
@@ -249,11 +250,11 @@
       },
       "theme": {
         "title": "Tema",
-        "hint": "Čuva se samo na ovom uređaju."
+        "hint": "Čuva se samo na ovom uređaju, pa telefon može da ostane taman, a laptop svetao."
       },
       "stitches": {
         "title": "Nazivi bodova",
-        "hint": "Nazivi bodova kojima pišeš i čitaš redove. Američki i britanski šabloni različito nazivaju bodove: američki single crochet (sc) je britanski double crochet (dc).",
+        "hint": "Nazivi bodova kojima pišeš i čitaš redove. Američke i britanske šeme različito nazivaju bodove: američki single crochet (sc) je britanski double crochet (dc).",
         "us": "Američki nazivi",
         "usExample": "sc, hdc, dc, tr",
         "uk": "Britanski nazivi",
@@ -283,7 +284,7 @@
         "newEmail": "Nova imejl adresa",
         "submit": "Promeni imejl",
         "submitting": "Šaljemo link…",
-        "sent": "Poslali smo link na {email}. Imejl se menja kada ga otvoriš. Ako ne stigne, proveri spam: moguće je i da ta adresa već ima nalog.",
+        "sent": "Poslali smo link na {email}. Imejl se menja kad ga otvoriš. Ako ne stigne, pogledaj folder za neželjenu poštu. Moguće je i da ta adresa već ima nalog.",
         "same": "To je već tvoja imejl adresa, pa unesi neku drugu.",
         "changed": "Nova imejl adresa je potvrđena. Od sada se prijavljuješ njome.",
         "linkFailed": "Taj link iz imejla više ne važi, pa zatraži novi ispod."
@@ -294,8 +295,8 @@
         "save": "Sačuvaj naziv",
         "saving": "Čuvamo…",
         "saved": "Sačuvano.",
-        "currencyHint": "Svi troškovi i cene u tvom radnom prostoru su u ovoj valuti. Može da se promeni samo dok ne zabeležiš prvu transakciju.",
-        "currencyLocked": "U tvom radnom prostoru su zabeležene transakcije u valuti {currency}, pa valuta više ne može da se promeni.",
+        "currencyHint": "Svi troškovi i cene u tvom radnom prostoru su u ovoj valuti. Možeš da je promeniš dok ne zabeležiš prvu transakciju.",
+        "currencyLocked": "U tvom radnom prostoru su zabeležene transakcije u valuti {currency}, pa valuta ostaje ista.",
         "changeCurrency": "Promeni valutu",
         "changingCurrency": "Menjamo…",
         "currencyChanged": "Valuta je promenjena.",
@@ -318,12 +319,12 @@
         "passwordChanged": "Lozinka je promenjena.",
         "noPassword": "Prijavljuješ se preko Google-a, pa nema lozinke za promenu.",
         "logOutEverywhere": "Odjavi se sa svih uređaja",
-        "logOutEverywhereHint": "Završava svaku sesiju, i ovu: moraćeš ponovo da se prijaviš svuda.",
+        "logOutEverywhereHint": "Završava svaku sesiju, i ovu, pa se ponovo prijavljuješ na svakom uređaju.",
         "loggingOut": "Odjavljujemo…"
       },
       "deleteAccount": {
         "title": "Brisanje naloga",
-        "intro": "Trajno briše tvoj nalog i radni prostor: zalihe, šeme, transakcije i sve otpremljene fajlove. Ovo ne može da se poništi.",
+        "intro": "Trajno briše tvoj nalog i radni prostor: zalihe, šeme, projekte, ponude, transakcije i sve otpremljene fajlove. Ovo se ne može poništiti.",
         "open": "Obriši nalog…",
         "confirmTitle": "Obrisati nalog?",
         "confirmPassword": "Sve u tvom radnom prostoru se trajno briše. Unesi lozinku da potvrdiš.",
@@ -351,7 +352,7 @@
   "Emails": {
     "verifyEmail": {
       "subject": "Potvrdi svoj imejl za Ambrie",
-      "body": "Zdravo, {name},\n\nDobro došli u Ambrie! Potvrdi svoju imejl adresu i počni da koristiš svoj radni prostor:\n\n{url}\n\nLink važi sat vremena. Ako nalog nije tvoj, slobodno zanemari ovaj imejl."
+      "body": "Zdravo, {name},\n\nAmbrie ti želi dobrodošlicu. Potvrdi svoju imejl adresu i imaš mesto na kom su tvoji materijali, šeme i projekti zajedno:\n\n{url}\n\nLink važi sat vremena. Ako nalog nije tvoj, slobodno zanemari ovaj imejl."
     },
     "changeEmail": {
       "subject": "Potvrdi svoj novi imejl za Ambrie",
@@ -359,12 +360,12 @@
     },
     "resetPassword": {
       "subject": "Promena lozinke za Ambrie",
-      "body": "Zdravo, {name},\n\nStigao nam je zahtev za promenu tvoje Ambrie lozinke. Novu lozinku izaberi ovde:\n\n{url}\n\nLink važi sat vremena. Ako zahtev nije od tebe, slobodno zanemari ovaj imejl i lozinka ostaje ista."
+      "body": "Zdravo, {name},\n\nOvo je tvoj link za izbor nove Ambrie lozinke:\n\n{url}\n\nLink važi sat vremena. Ako zahtev nije od tebe, slobodno zanemari ovaj imejl i lozinka ostaje ista."
     }
   },
   "OfflinePage": {
     "title": "Nisi na mreži",
-    "body": "Za Ambrie je potrebna internet veza. Proveri vezu i pokušaj ponovo.",
+    "body": "Sve što je sačuvano i dalje je na sigurnom. Proveri internet vezu i pokušaj ponovo.",
     "retry": "Pokušaj ponovo"
   },
   "EmptyState": {
@@ -1070,7 +1071,7 @@
   "Offers": {
     "newOffer": "Nova ponuda",
     "search": "Pretraga",
-    "searchPlaceholder": "Naziv ili opis",
+    "searchPlaceholder": "Pretraži po nazivu ili opisu",
     "showArchived": "Prikaži samo arhivirano",
     "filter": "Filtriraj",
     "clearFilters": "Poništi filtere",
@@ -1100,9 +1101,9 @@
       "hourlyRate": "Cena sata rada ({currency})",
       "hourlyRateHint": "Koliko vredi sat rada na ovoj ponudi. Ostavi prazno da važi cena iz radnog prostora.",
       "estimatedHours": "Sati za jedan komad",
-      "estimatedHoursHint": "Ostavi prazno da važi procena: prosečno mereno vreme završenih projekata po njenoj šemi, a inače procena iz šeme.",
+      "estimatedHoursHint": "Ostavi prazno da važi prosečno mereno vreme završenih projekata po njenoj šemi, a ako ga nema, procena iz šeme.",
       "suggestedPrice": "Predložena cena: {price}",
-      "noSuggestedPrice": "Još nema predložene cene: potrebni su sati za jedan komad i cena sata rada.",
+      "noSuggestedPrice": "Još nema predložene cene. Dodaj sate za jedan komad i cenu sata rada da je vidiš.",
       "useSuggestedPrice": "Uzmi predloženu cenu",
       "create": "Dodaj ponudu",
       "creating": "Dodaje se…",
@@ -1116,14 +1117,14 @@
       "startProject": "Započni projekat",
       "sell": "Prodaj komad",
       "sellHint": "Prodaje se komad koji je najduže među gotovima: {name}.",
-      "archivedNotice": "Ova ponuda je arhivirana: skrivena je iz ponuda i ne prima nove komade, ali ostaje za projekte povezane s njom.",
+      "archivedNotice": "Ova ponuda je arhivirana. Ne vidi se među ponudama i ne prima nove komade, ali ostaje sačuvana za projekte povezane s njom.",
       "pieces": "Gotovi komadi",
-      "piecesHint": "Projekti povezani s ovom ponudom koji su završeni, a još nisu prodati. Projekat povežeš kad ga započneš ili kad ga označiš kao završen.",
-      "noPieces": "Nijedan nije spreman: pravi se po porudžbini."
+      "piecesHint": "Završeni projekti povezani s ovom ponudom, spremni za prodaju. Projekat povežeš kad ga započneš ili kad ga označiš kao završen.",
+      "noPieces": "Nijedan nije spreman, pa se pravi po porudžbini."
     },
     "pricing": {
       "title": "Cena",
-      "hint": "Procenjeno iz materijala sa šeme po prosečnoj nabavnoj ceni i vremena za jedan komad. Cenu u ponudi uvek određuješ ti.",
+      "hint": "Računa se iz potrebnog materijala sa šeme, po prosečnoj nabavnoj ceni, i vremena za jedan komad. Cenu u ponudi uvek određuješ ti.",
       "materialCost": "Trošak materijala",
       "hours": "Vreme izrade",
       "hourlyRate": "Cena sata rada",
@@ -1141,20 +1142,20 @@
         "offer": "postavljena na ovoj ponudi",
         "workspace": "iz radnog prostora"
       },
-      "noHours": "Nepoznato: dodaj procenu na šemu ili postavi sate na ovoj ponudi.",
-      "noRate": "Nije postavljena: postavi cenu sata u <link>Podešavanjima</link>.",
+      "noHours": "Još nije poznato. Dodaj procenu na šemu ili postavi sate na ovoj ponudi.",
+      "noRate": "Još nije postavljena. Dodaj cenu sata rada u <link>Podešavanjima</link>.",
       "needsHoursAndRate": "Potrebni su sati za jedan komad i cena sata rada.",
       "materials": "Materijal",
       "noPattern": "Nema šemu, pa se materijal ne računa.",
-      "noMaterials": "Njena šema ne navodi materijal.",
+      "noMaterials": "Njena šema ne navodi potreban materijal.",
       "slot": "{quantity}: {item}",
       "itemVariant": "{item} · {variant}",
       "typical": "{item} (prosek njegovih varijanti)",
-      "unboughtVariant": "Varijanta {variant} nikad nije kupljena, pa se računa prosek svih varijanti.",
+      "unboughtVariant": "Varijanta {variant} još nije kupljena, pa se računa prosek svih varijanti tog materijala.",
       "unpriced": {
-        "no-suggestion": "Ne računa se: šema za njega ne predlaže artikal.",
-        "units-differ": "Ne računa se: količina ne može da se pretvori u jedinicu predloženog artikla.",
-        "never-bought": "Ne računa se: nikad nije kupljen, pa nema cene."
+        "no-suggestion": "Ne računa se: šema ne predlaže konkretan materijal.",
+        "units-differ": "Ne računa se: količina ne može da se pretvori u jedinicu predloženog materijala.",
+        "never-bought": "Ne računa se: još nije kupljen, pa nema cene."
       }
     },
     "photos": {
@@ -1184,7 +1185,7 @@
     }
   },
   "Workspace": {
-    "personalName": "Kutak · {name}"
+    "personalName": "Ambrie · {name}"
   },
   "LanguageSwitcher": {
     "label": "Jezik"
@@ -1201,11 +1202,12 @@
     "title": "Obaveštenja",
     "open": "Obaveštenja",
     "unread": "{count, plural, one {# nepročitano obaveštenje} few {# nepročitana obaveštenja} other {# nepročitanih obaveštenja}}",
-    "empty": "Nema obaveštenja. Ovde ćeš naći upozorenja o niskom stanju i porudžbine kojima ističe rok.",
-    "lowStock": "{name} je pri kraju",
+    "empty": "Ovde je sve mirno. Pojaviće se napomena kad je neki materijal možda pri kraju ili kad se bliži rok porudžbine.",
+    "lowStock": "Možda će ti uskoro trebati još materijala {name}.",
+    "lowStockFor": "Možda će ti trebati još materijala {name} za {count, plural, =1 {projekat} other {projekte}} {projects}.",
     "dueSoon": "Rok za {name} je {date}",
     "forClient": "Za: {client}",
-    "left": "Preostalo: {quantity}, upozorenje na {threshold}",
+    "left": "Preostalo: {quantity} · upozorenje na {threshold}",
     "new": "Novo",
     "markRead": "Označi kao pročitano",
     "markAllRead": "Označi sve kao pročitano"
@@ -1231,14 +1233,14 @@
     "dueSoon": "Uskoro ističe rok",
     "noneDueSoon": "Nema porudžbina kojima rok ističe {days, plural, one {sutra} few {u naredna # dana} other {u narednih # dana}}.",
     "due": "Rok: {date}",
-    "overdue": "Rok je istekao {date}",
+    "overdue": "Rok je bio {date}",
     "forClient": "za: {client}",
     "lowStock": "Pri kraju",
     "noneLow": "Ništa nije pri kraju.",
-    "noInventory": "Dodaj svoj materijal da dobiješ upozorenje kad je pri kraju.",
+    "noInventory": "Kad uneseš svoje zalihe, ovde ćeš videti šta je pri kraju.",
     "getStarted": "Prvi koraci",
-    "getStartedIntro": "Nekoliko koraka da urediš svoj kutak.",
-    "addInventory": "Dodaj materijal",
+    "getStartedIntro": "Počni od onoga što ti je najbliže ruci.",
+    "addInventory": "Dodaj svoje zalihe",
     "addInventoryHint": "Pređa, heklice, sigurnosne oči i ostalo, sa količinom koju imaš.",
     "createPattern": "Ispiši šemu",
     "createPatternHint": "Redovi, materijali, PDF-ovi i linkovi za rad koji praviš.",
@@ -1278,7 +1280,7 @@
     "edit": "Izmeni",
     "boughtBy": "Kupac: {buyer}",
     "other": {
-      "expenseIntro": "Novac plaćen za bilo šta osim materijala, npr. poštarina ili kotizacija za sajam. Kupljenu vunu i ostali materijal zabeleži kao dopunu u zalihama.",
+      "expenseIntro": "Novac plaćen za bilo šta osim materijala, npr. poštarina ili kotizacija za sajam. Kupljenu pređu i ostali materijal zabeleži kao dopunu u zalihama.",
       "incomeIntro": "Novac primljen za bilo šta osim prodaje, npr. bakšiš.",
       "editTitle": "Izmeni: {type}",
       "editIntro": "Ispravi iznos, datum ili belešku, ili obriši.",
@@ -1298,7 +1300,7 @@
       "date": "Datum",
       "type": "Vrsta",
       "category": "Kategorija",
-      "item": "Stavka",
+      "item": "Materijal",
       "variant": "Varijanta",
       "quantity": "Količina",
       "unit": "Jedinica",

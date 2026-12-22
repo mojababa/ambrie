@@ -190,7 +190,7 @@ describe("deleting the account", () => {
       id: staying.user.id,
     });
     expect(await getWorkspace(staying.ctx)).toMatchObject({
-      name: "Ana's nook",
+      name: "Ana's ambrie",
     });
     expect(await browsePatterns(staying.ctx)).toHaveLength(1);
     expect(await listTransactions(staying.ctx)).toHaveLength(1);

@@ -66,7 +66,9 @@ test("maker switches the theme in settings, and it survives a reload", async ({
     .getByRole("link", { name: "Settings" })
     .click();
   const theme = page.getByLabel("Theme");
-  await expect(theme).toHaveAccessibleDescription("Saved on this device only.");
+  await expect(theme).toHaveAccessibleDescription(
+    "Kept on this device only, so your phone can stay dark while your laptop stays light.",
+  );
   await theme.selectOption("Dark");
   await expectTheme(page, "dark");
 

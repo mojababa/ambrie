@@ -59,7 +59,7 @@ test("maker sets their picture and name, and the workspace's name and currency u
   await page.goto("/settings");
   await expect(workspace.getByLabel("Currency")).toBeDisabled();
   await expect(workspace).toContainText(
-    "Your workspace has transactions recorded in EUR, so its currency can no longer change.",
+    "Your workspace has transactions recorded in EUR, so its currency stays as it is.",
   );
   await expect(
     workspace.getByRole("button", { name: "Change currency" }),

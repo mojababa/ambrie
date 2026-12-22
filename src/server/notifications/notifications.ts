@@ -1,5 +1,6 @@
 import {
   and,
+  asc,
   count,
   desc,
   eq,
@@ -15,6 +16,7 @@ import {
   items,
   notificationReads,
   notifications,
+  projectMaterials,
   projects,
   variants,
 } from "@/db/schema";
@@ -24,7 +26,7 @@ import type { MemberContext } from "@/server/accounts/workspace-context";
 import type { WorkspaceContext } from "@/server/context";
 import { lowStockOf } from "@/server/inventory/low-stock";
 import { isId } from "@/server/inventory/values";
-import { stockOf } from "@/server/ledger/stock";
+import { isReserving, stockOf } from "@/server/ledger/stock";
 import { err, ok, type Result } from "@/server/result";
 
 // In-app notifications. A low-stock notification is open while its variant
@@ -70,6 +72,8 @@ export type LowStockNotification = NotificationBase & {
     /** The threshold that applies to it; null once it has none. */
     threshold: number | null;
   };
+  /** The projects that reserve the variant, the latest moved first. */
+  projects: { id: string; name: string }[];
 };
 
 /**
@@ -226,10 +230,13 @@ export async function listNotifications(
     .leftJoin(notificationReads, readBy(ctx))
     .where(listed(ctx))
     .orderBy(desc(notifications.createdAt), desc(notifications.id));
-  const stock = await stockOf(
-    ctx,
-    rows.flatMap((row) => (row.variant ? [row.variant.id] : [])),
+  const variantIds = rows.flatMap((row) =>
+    row.variant ? [row.variant.id] : [],
   );
+  const [stock, reservedFor] = await Promise.all([
+    stockOf(ctx, variantIds),
+    projectsReserving(ctx, variantIds),
+  ]);
   return rows.flatMap((row): Notification[] => {
     const base = {
       id: row.id,
@@ -263,9 +270,40 @@ export async function listNotifications(
             categoryDefault: fromDecimal(row.categoryDefault),
           }).effectiveThreshold,
         },
+        projects: reservedFor(row.variant.id),
       },
     ];
   });
+}
+
+/**
+ * Looks up the workspace's projects that reserve each of `variantIds`, the
+ * latest moved first.
+ */
+async function projectsReserving(
+  ctx: WorkspaceContext,
+  variantIds: string[],
+): Promise<(variantId: string) => LowStockNotification["projects"]> {
+  if (!variantIds.length) return () => [];
+  const rows = await ctx.db
+    .select({
+      variantId: projectMaterials.variantId,
+      project: { id: projects.id, name: projects.name },
+    })
+    .from(projectMaterials)
+    .innerJoin(projects, eq(projects.id, projectMaterials.projectId))
+    .where(
+      and(
+        eq(projectMaterials.workspaceId, ctx.workspaceId),
+        inArray(projectMaterials.variantId, variantIds),
+        isReserving(),
+      ),
+    )
+    // A project may use a variant more than once.
+    .groupBy(projectMaterials.variantId, projects.id)
+    .orderBy(desc(projects.movedAt), asc(projects.id));
+  return (variantId) =>
+    rows.flatMap((row) => (row.variantId === variantId ? [row.project] : []));
 }
 
 /** How many of the workspace's listed notifications the member hasn't read. */

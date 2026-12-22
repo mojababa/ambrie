@@ -46,7 +46,10 @@ export default function LandingPage() {
         </ul>
       </section>
 
-      <p className="text-center text-small text-ink-muted">{t("install")}</p>
+      <div className="flex flex-col gap-space-2 text-center text-small text-ink-muted">
+        <p>{t("nameStory")}</p>
+        <p>{t("install")}</p>
+      </div>
     </PatternMain>
   );
 }

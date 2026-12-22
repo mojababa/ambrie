@@ -28,9 +28,7 @@ async function addRow(page: Page, part: string, instruction: string) {
   await expect(section.getByLabel("Instruction")).toHaveValue("");
 }
 
-test("a new maker's home guides them to set up their nook", async ({
-  page,
-}) => {
+test("a new maker's home guides them to fill it", async ({ page }) => {
   const email = newEmailAddress();
   await signUp(page, email);
   await verifyEmail(page, email);
@@ -51,7 +49,7 @@ test("a new maker's home guides them to set up their nook", async ({
 
   const getStarted = region(page, "Get started");
   await expect(
-    getStarted.getByRole("link", { name: "Add your supplies" }),
+    getStarted.getByRole("link", { name: "Add your stash" }),
   ).toBeVisible();
   await expect(
     getStarted.getByRole("link", { name: "Write up a pattern" }),
@@ -59,8 +57,8 @@ test("a new maker's home guides them to set up their nook", async ({
   await expect(region(page, "In progress")).toContainText(
     "Nothing in progress.",
   );
-  await expect(region(page, "Low stock")).toContainText(
-    "Add your supplies to be told when they run low.",
+  await expect(region(page, "Running low")).toContainText(
+    "Once your stash is in, you'll see here what's running low.",
   );
   await expect(page.getByRole("link", { name: "Continue" })).toHaveCount(0);
 
@@ -114,7 +112,7 @@ test("maker continues from their bookmarks and stops the timer from home", async
 
   // One bookmark: Continue goes straight to it.
   await home(page).click();
-  await expect(region(page, "Get started")).toContainText("Add your supplies");
+  await expect(region(page, "Get started")).toContainText("Add your stash");
   await expect(
     region(page, "Get started").getByRole("link", {
       name: "Write up a pattern",

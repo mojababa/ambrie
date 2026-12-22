@@ -820,6 +820,53 @@ describe("low-stock alerts", () => {
     });
     expect(await alerted(ctx)).toEqual([{ name: "Cream", available: 3 }]);
   });
+
+  /** The projects each alert names, by the variant it is about. */
+  async function namedIn(ctx: StorageContext) {
+    const member = await addMember(ctx);
+    return (await listNotifications(member)).flatMap((notification) =>
+      notification.kind === "low-stock"
+        ? [[notification.variant.name, notification.projects]]
+        : [],
+    );
+  }
+
+  test("name the works in progress that reserve the variant, the latest moved first", async ({
+    ctx,
+  }) => {
+    const { projectId, creamId } = await watched(ctx);
+    const paused = value(await duplicateProject(ctx, projectId)).id;
+    // Planned, so it reserves nothing.
+    await duplicateProject(ctx, projectId);
+    await move(ctx, paused, "in_progress");
+    await move(ctx, paused, "paused");
+    await move(ctx, projectId, "in_progress");
+    // Reserving it twice names the project once.
+    value(
+      await addExtraMaterial(ctx, {
+        projectId,
+        variantId: creamId,
+        quantity: "1",
+      }),
+    );
+
+    expect(await namedIn(ctx)).toEqual([
+      [
+        "Cream",
+        [
+          { id: projectId, name: "Sleepy bunny" },
+          { id: paused, name: "Sleepy bunny" },
+        ],
+      ],
+    ]);
+  });
+
+  test("name no project when none reserves the variant", async ({ ctx }) => {
+    const { creamId } = await bunnyProject(ctx);
+    value(await setLowStockThreshold(ctx, { id: creamId, threshold: "50" }));
+
+    expect(await namedIn(ctx)).toEqual([["Cream", []]]);
+  });
 });
 
 describe("a variant's reservations", () => {

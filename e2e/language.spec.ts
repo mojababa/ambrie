@@ -59,7 +59,7 @@ test("user switches to Serbian in settings, and it follows them to another devic
 
   // Amounts are formatted the Serbian way.
   await nav.getByRole("link", { name: "Početna" }).click();
-  await expect(page.getByText("Zdravo, Ana!")).toBeVisible();
+  await expect(page.getByText("Zdravo, Ana.")).toBeVisible();
   await expect(
     page.getByText("Valuta je srpski dinar, na primer 1.234,50 RSD."),
   ).toBeVisible();

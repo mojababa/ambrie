@@ -87,6 +87,7 @@ test("browser reports Ambrie as installable", async ({ page, request }) => {
   expect(manifest).toMatchObject({
     name: "Ambrie",
     short_name: "Ambrie",
+    description: "Home for your handmade.",
     start_url: "/",
     display: "standalone",
   });

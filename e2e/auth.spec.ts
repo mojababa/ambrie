@@ -14,10 +14,10 @@ test("visitor signs up, verifies their email, then logs out and back in", async 
   await expect(page).toHaveURL("/login");
 
   await verifyEmail(page, email);
-  await expect(page.getByText("Hi, Ana!")).toBeVisible();
+  await expect(page.getByText("Hi, Ana.")).toBeVisible();
   await expect(
     page.getByText(
-      "You're in Ana's nook. Amounts are shown in Serbian Dinar, like RSD 1,234.50.",
+      "You're in Ana's ambrie. Amounts are shown in Serbian Dinar, like RSD 1,234.50.",
     ),
   ).toBeVisible();
 
@@ -42,7 +42,7 @@ test("visitor signs up, verifies their email, then logs out and back in", async 
   await expect(page).toHaveURL("/login");
 
   await logIn(page, email);
-  await expect(page.getByText("Hi, Ana!")).toBeVisible();
+  await expect(page.getByText("Hi, Ana.")).toBeVisible();
   await logOut(page);
 });
 
@@ -72,5 +72,5 @@ test("user resets a forgotten password by email", async ({ page }) => {
   );
 
   await logIn(page, email, "granny-squares-forever");
-  await expect(page.getByText("Hi, Ana!")).toBeVisible();
+  await expect(page.getByText("Hi, Ana.")).toBeVisible();
 });

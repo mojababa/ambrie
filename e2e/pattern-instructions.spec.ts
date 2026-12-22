@@ -202,7 +202,7 @@ test("maker types rows with the stitch buttons, in their own terms", async ({
   // In UK terms, the buttons and rows use UK names.
   await page.goto("/settings");
   await page.getByLabel("UK terms").check();
-  await page.getByRole("button", { name: "Save terminology" }).click();
+  await page.getByRole("button", { name: "Save stitch names" }).click();
   await expect(page.getByText("Saved.")).toBeVisible();
   await page.goBack();
   await page.reload();

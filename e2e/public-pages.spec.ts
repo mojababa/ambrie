@@ -8,6 +8,10 @@ test("visitor reads about Ambrie and finds the sign-up and log-in links", async 
   await page.goto("/");
 
   await expect(page).toHaveTitle("Ambrie");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    "Home for your handmade.",
+  );
   await expect(
     page.getByRole("heading", { level: 1, name: "Ambrie" }),
   ).toBeVisible();
@@ -16,6 +20,9 @@ test("visitor reads about Ambrie and finds the sign-up and log-in links", async 
   ).toBeVisible();
 
   const main = page.getByRole("main");
+  await expect(main).toContainText(
+    "Ambrie (n.): an old word for a small cupboard where treasured things are kept.",
+  );
   await expect(main.getByRole("link", { name: "Sign up" })).toHaveAttribute(
     "href",
     "/signup",

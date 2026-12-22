@@ -76,3 +76,47 @@ describe.each(locales)("the %s refusals", (locale) => {
     ).toEqual([]);
   });
 });
+
+test.each([
+  ["en", "Home for your handmade."],
+  ["sr-Latn", "Dom za tvoje rukotvorine."],
+] as const)("the %s descriptions are the tagline", (locale, tagline) => {
+  const { Metadata, Manifest, LinkPreview, LandingPage } = messages[locale];
+  expect([
+    Metadata.description,
+    Manifest.description,
+    LinkPreview.tagline,
+    LandingPage.tagline,
+  ]).toEqual([tagline, tagline, tagline, tagline]);
+});
+
+/** Every message, by its full path, without its `{placeholders}`. */
+function texts(catalogue: object, path = ""): [string, string][] {
+  return Object.entries(catalogue).flatMap(([key, value]) => {
+    const keyPath = path ? `${path}.${key}` : key;
+    return typeof value === "string"
+      ? [[keyPath, value.replace(/\{\w+\}/g, "")] as [string, string]]
+      : texts(value, keyPath);
+  });
+}
+
+// The design system's voice: warm and calm, so nothing is exclaimed.
+test.each(locales)("the %s copy has no exclamation marks", (locale) => {
+  expect(
+    texts(messages[locale]).filter(([, message]) => message.includes("!")),
+  ).toEqual([]);
+});
+
+// What the glossary calls materials and requirements, and the old word for
+// a workspace. The legal pages describe the data in their own words.
+test.each([
+  ["en", /\b(items?|suppl(y|ies)|slots?|nook)\b/i],
+  ["sr-Latn", /\b(artik\p{L}*|stavk\p{L}*|kuta\p{L}*)/iu],
+] as const)("the %s copy uses the glossary's words", (locale, avoided) => {
+  expect(
+    texts(messages[locale]).filter(
+      ([path, message]) =>
+        !/^(Privacy|Terms)Page\./.test(path) && avoided.test(message),
+    ),
+  ).toEqual([]);
+});
