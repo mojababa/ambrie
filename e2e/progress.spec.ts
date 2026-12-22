@@ -86,10 +86,10 @@ test("maker follows a pattern row by row with bookmarks and ticks", async ({
   // Finish the Body by ticking its last row; an arm in any order.
   await saved(page, 2, async () => {
     await body.getByLabel("Row 2 done").check();
-    await expect(body).toContainText("Done");
+    await expect(body).toContainText("Finished");
     await region(page, "Arm #2").getByLabel("Row 1 done").check();
   });
-  await expect(region(page, "Arm #2")).toContainText("Done");
+  await expect(region(page, "Arm #2")).toContainText("Finished");
   await expect(main.getByText("2 of 3 parts done · 3 of 4 rows")).toBeVisible();
 
   // Untick a row of the done Body: it reopens.
@@ -135,4 +135,18 @@ test("maker counts rows of a project without written rows", async ({
   const card = region(page, "Wishlist").getByRole("listitem");
   await expect(card).toContainText("1 row worked");
   await expect(card).toContainText("Worked on today");
+
+  // Months later it's welcome back, once it's a work in progress.
+  const welcome = "Still here whenever you want to pick it up.";
+  await page.clock.setFixedTime(Date.now() + 90 * 24 * 60 * 60 * 1000);
+  await page.reload();
+  await expect(card).toContainText("Worked on");
+  await expect(card).not.toContainText(welcome);
+  await card.getByRole("link").click();
+  await page.getByLabel("Column").selectOption({ label: "In progress" });
+  await page.getByRole("button", { name: "Move", exact: true }).click();
+  await page.getByRole("link", { name: "All projects" }).click();
+  await expect(region(page, "In progress").getByRole("listitem")).toContainText(
+    welcome,
+  );
 });

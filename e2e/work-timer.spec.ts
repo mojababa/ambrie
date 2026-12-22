@@ -42,7 +42,7 @@ test("maker times their work and fixes a forgotten timer", async ({ page }) => {
   // Starting it on another project stops the one running.
   await page.goto(bear);
   await expect(timer(page)).toContainText(
-    "Your timer is running on Bunny: starting it here stops that one.",
+    "Your timer is running on Bunny. Starting it here stops that one.",
   );
   await timer(page).getByRole("button", { name: "Start timer" }).click();
   await expect(runningOn("Bear")).toBeVisible();

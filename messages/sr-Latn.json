@@ -803,6 +803,7 @@
     "cardFor": "Za: {client}",
     "workedOn": "Poslednji rad: {date}",
     "workedOnDaysAgo": "Poslednji rad: {days, plural, =0 {danas} =1 {juče} one {pre # dan} few {pre # dana} other {pre # dana}}",
+    "stillHere": "Tu je kad god poželiš da nastaviš.",
     "moveCard": "Pomeri {name}",
     "moving": "Pomera se…",
     "project": {
@@ -816,13 +817,13 @@
       "nameFromOffer": "Ostavi prazno da nosi naziv ponude, a ako je nema, šeme.",
       "pattern": "Šema",
       "freeform": "Bez šeme",
-      "patternHint": "Projekat čuva kopiju pregleda, delova, redova, fajlova i linkova šeme: kasnije izmene šeme ga ne menjaju. Deo koji se izrađuje više puta deli se na zasebne komade, npr. Ruka #1 i Ruka #2.",
+      "patternHint": "Projekat čuva svoju kopiju pregleda, delova, redova, fajlova i linkova šeme, pa ga kasnije izmene šeme ne menjaju. Deo koji se izrađuje više puta deli se na zasebne komade, npr. Ruka #1 i Ruka #2.",
       "noPatterns": "Još nemaš šema, pa će ovo biti rad bez šeme.",
       "offer": "Ponuda",
       "noOffer": "Bez ponude",
-      "offerHint": "Proizvod čiji je ovo komad: kad se završi, računa se u gotove komade te ponude.",
+      "offerHint": "Proizvod čiji je ovo komad. Kad se završi, računa se u gotove komade te ponude.",
       "commission": "Za klijenta",
-      "commissionHint": "Nije obavezno: za rad koji je neko naručio.",
+      "commissionHint": "Nije obavezno. Za rad koji je neko naručio.",
       "clientName": "Klijent",
       "clientNamePlaceholder": "Za koga je",
       "dueDate": "Rok",
@@ -852,7 +853,7 @@
       "instance": "{name} #{number}",
       "files": "Fajlovi",
       "duplicate": "Dupliraj",
-      "duplicateHint": "Dupliranje započinje još jedan komad sa istom kopijom šeme, podacima i beleškama: u koloni Planirano, ili na Listi želja ako je ovaj tamo.",
+      "duplicateHint": "Dupliranje započinje još jedan komad sa istom kopijom šeme, podacima i beleškama. Ide u kolonu Planirano, ili na Listu želja ako je ovaj tamo.",
       "delete": "Obriši",
       "confirmDelete": "Obrisati ovaj projekat sa njegovom kopijom šeme, fajlovima i fotografijama? Ovo se ne može poništiti.",
       "backToProject": "Nazad na projekat"
@@ -883,11 +884,11 @@
       "upload-failed": "Otpremanje nije uspelo. Proveri vezu i pokušaj ponovo.",
       "variant-not-found": "Taj materijal je arhiviran, više ne postoji ili nije vrste koja je ovde potrebna. Osveži stranicu i izaberi ponovo.",
       "invalid-quantity": "Unesi količinu veću od 0, sa najviše 3 decimale i bez tačke za hiljade.",
-      "variant-required": "Dodatni materijal mora imati izabranu stavku iz inventara. Umesto toga ga ukloni.",
-      "from-pattern": "Ovaj materijal potiče iz šeme, pa ostaje: umesto toga poništi izbor.",
+      "variant-required": "Izaberi materijal iz zaliha, ili ukloni ovaj planirani materijal.",
+      "from-pattern": "Ovaj planirani materijal potiče iz šeme, pa ostaje. Umesto toga poništi izbor.",
       "invalid-used-quantity": "Unesi koliko je iskorišćeno: 0 ili više, sa najviše 3 decimale i bez tačke za hiljade.",
-      "materials-changed": "Materijal projekta se u međuvremenu promenio. Osveži stranicu i pokušaj ponovo.",
-      "project-finished": "Projekat je završen, pa se njegov materijal više ne menja. Vrati ga u izradu da ga promeniš.",
+      "materials-changed": "Planirani materijal projekta se u međuvremenu promenio. Osveži stranicu i pokušaj ponovo.",
+      "project-finished": "Projekat je završen, pa se njegov planirani materijal više ne menja. Vrati ga u izradu da ga promeniš.",
       "invalid-date": "Izaberi datum."
     },
     "dnd": {
@@ -904,7 +905,7 @@
       "states": {
         "not_started": "Nije započet",
         "in_progress": "U izradi",
-        "done": "Gotov"
+        "done": "Završen"
       },
       "step": "{part}, red {row, number} od {rows, number}",
       "partRows": "{done} od {total, plural, one {# reda} few {# reda} other {# redova}}",
@@ -915,7 +916,7 @@
       "bookmark": "Obeleživač",
       "showRows": "Prikaži redove",
       "counter": "Brojač redova",
-      "counterHint": "Ovaj projekat nema ispisane redove: ovde broji redove koje uradiš.",
+      "counterHint": "Ovaj projekat nema ispisane redove, pa ovde broji one koje uradiš.",
       "rowsWorked": "{count, plural, one {# red urađen} few {# reda urađena} other {# redova urađeno}}",
       "countUp": "Dodaj red",
       "countDown": "Oduzmi red"
@@ -929,7 +930,7 @@
       "starting": "Pokreće se…",
       "stopping": "Zaustavlja se…",
       "running": "Tajmer radi",
-      "runningElsewhere": "Tvoj tajmer radi na projektu {name}: pokretanje ovde ga zaustavlja.",
+      "runningElsewhere": "Tvoj tajmer radi na projektu {name}. Pokretanje ovde ga zaustavlja.",
       "hint": "Tajmer nastavlja da radi kad zatvoriš aplikaciju, i vidi se na tvojim drugim uređajima. Samo jedan radi u isto vreme.",
       "sessions": "Sesije",
       "session": "{date}, {start}–{end}",
@@ -956,11 +957,11 @@
       "hint": "Fotografije napretka i gotovog komada. Naslovna se prikazuje na kartici projekta na tabli."
     },
     "materials": {
-      "title": "Materijal",
-      "reservingHint": "Rezervisan iz tvog inventara dok je projekat u izradi ili na pauzi.",
-      "plannedHint": "Rezerviše se iz tvog inventara kada projekat pređe u izradu.",
-      "none": "Još nema materijala. Dodaj ono što ovaj komad koristi, da ga rezervišeš iz inventara.",
-      "patternAmount": "Šema: {quantity}",
+      "title": "Planirani materijal",
+      "reservingHint": "Rezervisan iz tvojih zaliha dok je projekat u izradi ili na pauzi.",
+      "plannedHint": "Rezerviše se iz tvojih zaliha kad projekat pređe u izradu.",
+      "none": "Još nema planiranog materijala. Dodaj ono što planiraš da iskoristiš iz svojih zaliha.",
+      "patternAmount": "Potrebno: {quantity}",
       "extra": "Dodatno",
       "notChosen": "Još nije izabrano",
       "planned": "Planirano: {quantity}",
@@ -970,14 +971,14 @@
       "choose": "Izaberi",
       "change": "Promeni",
       "chooseTitle": "{label}: šta koristiš",
-      "chooseIntro": "Izaberi šta ovaj put koristiš iz inventara i koliko.",
-      "add": "Dodaj materijal",
-      "addTitle": "Dodaj materijal",
+      "chooseIntro": "Izaberi šta ovaj put koristiš iz zaliha i koliko.",
+      "add": "Dodaj planirani materijal",
+      "addTitle": "Dodaj planirani materijal",
       "addIntro": "Nešto što šema ne navodi, npr. dodatnu boju ili dugme.",
-      "supply": "Iz inventara",
+      "supply": "Materijal",
       "pickSupply": "Izaberi…",
       "noSupply": "Još ništa",
-      "noSupplies": "U inventaru još nemaš ništa ove vrste.",
+      "noSupplies": "U zalihama još nemaš ništa ove vrste.",
       "quantity": "Količina",
       "quantityIn": "Količina ({unit})",
       "quantityHint": "Koliko planiraš da iskoristiš.",
@@ -986,18 +987,18 @@
       "saving": "Čuva se…",
       "cancel": "Otkaži",
       "remove": "Ukloni",
-      "confirmRemove": "Ukloniti ovaj materijal iz projekta? Ono što rezerviše biće oslobođeno.",
-      "finishedHint": "Evidentirano kao potrošeno kada je projekat završen. Vrati ga u izradu da ga promeniš."
+      "confirmRemove": "Ukloniti ovaj planirani materijal iz projekta? Ono što rezerviše ponovo postaje dostupno.",
+      "finishedHint": "Ono što je bilo planirano, sačuvano kako je bilo. Da ga promeniš, vrati projekat u izradu."
     },
     "shortfall": {
-      "title": "Nema dovoljno na stanju",
+      "title": "Možda će ti trebati još",
       "hint": "Svejedno je rezervisano. Dokupi pre nego što ti zatreba.",
       "entry": "{name}: nedostaje {quantity}"
     },
     "finish": {
       "title": "Završi: {name}",
-      "intro": "Koliko je stvarno iskorišćeno od svakog materijala? Skida se sa stanja po današnjoj prosečnoj ceni, a ostatak se vraća u dostupno.",
-      "none": "Nema materijala koji bi se skinuo sa stanja.",
+      "intro": "Koliko je iskorišćeno od svakog materijala? Skida se sa zaliha po današnjoj prosečnoj ceni, a ostatak ponovo postaje dostupan.",
+      "none": "Nema planiranog materijala, pa se sa zaliha ništa ne skida.",
       "offer": "Komad ponude",
       "noOffer": "Bez ponude",
       "offerHint": "Kad se završi, računa se u gotove komade te ponude, spremne za prodaju.",
@@ -1010,21 +1011,21 @@
     },
     "reopen": {
       "title": "Ponovo otvoriti: {name}?",
-      "body": "Brišu se njegove transakcije potrošnje ({cost} materijala), pa se iskorišćeno vraća na stanje, a materijal se ponovo rezerviše.",
-      "bodyNoCost": "Brišu se njegove transakcije potrošnje, pa se iskorišćeno vraća na stanje, a materijal se ponovo rezerviše.",
+      "body": "Njegova potrošnja ({cost} materijala) briše se iz istorije, pa se iskorišćeno vraća u zalihe, a planirani materijal se ponovo rezerviše.",
+      "bodyNoCost": "Njegova potrošnja briše se iz istorije, pa se iskorišćeno vraća u zalihe, a planirani materijal se ponovo rezerviše.",
       "confirm": "Ponovo otvori",
       "confirming": "Otvara se…",
       "cancel": "Otkaži"
     },
     "sell": {
       "title": "Prodaja: {name}",
-      "intro": "Zabeleži po kojoj ceni je prodat: dodaje se u prihode kao prodaja.",
-      "introOffer": "Zabeleži po kojoj ceni je prodat: dodaje se u prihode kao prodaja i izlazi iz gotovih komada ponude {offer}.",
+      "intro": "Upiši po kojoj ceni je prodat. Dodaje se u prihode kao prodaja.",
+      "introOffer": "Upiši po kojoj ceni je prodat. Dodaje se u prihode kao prodaja i izlazi iz gotovih komada ponude {offer}.",
       "price": "Cena ({currency})",
       "priceHint": "Popunjeno cenom dogovorenom s klijentom, ili cenom iz ponude.",
       "date": "Datum prodaje",
       "buyer": "Kupac",
-      "buyerPlaceholder": "Opciono: ko ga je kupio",
+      "buyerPlaceholder": "Nije obavezno. Ko ga je kupio",
       "confirm": "Označi kao prodato",
       "confirming": "Čuva se…",
       "cancel": "Otkaži"
@@ -1037,10 +1038,10 @@
       "cancel": "Otkaži"
     },
     "consumption": {
-      "title": "Iskorišćen materijal",
+      "title": "Potrošnja",
       "total": "Stvarni trošak materijala",
       "each": "{price} po jedinici",
-      "none": "Ništa nije uzeto iz inventara."
+      "none": "Ništa nije uzeto iz zaliha."
     }
   },
   "Photos": {

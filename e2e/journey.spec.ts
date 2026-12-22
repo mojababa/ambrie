@@ -103,13 +103,15 @@ test("maker stocks yarn, makes a pattern, sells it and sees the profit", async (
   await page.getByRole("button", { name: "Start project" }).click();
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}#materials$/);
   const projectUrl = page.url().replace(/#.*/, "");
-  const materials = region(page, "Materials");
+  const materials = region(page, "Uses");
   const slot = materials
     .getByRole("listitem")
     .filter({ hasText: "Main colour" });
   await slot.getByRole("button", { name: "Choose" }).click();
   const choose = page.getByRole("dialog");
-  await choose.getByLabel("Supply").selectOption({ label: "Cotton DK – Mint" });
+  await choose
+    .getByLabel("Material")
+    .selectOption({ label: "Cotton DK – Mint" });
   await expect(choose.getByLabel("Quantity (skeins)")).toHaveValue("2");
   await choose.getByRole("button", { name: "Save" }).click();
   await expect(slot).toContainText("Cotton DK – Mint · 2 skeins planned");
@@ -139,16 +141,16 @@ test("maker stocks yarn, makes a pattern, sells it and sees the profit", async (
   saved = actionDone(page, projectUrl);
   await body.getByLabel("Row 2 done").check();
   await saved;
-  await expect(body).toContainText("Done");
+  await expect(body).toContainText("Finished");
   await expect(main.getByText("1 of 1 part done · 2 of 2 rows")).toBeVisible();
 
-  // Done takes what it used off the stock: both skeins, 600 of yarn.
-  await moveTo(page, "Done");
+  // Finishing takes what it used off the stock: both skeins, 600 of yarn.
+  await moveTo(page, "Finished");
   const finish = page.getByRole("dialog", { name: "Finish Sleepy bunny" });
   await expect(finish.getByLabel(/Cotton DK/)).toHaveValue("2");
-  await finish.getByRole("button", { name: "Mark as done" }).click();
+  await finish.getByRole("button", { name: "Mark finished" }).click();
   await expect(finish).toBeHidden();
-  await expect(region(page, "Materials used")).toContainText(
+  await expect(region(page, "Consumption")).toContainText(
     /Actual material cost\s*RSD\s*600\.00/,
   );
   await page.goto(variantUrl);

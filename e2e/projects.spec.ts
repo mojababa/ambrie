@@ -55,11 +55,11 @@ test("maker starts a project from a pattern and moves it on the board", async ({
   await expect(main.getByText("Wishlist · From the pattern")).toBeVisible();
   await expect(main.getByText("Soft and round")).toBeVisible();
 
-  // Drag it from Wishlist to Planned; Done takes no cards yet.
+  // Drag it from Wishlist to Planned; Finished takes no cards yet.
   await page.getByRole("link", { name: "All projects" }).click();
   const card = column(page, "Wishlist").getByRole("listitem");
   await expect(card).toHaveText(/Sleepy bunny.*For Mila/);
-  await drag(page, card, column(page, "Done"));
+  await drag(page, card, column(page, "Finished"));
   await expect(column(page, "Wishlist").getByRole("listitem")).toHaveCount(1);
   const saved = moveSaved(page, "planned");
   await drag(page, card, column(page, "Planned"));

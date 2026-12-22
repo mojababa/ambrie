@@ -31,14 +31,14 @@ test("finishing marks every wrong used quantity, and moves once fixed", async ({
   await page.getByLabel("Name").fill("Hat");
   await page.getByRole("button", { name: "Start project" }).click();
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
-  const materials = page.getByRole("region", { name: "Materials" });
+  const materials = page.getByRole("region", { name: "Uses" });
   for (const [supply, quantity] of [
     ["Cotton DK", "2"],
     ["Merino", "50"],
   ]) {
-    await materials.getByRole("button", { name: "Add a material" }).click();
+    await materials.getByRole("button", { name: "Add a planned use" }).click();
     const add = page.getByRole("dialog");
-    await add.getByLabel("Supply").selectOption({ label: supply });
+    await add.getByLabel("Material").selectOption({ label: supply });
     await add.getByLabel(/Quantity/).fill(quantity);
     await add.getByRole("button", { name: "Save" }).click();
     await expect(add).toBeHidden();
@@ -47,7 +47,7 @@ test("finishing marks every wrong used quantity, and moves once fixed", async ({
   await page.getByRole("button", { name: "Move", exact: true }).click();
   await expect(page.getByLabel("Column")).toHaveValue("in_progress");
 
-  await page.getByLabel("Column").selectOption({ label: "Done" });
+  await page.getByLabel("Column").selectOption({ label: "Finished" });
   await page.getByRole("button", { name: "Move", exact: true }).click();
   const finish = page.getByRole("dialog", { name: "Finish Hat" });
   const cotton = finish.getByLabel("Cotton DK");
@@ -60,7 +60,7 @@ test("finishing marks every wrong used quantity, and moves once fixed", async ({
 
   await cotton.fill("two");
   await merino.fill("a bit");
-  await finish.getByRole("button", { name: "Mark as done" }).click();
+  await finish.getByRole("button", { name: "Mark finished" }).click();
 
   // Both are marked, each with its message under it, and focus is on the
   // first one to fix.
@@ -76,10 +76,10 @@ test("finishing marks every wrong used quantity, and moves once fixed", async ({
 
   await cotton.fill("1.5");
   await merino.fill("40");
-  await finish.getByRole("button", { name: "Mark as done" }).click();
+  await finish.getByRole("button", { name: "Mark finished" }).click();
   await expect(finish).toBeHidden();
   await expect(page.getByLabel("Column")).toHaveValue("done");
-  const used = page.getByRole("region", { name: "Materials used" });
+  const used = page.getByRole("region", { name: "Consumption" });
   await expect(used).toContainText("1.5 skeins");
   await expect(used).toContainText("40 grams");
 });

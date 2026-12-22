@@ -42,7 +42,7 @@ test("a new maker's home guides them to set up their nook", async ({
   await expect(tiles(page)).toHaveText([
     "0 Inventory Yarn, hooks and notions.",
     "0 Patterns Saved from files, links and notes.",
-    "0 Projects From wishlist to done.",
+    "0 Projects From wishlist to finished.",
   ]);
   for (const [i, href] of ["/inventory", "/patterns", "/projects"].entries()) {
     await expect(tiles(page).nth(i)).toHaveAttribute("href", href);

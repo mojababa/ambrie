@@ -46,6 +46,7 @@ import {
   isFinished,
   isProjectStatus,
   projectStatuses,
+  reserves,
   type ProjectStatus,
 } from "@/lib/projects";
 import { cn } from "@/lib/utils";
@@ -391,17 +392,23 @@ function CardBody({ card, lifted }: { card: ProjectCard; lifted?: boolean }) {
             )}
           </div>
         )}
-        {card.workedAt && <WorkedOn at={card.workedAt} />}
+        {card.workedAt && (
+          <WorkedOn at={card.workedAt} underway={reserves(card.status)} />
+        )}
       </div>
     </div>
   );
 }
 
+/** The days without work after which a card says the project is still here. */
+const longGapDays = 60;
+
 /**
  * "Worked on yesterday", or the date once a week has passed: by the days
- * of the device's time zone, so only once it is known.
+ * of the device's time zone, so only once it is known. A work in progress
+ * (`underway`) left for months says it's welcome back, never that it's late.
  */
-function WorkedOn({ at }: { at: Date }) {
+function WorkedOn({ at, underway }: { at: Date; underway: boolean }) {
   const t = useTranslations("Projects");
   const format = useFormatter();
   const now = useNow();
@@ -422,6 +429,9 @@ function WorkedOn({ at }: { at: Date }) {
               timeZone: "UTC",
             }),
           })}
+      {underway && daysAgo >= longGapDays && (
+        <span className="block">{t("stillHere")}</span>
+      )}
     </span>
   );
 }

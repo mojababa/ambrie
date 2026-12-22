@@ -30,10 +30,10 @@ test("maker finishes a project with what it used, then reopens it", async ({
   await page.getByLabel("Name").fill("Hat");
   await page.getByRole("button", { name: "Start project" }).click();
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
-  const materials = page.getByRole("region", { name: "Materials" });
-  await materials.getByRole("button", { name: "Add a material" }).click();
+  const materials = page.getByRole("region", { name: "Uses" });
+  await materials.getByRole("button", { name: "Add a planned use" }).click();
   const add = page.getByRole("dialog");
-  await add.getByLabel("Supply").selectOption({ label: "Cotton DK" });
+  await add.getByLabel("Material").selectOption({ label: "Cotton DK" });
   await add.getByLabel(/Quantity/).fill("2");
   await add.getByRole("button", { name: "Save" }).click();
   await expect(materials).toContainText("Cotton DK · 2 skeins planned");
@@ -41,17 +41,17 @@ test("maker finishes a project with what it used, then reopens it", async ({
   await page.getByRole("button", { name: "Move", exact: true }).click();
   await expect(materials).toContainText("Available: 1 skein");
 
-  // Done asks how much was used, starting from what's reserved.
-  await page.getByLabel("Column").selectOption({ label: "Done" });
+  // Finishing asks how much was used, starting from what's reserved.
+  await page.getByLabel("Column").selectOption({ label: "Finished" });
   await page.getByRole("button", { name: "Move", exact: true }).click();
   const finish = page.getByRole("dialog", { name: "Finish Hat" });
   await expect(finish.getByLabel("Cotton DK")).toHaveValue("2");
   await finish.getByLabel("Cotton DK").fill("1.5");
-  await finish.getByRole("button", { name: "Mark as done" }).click();
+  await finish.getByRole("button", { name: "Mark finished" }).click();
   await expect(finish).toBeHidden();
 
   // It shows what it used and cost; the half skein left is free again.
-  const used = page.getByRole("region", { name: "Materials used" });
+  const used = page.getByRole("region", { name: "Consumption" });
   await expect(used).toContainText("1.5 skeins");
   await expect(used).toContainText(/Actual material cost\s*RSD\s*450\.00/);
   await expect(materials.getByRole("button", { name: "Change" })).toHaveCount(
@@ -72,7 +72,7 @@ test("maker finishes a project with what it used, then reopens it", async ({
   await reopen.getByRole("button", { name: "Reopen" }).click();
   await expect(reopen).toBeHidden();
   await expect(materials).toContainText("Available: 1 skein");
-  await expect(
-    page.getByRole("region", { name: "Materials used" }),
-  ).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Consumption" })).toHaveCount(
+    0,
+  );
 });
