@@ -388,10 +388,10 @@
     "newItem": "Novi materijal",
     "categories": "Pogledaj kategorije",
     "search": "Pretraga",
-    "searchPlaceholder": "Pretraži po materijalu ili varijanti",
+    "searchPlaceholder": "Pretraži po nazivu",
     "category": "Kategorija",
     "all": "Sve",
-    "showArchived": "Samo arhivirano",
+    "showArchived": "Prikaži samo arhivirano",
     "filter": "Filtriraj",
     "clearFilters": "Poništi filtere",
     "noArchived": "Ništa nije arhivirano.",
@@ -434,7 +434,7 @@
       "creating": "Dodavanje…",
       "save": "Sačuvaj",
       "saving": "Čuvanje…",
-      "saved": "Spremljeno na sigurno.",
+      "saved": "Sačuvano.",
       "backToInventory": "Nazad na zalihe",
       "archivedNotice": "Ovaj materijal je arhiviran. Ne vidi se u zalihama, ali ostaje sačuvan za tvoju istoriju.",
       "categoryArchivedNotice": "Njegova kategorija je arhivirana, pa se ne vidi u zalihama."
@@ -478,7 +478,7 @@
       "archivedNotice": "Ova kategorija je arhivirana. Ona i njeni materijali se ne vide u zalihama, ali ostaju sačuvani za tvoju istoriju.",
       "backToCategories": "Nazad na kategorije",
       "defaultThreshold": "Podrazumevano upozorenje o niskom stanju",
-      "defaultThresholdHint": "Dobićeš upozorenje kad stanje varijante padne na ovu vrednost ili ispod nje, u jedinici u kojoj se meri njen materijal. Varijanta može da ima i svoju. Ostavi prazno ako ne želiš upozorenje."
+      "defaultThresholdHint": "Dobićeš upozorenje kad dostupna količina varijante padne na ovu vrednost ili ispod nje, u jedinici u kojoj se meri njen materijal. Varijanta može da ima i svoju. Ostavi prazno ako ne želiš upozorenje."
     },
     "lifecycle": {
       "archive": "Arhiviraj",
@@ -569,13 +569,13 @@
       "usedForDeleted": "Iskorišćeno za obrisan projekat"
     },
     "lowStock": "Pri kraju",
-    "lowStockOnly": "Samo ono što je pri kraju",
+    "lowStockOnly": "Prikaži samo ono što je pri kraju",
     "noLowStock": "Ništa nije pri kraju.",
     "threshold": {
       "title": "Upozorenje o niskom stanju",
-      "label": "Upozori kad stanje padne na",
+      "label": "Upozori kad dostupna količina padne na",
       "hintInherited": "Ostavi prazno da važi podrazumevana vrednost kategorije: {quantity}.",
-      "hintNoDefault": "Ostavi prazno za bez upozorenja: kategorija nema podrazumevanu vrednost.",
+      "hintNoDefault": "Ostavi prazno ako ne želiš upozorenje: kategorija nema podrazumevanu vrednost.",
       "current": "Upozorenje stiže na {quantity} ili manje.",
       "none": "Upozorenje o niskom stanju nije podešeno."
     },

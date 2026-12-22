@@ -84,5 +84,5 @@ test("maker maps a project's materials and reserves them", async ({ page }) => {
   await page.getByRole("button", { name: "Move" }).click();
   await expect(colorA).toContainText("Available: 3 skeins");
   await page.goto(item);
-  await expect(page.getByText("No project reserves it.")).toBeVisible();
+  await expect(page.getByText("Not reserved for any project.")).toBeVisible();
 });
