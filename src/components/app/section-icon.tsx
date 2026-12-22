@@ -6,9 +6,9 @@ import { cn } from "@/lib/utils";
 /**
  * The design system's duotone section icons (its Icons group): a line in
  * `currentColor` with a soft colour dot behind it. Home is the group's
- * overview niche; Offers (a tag) and Finances (a coin purse) are drawn here
- * to the same recipe: 24 × 24, 1.8 stroke, round caps and joins, the dot a
- * circle at 14.5, 10, r 7 with no stroke. The dot keeps its colour in dark.
+ * overview niche. All share one recipe: 24 × 24, 1.8 stroke, round caps and
+ * joins, the dot a circle at 14.5, 10, r 7 with no stroke. The dot keeps its
+ * colour in dark.
  */
 const duotone = {
   home: { dot: "fill-lemon", line: "M5 21V11a7 7 0 0 1 14 0v10zM12 17v.01" },
