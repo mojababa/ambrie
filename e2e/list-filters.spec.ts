@@ -10,8 +10,8 @@ async function addItem(
   await page.goto("/inventory/items/new");
   await page.getByRole("link", { name: item.category }).click();
   await page.getByLabel("Name").fill(item.name);
-  await page.getByLabel("Color").fill(item.color);
-  await page.getByRole("button", { name: "Add item" }).click();
+  await page.getByLabel("Colour").fill(item.color);
+  await page.getByRole("button", { name: "Add material" }).click();
   await expect(page).toHaveURL(/\/inventory\/items\/[0-9a-f-]{36}$/);
 }
 
@@ -54,9 +54,9 @@ test("maker narrows the inventory by chips and search together", async ({
   await expect(chip("Category", "Yarn")).toBeFocused();
 
   // Its fields narrow further, next to the category chosen.
-  await chip("Color", "Mint").click();
+  await chip("Colour", "Mint").click();
   await expect(page).toHaveURL(/=Mint/);
-  await pressed("Color", "Mint");
+  await pressed("Colour", "Mint");
   await pressed("Category", "Yarn");
   await expect(yarn).toBeVisible();
 

@@ -385,8 +385,8 @@
     }
   },
   "Inventory": {
-    "newItem": "New item",
-    "categories": "Categories",
+    "newItem": "New material",
+    "categories": "See categories",
     "search": "Search",
     "searchPlaceholder": "Search by name",
     "category": "Category",
@@ -404,13 +404,13 @@
       "piece": "{count, plural, one {# piece} other {# pieces}}",
       "skein": "{count, plural, one {# skein} other {# skeins}}",
       "gram": "{count, plural, one {# gram} other {# grams}}",
-      "meter": "{count, plural, one {# meter} other {# meters}}"
+      "meter": "{count, plural, one {# metre} other {# metres}}"
     },
     "unitNames": {
       "piece": "Pieces",
       "skein": "Skeins",
       "gram": "Grams",
-      "meter": "Meters"
+      "meter": "Metres"
     },
     "unitMarkers": {
       "piece": "pcs",
@@ -419,24 +419,25 @@
       "meter": "m"
     },
     "item": {
-      "newTitle": "New item",
-      "chooseCategory": "What kind of supply is it?",
-      "noCategories": "Add a category first.",
+      "newTitle": "New material",
+      "chooseCategory": "What kind of material is it?",
+      "changeCategory": "Choose another category",
+      "noCategories": "Add a category first, so your material has somewhere to go.",
       "name": "Name",
       "namePlaceholder": "e.g. Alize Cotton Gold",
       "unit": "Counted in",
       "gramsPerSkein": "Grams per skein",
-      "metersPerSkein": "Meters per skein",
-      "perSkeinHint": "Optional. Relates pattern amounts in grams or meters to skeins.",
+      "metersPerSkein": "Metres per skein",
+      "perSkeinHint": "Optional. With these, a pattern's grams or metres can be counted in skeins.",
       "details": "Details",
-      "create": "Add item",
+      "create": "Add material",
       "creating": "Adding…",
       "save": "Save",
       "saving": "Saving…",
       "saved": "Saved.",
       "backToInventory": "Back to inventory",
-      "archivedNotice": "This item is archived: it's hidden from your inventory but kept for your history.",
-      "categoryArchivedNotice": "Its category is archived, so it's hidden from your inventory."
+      "archivedNotice": "This material is archived. It's hidden from your inventory, but kept for your history.",
+      "categoryArchivedNotice": "Its category is archived, so it doesn't show in your inventory."
     },
     "variants": {
       "title": "Variants",
@@ -455,7 +456,7 @@
       "name": "Name",
       "namePlaceholder": "e.g. Yarn",
       "fields": "Fields",
-      "fieldsHint": "The details you record for each item in this category, like brand and colour for yarn.",
+      "fieldsHint": "The details to keep for each material in this category, like brand and colour for yarn.",
       "noFields": "No fields",
       "fieldName": "Field name",
       "fieldKind": "Type",
@@ -470,39 +471,39 @@
       "moveDown": "Move down",
       "create": "Add category",
       "creating": "Adding…",
-      "showItems": "Show items",
+      "showItems": "Show materials",
       "showArchived": "Show archived categories",
       "showActive": "Show active categories",
       "noArchived": "No category is archived.",
-      "archivedNotice": "This category is archived: it and its items are hidden from your inventory but kept for your history.",
+      "archivedNotice": "This category is archived. It and its materials are hidden from your inventory, but kept for your history.",
       "backToCategories": "Back to categories",
       "defaultThreshold": "Default low-stock alert",
-      "defaultThresholdHint": "Alert when a variant's stock drops to this or below, counted in its item's unit, unless the variant sets its own. Leave blank for no alert."
+      "defaultThresholdHint": "Get an alert when what's available of a variant drops to this or below, in the unit its material is counted in. A variant can set its own. Leave blank for no alert."
     },
     "lifecycle": {
       "archive": "Archive",
       "restore": "Restore",
       "delete": "Delete",
-      "confirmDeleteCategory": "Delete this category with all its items? This can't be undone.",
-      "confirmDeleteItem": "Delete this item with all its variants? This can't be undone.",
+      "confirmDeleteCategory": "Delete this category with all its materials? This can't be undone.",
+      "confirmDeleteItem": "Delete this material with all its variants? This can't be undone.",
       "confirmDeleteVariant": "Delete this variant? This can't be undone.",
-      "hint": "Archive hides it but keeps it for your history. Delete removes it for good, and only works for things your history doesn't use."
+      "hint": "Archive hides it but keeps it for your history. Delete removes it for good, and only works for what your history doesn't use."
     },
     "errors": {
       "name-required": "Enter a name.",
       "field-name-required": "Name this field, or remove it.",
       "invalid-field-kind": "A field's type must be text or number.",
       "duplicate-field-name": "Another field has the same name.",
-      "invalid-unit": "Choose what the item is counted in.",
+      "invalid-unit": "Choose what the material is counted in.",
       "invalid-skein-size": "Enter a number above 0.",
       "invalid-number": "Enter a number, like 3.5.",
       "not-found": "It no longer exists. Reload the page.",
       "category-not-found": "That category no longer exists.",
-      "category-archived": "That category is archived. Restore it to add items.",
-      "item-not-found": "That item no longer exists.",
-      "item-archived": "This item is archived. Restore it to add variants.",
+      "category-archived": "That category is archived. Restore it to add materials.",
+      "item-not-found": "That material no longer exists.",
+      "item-archived": "This material is archived. Restore it to add variants.",
       "in-history": "Your history uses it, so it can't be deleted. Archive it instead.",
-      "last-variant": "An item keeps at least one variant. Archive or delete the item instead.",
+      "last-variant": "A material keeps at least one variant. Archive or delete the material instead.",
       "invalid-quantity": "Enter a quantity above 0, with at most 3 decimals and no thousands separator.",
       "invalid-count": "Enter what you counted: 0 or more, with at most 3 decimals and no thousands separator.",
       "invalid-price": "Enter the price as an amount of 0 or more, like 1500.50, without a thousands separator.",
@@ -518,15 +519,15 @@
       "piece": "{cost} per piece",
       "skein": "{cost} per skein",
       "gram": "{cost} per gram",
-      "meter": "{cost} per meter"
+      "meter": "{cost} per metre"
     },
     "stock": {
       "title": "Stock",
       "averageCost": "Average cost: {cost}",
       "noCost": "Average cost: known after your first restock",
-      "stockAndHistory": "Stock and history",
+      "stockAndHistory": "See stock and history",
       "restock": "Restock",
-      "restockIntro": "Record what you bought. It adds to what you have on hand and updates the average cost.",
+      "restockIntro": "Add what you bought to your stash. The average cost is recalculated.",
       "adjust": "Correct count",
       "adjustIntro": "Counted your stash? Enter the new count, or add or remove an amount. No money is recorded.",
       "directions": {
@@ -563,16 +564,16 @@
         "purchase": "purchase",
         "adjustment": "adjustment"
       },
-      "archivedNotice": "This variant, its item or its category is archived, so it takes no new stock. Restore it to restock. Its history can still be corrected.",
+      "archivedNotice": "This variant, its material or its category is archived. Restore it to add stock. You can still correct its history.",
       "usedFor": "Used for {project}",
       "usedForDeleted": "Used for a deleted project"
     },
     "lowStock": "Running low",
-    "lowStockOnly": "Low stock only",
+    "lowStockOnly": "Show running low only",
     "noLowStock": "Nothing is running low.",
     "threshold": {
       "title": "Low-stock alert",
-      "label": "Alert when stock drops to",
+      "label": "Alert when what's available drops to",
       "hintInherited": "Leave blank to use the category's default: {quantity}.",
       "hintNoDefault": "Leave blank for no alert: its category has no default.",
       "current": "You're alerted at {quantity} or less.",
@@ -581,7 +582,7 @@
     "reservations": {
       "title": "Reserved for",
       "hint": "Projects in progress or paused keep what they plan to use, so it isn't available for anything else.",
-      "none": "No project reserves it.",
+      "none": "Not reserved for any project.",
       "entry": "{status} · {quantity}"
     }
   },

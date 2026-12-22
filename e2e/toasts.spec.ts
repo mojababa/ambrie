@@ -50,7 +50,7 @@ test("saving and removing a material each say so, one toast at a time", async ({
   await page.goto("/inventory/items/new");
   await page.getByRole("link", { name: "Buttons" }).click();
   await page.getByRole("main").getByLabel("Name").fill("Wooden buttons");
-  await page.getByRole("button", { name: "Add item" }).click();
+  await page.getByRole("button", { name: "Add material" }).click();
   await expect(page).toHaveURL(/\/inventory\/items\/[0-9a-f-]{36}$/);
   await expect(toast(page, "Tucked away.")).toBeVisible();
   await expect(toast(page, "Tucked away.")).toBeHidden({ timeout: 6_000 });
@@ -109,7 +109,7 @@ test("toasts show where a browser can't watch cookies change", async ({
   await page.goto("/inventory/items/new");
   await page.getByRole("link", { name: "Buttons" }).click();
   await page.getByRole("main").getByLabel("Name").fill("Wooden buttons");
-  await page.getByRole("button", { name: "Add item" }).click();
+  await page.getByRole("button", { name: "Add material" }).click();
 
   // On arrival after the redirect,
   await expect(page).toHaveURL(/\/inventory\/items\/[0-9a-f-]{36}$/);

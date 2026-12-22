@@ -9,8 +9,8 @@ import type { FieldKind } from "./categories";
 type Translated = Record<Locale, string>;
 
 const brand: Translated = { en: "Brand", "sr-Latn": "Proizvođač" };
-const color: Translated = { en: "Color", "sr-Latn": "Boja" };
-const material: Translated = { en: "Material", "sr-Latn": "Materijal" };
+const color: Translated = { en: "Colour", "sr-Latn": "Boja" };
+const madeOf: Translated = { en: "Made of", "sr-Latn": "Napravljeno od" };
 const sizeInMm: Translated = { en: "Size in mm", "sr-Latn": "Veličina u mm" };
 
 /** The crochet categories, with their typical fields, new workspaces start with. */
@@ -23,7 +23,7 @@ const starterCategories: {
     fields: [
       { name: brand, kind: "text" },
       { name: { en: "Weight", "sr-Latn": "Debljina" }, kind: "text" },
-      { name: { en: "Fiber", "sr-Latn": "Sastav" }, kind: "text" },
+      { name: { en: "Fibre", "sr-Latn": "Sastav" }, kind: "text" },
       { name: color, kind: "text" },
     ],
   },
@@ -31,7 +31,7 @@ const starterCategories: {
     name: { en: "Hooks", "sr-Latn": "Heklice" },
     fields: [
       { name: sizeInMm, kind: "number" },
-      { name: material, kind: "text" },
+      { name: madeOf, kind: "text" },
     ],
   },
   {
@@ -46,13 +46,13 @@ const starterCategories: {
     fields: [
       { name: sizeInMm, kind: "number" },
       { name: color, kind: "text" },
-      { name: material, kind: "text" },
+      { name: madeOf, kind: "text" },
     ],
   },
   {
     name: { en: "Stuffing", "sr-Latn": "Punjenje" },
     fields: [
-      { name: material, kind: "text" },
+      { name: madeOf, kind: "text" },
       { name: brand, kind: "text" },
     ],
   },

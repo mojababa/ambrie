@@ -26,7 +26,7 @@ An attribute a category defines, of kind text or number (such as colour or hook 
 _Avoid_: custom field, property, attribute
 
 **Skein size**:
-The grams and meters in one skein of a material counted in skeins; part of the material, not a category field.
+The grams and metres in one skein of a material counted in skeins; part of the material, not a category field.
 _Avoid_: weight, length
 
 ### Patterns

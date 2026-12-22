@@ -66,12 +66,12 @@ describe("signing up", () => {
     expect(fieldsOf("Yarn")).toEqual([
       "Brand (text)",
       "Weight (text)",
-      "Fiber (text)",
-      "Color (text)",
+      "Fibre (text)",
+      "Colour (text)",
     ]);
     expect(fieldsOf("Hooks")).toEqual([
       "Size in mm (number)",
-      "Material (text)",
+      "Made of (text)",
     ]);
   });
 

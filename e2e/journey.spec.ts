@@ -46,17 +46,17 @@ test("maker stocks yarn, makes a pattern, sells it and sees the profit", async (
   // A yarn counted in 50 g skeins, in a Mint colourway: 3 skeins bought for
   // 900, so 300 a skein.
   await openSection(page, "Inventory");
-  await main.getByRole("link", { name: "New item" }).click();
+  await main.getByRole("link", { name: "New material" }).click();
   await page.getByRole("link", { name: "Yarn" }).click();
   await main.getByLabel("Name").fill("Cotton DK");
   await main.getByLabel("Counted in").selectOption({ label: "Skeins" });
   await main.getByLabel("Grams per skein").fill("50");
-  await page.getByRole("button", { name: "Add item" }).click();
+  await page.getByRole("button", { name: "Add material" }).click();
   await expect(page).toHaveURL(/\/inventory\/items\/[0-9a-f-]{36}$/);
   await main.getByLabel("Variant name").fill("Mint");
   await page.getByRole("button", { name: "Add a variant" }).click();
   const mint = main.getByRole("listitem").filter({ hasText: "Mint" });
-  await mint.getByRole("link", { name: "Stock and history" }).click();
+  await mint.getByRole("link", { name: "See stock and history" }).click();
   await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
   const variantUrl = page.url();
   await page.getByRole("button", { name: "Restock" }).click();
