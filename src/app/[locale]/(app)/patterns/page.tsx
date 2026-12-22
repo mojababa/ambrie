@@ -1,20 +1,18 @@
-import { Image as ImageIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
-import { StoredImage } from "@/components/app/stored-image";
 import {
   PatternFilters,
   type PatternSearchParams,
 } from "@/components/patterns/pattern-filters";
-import { PatternFacts } from "@/components/patterns/pattern-facts";
+import { PatternListRow } from "@/components/patterns/pattern-list-row";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState, EmptyStateInline } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
-import { browsePatterns, type BrowsedPattern } from "@/server/patterns/browse";
+import { browsePatterns } from "@/server/patterns/browse";
 import { requireWorkspaceContext } from "@/server/session";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -39,11 +37,9 @@ export default function PatternsPage({
 }: PageProps<"/[locale]/patterns">) {
   const t = useTranslations();
   return (
-    <main className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t("AppPages.patterns.title")}
-        </h1>
+    <main className="flex flex-col gap-space-6">
+      <div className="flex flex-wrap items-center justify-between gap-space-3">
+        <h1 className="text-title-lg">{t("AppPages.patterns.title")}</h1>
         <Link href="/patterns/new" className={buttonVariants()}>
           {t("Patterns.newPattern")}
         </Link>
@@ -76,9 +72,10 @@ async function Patterns({
     <>
       <PatternFilters current={current} />
       {patterns.length ? (
-        <ul className="flex flex-col gap-3">
+        // 10px is the design system's own gap between rows.
+        <ul className="flex flex-col gap-2.5">
           {patterns.map((pattern) => (
-            <PatternEntry key={pattern.id} pattern={pattern} />
+            <PatternListRow key={pattern.id} pattern={pattern} />
           ))}
         </ul>
       ) : current.q || current.content ? (
@@ -89,42 +86,5 @@ async function Patterns({
         <EmptyState kind="patterns" />
       )}
     </>
-  );
-}
-
-function PatternEntry({ pattern }: { pattern: BrowsedPattern }) {
-  const t = useTranslations("Patterns");
-  return (
-    <li className="flex items-start gap-3 rounded-lg border p-3 sm:p-4">
-      {pattern.coverId ? (
-        <StoredImage
-          fileId={pattern.coverId}
-          alt=""
-          loading="lazy"
-          className="size-16 shrink-0 rounded-md border object-cover"
-        />
-      ) : (
-        <span className="flex size-16 shrink-0 items-center justify-center rounded-md border bg-muted">
-          <ImageIcon aria-hidden className="size-6 text-muted-foreground" />
-        </span>
-      )}
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <Link
-            href={`/patterns/${pattern.id}`}
-            className="font-medium underline-offset-4 hover:underline"
-          >
-            {pattern.name}
-          </Link>
-          <span className="text-sm text-muted-foreground">
-            {[
-              ...pattern.contents.map((type) => t(`contentTypes.${type}`)),
-              ...(pattern.archived ? [t("archived")] : []),
-            ].join(" · ")}
-          </span>
-        </div>
-        <PatternFacts pattern={pattern} />
-      </div>
-    </li>
   );
 }

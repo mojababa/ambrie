@@ -63,29 +63,30 @@ export function RowPreview({
   const t = useTranslations("Patterns.instructions");
   if (row.status === "unparseable") {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-small text-ink-muted">
         {row.tokens.length > 0 && t("notRead")}
       </p>
     );
   }
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-sm text-muted-foreground">
+      <p className="text-small text-ink-muted">
         {t("readsAs", { count: row.stitchCount })}
       </p>
-      <ol aria-label={t("preview")} className="flex flex-wrap gap-1">
+      <ol aria-label={t("preview")} className="flex flex-wrap gap-space-1">
         {row.tokens.map((token, index) => (
           <li
             key={index}
             className={cn(
-              "rounded-md border bg-muted/50 px-1.5 py-0.5 text-xs",
+              "rounded-sm border border-transparent bg-surface-track px-space-2 py-0.5 text-caption",
               // Leaves no stitch of its own (a ring, chain or slip stitch).
-              token.count === 0 && "border-dashed bg-transparent",
+              token.count === 0 &&
+                "border-dashed border-border-strong bg-transparent",
             )}
           >
             {stitchLabel(token, terminology)}
             {token.loop && (
-              <span className="ml-1 text-muted-foreground">
+              <span className="ml-space-1 text-ink-muted">
                 {loopLabels[token.loop]}
               </span>
             )}

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { PatternForm } from "@/components/patterns/pattern-form";
 import { PatternLifecycleButtons } from "@/components/patterns/pattern-lifecycle-buttons";
+import { BackLink } from "@/components/ui/back-link";
 import { Loader } from "@/components/ui/loader";
 import { getPattern } from "@/server/patterns/patterns";
 import { requireWorkspaceContext } from "@/server/session";
@@ -19,7 +19,7 @@ export default function EditPatternPage({
   params,
 }: PageProps<"/[locale]/patterns/[id]/edit">) {
   return (
-    <main className="flex max-w-2xl flex-col gap-6">
+    <main className="flex max-w-2xl flex-col gap-space-6">
       <Suspense fallback={<Loader />}>
         <EditPattern params={params} />
       </Suspense>
@@ -38,18 +38,13 @@ async function EditPattern({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <Link
-        href={`/patterns/${pattern.id}`}
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-      >
+      <BackLink href={`/patterns/${pattern.id}`}>
         {t("pattern.backToPattern")}
-      </Link>
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {t("pattern.editTitle")}
-      </h1>
+      </BackLink>
+      <h1 className="text-title-lg">{t("pattern.editTitle")}</h1>
       <PatternForm pattern={pattern} />
-      <section className="flex flex-col gap-3 border-t pt-6">
-        <p className="text-sm text-muted-foreground">{t("lifecycle.hint")}</p>
+      <section className="flex flex-col gap-space-3 border-t pt-space-6">
+        <p className="text-small text-ink-muted">{t("lifecycle.hint")}</p>
         <PatternLifecycleButtons id={pattern.id} archived={pattern.archived} />
       </section>
     </>

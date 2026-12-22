@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { itemLinkStyle, listStyle } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 
 export type ViewedLink = {
@@ -34,28 +35,29 @@ export function PatternViewer({
   return (
     <div
       className={cn(
-        "flex flex-col gap-6",
-        playing && "lg:grid lg:grid-cols-2 lg:items-start lg:gap-8",
+        "flex flex-col gap-space-8",
+        playing && "lg:grid lg:grid-cols-2 lg:items-start lg:gap-space-8",
       )}
     >
-      <div className="flex max-w-2xl flex-col gap-6">
+      <div className="flex max-w-2xl min-w-0 flex-col gap-space-8">
         {children}
         {links.length > 0 && (
-          <section className="flex flex-col gap-3">
-            <h2 className="text-lg font-semibold tracking-tight">
-              {t("links")}
-            </h2>
-            <ul className="flex flex-col gap-2">
+          <section className="flex flex-col gap-space-3">
+            <h2 className="text-title-md">{t("links")}</h2>
+            <ul className={listStyle}>
               {links.map((link) => (
                 <li
                   key={link.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-3"
+                  className="flex flex-wrap items-center justify-between gap-x-space-3 px-space-4 py-space-2"
                 >
                   <a
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-w-0 items-center gap-2 font-medium underline-offset-4 hover:underline"
+                    className={cn(
+                      itemLinkStyle,
+                      "flex min-h-control min-w-0 items-center gap-space-2",
+                    )}
                   >
                     <ExternalLink aria-hidden className="size-4 shrink-0" />
                     <span className="truncate">{link.title}</span>
@@ -66,7 +68,7 @@ export function PatternViewer({
                       type="button"
                       variant="outline"
                       // Only wide screens have room beside the pattern.
-                      className="hidden lg:inline-flex"
+                      className="hidden aria-pressed:bg-surface-track lg:inline-flex"
                       aria-pressed={playing?.id === link.id}
                       onClick={() => setPlaying(link)}
                     >
@@ -83,10 +85,10 @@ export function PatternViewer({
       {playing && (
         <aside
           aria-label={playing.title}
-          className="sticky top-6 hidden flex-col gap-2 lg:flex"
+          className="sticky top-6 hidden flex-col gap-space-2 lg:flex"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="truncate text-sm font-medium">
+          <div className="flex items-center justify-between gap-space-2">
+            <span className="truncate text-small font-medium">
               {playing.title}
             </span>
             <Button
@@ -107,7 +109,7 @@ export function PatternViewer({
             allowFullScreen
             // YouTube refuses to play embeds that send no referrer.
             referrerPolicy="strict-origin-when-cross-origin"
-            className="aspect-video w-full rounded-lg border"
+            className="aspect-video w-full rounded-card border"
           />
         </aside>
       )}

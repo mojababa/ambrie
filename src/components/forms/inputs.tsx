@@ -179,7 +179,7 @@ export function LabeledInput({
     ...input,
   };
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-space-2">
       <Label htmlFor={id}>{label}</Label>
       {number ? (
         <NumberInput {...number} {...props} />
@@ -187,7 +187,7 @@ export function LabeledInput({
         <CheckedInput {...props} />
       )}
       {hint && (
-        <p id={hintId} className="text-xs text-muted-foreground">
+        <p id={hintId} className="text-caption text-ink-muted">
           {hint}
         </p>
       )}

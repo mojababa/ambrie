@@ -57,7 +57,7 @@ export function StitchBar({
     <div
       role="group"
       aria-label={t("stitchBar")}
-      className="flex flex-wrap gap-1"
+      className="flex flex-wrap gap-space-2"
     >
       {buttons.map(({ insertion, text, label }) => (
         <Button
@@ -69,7 +69,7 @@ export function StitchBar({
           // Keeps the focus, and a phone's keyboard, in the instruction.
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => onInsert(insertion)}
-          className="min-w-control px-3"
+          className="min-w-control px-space-3"
         >
           {text}
         </Button>

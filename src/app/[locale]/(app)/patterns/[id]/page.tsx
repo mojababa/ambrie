@@ -11,7 +11,9 @@ import { MaterialsList } from "@/components/patterns/materials-list";
 import { PatternFacts } from "@/components/patterns/pattern-facts";
 import { PatternFiles } from "@/components/patterns/pattern-files";
 import { PatternViewer } from "@/components/patterns/pattern-viewer";
+import { BackLink } from "@/components/ui/back-link";
 import { buttonVariants } from "@/components/ui/button";
+import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
 import { Loader } from "@/components/ui/loader";
 import { embedUrl, linkSite } from "@/lib/pattern-links";
@@ -31,13 +33,8 @@ export default function PatternPage({
 }: PageProps<"/[locale]/patterns/[id]">) {
   const t = useTranslations("Patterns.pattern");
   return (
-    <main className="flex flex-col gap-6">
-      <Link
-        href="/patterns"
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-      >
-        {t("backToPatterns")}
-      </Link>
+    <main className="flex flex-col gap-space-6">
+      <BackLink href="/patterns">{t("backToPatterns")}</BackLink>
       <Suspense fallback={<Loader />}>
         <PatternDetails params={params} />
       </Suspense>
@@ -78,17 +75,15 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
         <StoredImage
           fileId={cover.id}
           alt={tFiles("coverOf", { name: pattern.name })}
-          className="max-h-80 w-full rounded-lg border object-cover"
+          className="max-h-80 w-full rounded-card border object-cover"
         />
       )}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {pattern.name}
-          </h1>
+      <div className="flex flex-wrap items-start justify-between gap-space-3">
+        <div className="flex min-w-0 flex-col gap-space-1">
+          <h1 className="text-title-lg break-words">{pattern.name}</h1>
           <PatternFacts pattern={pattern} />
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-space-3">
           {!pattern.archived && (
             <Link
               href={`/projects/new?pattern=${pattern.id}`}
@@ -106,21 +101,20 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
         </div>
       </div>
       {pattern.archived && <Notice tone="calm">{t("archivedNotice")}</Notice>}
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold tracking-tight">
-          {t("overview")}
-        </h2>
+      <section className="flex flex-col gap-space-3">
+        <h2 className="text-title-md">{t("overview")}</h2>
         {pattern.overview ? (
-          <p className="whitespace-pre-wrap">{pattern.overview}</p>
+          <p className="break-words whitespace-pre-wrap">{pattern.overview}</p>
         ) : (
-          <p className="text-muted-foreground">{t("noOverview")}</p>
+          <EmptyStateInline>{t("noOverview")}</EmptyStateInline>
         )}
       </section>
-      <section aria-label={tMaterials("title")} className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold tracking-tight">
-            {tMaterials("title")}
-          </h2>
+      <section
+        aria-label={tMaterials("title")}
+        className="flex flex-col gap-space-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-space-3">
+          <h2 className="text-title-md">{tMaterials("title")}</h2>
           <Link
             href={`/patterns/${pattern.id}/materials`}
             className={buttonVariants({ variant: "outline" })}
@@ -131,17 +125,15 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
         {slots.length ? (
           <MaterialsList slots={slots} />
         ) : (
-          <p className="text-muted-foreground">{tMaterials("none")}</p>
+          <EmptyStateInline>{tMaterials("none")}</EmptyStateInline>
         )}
       </section>
       <section
         aria-label={tInstructions("title")}
-        className="flex flex-col gap-3"
+        className="flex flex-col gap-space-3"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold tracking-tight">
-            {tInstructions("title")}
-          </h2>
+        <div className="flex flex-wrap items-center justify-between gap-space-3">
+          <h2 className="text-title-md">{tInstructions("title")}</h2>
           <Link
             href={`/patterns/${pattern.id}/instructions`}
             className={buttonVariants({ variant: "outline" })}
@@ -152,7 +144,7 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
         {parts.length ? (
           <InstructionsView parts={parts} />
         ) : (
-          <p className="text-muted-foreground">{tInstructions("none")}</p>
+          <EmptyStateInline>{tInstructions("none")}</EmptyStateInline>
         )}
       </section>
       <PatternFiles patternId={pattern.id} attachments={attachments} />

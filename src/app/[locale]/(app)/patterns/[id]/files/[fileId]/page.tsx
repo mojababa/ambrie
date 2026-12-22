@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { PdfViewer } from "@/components/patterns/pdf-viewer";
+import { BackLink } from "@/components/ui/back-link";
 import { Loader } from "@/components/ui/loader";
 import { fileUrl } from "@/lib/files";
 import { getAttachments } from "@/server/patterns/attachments";
@@ -20,7 +20,7 @@ export default function PatternPdfPage({
   params,
 }: PageProps<"/[locale]/patterns/[id]/files/[fileId]">) {
   return (
-    <main className="flex flex-col gap-4">
+    <main className="flex flex-col gap-space-4">
       <Suspense fallback={<Loader />}>
         <PatternPdf params={params} />
       </Suspense>
@@ -50,17 +50,10 @@ async function PatternPdf({
 
   return (
     <>
-      <Link
-        href={`/patterns/${pattern.id}`}
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-      >
-        {t("backToPattern")}
-      </Link>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold tracking-tight break-words">
-          {pdf.name}
-        </h1>
-        <p className="text-muted-foreground">{pattern.name}</p>
+      <BackLink href={`/patterns/${pattern.id}`}>{t("backToPattern")}</BackLink>
+      <div className="flex flex-col gap-space-1">
+        <h1 className="text-title-lg break-words">{pdf.name}</h1>
+        <p className="break-words text-ink-muted">{pattern.name}</p>
       </div>
       <PdfViewer
         src={fileUrl(pdf.id)}

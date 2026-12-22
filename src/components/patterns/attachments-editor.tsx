@@ -18,10 +18,14 @@ import {
 } from "@/components/app/file-uploads";
 import { StoredImage } from "@/components/app/stored-image";
 import { Button } from "@/components/ui/button";
+import { EmptyStateInline } from "@/components/ui/empty-state";
 import { FileButton } from "@/components/ui/file-button";
 import { ListMotion, MarkRemoving } from "@/components/ui/list-motion";
+import { Pill } from "@/components/ui/pill";
+import { addBoxStyle, cardStyle } from "@/components/ui/styles";
 import { acceptedTypes, fileLimits } from "@/lib/files";
 import { patternAttachmentKinds } from "@/lib/patterns";
+import { cn } from "@/lib/utils";
 import type { PatternAttachment } from "@/server/patterns/attachments";
 
 import { PatternFormError } from "./pattern-form-error";
@@ -52,8 +56,8 @@ export function AttachmentsEditor({
   const [state, act, acting] = useActionState(attachmentAction, initialState);
 
   return (
-    <div className="flex flex-col gap-6">
-      <section className="flex flex-col gap-2 rounded-lg border border-dashed p-3 sm:p-4">
+    <div className="flex flex-col gap-space-6">
+      <section className={cn(addBoxStyle, "flex flex-col gap-space-2")}>
         <FileButton
           className="self-start"
           multiple
@@ -64,9 +68,7 @@ export function AttachmentsEditor({
           <ImagePlus aria-hidden />
           {t("choose")}
         </FileButton>
-        <p className="text-sm text-muted-foreground">
-          {t("limits", fileLimits)}
-        </p>
+        <p className="text-small text-ink-muted">{t("limits", fileLimits)}</p>
         <UploadQueue
           uploads={uploads}
           uploadingLabel={(name) => t("uploading", { name })}
@@ -79,32 +81,34 @@ export function AttachmentsEditor({
       <PatternFormError code={state.error} />
       <ListMotion>
         {attachments.length === 0 ? (
-          <p className="text-muted-foreground">{t("none")}</p>
+          <EmptyStateInline>{t("none")}</EmptyStateInline>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-space-3">
             {attachments.map((attachment) => (
               <li
                 key={attachment.id}
                 data-list-item
-                className="flex flex-wrap items-center gap-3 rounded-lg border p-3"
+                className={cn(
+                  cardStyle,
+                  "flex flex-wrap items-center gap-space-3 rounded-card-sm p-space-4",
+                )}
               >
                 <AttachmentPreview attachment={attachment} />
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <div className="flex min-w-0 flex-1 flex-col gap-space-1">
                   <span className="truncate font-medium">
                     {attachment.name}
                   </span>
                   {attachment.cover && (
-                    <span className="flex items-center gap-1 text-sm text-muted-foreground">
-                      <Star aria-hidden className="size-3.5" />
+                    <Pill tone="calm" className="self-start">
                       {t("cover")}
-                    </span>
+                    </Pill>
                   )}
                 </div>
                 <form
                   action={act}
                   role="group"
                   aria-label={t("fileActions", { name: attachment.name })}
-                  className="flex flex-wrap gap-3"
+                  className="flex flex-wrap gap-space-3"
                 >
                   <input type="hidden" name="id" value={attachment.id} />
                   <MarkRemoving intent="remove" />
@@ -161,13 +165,13 @@ export function AttachmentPreview({
         fileId={attachment.id}
         alt=""
         loading="lazy"
-        className="size-14 shrink-0 rounded-md border object-cover"
+        className="size-14 shrink-0 rounded-sm border object-cover"
       />
     );
   }
   return (
-    <span className="flex size-14 shrink-0 items-center justify-center rounded-md border bg-muted">
-      <FileText aria-hidden className="size-6 text-muted-foreground" />
+    <span className="flex size-14 shrink-0 items-center justify-center rounded-sm bg-surface-track">
+      <FileText aria-hidden className="size-6" />
     </span>
   );
 }

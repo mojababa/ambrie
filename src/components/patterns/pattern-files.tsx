@@ -4,7 +4,10 @@ import { useTranslations } from "next-intl";
 
 import { StoredImage } from "@/components/app/stored-image";
 import { buttonVariants } from "@/components/ui/button";
+import { EmptyStateInline } from "@/components/ui/empty-state";
+import { itemLinkStyle, listStyle } from "@/components/ui/styles";
 import { fileUrl } from "@/lib/files";
+import { cn } from "@/lib/utils";
 import type { PatternAttachment } from "@/server/patterns/attachments";
 
 /**
@@ -20,9 +23,9 @@ export function PatternFiles({
 }) {
   const t = useTranslations("Patterns.files");
   return (
-    <section aria-label={t("title")} className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold tracking-tight">{t("title")}</h2>
+    <section aria-label={t("title")} className="flex flex-col gap-space-3">
+      <div className="flex flex-wrap items-center justify-between gap-space-3">
+        <h2 className="text-title-md">{t("title")}</h2>
         <Link
           href={`/patterns/${patternId}/files`}
           className={buttonVariants({ variant: "outline" })}
@@ -30,9 +33,7 @@ export function PatternFiles({
           {attachments.length ? t("manage") : t("add")}
         </Link>
       </div>
-      {!attachments.length && (
-        <p className="text-muted-foreground">{t("none")}</p>
-      )}
+      {!attachments.length && <EmptyStateInline>{t("none")}</EmptyStateInline>}
       <AttachmentLists
         attachments={attachments}
         pdfHref={(id) => `/patterns/${patternId}/files/${id}`}
@@ -60,12 +61,15 @@ export function AttachmentLists({
   return (
     <>
       {pdfs.length > 0 && (
-        <ul className="flex flex-col gap-2">
+        <ul className={listStyle}>
           {pdfs.map((pdf) => (
             <li key={pdf.id}>
               <Link
                 href={pdfHref(pdf.id)}
-                className="flex items-center gap-3 rounded-lg border px-4 py-3 font-medium underline-offset-4 hover:underline"
+                className={cn(
+                  itemLinkStyle,
+                  "flex min-h-control items-center gap-space-3 px-space-4 py-space-3",
+                )}
               >
                 <FileText aria-hidden className="size-5 shrink-0" />
                 <span className="min-w-0 truncate">{pdf.name}</span>
@@ -75,7 +79,7 @@ export function AttachmentLists({
         </ul>
       )}
       {images.length > 0 && (
-        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-space-3">
           {images.map((image) => (
             <li key={image.id}>
               <a
@@ -89,7 +93,7 @@ export function AttachmentLists({
                   fileId={image.id}
                   alt={image.name}
                   loading="lazy"
-                  className="aspect-square w-full rounded-lg border object-cover"
+                  className="aspect-4/3 w-full rounded-card-sm border object-cover"
                 />
               </a>
             </li>

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { SessionGate } from "@/components/app/session-gate";
 import { PatternForm } from "@/components/patterns/pattern-form";
+import { BackLink } from "@/components/ui/back-link";
 import { Loader } from "@/components/ui/loader";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,14 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function NewPatternPage() {
   const t = useTranslations("Patterns.pattern");
   return (
-    <main className="flex max-w-2xl flex-col gap-6">
-      <Link
-        href="/patterns"
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-      >
-        {t("backToPatterns")}
-      </Link>
-      <h1 className="text-2xl font-semibold tracking-tight">{t("newTitle")}</h1>
+    <main className="flex max-w-2xl flex-col gap-space-6">
+      <BackLink href="/patterns">{t("backToPatterns")}</BackLink>
+      <h1 className="text-title-lg">{t("newTitle")}</h1>
       <Suspense fallback={<Loader />}>
         <SessionGate>
           <PatternForm />

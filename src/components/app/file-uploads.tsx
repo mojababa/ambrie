@@ -102,7 +102,7 @@ export function UploadQueue<E extends string>({
   if (uploads.length === 0) return null;
   const sending = uploads.filter((each) => !each.error);
   return (
-    <div className="flex flex-col gap-2 text-sm" aria-live="polite">
+    <div className="flex flex-col gap-space-2 text-small" aria-live="polite">
       {uploads.map(
         (each) =>
           each.error && (
@@ -112,10 +112,13 @@ export function UploadQueue<E extends string>({
           ),
       )}
       {sending.length > 0 && (
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-space-1">
           {sending.map((each) => (
-            <li key={each.id} className="flex items-center gap-2">
-              <Loader2 aria-hidden className="size-4 animate-spin" />
+            <li key={each.id} className="flex items-center gap-space-2">
+              <Loader2
+                aria-hidden
+                className="size-4 motion-safe:animate-spin motion-reduce:animate-loader-pulse"
+              />
               {uploadingLabel(each.name)}
             </li>
           ))}
