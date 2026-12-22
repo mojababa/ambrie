@@ -78,7 +78,7 @@ function moved(board: Board, { id, to }: Move): Board {
       board[status].filter((candidate) => candidate.id !== id),
     ]),
   ) as Board;
-  next[to] = [{ ...card, status: to }, ...next[to]];
+  next[to] = [{ ...card, status: to, touchedAt: new Date() }, ...next[to]];
   return next;
 }
 
@@ -311,6 +311,7 @@ function CardBody({ card, lifted }: { card: ProjectCard; lifted?: boolean }) {
   const t = useTranslations("Projects");
   const format = useFormatter();
   const finished = isFinished(card.status);
+  const workInProgress = reserves(card.status);
   const { step, progress } = card;
   return (
     <div
@@ -392,23 +393,18 @@ function CardBody({ card, lifted }: { card: ProjectCard; lifted?: boolean }) {
             )}
           </div>
         )}
-        {card.workedAt && (
-          <WorkedOn at={card.workedAt} underway={reserves(card.status)} />
-        )}
+        {card.workedAt && <WorkedOn at={card.workedAt} />}
+        {workInProgress && <StillHere since={card.touchedAt} />}
       </div>
     </div>
   );
 }
 
-/** The days without work after which a card says the project is still here. */
-const longGapDays = 60;
-
 /**
  * "Worked on yesterday", or the date once a week has passed: by the days
- * of the device's time zone, so only once it is known. A work in progress
- * (`underway`) left for months says it's welcome back, never that it's late.
+ * of the device's time zone, so only once it is known.
  */
-function WorkedOn({ at, underway }: { at: Date; underway: boolean }) {
+function WorkedOn({ at }: { at: Date }) {
   const t = useTranslations("Projects");
   const format = useFormatter();
   const now = useNow();
@@ -429,9 +425,21 @@ function WorkedOn({ at, underway }: { at: Date; underway: boolean }) {
               timeZone: "UTC",
             }),
           })}
-      {underway && daysAgo >= longGapDays && (
-        <span className="block">{t("stillHere")}</span>
-      )}
     </span>
   );
+}
+
+/** How long a work in progress goes untouched before its card says so. */
+const longGapDays = 60;
+
+/**
+ * A kind word on a work in progress untouched `since` months ago: it's
+ * welcome back, never late.
+ */
+function StillHere({ since }: { since: Date }) {
+  const t = useTranslations("Projects");
+  const now = useNow();
+  if (now === null) return null;
+  if (now - since.getTime() < longGapDays * 86_400_000) return null;
+  return <span className="text-caption text-ink-muted">{t("stillHere")}</span>;
 }

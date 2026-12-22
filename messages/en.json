@@ -853,7 +853,7 @@
       "instance": "{name} #{number}",
       "files": "Files",
       "duplicate": "Duplicate",
-      "duplicateHint": "Duplicate starts another piece with the same pattern copy, details and notes. It goes to Planned, or to Wishlist if this one is there.",
+      "duplicateHint": "Duplicating starts another piece with the same pattern copy, details and notes. It goes to Planned, or to Wishlist if this one is there.",
       "delete": "Delete",
       "confirmDelete": "Delete this project with its copy of the pattern, its files and photos? This can't be undone.",
       "backToProject": "Back to the project"
@@ -998,7 +998,7 @@
     "finish": {
       "title": "Finish {name}",
       "intro": "How much of each material did you use? It's taken off your stash at today's average cost, and the rest becomes available again.",
-      "none": "It has no planned uses, so nothing is taken off your stash.",
+      "none": "No materials chosen, so nothing is taken off your stash.",
       "offer": "A piece of the offer",
       "noOffer": "None",
       "offerHint": "Once finished, it joins that offer's finished stock, ready to sell.",
@@ -1025,7 +1025,7 @@
       "priceHint": "Filled in with the price agreed with the client, or else the offer's listed price.",
       "date": "Sold on",
       "buyer": "Buyer",
-      "buyerPlaceholder": "Optional. Who bought it",
+      "buyerPlaceholder": "Optional: who bought it",
       "confirm": "Mark as sold",
       "confirming": "Saving…",
       "cancel": "Cancel"

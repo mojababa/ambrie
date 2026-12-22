@@ -223,6 +223,31 @@ describe("when a card was last worked on", () => {
   });
 });
 
+describe("when a card was last touched", () => {
+  test("is when it was last worked on or moved, whichever is later", async ({
+    ctx,
+  }) => {
+    const id = await blanket(ctx);
+    const touchedAt = async () => (await cardOf(ctx, id)).touchedAt;
+    const started = await touchedAt();
+
+    // Work recorded for a day before it was started changes nothing.
+    const early = {
+      startedAt: "2026-03-04T10:00:00Z",
+      endedAt: "2026-03-04T11:30:00Z",
+    };
+    value(await addWorkSession(ctx, { projectId: id, ...early }));
+    expect(await touchedAt()).toEqual(started);
+
+    value(await moveProject(ctx, { id, to: "in_progress" }));
+    const moved = await touchedAt();
+    expect(moved.getTime()).toBeGreaterThan(started.getTime());
+
+    value(await countRow(ctx, { projectId: id, by: 1 }));
+    expect((await touchedAt()).getTime()).toBeGreaterThan(moved.getTime());
+  });
+});
+
 describe("a card's colour", () => {
   /** Adds a new material of the colour `color` to the project. */
   async function addColored(ctx: MemberContext, id: string, color: string) {

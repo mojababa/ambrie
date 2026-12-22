@@ -135,18 +135,4 @@ test("maker counts rows of a project without written rows", async ({
   const card = region(page, "Wishlist").getByRole("listitem");
   await expect(card).toContainText("1 row worked");
   await expect(card).toContainText("Worked on today");
-
-  // Months later it's welcome back, once it's a work in progress.
-  const welcome = "Still here whenever you want to pick it up.";
-  await page.clock.setFixedTime(Date.now() + 90 * 24 * 60 * 60 * 1000);
-  await page.reload();
-  await expect(card).toContainText("Worked on");
-  await expect(card).not.toContainText(welcome);
-  await card.getByRole("link").click();
-  await page.getByLabel("Column").selectOption({ label: "In progress" });
-  await page.getByRole("button", { name: "Move", exact: true }).click();
-  await page.getByRole("link", { name: "All projects" }).click();
-  await expect(region(page, "In progress").getByRole("listitem")).toContainText(
-    welcome,
-  );
 });

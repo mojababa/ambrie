@@ -206,6 +206,8 @@ export type ProjectCard = Pick<
    * work session. Null when it never was.
    */
   workedAt: Date | null;
+  /** When it was last worked on or moved, whichever is later. */
+  touchedAt: Date;
   /** Its main material's, as a CSS colour; null when none is known. */
   color: string | null;
   /**
@@ -848,6 +850,7 @@ export async function getBoard(
       dueDate: projects.dueDate,
       rowCounter: projects.rowCounter,
       rowCountedAt: projects.rowCountedAt,
+      movedAt: projects.movedAt,
       coverId: sql<string | null>`coalesce(${projectPhotos.fileId}, (
         select ${projectAttachments.fileId} from ${projectAttachments}
         where ${projectAttachments.projectId} = ${projects.id}
@@ -875,18 +878,20 @@ export async function getBoard(
     lastSessions(ctx, ids),
     mainColors(ctx, ids),
   ]);
-  for (const { rowCountedAt, ...row } of rows) {
+  for (const { rowCountedAt, movedAt, ...row } of rows) {
     const ownParts = parts.get(row.id) ?? [];
+    const workedAt = latest([
+      rowCountedAt,
+      sessions.get(row.id) ?? null,
+      ...ownParts.map(progressChangedAt),
+    ]);
     board[row.status].push({
       ...row,
       color: colors.get(row.id) ?? null,
       step: currentStep(ownParts),
       progress: projectProgress(ownParts),
-      workedAt: latest([
-        rowCountedAt,
-        sessions.get(row.id) ?? null,
-        ...ownParts.map(progressChangedAt),
-      ]),
+      workedAt,
+      touchedAt: workedAt && workedAt > movedAt ? workedAt : movedAt,
     });
   }
   return board;

@@ -998,7 +998,7 @@
     "finish": {
       "title": "Završi: {name}",
       "intro": "Koliko je iskorišćeno od svakog materijala? Skida se sa zaliha po današnjoj prosečnoj ceni, a ostatak ponovo postaje dostupan.",
-      "none": "Nema planiranog materijala, pa se sa zaliha ništa ne skida.",
+      "none": "Nijedan materijal nije izabran, pa se sa zaliha ništa ne skida.",
       "offer": "Komad ponude",
       "noOffer": "Bez ponude",
       "offerHint": "Kad se završi, računa se u gotove komade te ponude, spremne za prodaju.",
@@ -1012,7 +1012,7 @@
     "reopen": {
       "title": "Ponovo otvoriti: {name}?",
       "body": "Njegova potrošnja ({cost} materijala) briše se iz istorije, pa se iskorišćeno vraća u zalihe, a planirani materijal se ponovo rezerviše.",
-      "bodyNoCost": "Njegova potrošnja briše se iz istorije, pa se iskorišćeno vraća u zalihe, a planirani materijal se ponovo rezerviše.",
+      "bodyNoCost": "Njegova potrošnja se briše iz istorije, pa se iskorišćeno vraća u zalihe, a planirani materijal se ponovo rezerviše.",
       "confirm": "Ponovo otvori",
       "confirming": "Otvara se…",
       "cancel": "Otkaži"
@@ -1025,7 +1025,7 @@
       "priceHint": "Popunjeno cenom dogovorenom s klijentom, ili cenom iz ponude.",
       "date": "Datum prodaje",
       "buyer": "Kupac",
-      "buyerPlaceholder": "Nije obavezno. Ko ga je kupio",
+      "buyerPlaceholder": "Nije obavezno: ko ga je kupio",
       "confirm": "Označi kao prodato",
       "confirming": "Čuva se…",
       "cancel": "Otkaži"
