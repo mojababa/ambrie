@@ -17,8 +17,8 @@ export function MaterialsList({ slots }: { slots: MaterialSlot[] }) {
 }
 
 /**
- * A slot as read: its label and quantity, then its kind of supply,
- * description and suggestion, e.g. "Color A – main · 100 grams" over
+ * A slot as read: its label and quantity, then its kind of material,
+ * description and suggestion, e.g. "Colour A – main · 100 grams" over
  * "Yarn · DK cotton · Suggested: Cotton DK · Rose".
  */
 export function SlotText({ slot }: { slot: MaterialSlot }) {

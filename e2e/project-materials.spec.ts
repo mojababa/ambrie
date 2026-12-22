@@ -28,33 +28,35 @@ test("maker maps a project's materials and reserves them", async ({ page }) => {
   await page.goto("/patterns/new");
   await page.getByLabel("Name").fill("Sleepy bunny");
   await page.getByRole("button", { name: "Add pattern" }).click();
-  await page.getByRole("link", { name: "List materials" }).click();
-  const add = page.getByRole("region", { name: "Add material" });
-  await add.getByLabel("Name").fill("Color A");
-  await add.getByLabel("Kind of supply").selectOption({ label: "Yarn" });
+  await page.getByRole("link", { name: "Add requirements" }).click();
+  const add = page.getByRole("region", { name: "Add a requirement" });
+  await add.getByLabel("Name").fill("Colour A");
+  await add.getByLabel("Kind of material").selectOption({ label: "Yarn" });
   await add.getByLabel("Quantity").fill("200");
   await add.getByLabel("Unit").selectOption({ label: "Grams" });
-  await add.getByRole("button", { name: "Add material" }).click();
+  await add.getByRole("button", { name: "Add a requirement" }).click();
   await expect(add.getByLabel("Name")).toHaveValue("");
 
-  // Start a project from it and choose the yarn for Color A: 200 g is 4
+  // Start a project from it and choose the yarn for Colour A: 200 g is 4
   // skeins of it.
   await page.goto("/projects/new");
   await page.getByLabel("Pattern").selectOption({ label: "Sleepy bunny" });
   await page.getByRole("button", { name: "Start project" }).click();
-  // Setting it up goes on at its materials: Color A has no supply yet.
+  // Setting it up goes on at its materials: Colour A has no supply yet.
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}#materials$/);
   const project = page.url().replace(/#.*/, "");
   const materials = page.getByRole("region", { name: "Materials" });
-  const colorA = materials.getByRole("listitem").filter({ hasText: "Color A" });
-  await expect(colorA).toContainText("Not chosen yet");
-  await colorA.getByRole("button", { name: "Choose" }).click();
+  const colourA = materials
+    .getByRole("listitem")
+    .filter({ hasText: "Colour A" });
+  await expect(colourA).toContainText("Not chosen yet");
+  await colourA.getByRole("button", { name: "Choose" }).click();
   const choose = page.getByRole("dialog");
   await choose.getByLabel("Supply").selectOption({ label: "Cotton DK" });
   await expect(choose.getByLabel("Quantity (skeins)")).toHaveValue("4");
   await choose.getByRole("button", { name: "Save" }).click();
-  await expect(colorA).toContainText("Cotton DK · 4 skeins planned");
-  await expect(colorA).toContainText("Available: 3 skeins");
+  await expect(colourA).toContainText("Cotton DK · 4 skeins planned");
+  await expect(colourA).toContainText("Available: 3 skeins");
 
   // Starting work reserves it, with a warning that 1 skein is missing.
   await page.getByLabel("Column").selectOption({ label: "In progress" });
@@ -62,7 +64,7 @@ test("maker maps a project's materials and reserves them", async ({ page }) => {
   await expect(page.getByRole("main").getByRole("status")).toContainText(
     "Cotton DK: short by 1 skein",
   );
-  await expect(colorA).toContainText("Available: -1 skein · Short by 1 skein");
+  await expect(colourA).toContainText("Available: -1 skein · Short by 1 skein");
 
   // The inventory shows it reserved, and for which project.
   await page.goto("/inventory");
@@ -82,7 +84,7 @@ test("maker maps a project's materials and reserves them", async ({ page }) => {
   // Back to Planned releases it.
   await page.getByLabel("Column").selectOption({ label: "Planned" });
   await page.getByRole("button", { name: "Move" }).click();
-  await expect(colorA).toContainText("Available: 3 skeins");
+  await expect(colourA).toContainText("Available: 3 skeins");
   await page.goto(item);
   await expect(page.getByText("Not reserved for any project.")).toBeVisible();
 });
