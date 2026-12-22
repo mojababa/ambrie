@@ -16,7 +16,7 @@ export default function CheckEmailPage() {
   const t = useTranslations("CheckEmailPage");
   return (
     <AuthCard title={t("title")} intro={t("body")}>
-      <p className="text-sm text-muted-foreground">{t("hint")}</p>
+      <p className="text-small text-ink-muted">{t("hint")}</p>
       <Link
         href="/login"
         className={buttonVariants({ variant: "outline", size: "lg" })}

@@ -6,12 +6,14 @@ import { locale as localeParam } from "next/root-params";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { linkPreviewSize } from "@/components/public/link-preview/link-preview";
 import { ServiceWorkerRegistration } from "@/components/pwa/service-worker-registration";
 import { InlineScript } from "@/components/theme/inline-script";
 import { ThemeWatcher } from "@/components/theme/theme-watcher";
 import { isLocale, locales } from "@/i18n/config";
 import { themeColor } from "@/lib/brand";
 import { themeScript } from "@/lib/theme";
+import { appBaseUrl } from "@/server/app-url";
 
 import "../globals.css";
 
@@ -35,7 +37,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
+  const tPreview = await getTranslations("LinkPreview");
   return {
+    metadataBase: new URL(appBaseUrl()),
     title: { default: t("title"), template: t("titleTemplate") },
     description: t("description"),
     applicationName: t("title"),
@@ -43,6 +47,18 @@ export async function generateMetadata(): Promise<Metadata> {
       capable: true,
       title: t("title"),
       statusBarStyle: "default",
+    },
+    // Titles and descriptions follow each page's own. A page that sets its
+    // own `openGraph` replaces all of this, the image included.
+    openGraph: {
+      type: "website",
+      images: [
+        {
+          url: `/${await localeParam()}/link-preview.png`,
+          ...linkPreviewSize,
+          alt: tPreview("alt"),
+        },
+      ],
     },
   };
 }

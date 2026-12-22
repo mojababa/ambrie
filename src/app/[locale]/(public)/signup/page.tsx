@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { AuthCard } from "@/components/auth/auth-card";
 import { SignupForm } from "@/components/auth/signup-form";
 import { GoogleSignInOption } from "@/components/auth/google-sign-in";
+import { linkStyle } from "@/components/ui/styles";
 import { isGoogleSignInEnabled } from "@/server/auth";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,9 +20,9 @@ export default function SignupPage() {
     <AuthCard title={t("title")} intro={t("intro")}>
       {isGoogleSignInEnabled() && <GoogleSignInOption returnTo="/signup" />}
       <SignupForm />
-      <p className="text-sm text-muted-foreground">
+      <p className="text-small text-ink-muted">
         {t("haveAccount")}{" "}
-        <Link href="/login" className="text-foreground underline">
+        <Link href="/login" className={linkStyle}>
           {t("logIn")}
         </Link>
       </p>

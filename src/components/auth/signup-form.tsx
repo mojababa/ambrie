@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
+import { linkStyle } from "@/components/ui/styles";
 import { signUpWithEmail } from "@/lib/auth-client";
 
 import { CurrencyField, Field, FormError, useAuthSubmit } from "./form-parts";
@@ -55,15 +56,15 @@ export function SignupForm() {
       <Button type="submit" disabled={pending}>
         {pending ? t("submitting") : t("submit")}
       </Button>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-caption text-ink-muted">
         {t.rich("agreement", {
           terms: (chunks) => (
-            <Link href="/terms" className="underline underline-offset-4">
+            <Link href="/terms" className={linkStyle}>
               {chunks}
             </Link>
           ),
           privacy: (chunks) => (
-            <Link href="/privacy" className="underline underline-offset-4">
+            <Link href="/privacy" className={linkStyle}>
               {chunks}
             </Link>
           ),

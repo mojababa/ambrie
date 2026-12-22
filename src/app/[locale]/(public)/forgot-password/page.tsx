@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 
 import { AuthCard } from "@/components/auth/auth-card";
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
+import { linkStyle } from "@/components/ui/styles";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("ForgotPasswordPage");
@@ -16,9 +17,11 @@ export default function ForgotPasswordPage() {
   return (
     <AuthCard title={t("title")} intro={t("intro")}>
       <ForgotPasswordForm />
-      <Link href="/login" className="text-sm underline">
-        {t("backToLogin")}
-      </Link>
+      <p className="text-small">
+        <Link href="/login" className={linkStyle}>
+          {t("backToLogin")}
+        </Link>
+      </p>
     </AuthCard>
   );
 }

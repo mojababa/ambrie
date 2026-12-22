@@ -57,3 +57,46 @@ test("visitor goes from the landing page to the Privacy Policy and Terms of Serv
     page.getByRole("heading", { level: 1, name: "Terms of Service" }),
   ).toBeVisible();
 });
+
+test("a shared link shows Ambrie's preview image, in the page's language", async ({
+  page,
+  baseURL,
+}) => {
+  const previewOf = async (path: string) => {
+    await page.goto(path);
+    const meta = (property: string) =>
+      page
+        .locator(`meta[property="${property}"]`)
+        .getAttribute("content", { timeout: 5_000 });
+    return {
+      url: (await meta("og:image"))!,
+      alt: await meta("og:image:alt"),
+      title: await meta("og:title"),
+    };
+  };
+
+  const landing = await previewOf("/");
+  expect(landing.title).toBe("Ambrie");
+  expect(landing.alt).toContain("Home for your handmade.");
+  // Whoever fetches the link needs the image's full address.
+  expect(new URL(landing.url).origin).toBe(new URL(baseURL!).origin);
+
+  // A PNG's header holds its size.
+  const response = await page.request.get(landing.url);
+  expect(response.headers()["content-type"]).toBe("image/png");
+  const png = await response.body();
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+
+  const privacy = await previewOf("/privacy");
+  expect(privacy).toEqual({ ...landing, title: "Privacy Policy · Ambrie" });
+
+  await page
+    .getByRole("contentinfo")
+    .getByLabel("Language")
+    .selectOption("Srpski");
+  await expect(page.locator("html")).toHaveAttribute("lang", "sr-Latn");
+  const serbian = await previewOf("/");
+  expect(serbian.alt).toContain("Dom za tvoje rukotvorine.");
+  expect(serbian.url).not.toBe(landing.url);
+  expect((await page.request.get(serbian.url)).ok()).toBe(true);
+});

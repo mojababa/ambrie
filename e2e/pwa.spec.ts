@@ -122,6 +122,18 @@ test("app shell is served by the service worker when offline", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: "You're offline" }),
   ).toBeVisible();
+  // The pattern behind it comes along.
+  const patternLoads = await page.getByRole("main").evaluate(async (main) => {
+    const url = /url\("(.+?)"\)/.exec(getComputedStyle(main).backgroundImage);
+    if (!url) return false;
+    const image = new Image();
+    image.src = url[1];
+    return image.decode().then(
+      () => true,
+      () => false,
+    );
+  });
+  expect(patternLoads).toBe(true);
 
   await context.setOffline(false);
   await page.getByRole("link", { name: "Try again" }).click();

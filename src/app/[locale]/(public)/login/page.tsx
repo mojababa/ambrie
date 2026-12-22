@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { LoginForm, PasswordResetNotice } from "@/components/auth/login-form";
 import { GoogleSignInOption } from "@/components/auth/google-sign-in";
+import { linkStyle } from "@/components/ui/styles";
 import { isGoogleSignInEnabled } from "@/server/auth";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,13 +24,15 @@ export default function LoginPage() {
       </Suspense>
       {isGoogleSignInEnabled() && <GoogleSignInOption returnTo="/login" />}
       <LoginForm />
-      <div className="flex flex-col gap-2 text-sm text-muted-foreground">
-        <Link href="/forgot-password" className="text-foreground underline">
-          {t("forgotPassword")}
-        </Link>
+      <div className="flex flex-col gap-space-2 text-small text-ink-muted">
+        <p>
+          <Link href="/forgot-password" className={linkStyle}>
+            {t("forgotPassword")}
+          </Link>
+        </p>
         <p>
           {t("noAccount")}{" "}
-          <Link href="/signup" className="text-foreground underline">
+          <Link href="/signup" className={linkStyle}>
             {t("signUp")}
           </Link>
         </p>

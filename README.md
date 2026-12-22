@@ -178,6 +178,12 @@ shadcn/ui components are added with `pnpm dlx shadcn@latest add <component>` and
 - The brand is the `Logo` lockup, never the name in plain text; `size="lg"` on public pages. Inside a link it gives the link its name, "Ambrie".
 - Icons are Lucide's, drawn at the design system's 1.8 stroke (set once, by the `LucideProvider` in the root layout). Only the app's sections carry the design system's duotone icons, a line with a soft colour dot behind it: `SectionIcon`.
 
+### Public pages
+
+The landing, log-in, sign-up, password, check-email and offline pages put their content in a `PatternMain`: a card over the design system's Niche repeat pattern, on which text never sits directly. Privacy and terms are plain, for reading. The offline page may use only what its own HTML names, which is all the service worker keeps for it, so `PatternMain` names the pattern's tiles there and not in the stylesheet.
+
+A shared link shows `/<locale>/link-preview.png`, drawn at build time by `src/components/public/link-preview/` with the fonts beside it (the image renderer can't use the page's). The root layout's metadata points every page to it, at `BETTER_AUTH_URL`, so redeploy after changing that. A page that sets its own `openGraph` must name the image again.
+
 ## CI
 
 `.github/workflows/ci.yml` runs on pull requests to `main` and pushes to `main`: **lint** (ESLint + Prettier), **typecheck**, **test** (Postgres 17 service container, migrations applied), **e2e** (Playwright, Chromium, production build) and **build**. A newer run cancels a superseded one. Dependabot keeps npm packages and GitHub Actions up to date.

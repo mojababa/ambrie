@@ -4,6 +4,11 @@
     "titleTemplate": "%s · Ambrie",
     "description": "Tvoja heklerska radionica na jednom mestu: materijal, šeme, projekti i ono što zarađuju."
   },
+  "LinkPreview": {
+    "tagline": "Dom za tvoje rukotvorine.",
+    "body": "Drži zalihe, šeme i projekte na jednom mestu.",
+    "alt": "Ambrie: Dom za tvoje rukotvorine."
+  },
   "Manifest": {
     "name": "Ambrie",
     "shortName": "Ambrie",
