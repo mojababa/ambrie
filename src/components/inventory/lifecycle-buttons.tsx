@@ -1,9 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
 
 import type { FormState } from "@/app/[locale]/(app)/inventory/actions";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { MarkRemoving } from "@/components/ui/list-motion";
 
@@ -28,7 +28,11 @@ export function LifecycleButtons({
   confirmDelete: string;
 }) {
   const t = useTranslations("Inventory.lifecycle");
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [state, formAction, pending] = useSaveAction(
+    action,
+    initialState,
+    "save-failed",
+  );
 
   return (
     <form action={formAction} className="flex flex-col gap-space-2">

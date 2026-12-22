@@ -2,7 +2,7 @@
 
 import { ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useActionState, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 
 import {
   prepareAvatarUploadAction,
@@ -20,6 +20,7 @@ import {
   inputMessages,
   useFocusOnRefusedInput,
 } from "@/components/forms/refused-inputs";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { FileButton } from "@/components/ui/file-button";
 import { Notice } from "@/components/ui/notice";
@@ -46,9 +47,10 @@ export function ProfileSection({
   avatarId: string | null;
 }) {
   const t = useTranslations("AppPages.settings.profile");
-  const [state, rename, renaming] = useActionState(
+  const [state, rename, renaming] = useSaveAction(
     renameUserAction,
     initialState,
+    "save-failed",
   );
 
   const sent = useSentValues(state);

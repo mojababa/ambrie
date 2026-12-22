@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 
 import {
   changeCurrencyAction,
@@ -16,6 +16,7 @@ import {
   inputMessages,
   useFocusOnRefusedInput,
 } from "@/components/forms/refused-inputs";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { isCurrency, minorUnitDigits, type Currency } from "@/lib/currencies";
@@ -48,13 +49,15 @@ export function WorkspaceSection({
 }) {
   const t = useTranslations("AppPages.settings.workspace");
   const tError = useTranslations("AppPages.settings.errors");
-  const [renameState, rename, renaming] = useActionState(
+  const [renameState, rename, renaming] = useSaveAction(
     renameWorkspaceAction,
     initialState,
+    "save-failed",
   );
-  const [currencyState, change, changing] = useActionState(
+  const [currencyState, change, changing] = useSaveAction(
     changeCurrencyAction,
     initialState,
+    "save-failed",
   );
   const renameSent = useSentValues(renameState);
   const renameRef = useFocusOnRefusedInput(renameState);
@@ -149,9 +152,10 @@ function PricingForm({
   const t = useTranslations("AppPages.settings.workspace");
   const tMarker = useTranslations("Forms.markers");
   const locale = useLocale();
-  const [state, save, saving] = useActionState(
+  const [state, save, saving] = useSaveAction(
     setWorkspacePricingAction,
     initialState,
+    "save-failed",
   );
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);

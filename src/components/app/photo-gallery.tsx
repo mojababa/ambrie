@@ -9,8 +9,9 @@ import {
   Trash2,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { FileButton } from "@/components/ui/file-button";
 import {
@@ -62,9 +63,12 @@ export type GalleryActions<E extends string> = {
    * Makes the photo `id` the cover, or deletes it (`intent` "cover" or
    * "delete"), as a form action.
    */
-  act: (previous: ActionState<E>, form: FormData) => Promise<ActionState<E>>;
+  act: (
+    previous: ActionState<E | "save-failed">,
+    form: FormData,
+  ) => Promise<ActionState<E>>;
   /** Why it was refused, as the user reads it. */
-  describe: (error: E | BrowserUploadError) => string;
+  describe: (error: E | BrowserUploadError | "save-failed") => string;
 };
 
 /**
@@ -276,7 +280,11 @@ function PhotoActions<E extends string>({
   actions: GalleryActions<E>;
 }) {
   const t = useTranslations("Photos");
-  const [state, act, acting] = useActionState(actions.act, { error: null });
+  const [state, act, acting] = useSaveAction<ActionState<E | "save-failed">>(
+    actions.act,
+    { error: null },
+    "save-failed",
+  );
   return (
     <div className="flex flex-col items-center gap-space-2">
       <form action={act} className="flex flex-wrap justify-center gap-space-2">

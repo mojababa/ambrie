@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useId } from "react";
+import { useId } from "react";
 
 import {
   setLowStockThresholdAction,
@@ -13,6 +13,7 @@ import {
   inputMessages,
   useFocusOnRefusedInput,
 } from "@/components/forms/refused-inputs";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { editableNumber } from "@/lib/money";
@@ -38,9 +39,10 @@ export function LowStockThreshold({
 }) {
   const t = useTranslations("Inventory");
   const locale = useLocale();
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useSaveAction(
     setLowStockThresholdAction,
     initialState,
+    "save-failed",
   );
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);

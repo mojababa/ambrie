@@ -39,7 +39,7 @@ test("maker attaches a PDF and pictures to a pattern, reads the PDF on a phone a
       { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hi") },
     ]);
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
-    "notes.txt: Only PDFs and JPEG, PNG, WebP or GIF images can be attached.",
+    "notes.txt: Choose a PDF, or a JPEG, PNG, WebP or GIF image.",
   );
   const actions = (name: string) =>
     page.getByRole("group", { name: `${name}: actions` });

@@ -53,9 +53,17 @@ export function useAuthSubmit({ staysPending = true } = {}) {
   ) {
     setPending(true);
     setError(null);
-    const { error } = await call();
-    if (error) {
-      setError(toErrorCode(error));
+    let refused: ErrorCode | null;
+    try {
+      const { error } = await call();
+      refused = error && toErrorCode(error);
+    } catch (error) {
+      // The connection dropped.
+      console.error(error);
+      refused = "UNKNOWN";
+    }
+    if (refused) {
+      setError(refused);
       setPending(false);
       return;
     }

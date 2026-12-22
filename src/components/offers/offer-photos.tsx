@@ -7,6 +7,7 @@ import {
   offerPhotoAction,
   prepareOfferPhotoUploadAction,
 } from "@/app/[locale]/(app)/offers/actions";
+import type { OfferError } from "@/app/[locale]/(app)/offers/errors";
 import { PhotoGallery } from "@/components/app/photo-gallery";
 import { fileLimits } from "@/lib/files";
 import { offerPhotoKinds } from "@/lib/offers";
@@ -22,7 +23,7 @@ export function OfferPhotos({
 }) {
   const t = useTranslations("Offers");
   return (
-    <PhotoGallery
+    <PhotoGallery<OfferError>
       title={t("photos.title")}
       hint={t("photos.hint")}
       photos={photos}

@@ -36,10 +36,12 @@ test("a refused pattern marks every wrong input, and saves once fixed", async ({
   // Both wrong inputs are marked, each with its message under it, and
   // focus is on the first one to fix.
   await expect(hours).toHaveAttribute("aria-invalid", "true");
-  await expect(hours).toHaveAccessibleDescription(/^Enter the hours/);
+  await expect(hours).toHaveAccessibleDescription(
+    /^Add the hours as a number above 0, like 6\.5 or 0\.25, or leave it blank\./,
+  );
   await expect(addresses.nth(1)).toHaveAttribute("aria-invalid", "true");
   await expect(addresses.nth(1)).toHaveAccessibleDescription(
-    /^Every link needs a web address/,
+    "Add the link's web address, or remove this link.",
   );
   await expect(hours).toBeFocused();
   for (const right of [name, addresses.first()]) {

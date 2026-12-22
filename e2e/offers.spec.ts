@@ -71,7 +71,7 @@ test("maker lists an offer, makes a piece of it and sees it in stock", async ({
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Delete" }).click();
   await expect(
-    page.getByText(/can.t be deleted. Archive it instead/),
+    page.getByText(/so archive it instead of deleting it\./),
   ).toBeVisible();
   await page.getByRole("button", { name: "Archive" }).click();
   await expect(page.getByText("This offer is archived")).toBeVisible();

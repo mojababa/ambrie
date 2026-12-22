@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useId, useState } from "react";
+import { useId, useState } from "react";
 
 import {
   createItemAction,
@@ -14,6 +14,7 @@ import {
   inputMessages,
   useFocusOnRefusedInput,
 } from "@/components/forms/refused-inputs";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { Label, Legend } from "@/components/ui/label";
 import {
@@ -52,9 +53,10 @@ type ItemFormProps =
 /** An item's name, unit and skein size; when adding one, also its details. */
 export function ItemForm(props: ItemFormProps) {
   const t = useTranslations("Inventory");
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useSaveAction(
     props.mode === "create" ? createItemAction : updateItemAction,
     initialState,
+    "save-failed",
   );
   useToastAfter(state);
   const item = props.mode === "edit" ? props.item : undefined;

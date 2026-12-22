@@ -41,9 +41,11 @@ test("a refused material marks every wrong input, and takes them once fixed", as
   // Both wrong inputs are marked, each with its message under it, and
   // focus is on the first one to fix.
   await expect(grams).toHaveAttribute("aria-invalid", "true");
-  await expect(grams).toHaveAccessibleDescription(/^Enter a number above 0\./);
+  await expect(grams).toHaveAccessibleDescription(
+    /^Add the weight in grams, like 100\./,
+  );
   await expect(size).toHaveAttribute("aria-invalid", "true");
-  await expect(size).toHaveAccessibleDescription("Enter a number, like 3.5.");
+  await expect(size).toHaveAccessibleDescription("Add a number, like 3.5.");
   await expect(grams).toBeFocused();
   for (const right of [name, meters, color]) {
     await expect(right).not.toHaveAttribute("aria-invalid");
@@ -125,7 +127,7 @@ test("a refused category marks the rows to fix, as they move", async ({
   for (const row of [0, 2]) {
     await expect(names.nth(row)).toHaveAttribute("aria-invalid", "true");
     await expect(names.nth(row)).toHaveAccessibleDescription(
-      "Another field has the same name.",
+      "Give this field another name, as two can't share one.",
     );
   }
   await expect(names.nth(1)).not.toHaveAttribute("aria-invalid");

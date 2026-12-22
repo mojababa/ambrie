@@ -36,3 +36,43 @@ describe.each(locales.filter((locale) => locale !== "en"))(
     });
   },
 );
+
+/** Every message saying why something was refused, by its full path. */
+function refusals(catalogue: object, path = ""): [string, string][] {
+  return Object.entries(catalogue).flatMap(([key, value]) => {
+    const keyPath = path ? `${path}.${key}` : key;
+    if (typeof value !== "string") return refusals(value, keyPath);
+    const refusal =
+      /\.(errors|googleErrors)\./.test(keyPath) ||
+      [
+        "ResetPasswordPage.invalidLink",
+        "AppPages.settings.email.same",
+        "AppPages.settings.email.linkFailed",
+      ].includes(keyPath);
+    return refusal ? [[keyPath, value]] : [];
+  });
+}
+
+// The design system's field errors: one sentence saying how to fix it.
+describe.each(locales)("the %s refusals", (locale) => {
+  const all = refusals(messages[locale]);
+
+  test("are one sentence each", () => {
+    // The design system words this one itself, in two sentences.
+    const fixes = all.filter(([path]) => !path.endsWith(".save-failed"));
+    expect(
+      fixes.filter(([, message]) => {
+        const text = message.replaceAll("npr. ", "");
+        return !text.endsWith(".") || /[.?!…:]\s+\p{Lu}/u.test(text);
+      }),
+    ).toEqual([]);
+  });
+
+  test("never scold or shout", () => {
+    expect(
+      all.filter(([, message]) =>
+        /invalid|error:|oops|isprav[na]|greška|!/i.test(message),
+      ),
+    ).toEqual([]);
+  });
+});

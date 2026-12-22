@@ -79,7 +79,7 @@ test("maker times their work and fixes a forgotten timer", async ({ page }) => {
   await dialog.getByLabel("Stopped").fill("2026-11-02T11:00");
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(dialog.getByRole("alert")).toHaveText(
-    "It overlaps another of your sessions: time can't count twice.",
+    "This overlaps another of your sessions, so change when it starts or stops.",
   );
   await dialog.getByRole("button", { name: "Cancel" }).click();
 

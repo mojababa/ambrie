@@ -39,9 +39,13 @@ test("a refused offer marks every wrong input, and saves once fixed", async ({
   // Both wrong inputs are marked, each with its message under it, and
   // focus is on the first one to fix.
   await expect(hours).toHaveAttribute("aria-invalid", "true");
-  await expect(hours).toHaveAccessibleDescription(/^Enter the hours/);
+  await expect(hours).toHaveAccessibleDescription(
+    /^Add the hours as a number above 0, like 6\.5 or 0\.25, or leave it blank\./,
+  );
   await expect(rate).toHaveAttribute("aria-invalid", "true");
-  await expect(rate).toHaveAccessibleDescription(/^Enter the hourly rate/);
+  await expect(rate).toHaveAccessibleDescription(
+    /^Add the hourly rate as a plain number, like 1500, or leave it blank\./,
+  );
   await expect(hours).toBeFocused();
   for (const right of [name, price]) {
     await expect(right).not.toHaveAttribute("aria-invalid");

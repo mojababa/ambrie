@@ -143,7 +143,7 @@ describe("creating a pattern", () => {
       fieldErrors: {
         name: "name-required",
         estimatedHours: "invalid-hours",
-        "linkUrl.1": "invalid-link",
+        "linkUrl.1": "link-required",
         "linkUrl.2": "invalid-link",
       },
     });

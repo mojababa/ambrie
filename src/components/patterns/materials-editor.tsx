@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowUp, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { startTransition, useActionState, useId, useState } from "react";
+import { startTransition, useId, useState } from "react";
 
 import {
   addMaterialSlotAction,
@@ -17,6 +17,7 @@ import {
   inputMessages,
   useFocusOnRefusedInput,
 } from "@/components/forms/refused-inputs";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Label } from "@/components/ui/label";
@@ -61,9 +62,10 @@ export function MaterialsEditor({
 }) {
   const t = useTranslations("Patterns.materials");
   // Moves and deletions share one action: one runs at a time.
-  const [state, arrange, arranging] = useActionState(
+  const [state, arrange, arranging] = useSaveAction(
     arrangeMaterialSlotsAction,
     initialState,
+    "save-failed",
   );
   const [editing, setEditing] = useState<string>();
   const addId = useId();
@@ -285,7 +287,7 @@ function SlotForm({
         },
   );
   const choices = withSlotRefs(inUse, adding ? undefined : target.slot);
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useSaveAction(
     async (previous: FormState, form: FormData) => {
       const next = await (
         adding ? addMaterialSlotAction : updateMaterialSlotAction
@@ -300,6 +302,7 @@ function SlotForm({
       return next;
     },
     initialState,
+    "save-failed",
   );
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);

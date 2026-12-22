@@ -7,6 +7,7 @@ import {
   photoAction,
   preparePhotoUploadAction,
 } from "@/app/[locale]/(app)/projects/actions";
+import type { ProjectError } from "@/app/[locale]/(app)/projects/errors";
 import { PhotoGallery } from "@/components/app/photo-gallery";
 import { fileLimits } from "@/lib/files";
 import { projectPhotoKinds } from "@/lib/projects";
@@ -25,7 +26,7 @@ export function ProjectPhotos({
 }) {
   const t = useTranslations("Projects");
   return (
-    <PhotoGallery
+    <PhotoGallery<ProjectError>
       title={t("photos.title")}
       hint={t("photos.hint")}
       photos={photos}

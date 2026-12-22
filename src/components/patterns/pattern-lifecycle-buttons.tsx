@@ -1,12 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
 
 import {
   patternLifecycleAction,
   type FormState,
 } from "@/app/[locale]/(app)/patterns/actions";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 
 import { PatternFormError } from "./pattern-form-error";
@@ -25,9 +25,10 @@ export function PatternLifecycleButtons({
   archived: boolean;
 }) {
   const t = useTranslations("Patterns.lifecycle");
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useSaveAction(
     patternLifecycleAction,
     initialState,
+    "save-failed",
   );
 
   return (

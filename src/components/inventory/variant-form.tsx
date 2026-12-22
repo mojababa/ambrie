@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useId } from "react";
+import { useId } from "react";
 
 import {
   addVariantAction,
@@ -14,6 +14,7 @@ import {
   inputMessages,
   useFocusOnRefusedInput,
 } from "@/components/forms/refused-inputs";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import type { CategoryField } from "@/server/inventory/categories";
@@ -42,9 +43,10 @@ export function VariantForm({
 }) {
   const t = useTranslations("Inventory");
   const adding = "itemId" in target;
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useSaveAction(
     adding ? addVariantAction : updateVariantAction,
     initialState,
+    "save-failed",
   );
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);

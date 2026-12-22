@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useId, useState } from "react";
+import { useId, useState } from "react";
 
 import {
   createProjectAction,
@@ -14,6 +14,7 @@ import {
   inputMessages,
   useFocusOnRefusedInput,
 } from "@/components/forms/refused-inputs";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { Label, Legend } from "@/components/ui/label";
 import {
@@ -58,9 +59,10 @@ export function ProjectForm({
   const t = useTranslations("Projects.project");
   const tError = useTranslations("Projects.errors");
   const locale = useLocale();
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useSaveAction(
     project ? updateProjectAction : createProjectAction,
     initialState,
+    "save-failed",
   );
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);

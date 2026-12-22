@@ -1,12 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
 
 import {
   offerLifecycleAction,
   type FormState,
 } from "@/app/[locale]/(app)/offers/actions";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 
 import { OfferFormError } from "./offer-form-error";
@@ -25,9 +25,10 @@ export function OfferLifecycleButtons({
   archived: boolean;
 }) {
   const t = useTranslations("Offers.lifecycle");
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useSaveAction(
     offerLifecycleAction,
     initialState,
+    "save-failed",
   );
 
   return (
