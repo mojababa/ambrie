@@ -158,7 +158,7 @@ The interface is in English (`en`) and Serbian in Latin script (`sr-Latn`), list
 
 ### Theme
 
-The design system's light and dark tokens are in `src/app/globals.css`; the `dark` class on `<html>` switches between them, so components use tokens and never `dark:` variants or literal colours. The one exception is a material's own colour, which is data: `Swatch` draws it as `variantColor()` (`src/lib/colors.ts`) knows it by name. The preference (Device setting, Light or Dark; `src/lib/theme.ts`) is kept per device in localStorage, not on the account. The server can't know it, so pages prerender with no theme, and an inline script in the root layout's `<head>` sets the class before first paint. `ThemeWatcher` then keeps it right as the device's colour scheme changes or another tab switches, and `ThemeSwitcher` (in settings and the public footer) changes it.
+The design system's light and dark tokens are in `src/app/globals.css`; the `dark` class on `<html>` switches between them, so components use tokens and never `dark:` variants or literal colours. The one exception is a material's own colour, which is data: `Swatch` draws it as `variantColor()` (`src/lib/colors.ts`) knows it by name, and the band of a project's card is that of its first material. The preference (Device setting, Light or Dark; `src/lib/theme.ts`) is kept per device in localStorage, not on the account. The server can't know it, so pages prerender with no theme, and an inline script in the root layout's `<head>` sets the class before first paint. `ThemeWatcher` then keeps it right as the device's colour scheme changes or another tab switches, and `ThemeSwitcher` (in settings and the public footer) changes it.
 
 ### PWA
 

@@ -22,6 +22,7 @@ import {
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import { ListMotion } from "@/components/ui/list-motion";
 import { Notice } from "@/components/ui/notice";
+import { Pill } from "@/components/ui/pill";
 import { photoFrameStyle } from "@/components/ui/styles";
 import { acceptedTypes, fileLimits, type FileKind } from "@/lib/files";
 import type {
@@ -76,7 +77,7 @@ export function PhotoGallery<E extends string>({
   hint,
   photos,
   kinds,
-  kept = false,
+  arch = false,
   actions,
 }: {
   title: string;
@@ -85,7 +86,7 @@ export function PhotoGallery<E extends string>({
   /** The kinds of file it takes. */
   kinds: readonly FileKind[];
   /** Whether they are of a finished piece, shown in arches. */
-  kept?: boolean;
+  arch?: boolean;
   actions: GalleryActions<E>;
 }) {
   const t = useTranslations("Photos");
@@ -151,7 +152,7 @@ export function PhotoGallery<E extends string>({
                     name: photo.name,
                   })}
                   className={cn(
-                    photoFrameStyle(kept),
+                    photoFrameStyle(arch),
                     "block w-full cursor-pointer overflow-hidden",
                   )}
                   onClick={() => setOpenId(photo.id)}
@@ -164,10 +165,13 @@ export function PhotoGallery<E extends string>({
                   />
                 </button>
                 {photo.cover && (
-                  <span className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-space-1 rounded-pill bg-surface-card px-2.5 py-0.5 text-caption font-medium text-ink">
+                  <Pill
+                    tone="calm"
+                    className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-space-1"
+                  >
                     <Star aria-hidden className="size-3" />
                     {t("cover")}
-                  </span>
+                  </Pill>
                 )}
               </li>
             ))}

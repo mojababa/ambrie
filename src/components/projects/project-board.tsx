@@ -18,7 +18,7 @@ import {
 } from "@dnd-kit/core";
 import { GripVertical } from "lucide-react";
 import Link from "next/link";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import {
   startTransition,
   useActionState,
@@ -404,7 +404,6 @@ function CardBody({ card, lifted }: { card: ProjectCard; lifted?: boolean }) {
 function WorkedOn({ at }: { at: Date }) {
   const t = useTranslations("Projects");
   const format = useFormatter();
-  const locale = useLocale();
   const now = useNow();
   if (now === null) return null;
   const thisDay = startOfDay(today(new Date(now)));
@@ -415,16 +414,14 @@ function WorkedOn({ at }: { at: Date }) {
   const daysAgo = (thisDay.getTime() - day.getTime()) / 86_400_000;
   return (
     <span className="text-caption text-ink-muted">
-      {t("workedOn", {
-        when:
-          daysAgo < 7
-            ? // next-intl's own would say "in 0 days" for today.
-              new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(
-                -daysAgo,
-                "day",
-              )
-            : format.dateTime(day, { dateStyle: "medium", timeZone: "UTC" }),
-      })}
+      {daysAgo < 7
+        ? t("workedOnDaysAgo", { days: daysAgo })
+        : t("workedOn", {
+            date: format.dateTime(day, {
+              dateStyle: "medium",
+              timeZone: "UTC",
+            }),
+          })}
     </span>
   );
 }

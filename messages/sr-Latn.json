@@ -796,7 +796,8 @@
     "dragHint": "Prevuci karticu u drugu kolonu da je pomeriš. Kolonu možeš izabrati i na stranici projekta.",
     "cardDue": "Rok {date}",
     "cardFor": "Za: {client}",
-    "workedOn": "Poslednji rad: {when}",
+    "workedOn": "Poslednji rad: {date}",
+    "workedOnDaysAgo": "Poslednji rad: {days, plural, =0 {danas} =1 {juče} one {pre # dan} few {pre # dana} other {pre # dana}}",
     "moveCard": "Pomeri {name}",
     "moving": "Pomera se…",
     "project": {

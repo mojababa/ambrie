@@ -17,11 +17,11 @@ export const addBoxStyle = `rounded-card p-space-4 ${dashedStyle}`;
 
 /**
  * The frame of a maker's photo, which fills it, cropped (`object-cover`):
- * a soft 4:3 card or, for a finished piece (`kept`), an arch at 4:5, its
+ * a soft 4:3 card or, for a finished piece, an `arch` at 4:5, its
  * top a true half circle at any size.
  */
-export const photoFrameStyle = (kept: boolean) =>
-  kept
+export const photoFrameStyle = (arch: boolean) =>
+  arch
     ? "aspect-4/5 rounded-t-[50%_40%] rounded-b-card border"
     : "aspect-4/3 rounded-card-sm border";
 

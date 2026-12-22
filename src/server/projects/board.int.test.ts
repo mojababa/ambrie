@@ -250,17 +250,22 @@ describe("a card's colour", () => {
     );
   }
 
-  test("is its first material's whose colour is known, if any", async ({
-    ctx,
-  }) => {
+  test("is its first material's", async ({ ctx }) => {
     const id = await blanket(ctx);
-    expect((await cardOf(ctx, id)).color).toBeNull();
-
-    await addColored(ctx, id, "Meadow");
     expect((await cardOf(ctx, id)).color).toBeNull();
 
     await addColored(ctx, id, "#4f9a58");
     await addColored(ctx, id, "#c8323c");
     expect((await cardOf(ctx, id)).color).toBe("#4f9a58");
+  });
+
+  test("is none, rather than another material's, when that one's isn't known", async ({
+    ctx,
+  }) => {
+    const id = await blanket(ctx);
+    await addColored(ctx, id, "Meadow");
+    await addColored(ctx, id, "#2b2a2e");
+
+    expect((await cardOf(ctx, id)).color).toBeNull();
   });
 });

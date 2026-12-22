@@ -303,8 +303,9 @@ export async function getProjectMaterials(
 
 /**
  * The main colour of each of the workspace's projects `projectIds`, as a
- * CSS colour, by project: that of its first material whose variant's colour
- * is known (`variantColor`). A project without one is left out.
+ * CSS colour, by project: that of the variant its first material uses. A
+ * project without one, or whose colour isn't known (`variantColor`), is
+ * left out.
  */
 export async function mainColors(
   ctx: WorkspaceScope,
@@ -313,7 +314,7 @@ export async function mainColors(
   const colors = new Map<string, string>();
   if (!projectIds.length) return colors;
   const used = await ctx.db
-    .select({
+    .selectDistinctOn([projectMaterials.projectId], {
       projectId: projectMaterials.projectId,
       name: variants.name,
       fieldValues: variants.fieldValues,
@@ -328,7 +329,7 @@ export async function mainColors(
         eq(projectMaterials.workspaceId, ctx.workspaceId),
       ),
     )
-    .orderBy(asc(projectMaterials.position));
+    .orderBy(asc(projectMaterials.projectId), asc(projectMaterials.position));
   if (!used.length) return colors;
   const fields = await ctx.db
     .select({
@@ -344,7 +345,6 @@ export async function mainColors(
     )
     .orderBy(asc(categoryFields.position));
   for (const { projectId, categoryId, ...variant } of used) {
-    if (colors.has(projectId)) continue;
     const color = variantColor(
       fields.filter((field) => field.categoryId === categoryId),
       variant,

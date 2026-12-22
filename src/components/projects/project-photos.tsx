@@ -29,7 +29,7 @@ export function ProjectPhotos({
       title={t("photos.title")}
       hint={t("photos.hint")}
       photos={photos}
-      kept={finished}
+      arch={finished}
       kinds={projectPhotoKinds}
       actions={{
         prepare: (request) => preparePhotoUploadAction(projectId, request),
