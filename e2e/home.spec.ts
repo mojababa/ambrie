@@ -58,7 +58,7 @@ test("a new maker's home guides them to fill it", async ({ page }) => {
     "Nothing in progress.",
   );
   await expect(region(page, "Running low")).toContainText(
-    "Once your stash is in, you'll see here what's running low.",
+    "Once your stash is in, set low-stock alerts to see here what's running low.",
   );
   await expect(page.getByRole("link", { name: "Continue" })).toHaveCount(0);
 

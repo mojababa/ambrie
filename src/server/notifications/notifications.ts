@@ -1,6 +1,5 @@
 import {
   and,
-  asc,
   count,
   desc,
   eq,
@@ -16,7 +15,6 @@ import {
   items,
   notificationReads,
   notifications,
-  projectMaterials,
   projects,
   variants,
 } from "@/db/schema";
@@ -26,7 +24,7 @@ import type { MemberContext } from "@/server/accounts/workspace-context";
 import type { WorkspaceContext } from "@/server/context";
 import { lowStockOf } from "@/server/inventory/low-stock";
 import { isId } from "@/server/inventory/values";
-import { isReserving, stockOf } from "@/server/ledger/stock";
+import { reservationsOf, stockOf } from "@/server/ledger/stock";
 import { err, ok, type Result } from "@/server/result";
 
 // In-app notifications. A low-stock notification is open while its variant
@@ -233,9 +231,9 @@ export async function listNotifications(
   const variantIds = rows.flatMap((row) =>
     row.variant ? [row.variant.id] : [],
   );
-  const [stock, reservedFor] = await Promise.all([
+  const [stock, reservations] = await Promise.all([
     stockOf(ctx, variantIds),
-    projectsReserving(ctx, variantIds),
+    reservationsOf(ctx, variantIds),
   ]);
   return rows.flatMap((row): Notification[] => {
     const base = {
@@ -270,40 +268,13 @@ export async function listNotifications(
             categoryDefault: fromDecimal(row.categoryDefault),
           }).effectiveThreshold,
         },
-        projects: reservedFor(row.variant.id),
+        projects: reservations(row.variant.id).map((reservation) => ({
+          id: reservation.projectId,
+          name: reservation.projectName,
+        })),
       },
     ];
   });
-}
-
-/**
- * Looks up the workspace's projects that reserve each of `variantIds`, the
- * latest moved first.
- */
-async function projectsReserving(
-  ctx: WorkspaceContext,
-  variantIds: string[],
-): Promise<(variantId: string) => LowStockNotification["projects"]> {
-  if (!variantIds.length) return () => [];
-  const rows = await ctx.db
-    .select({
-      variantId: projectMaterials.variantId,
-      project: { id: projects.id, name: projects.name },
-    })
-    .from(projectMaterials)
-    .innerJoin(projects, eq(projects.id, projectMaterials.projectId))
-    .where(
-      and(
-        eq(projectMaterials.workspaceId, ctx.workspaceId),
-        inArray(projectMaterials.variantId, variantIds),
-        isReserving(),
-      ),
-    )
-    // A project may use a variant more than once.
-    .groupBy(projectMaterials.variantId, projects.id)
-    .orderBy(desc(projects.movedAt), asc(projects.id));
-  return (variantId) =>
-    rows.flatMap((row) => (row.variantId === variantId ? [row.project] : []));
 }
 
 /** How many of the workspace's listed notifications the member hasn't read. */

@@ -178,7 +178,7 @@
   },
   "WelcomePage": {
     "title": "Ambrie ti želi dobrodošlicu",
-    "intro": "Mesto na kom su tvoji materijali, šeme i projekti zajedno. Izaberi valutu svog radnog prostora i tvoj je.",
+    "intro": "Mesto na kom su tvoji materijali, šeme i projekti zajedno. Izaberi valutu i radni prostor je tvoj.",
     "submit": "Napravi moj radni prostor",
     "submitting": "Pravimo radni prostor…"
   },
@@ -1207,7 +1207,7 @@
     "lowStockFor": "Možda će ti trebati još materijala {name} za {count, plural, =1 {projekat} other {projekte}} {projects}.",
     "dueSoon": "Rok za {name} je {date}",
     "forClient": "Za: {client}",
-    "left": "Preostalo: {quantity} · upozorenje na {threshold}",
+    "left": "Dostupno: {quantity} · upozorenje na {threshold}",
     "new": "Novo",
     "markRead": "Označi kao pročitano",
     "markAllRead": "Označi sve kao pročitano"
@@ -1237,9 +1237,9 @@
     "forClient": "za: {client}",
     "lowStock": "Pri kraju",
     "noneLow": "Ništa nije pri kraju.",
-    "noInventory": "Kad uneseš svoje zalihe, ovde ćeš videti šta je pri kraju.",
+    "noInventory": "Kad uneseš svoje zalihe, podesi upozorenja o niskom stanju i ovde ćeš videti šta je pri kraju.",
     "getStarted": "Prvi koraci",
-    "getStartedIntro": "Počni od onoga što ti je najbliže ruci.",
+    "getStartedIntro": "Počni od onoga što ti je pri ruci.",
     "addInventory": "Dodaj svoje zalihe",
     "addInventoryHint": "Pređa, heklice, sigurnosne oči i ostalo, sa količinom koju imaš.",
     "createPattern": "Ispiši šemu",
