@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { OtherTransactionDialog } from "@/components/finances/other-transaction-dialog";
 import { TransactionFilters } from "@/components/finances/transaction-filters";
 import { TransactionList } from "@/components/finances/transaction-list";
+import { BackLink } from "@/components/ui/back-link";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
@@ -32,16 +32,9 @@ export default function TransactionsPage({
 }: PageProps<"/[locale]/finances/transactions">) {
   const t = useTranslations("Finances");
   return (
-    <main className="flex flex-col gap-6">
-      <Link
-        href="/finances"
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-      >
-        {t("backToFinances")}
-      </Link>
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {t("transactions")}
-      </h1>
+    <main className="flex flex-col gap-space-6">
+      <BackLink href="/finances">{t("backToFinances")}</BackLink>
+      <h1 className="text-title-lg">{t("transactions")}</h1>
       <Suspense fallback={<Loader />}>
         <Transactions searchParams={searchParams} />
       </Suspense>
@@ -75,8 +68,8 @@ async function Transactions({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-space-3">
+        <div className="flex flex-wrap gap-space-3">
           <OtherTransactionDialog
             target={{ record: "other_expense" }}
             currency={workspace.currency}
@@ -99,7 +92,7 @@ async function Transactions({
         </a>
       </div>
 
-      <section className="flex flex-col gap-4">
+      <section className="flex flex-col gap-space-4">
         <TransactionFilters
           current={current}
           // History refers to archived categories too.

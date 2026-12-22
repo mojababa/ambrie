@@ -19,7 +19,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { ListMotion } from "@/components/ui/list-motion";
 import { Loader } from "@/components/ui/loader";
 import { Notice } from "@/components/ui/notice";
-import { cardStyle } from "@/components/ui/styles";
+import { cardStyle, summaryStyle } from "@/components/ui/styles";
 import type { Currency } from "@/lib/currencies";
 import { cn } from "@/lib/utils";
 import { getWorkspace } from "@/server/accounts/workspaces";
@@ -217,9 +217,7 @@ function VariantList({
               values={variant.fieldValues}
             />
             <details>
-              <summary className="cursor-pointer py-space-3 text-small font-semibold text-pink-deep hover:text-ink">
-                {t("variants.edit")}
-              </summary>
+              <summary className={summaryStyle}>{t("variants.edit")}</summary>
               <div className="flex flex-col gap-space-4 pt-space-2">
                 <VariantForm
                   target={{ variantId: variant.id }}

@@ -1237,7 +1237,7 @@
     "addIncome": "Add income",
     "exportCsv": "Export CSV",
     "exportHint": "Exports the transactions these filters show, for a spreadsheet.",
-    "backToFinances": "← Finances",
+    "backToFinances": "Finances",
     "types": {
       "purchase": "Purchase",
       "adjustment": "Adjustment",

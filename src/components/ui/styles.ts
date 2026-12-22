@@ -33,6 +33,10 @@ export const inputGridStyle =
 export const linkStyle =
   "font-semibold text-pink-deep underline underline-offset-4 transition-colors duration-motion-fast ease-settle hover:text-ink";
 
+/** What opens a `<details>`, as its `<summary>`. */
+export const summaryStyle =
+  "min-h-control cursor-pointer py-space-3 text-small font-semibold text-pink-deep transition-colors duration-motion-fast ease-settle hover:text-ink";
+
 /** The name of what a list item leads to. */
 export const itemLinkStyle =
   "font-medium break-words underline-offset-4 hover:underline";

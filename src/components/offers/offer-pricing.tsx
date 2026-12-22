@@ -2,6 +2,9 @@ import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId } from "react";
 
+import { EmptyStateInline } from "@/components/ui/empty-state";
+import { FactList } from "@/components/ui/fact-list";
+import { linkStyle, listStyle } from "@/components/ui/styles";
 import type { Currency } from "@/lib/currencies";
 import { fromMinorUnits, moneyFormat } from "@/lib/money";
 import type {
@@ -52,7 +55,7 @@ export function OfferPricing({
         pricing.hourlyRate === null
           ? t.rich("noRate", {
               link: (chunks) => (
-                <Link href="/settings" className="underline underline-offset-4">
+                <Link href="/settings" className={linkStyle}>
                   {chunks}
                 </Link>
               ),
@@ -84,27 +87,20 @@ export function OfferPricing({
   ];
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <h2 id={headingId} className="text-lg font-semibold tracking-tight">
+    <section aria-labelledby={headingId} className="flex flex-col gap-space-3">
+      <div className="flex flex-col gap-space-1">
+        <h2 id={headingId} className="text-title-md">
           {t("title")}
         </h2>
-        <p className="text-sm text-muted-foreground">{t("hint")}</p>
+        <p className="text-small text-ink-muted">{t("hint")}</p>
       </div>
-      <dl className="grid gap-x-6 gap-y-1 rounded-lg border px-4 py-3 sm:grid-cols-[auto_1fr]">
-        {facts.map((fact) => (
-          <div key={fact.term} className="contents">
-            <dt className="text-sm text-muted-foreground">{fact.term}</dt>
-            <dd className="mb-2 break-words sm:mb-0">{fact.value}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="flex flex-col gap-2">
-        <h3 className="font-medium">{t("materials")}</h3>
+      <FactList facts={facts} />
+      <div className="flex flex-col gap-space-2">
+        <h3 className="text-title-sm">{t("materials")}</h3>
         {!hasPattern ? (
-          <p className="text-sm text-muted-foreground">{t("noPattern")}</p>
+          <EmptyStateInline>{t("noPattern")}</EmptyStateInline>
         ) : pricing.materials.length ? (
-          <ul className="flex flex-col divide-y rounded-lg border">
+          <ul className={listStyle}>
             {pricing.materials.map((material) => (
               <MaterialLine
                 key={material.id}
@@ -114,7 +110,7 @@ export function OfferPricing({
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">{t("noMaterials")}</p>
+          <EmptyStateInline>{t("noMaterials")}</EmptyStateInline>
         )}
       </div>
     </section>
@@ -150,21 +146,19 @@ function MaterialLine({
       : item;
 
   return (
-    <li className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 p-3 sm:px-4">
+    <li className="flex flex-wrap items-baseline justify-between gap-x-space-3 gap-y-space-1 px-space-4 py-space-3">
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="font-medium">{material.label}</span>
-        {amount && (
-          <span className="text-sm text-muted-foreground">{amount}</span>
-        )}
+        <span className="font-medium break-words">{material.label}</span>
+        {amount && <span className="text-small text-ink-muted">{amount}</span>}
         {material.unboughtVariant && (
-          <span className="text-sm text-muted-foreground">
+          <span className="text-small text-ink-muted">
             {t("Offers.pricing.unboughtVariant", {
               variant: material.unboughtVariant,
             })}
           </span>
         )}
         {material.unpriced && (
-          <span className="text-sm text-muted-foreground">
+          <span className="text-small text-ink-muted">
             {t(`Offers.pricing.unpriced.${material.unpriced}`)}
           </span>
         )}

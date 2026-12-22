@@ -3,6 +3,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import { StockDialog } from "@/components/inventory/stock-dialog";
 import { toEditable } from "@/components/inventory/variant-stock";
+import { linkStyle, listStyle } from "@/components/ui/styles";
 import { startOfDay } from "@/lib/dates";
 import { minorUnitDigits, type Currency } from "@/lib/currencies";
 import { editableNumber, fromMinorUnits, moneyFormat } from "@/lib/money";
@@ -20,7 +21,7 @@ export function TransactionList({
   currency: Currency;
 }) {
   return (
-    <ul className="flex flex-col divide-y rounded-lg border">
+    <ul className={listStyle}>
       {transactions.map((transaction) => (
         <TransactionEntry
           key={transaction.id}
@@ -48,9 +49,9 @@ function TransactionEntry({
   });
 
   return (
-    <li className="flex flex-wrap items-start justify-between gap-2 p-3">
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-sm">
+    <li className="flex flex-wrap items-start justify-between gap-space-2 px-space-4 py-space-3">
+      <div className="flex min-w-0 flex-1 basis-32 flex-col gap-0.5 break-words">
+        <span>
           <span className="font-medium">
             {t(`Finances.types.${transaction.type}`)}
           </span>
@@ -59,7 +60,7 @@ function TransactionEntry({
               {" · "}
               <Link
                 href={`/inventory/variants/${stock.variantId}`}
-                className="underline-offset-4 hover:underline"
+                className={linkStyle}
               >
                 {stock.itemName}
                 {stock.variantName && ` · ${stock.variantName}`}
@@ -69,19 +70,14 @@ function TransactionEntry({
           {project && (
             <>
               {" · "}
-              <Link
-                href={`/projects/${project.id}`}
-                className="underline-offset-4 hover:underline"
-              >
+              <Link href={`/projects/${project.id}`} className={linkStyle}>
                 {project.name}
               </Link>
             </>
           )}
         </span>
         {stock && quantity !== null && (
-          <span
-            className={quantity < 0 ? "text-sm text-destructive" : "text-sm"}
-          >
+          <span className="text-small">
             {t(
               quantity < 0
                 ? "Inventory.stock.removed"
@@ -94,16 +90,16 @@ function TransactionEntry({
             )}
           </span>
         )}
-        <span className="text-xs text-muted-foreground">
+        <span className="text-caption text-ink-muted">
           {date}
           {stock && ` · ${stock.categoryName}`}
           {buyer && ` · ${t("Finances.boughtBy", { buyer })}`}
           {note && ` · ${note}`}
         </span>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex min-h-control items-center gap-space-3">
         {amount !== null && (
-          <span className="text-sm font-medium tabular-nums">
+          <span className="font-medium tabular-nums">
             {format.number(fromMinorUnits(amount, currency), {
               ...moneyFormat(currency),
               signDisplay: "exceptZero",

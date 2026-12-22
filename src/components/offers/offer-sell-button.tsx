@@ -30,14 +30,14 @@ export function OfferSellButton({
   );
 
   return (
-    <div className="flex flex-col gap-2">
-      <form action={action} className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-col gap-space-2">
+      <form action={action} className="flex flex-wrap items-center gap-space-3">
         <input type="hidden" name="id" value={piece.id} />
         <input type="hidden" name="to" value="sold" />
         <Button type="submit" variant="outline" disabled={pending}>
           {t("sell")}
         </Button>
-        <span className="text-sm text-muted-foreground">
+        <span className="min-w-0 text-small break-words text-ink-muted">
           {t("sellHint", { name: piece.name })}
         </span>
       </form>

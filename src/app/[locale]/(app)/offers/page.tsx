@@ -1,19 +1,17 @@
-import { Image as ImageIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
-import { StoredImage } from "@/components/app/stored-image";
 import {
   OfferFilters,
   type OfferSearchParams,
 } from "@/components/offers/offer-filters";
+import { OfferListRow } from "@/components/offers/offer-list-row";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
-import { fromMinorUnits, moneyFormat } from "@/lib/money";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { browseOffers } from "@/server/offers/browse";
 import { requireWorkspaceContext } from "@/server/session";
@@ -36,11 +34,9 @@ export default function OffersPage({
 }: PageProps<"/[locale]/offers">) {
   const t = useTranslations();
   return (
-    <main className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t("AppPages.offers.title")}
-        </h1>
+    <main className="flex flex-col gap-space-6">
+      <div className="flex flex-wrap items-center justify-between gap-space-3">
+        <h1 className="text-title-lg">{t("AppPages.offers.title")}</h1>
         <Link href="/offers/new" className={buttonVariants()}>
           {t("Offers.newOffer")}
         </Link>
@@ -57,9 +53,8 @@ async function Offers({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const [t, format, ctx, params] = await Promise.all([
+  const [t, ctx, params] = await Promise.all([
     getTranslations("Offers"),
-    getFormatter(),
     requireWorkspaceContext(),
     searchParams,
   ]);
@@ -73,54 +68,10 @@ async function Offers({
     <>
       <OfferFilters key={JSON.stringify(current)} current={current} />
       {offers.length ? (
-        <ul className="flex flex-col gap-3">
+        // 10px is the design system's own gap between rows.
+        <ul className="flex flex-col gap-2.5">
           {offers.map((offer) => (
-            <li
-              key={offer.id}
-              className="flex items-start gap-3 rounded-lg border p-3 sm:p-4"
-            >
-              {offer.coverId ? (
-                <StoredImage
-                  fileId={offer.coverId}
-                  alt=""
-                  loading="lazy"
-                  className="size-16 shrink-0 rounded-md border object-cover"
-                />
-              ) : (
-                <span className="flex size-16 shrink-0 items-center justify-center rounded-md border bg-muted">
-                  <ImageIcon
-                    aria-hidden
-                    className="size-6 text-muted-foreground"
-                  />
-                </span>
-              )}
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <Link
-                    href={`/offers/${offer.id}`}
-                    className="font-medium underline-offset-4 hover:underline"
-                  >
-                    {offer.name}
-                  </Link>
-                  <span className="text-sm text-muted-foreground">
-                    {offer.listedPrice === null
-                      ? t("noPrice")
-                      : format.number(
-                          fromMinorUnits(offer.listedPrice, currency),
-                          moneyFormat(currency),
-                        )}
-                  </span>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  {[
-                    offer.finishedStock
-                      ? t("inStock", { count: offer.finishedStock })
-                      : t("madeToOrder"),
-                    ...(offer.archived ? [t("archived")] : []),
-                  ].join(" · ")}
-                </p>
-              </div>
-            </li>
+            <OfferListRow key={offer.id} offer={offer} currency={currency} />
           ))}
         </ul>
       ) : (

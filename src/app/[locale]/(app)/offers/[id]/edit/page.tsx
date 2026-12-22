@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { OfferForm } from "@/components/offers/offer-form";
 import { OfferLifecycleButtons } from "@/components/offers/offer-lifecycle-buttons";
+import { BackLink } from "@/components/ui/back-link";
 import { Loader } from "@/components/ui/loader";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { getOffer } from "@/server/offers/offers";
@@ -22,7 +22,7 @@ export default function EditOfferPage({
   params,
 }: PageProps<"/[locale]/offers/[id]/edit">) {
   return (
-    <main className="flex max-w-2xl flex-col gap-6">
+    <main className="flex max-w-2xl flex-col gap-space-6">
       <Suspense fallback={<Loader />}>
         <EditOffer params={params} />
       </Suspense>
@@ -46,23 +46,16 @@ async function EditOffer({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <Link
-        href={`/offers/${offer.id}`}
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-      >
-        {t("offer.backToOffer")}
-      </Link>
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {t("offer.editTitle")}
-      </h1>
+      <BackLink href={`/offers/${offer.id}`}>{t("offer.backToOffer")}</BackLink>
+      <h1 className="text-title-lg">{t("offer.editTitle")}</h1>
       <OfferForm
         offer={offer}
         patterns={patterns.map(({ id, name }) => ({ id, name }))}
         currency={workspace.currency}
         pricing={pricing.inputs}
       />
-      <section className="flex flex-col gap-3 border-t pt-6">
-        <p className="text-sm text-muted-foreground">{t("lifecycle.hint")}</p>
+      <section className="flex flex-col gap-space-3 border-t pt-space-6">
+        <p className="text-small text-ink-muted">{t("lifecycle.hint")}</p>
         <OfferLifecycleButtons id={offer.id} archived={offer.archived} />
       </section>
     </>
