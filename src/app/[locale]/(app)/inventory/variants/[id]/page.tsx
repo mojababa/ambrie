@@ -6,9 +6,12 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { FieldValues } from "@/components/inventory/field-values";
+import { Swatch } from "@/components/inventory/swatch";
 import { VariantStock } from "@/components/inventory/variant-stock";
+import { BackLink } from "@/components/ui/back-link";
 import { Notice } from "@/components/ui/notice";
 import { Loader } from "@/components/ui/loader";
+import { linkStyle } from "@/components/ui/styles";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { takesNewStock } from "@/server/inventory/items";
 import { getVariant } from "@/server/inventory/variants";
@@ -26,13 +29,8 @@ export default function VariantPage({
 }: PageProps<"/[locale]/inventory/variants/[id]">) {
   const t = useTranslations("Inventory.item");
   return (
-    <main className="flex max-w-2xl flex-col gap-6">
-      <Link
-        href="/inventory"
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-      >
-        {t("backToInventory")}
-      </Link>
+    <main className="flex max-w-2xl flex-col gap-space-6">
+      <BackLink href="/inventory">{t("backToInventory")}</BackLink>
       <Suspense fallback={<Loader />}>
         <VariantDetails params={params} />
       </Suspense>
@@ -59,17 +57,21 @@ async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {/* An item without variations: its only variant is the item. */}
-          {variant.name ||
-            (item.variants.length === 1 ? item.name : t("unnamed"))}
+      <div className="flex flex-col gap-space-1">
+        <h1 className="flex items-center gap-space-3 text-title-lg">
+          <Swatch
+            fields={item.category.fields}
+            variant={variant}
+            className="size-8"
+          />
+          <span className="min-w-0 break-words">
+            {/* An item without variations: its only variant is the item. */}
+            {variant.name ||
+              (item.variants.length === 1 ? item.name : t("unnamed"))}
+          </span>
         </h1>
-        <p className="text-muted-foreground">
-          <Link
-            href={`/inventory/items/${item.id}`}
-            className="underline-offset-4 hover:underline"
-          >
+        <p className="text-ink-muted">
+          <Link href={`/inventory/items/${item.id}`} className={linkStyle}>
             {item.name}
           </Link>{" "}
           · {item.category.name}

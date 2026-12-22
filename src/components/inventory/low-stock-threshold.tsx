@@ -57,11 +57,11 @@ export function LowStockThreshold({
       key={sent.key}
       ref={formRef}
       action={action}
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-space-2"
     >
       <input type="hidden" name="id" value={variant.id} />
       <Label htmlFor={inputId}>{t("threshold.label")}</Label>
-      <div className="flex flex-wrap items-start gap-2">
+      <div className="flex flex-wrap items-start gap-space-2">
         <NumberInput
           id={inputId}
           name="threshold"
@@ -88,7 +88,7 @@ export function LowStockThreshold({
           {pending ? t("item.saving") : t("item.save")}
         </Button>
       </div>
-      <p id={hintId} className="text-xs text-muted-foreground">
+      <p id={hintId} className="text-caption text-ink-muted">
         {variant.effectiveThreshold === null
           ? t("threshold.none")
           : t("threshold.current", {

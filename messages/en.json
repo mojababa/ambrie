@@ -563,7 +563,7 @@
       "usedFor": "Used for {project}",
       "usedForDeleted": "Used for a deleted project"
     },
-    "lowStock": "Low stock",
+    "lowStock": "Running low",
     "lowStockOnly": "Low stock only",
     "noLowStock": "Nothing is running low.",
     "threshold": {

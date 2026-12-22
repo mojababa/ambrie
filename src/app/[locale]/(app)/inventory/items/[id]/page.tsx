@@ -8,15 +8,20 @@ import { Suspense } from "react";
 import { FieldValues } from "@/components/inventory/field-values";
 import { ItemForm } from "@/components/inventory/item-form";
 import { LifecycleButtons } from "@/components/inventory/lifecycle-buttons";
+import { Swatch } from "@/components/inventory/swatch";
 import { VariantForm } from "@/components/inventory/variant-form";
 import {
   StockSummary,
   VariantStock,
 } from "@/components/inventory/variant-stock";
+import { BackLink } from "@/components/ui/back-link";
+import { buttonVariants } from "@/components/ui/button";
 import { ListMotion } from "@/components/ui/list-motion";
 import { Loader } from "@/components/ui/loader";
 import { Notice } from "@/components/ui/notice";
+import { cardStyle } from "@/components/ui/styles";
 import type { Currency } from "@/lib/currencies";
+import { cn } from "@/lib/utils";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { fieldValueOptions } from "@/server/inventory/browse";
 import { getItem, takesNewStock, type Item } from "@/server/inventory/items";
@@ -36,13 +41,8 @@ export default function ItemPage({
 }: PageProps<"/[locale]/inventory/items/[id]">) {
   const t = useTranslations("Inventory.item");
   return (
-    <main className="flex max-w-2xl flex-col gap-6">
-      <Link
-        href="/inventory"
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-      >
-        {t("backToInventory")}
-      </Link>
+    <main className="flex max-w-2xl flex-col gap-space-8">
+      <BackLink href="/inventory">{t("backToInventory")}</BackLink>
       <Suspense fallback={<Loader />}>
         <ItemDetails params={params} />
       </Suspense>
@@ -70,9 +70,18 @@ async function ItemDetails({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{item.name}</h1>
-        <p className="text-muted-foreground">
+      <div className="flex flex-col gap-space-1">
+        <h1 className="flex items-center gap-space-3 text-title-lg">
+          {simple && (
+            <Swatch
+              fields={item.category.fields}
+              variant={only}
+              className="size-8"
+            />
+          )}
+          <span className="min-w-0 break-words">{item.name}</span>
+        </h1>
+        <p className="text-ink-muted">
           {item.category.name} ·{" "}
           {t("onHand", {
             quantity: t(`units.${item.unit}`, {
@@ -89,10 +98,8 @@ async function ItemDetails({ params }: { params: Promise<{ id: string }> }) {
       )}
 
       {simple && (
-        <section className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold tracking-tight">
-            {t("stock.title")}
-          </h2>
+        <section className="flex flex-col gap-space-4">
+          <h2 className="text-title-md">{t("stock.title")}</h2>
           <VariantStock
             variant={only}
             unit={item.unit}
@@ -105,31 +112,29 @@ async function ItemDetails({ params }: { params: Promise<{ id: string }> }) {
         </section>
       )}
 
-      <section className="flex flex-col gap-4">
+      <section className={cn(cardStyle, "p-space-4")}>
         <ItemForm mode="edit" item={item} />
       </section>
 
       {simple && item.category.fields.length > 0 && (
-        <section className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold tracking-tight">
-            {t("item.details")}
-          </h2>
-          <VariantForm
-            target={{ variantId: only.id }}
-            fields={item.category.fields}
-            suggestions={suggestions}
-            named={false}
-            defaults={only}
-          />
+        <section className="flex flex-col gap-space-4">
+          <h2 className="text-title-md">{t("item.details")}</h2>
+          <div className={cn(cardStyle, "p-space-4")}>
+            <VariantForm
+              target={{ variantId: only.id }}
+              fields={item.category.fields}
+              suggestions={suggestions}
+              named={false}
+              defaults={only}
+            />
+          </div>
         </section>
       )}
 
-      <section className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold tracking-tight">
-            {t("variants.title")}
-          </h2>
-          <p className="text-sm text-muted-foreground">{t("variants.intro")}</p>
+      <section className="flex flex-col gap-space-4">
+        <div className="flex flex-col gap-space-1">
+          <h2 className="text-title-md">{t("variants.title")}</h2>
+          <p className="text-small text-ink-muted">{t("variants.intro")}</p>
         </div>
         {!simple && (
           <VariantList
@@ -139,7 +144,7 @@ async function ItemDetails({ params }: { params: Promise<{ id: string }> }) {
           />
         )}
         {!item.archived && (
-          <div className="rounded-lg border p-4">
+          <div className={cn(cardStyle, "p-space-4")}>
             <VariantForm
               target={{ itemId: item.id }}
               fields={item.category.fields}
@@ -150,8 +155,8 @@ async function ItemDetails({ params }: { params: Promise<{ id: string }> }) {
         )}
       </section>
 
-      <section className="flex flex-col gap-3 border-t pt-6">
-        <p className="text-sm text-muted-foreground">{t("lifecycle.hint")}</p>
+      <section className="flex flex-col gap-space-3 border-t pt-space-6">
+        <p className="text-small text-ink-muted">{t("lifecycle.hint")}</p>
         <LifecycleButtons
           id={item.id}
           archived={item.archived}
@@ -175,26 +180,29 @@ function VariantList({
   const t = useTranslations("Inventory");
   return (
     <ListMotion>
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-space-3">
         {item.variants.map((variant) => (
           <li
             key={variant.id}
             data-list-item
-            className="flex flex-col gap-2 rounded-lg border p-4"
+            className={cn(cardStyle, "flex flex-col gap-space-2 p-space-4")}
           >
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="font-medium">
-                {variant.name || t("unnamed")}
-                {variant.archived && (
-                  <span className="font-normal text-muted-foreground">
-                    {" "}
-                    · {t("archived")}
-                  </span>
-                )}
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-space-2">
+              <h3 className="flex min-w-0 items-center gap-space-2 text-title-sm">
+                <Swatch fields={item.category.fields} variant={variant} />
+                <span className="min-w-0 break-words">
+                  {variant.name || t("unnamed")}
+                  {variant.archived && (
+                    <span className="font-body text-small text-ink-muted">
+                      {" "}
+                      · {t("archived")}
+                    </span>
+                  )}
+                </span>
+              </h3>
               <Link
                 href={`/inventory/variants/${variant.id}`}
-                className="text-sm underline-offset-4 hover:underline"
+                className={buttonVariants({ variant: "text" })}
               >
                 {t("stock.stockAndHistory")}
               </Link>
@@ -208,11 +216,11 @@ function VariantList({
               fields={item.category.fields}
               values={variant.fieldValues}
             />
-            <details className="group">
-              <summary className="cursor-pointer py-3 text-sm underline-offset-4 hover:underline">
+            <details>
+              <summary className="cursor-pointer py-space-3 text-small font-semibold text-pink-deep hover:text-ink">
                 {t("variants.edit")}
               </summary>
-              <div className="flex flex-col gap-4 pt-4">
+              <div className="flex flex-col gap-space-4 pt-space-2">
                 <VariantForm
                   target={{ variantId: variant.id }}
                   fields={item.category.fields}

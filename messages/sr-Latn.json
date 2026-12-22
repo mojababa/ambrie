@@ -563,7 +563,7 @@
       "usedFor": "Iskorišćeno za {project}",
       "usedForDeleted": "Iskorišćeno za obrisan projekat"
     },
-    "lowStock": "Nisko stanje",
+    "lowStock": "Pri kraju",
     "lowStockOnly": "Samo nisko stanje",
     "noLowStock": "Ništa nije pri kraju.",
     "threshold": {

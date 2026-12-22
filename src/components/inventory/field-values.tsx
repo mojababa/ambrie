@@ -2,23 +2,33 @@ import { useFormatter } from "next-intl";
 
 import type { CategoryField } from "@/server/inventory/categories";
 
-/** A variant's details as "Brand Alize · Color Red", numbers in the locale. */
+/**
+ * A variant's details in one line: "Brand Alize · Size in mm 3.5", numbers
+ * in the locale. On a card (`compact`), "Alize · Size in mm 3.5": there, the
+ * field names of texts are for assistive technology only.
+ */
 export function FieldValues({
   fields,
   values,
+  compact = false,
 }: {
   fields: CategoryField[];
   values: Record<string, string>;
+  compact?: boolean;
 }) {
   const format = useFormatter();
   const shown = fields.filter((field) => values[field.id]);
   if (!shown.length) return null;
   return (
-    <dl className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+    <dl className="text-small break-words text-ink-muted">
       {shown.map((field) => (
-        <div key={field.id} className="flex gap-1">
-          <dt className="text-muted-foreground">{field.name}</dt>
-          <dd>
+        <div key={field.id} className="inline not-last:after:content-['_·_']">
+          <dt
+            className={compact && field.kind === "text" ? "sr-only" : "inline"}
+          >
+            {field.name}{" "}
+          </dt>
+          <dd className="inline">
             {field.kind === "number"
               ? format.number(Number(values[field.id]))
               : values[field.id]}
