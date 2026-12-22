@@ -1344,5 +1344,9 @@
       "perHour": "{currency}/h",
       "percent": "%"
     }
+  },
+  "Toast": {
+    "saved": "Spremljeno na sigurno.",
+    "removed": "Uklonjeno."
   }
 }

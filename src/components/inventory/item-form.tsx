@@ -20,11 +20,12 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import { useToastAfter } from "@/components/ui/toast";
 import type { CategoryField } from "@/server/inventory/categories";
 import { isItemUnit, itemUnits, type ItemUnit } from "@/lib/units";
 
 import { FieldInputs, sentFieldValues } from "./field-inputs";
-import { InventoryFormError, SavedNotice } from "./form-status";
+import { InventoryFormError } from "./form-status";
 
 const initialState: FormState = { error: null };
 
@@ -54,6 +55,7 @@ export function ItemForm(props: ItemFormProps) {
     props.mode === "create" ? createItemAction : updateItemAction,
     initialState,
   );
+  useToastAfter(state);
   const item = props.mode === "edit" ? props.item : undefined;
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);
@@ -149,7 +151,6 @@ export function ItemForm(props: ItemFormProps) {
         </fieldset>
       )}
       <InventoryFormError code={state.error} />
-      <SavedNotice saved={state.saved} />
       <div>
         <Button
           type="submit"

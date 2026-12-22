@@ -35,6 +35,7 @@ import {
 } from "@/server/ledger/transactions";
 import type { FieldErrors, Result } from "@/server/result";
 import { requireUser, requireWorkspaceContext } from "@/server/session";
+import { leaveToast } from "@/server/toast";
 
 import type { InventoryError } from "./errors";
 
@@ -198,6 +199,7 @@ export async function createItemAction(
   if (!result.ok) return refused(result, form);
   // It may start out low, raising an alert: the bell too.
   refresh();
+  await leaveToast("saved");
   redirect(`/inventory/items/${result.value.id}`);
 }
 
@@ -215,7 +217,8 @@ export async function updateItemAction(
   });
   if (!result.ok) return refused(result, form);
   refresh();
-  return { error: null, saved: true };
+  await leaveToast("saved");
+  return { error: null };
 }
 
 /** Archive, restore or delete (`intent`) the item `id`. */
@@ -231,6 +234,7 @@ export async function itemLifecycleAction(
     if (!result.ok) return refused(result, form);
     // Its variants' alerts go with it: the bell too.
     refresh();
+    await leaveToast("removed");
     redirect("/inventory");
   }
   const result =
