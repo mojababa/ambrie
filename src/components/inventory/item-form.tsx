@@ -75,7 +75,7 @@ export function ItemForm(props: ItemFormProps) {
       key={sent.key}
       ref={formRef}
       action={action}
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-space-5"
     >
       {props.mode === "create" ? (
         <input type="hidden" name="categoryId" value={props.categoryId} />
@@ -90,7 +90,7 @@ export function ItemForm(props: ItemFormProps) {
         error={errors.name}
         required
       />
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-space-2">
         <Label htmlFor={unitId}>{t("item.unit")}</Label>
         <NativeSelect
           id={unitId}
@@ -107,8 +107,8 @@ export function ItemForm(props: ItemFormProps) {
         </NativeSelect>
       </div>
       {unit === "skein" && (
-        <div className="flex flex-col gap-2">
-          <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-space-2">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-space-4">
             <LabeledInput
               label={t("item.gramsPerSkein")}
               name="gramsPerSkein"
@@ -134,13 +134,13 @@ export function ItemForm(props: ItemFormProps) {
               aria-describedby={hintId}
             />
           </div>
-          <p id={hintId} className="text-xs text-muted-foreground">
+          <p id={hintId} className="text-caption text-ink-muted">
             {t("item.perSkeinHint")}
           </p>
         </div>
       )}
       {props.mode === "create" && props.fields.length > 0 && (
-        <fieldset className="flex flex-col gap-3">
+        <fieldset className="flex flex-col gap-space-3">
           <Legend className="mb-3">{t("item.details")}</Legend>
           <FieldInputs
             fields={props.fields}

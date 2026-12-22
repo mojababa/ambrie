@@ -31,11 +31,11 @@ export function LifecycleButtons({
   const [state, formAction, pending] = useActionState(action, initialState);
 
   return (
-    <form action={formAction} className="flex flex-col gap-2">
+    <form action={formAction} className="flex flex-col gap-space-2">
       <input type="hidden" name="id" value={id} />
       {/* In a ListMotion list, what is deleted fades where it was. */}
       <MarkRemoving intent="delete" />
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-space-3">
         <Button
           type="submit"
           name="intent"

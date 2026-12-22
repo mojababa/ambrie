@@ -200,7 +200,7 @@ function StockForm({
           const form = new FormData(event.currentTarget);
           startTransition(() => action(form));
         }}
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-space-4"
       >
         {editing ? (
           <input type="hidden" name="id" value={editing.id} />
@@ -216,11 +216,11 @@ function StockForm({
         )}
 
         {type === "adjustment" && (
-          <fieldset className="flex flex-wrap gap-x-4">
+          <fieldset className="flex flex-wrap gap-x-space-4">
             {directions.map((option) => (
               <label
                 key={option}
-                className="flex min-h-control items-center gap-2"
+                className="flex min-h-control items-center gap-space-2"
               >
                 <input
                   type="radio"
@@ -235,7 +235,7 @@ function StockForm({
           </fieldset>
         )}
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-space-2">
           <Label htmlFor={ids.quantity}>
             {counting
               ? t("stock.counted", { unit: unitName })
@@ -251,7 +251,7 @@ function StockForm({
             aria-describedby={counting ? ids.onHand : undefined}
           />
           {counting && "record" in target && (
-            <p id={ids.onHand} className="text-xs text-muted-foreground">
+            <p id={ids.onHand} className="text-caption text-ink-muted">
               {t("onHand", {
                 quantity: t(`units.${unit}`, { count: target.onHand }),
               })}
@@ -260,7 +260,7 @@ function StockForm({
         </div>
 
         {type === "purchase" && (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-space-2">
             <Label htmlFor={ids.price}>
               {t("stock.totalPrice", { currency })}
             </Label>
@@ -275,7 +275,7 @@ function StockForm({
           </div>
         )}
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-space-2">
           <Label htmlFor={ids.date}>{t("stock.date")}</Label>
           <CheckedInput
             id={ids.date}
@@ -287,7 +287,7 @@ function StockForm({
           />
         </div>
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-space-2">
           <Label htmlFor={ids.note}>{t("stock.note")}</Label>
           <Input
             id={ids.note}
@@ -331,7 +331,10 @@ function DeleteTransaction({
     initialState,
   );
   return (
-    <form action={action} className="flex flex-col gap-2 border-t pt-4">
+    <form
+      action={action}
+      className="flex flex-col gap-space-2 border-t pt-space-4"
+    >
       <input type="hidden" name="id" value={id} />
       <div>
         <Button

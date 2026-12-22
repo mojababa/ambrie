@@ -39,13 +39,13 @@ export function FieldInputs({
   const idPrefix = useId();
   if (!fields.length) return null;
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-space-4">
       {fields.map((field) => {
         const id = `${idPrefix}-${field.id}`;
         const options = suggestions[field.id] ?? [];
         const ValueInput = field.kind === "number" ? NumberInput : CheckedInput;
         return (
-          <div key={field.id} className="flex flex-col gap-2">
+          <div key={field.id} className="flex flex-col gap-space-2">
             <Label htmlFor={id}>{field.name}</Label>
             <ValueInput
               id={id}

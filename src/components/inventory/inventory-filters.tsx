@@ -7,6 +7,8 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FilterChips } from "@/components/ui/filter-chips";
 import { SearchField } from "@/components/ui/search-field";
+import { cardStyle } from "@/components/ui/styles";
+import { cn } from "@/lib/utils";
 import type { CategoryField } from "@/server/inventory/categories";
 
 export type InventorySearchParams = {
@@ -56,7 +58,7 @@ export function InventoryFilters({
     <Form
       action="/inventory"
       role="search"
-      className="flex flex-col gap-4 rounded-lg border p-4"
+      className={cn(cardStyle, "flex flex-col gap-space-4 p-space-4")}
     >
       <SearchField
         key={inputsKey}
@@ -86,27 +88,29 @@ export function InventoryFilters({
           }))}
         />
       ))}
-      <label className="flex min-h-control items-center gap-2 text-body">
-        <input
-          key={inputsKey}
-          type="checkbox"
-          name="low"
-          value="1"
-          defaultChecked={current.lowStock}
-        />
-        {t("lowStockOnly")}
-      </label>
-      <label className="flex min-h-control items-center gap-2 text-body">
-        <input
-          key={inputsKey}
-          type="checkbox"
-          name="archived"
-          value="1"
-          defaultChecked={current.archived}
-        />
-        {t("showArchived")}
-      </label>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap gap-x-space-6">
+        <label className="flex min-h-control items-center gap-space-2 text-body">
+          <input
+            key={inputsKey}
+            type="checkbox"
+            name="low"
+            value="1"
+            defaultChecked={current.lowStock}
+          />
+          {t("lowStockOnly")}
+        </label>
+        <label className="flex min-h-control items-center gap-space-2 text-body">
+          <input
+            key={inputsKey}
+            type="checkbox"
+            name="archived"
+            value="1"
+            defaultChecked={current.archived}
+          />
+          {t("showArchived")}
+        </label>
+      </div>
+      <div className="flex flex-wrap items-center gap-space-3">
         <Button type="submit" variant="outline">
           {t("filter")}
         </Button>

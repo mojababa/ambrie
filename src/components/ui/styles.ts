@@ -1,0 +1,15 @@
+// Looks shared by elements that aren't components of their own.
+
+/** A soft, flat card on the page. */
+export const cardStyle = "rounded-card border bg-surface-card text-ink";
+
+/** A list as one card, a row per item. */
+export const listStyle = `flex flex-col divide-y ${cardStyle}`;
+
+/** A link in running text. */
+export const linkStyle =
+  "font-semibold text-pink-deep underline underline-offset-4 transition-colors duration-motion-fast ease-settle hover:text-ink";
+
+/** The name of what a list item leads to. */
+export const itemLinkStyle =
+  "font-medium break-words underline-offset-4 hover:underline";

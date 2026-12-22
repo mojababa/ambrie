@@ -4,18 +4,16 @@ import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
-import { FieldValues } from "@/components/inventory/field-values";
-import { LowStockBadge } from "@/components/inventory/low-stock-badge";
-import { StockLevels } from "@/components/inventory/stock-levels";
 import {
   InventoryFilters,
   type InventorySearchParams,
 } from "@/components/inventory/inventory-filters";
+import { MaterialCard } from "@/components/inventory/material-card";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState, EmptyStateInline } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
 import { browseInventory, fieldValueOptions } from "@/server/inventory/browse";
-import { listCategories, type Category } from "@/server/inventory/categories";
+import { listCategories } from "@/server/inventory/categories";
 import { requireWorkspaceContext } from "@/server/session";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -48,12 +46,10 @@ export default function InventoryPage({
 }: PageProps<"/[locale]/inventory">) {
   const t = useTranslations();
   return (
-    <main className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t("AppPages.inventory.title")}
-        </h1>
-        <div className="flex flex-wrap gap-3">
+    <main className="flex flex-col gap-space-6">
+      <div className="flex flex-wrap items-center justify-between gap-space-3">
+        <h1 className="text-title-lg">{t("AppPages.inventory.title")}</h1>
+        <div className="flex flex-wrap gap-space-3">
           <Link href="/inventory/items/new" className={buttonVariants()}>
             {t("Inventory.newItem")}
           </Link>
@@ -123,12 +119,12 @@ async function Inventory({
         options={options}
       />
       {items.length ? (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] items-start gap-space-4">
           {items.map((item) => (
-            <InventoryItem
+            <MaterialCard
               key={item.id}
               item={item}
-              category={categories.get(item.category.id)!}
+              fields={categories.get(item.category.id)!.fields}
             />
           ))}
         </ul>
@@ -140,74 +136,6 @@ async function Inventory({
         />
       )}
     </>
-  );
-}
-
-function InventoryItem({
-  item,
-  category,
-}: {
-  item: Awaited<ReturnType<typeof browseInventory>>[number];
-  category: Category;
-}) {
-  const t = useTranslations("Inventory");
-  const [only] = item.variants;
-  // An item without variations shows its details as its own.
-  const simple = !item.hasVariations;
-
-  return (
-    <li className="flex flex-col gap-2 rounded-lg border p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <Link
-          href={`/inventory/items/${item.id}`}
-          className="font-medium underline-offset-4 hover:underline"
-        >
-          {item.name}
-        </Link>
-        <span className="text-sm text-muted-foreground">
-          {category.name}
-          {(item.archived || item.category.archived) && ` · ${t("archived")}`}
-        </span>
-      </div>
-      {simple ? (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <FieldValues fields={category.fields} values={only.fieldValues} />
-          <span className="flex items-center gap-2 text-sm">
-            {only.lowStock && <LowStockBadge />}
-            <StockLevels stock={only} unit={item.unit} />
-          </span>
-        </div>
-      ) : (
-        <ul className="flex flex-col divide-y">
-          {item.variants.map((variant) => (
-            <li
-              key={variant.id}
-              className="flex flex-wrap items-center justify-between gap-2 py-2"
-            >
-              <div className="flex flex-col gap-1">
-                <span>
-                  {variant.name || t("unnamed")}
-                  {variant.archived && (
-                    <span className="text-sm text-muted-foreground">
-                      {" "}
-                      · {t("archived")}
-                    </span>
-                  )}
-                </span>
-                <FieldValues
-                  fields={category.fields}
-                  values={variant.fieldValues}
-                />
-              </div>
-              <span className="flex items-center gap-2 text-sm">
-                {variant.lowStock && <LowStockBadge />}
-                <StockLevels stock={variant} unit={item.unit} />
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </li>
   );
 }
 

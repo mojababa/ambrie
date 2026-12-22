@@ -16,6 +16,7 @@ import { LowStockBadge } from "@/components/inventory/low-stock-badge";
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { Loader } from "@/components/ui/loader";
+import { itemLinkStyle, linkStyle, listStyle } from "@/components/ui/styles";
 import { currencyName } from "@/lib/currencies";
 import { dueSoonDays } from "@/lib/projects";
 import { getWorkspace } from "@/server/accounts/workspaces";
@@ -120,17 +121,6 @@ function Section({
     </section>
   );
 }
-
-const listStyle =
-  "flex flex-col divide-y rounded-card border bg-surface-card text-ink";
-
-/** A link in running text. */
-const linkStyle =
-  "font-semibold text-pink-deep underline underline-offset-4 transition-colors duration-motion-fast ease-settle hover:text-ink";
-
-/** The name of what a list item leads to. */
-const itemLinkStyle =
-  "font-medium break-words underline-offset-4 hover:underline";
 
 /**
  * Where to pick up: Continue from the bookmarks, and the running timer.

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
+import { EmptyStateInline } from "@/components/ui/empty-state";
+import { itemLinkStyle, listStyle } from "@/components/ui/styles";
 import type { ItemUnit } from "@/lib/units";
 import type { Reservation } from "@/server/projects/materials";
 
@@ -14,27 +16,25 @@ export function VariantReservations({
 }) {
   const t = useTranslations();
   return (
-    <section className="flex flex-col gap-3">
-      <h3 className="font-semibold tracking-tight">
-        {t("Inventory.reservations.title")}
-      </h3>
-      <p className="text-sm text-muted-foreground">
+    <section className="flex flex-col gap-space-3">
+      <h3 className="text-title-sm">{t("Inventory.reservations.title")}</h3>
+      <p className="text-small text-ink-muted">
         {t("Inventory.reservations.hint")}
       </p>
       {reservations.length ? (
-        <ul className="flex flex-col divide-y rounded-lg border">
+        <ul className={listStyle}>
           {reservations.map((reservation) => (
             <li
               key={reservation.projectId}
-              className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 p-3 text-sm"
+              className="flex flex-wrap items-baseline justify-between gap-x-space-3 gap-y-space-1 px-space-4 py-space-3"
             >
               <Link
                 href={`/projects/${reservation.projectId}`}
-                className="font-medium underline-offset-4 hover:underline"
+                className={itemLinkStyle}
               >
                 {reservation.projectName}
               </Link>
-              <span className="text-muted-foreground">
+              <span className="text-small text-ink-muted">
                 {t("Inventory.reservations.entry", {
                   status: t(`Projects.statuses.${reservation.status}`),
                   quantity: t(`Inventory.units.${unit}`, {
@@ -46,9 +46,7 @@ export function VariantReservations({
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          {t("Inventory.reservations.none")}
-        </p>
+        <EmptyStateInline>{t("Inventory.reservations.none")}</EmptyStateInline>
       )}
     </section>
   );

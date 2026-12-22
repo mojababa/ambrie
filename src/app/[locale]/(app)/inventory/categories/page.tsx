@@ -4,8 +4,12 @@ import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
+import { BackLink } from "@/components/ui/back-link";
 import { buttonVariants } from "@/components/ui/button";
+import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
+import { itemLinkStyle, listStyle } from "@/components/ui/styles";
+import { cn } from "@/lib/utils";
 import { listCategories } from "@/server/inventory/categories";
 import { requireWorkspaceContext } from "@/server/session";
 
@@ -19,17 +23,10 @@ export default function CategoriesPage({
 }: PageProps<"/[locale]/inventory/categories">) {
   const t = useTranslations("Inventory");
   return (
-    <main className="flex max-w-2xl flex-col gap-6">
-      <Link
-        href="/inventory"
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-      >
-        {t("item.backToInventory")}
-      </Link>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t("categoryPage.title")}
-        </h1>
+    <main className="flex max-w-2xl flex-col gap-space-6">
+      <BackLink href="/inventory">{t("item.backToInventory")}</BackLink>
+      <div className="flex flex-wrap items-center justify-between gap-space-3">
+        <h1 className="text-title-lg">{t("categoryPage.title")}</h1>
         <Link href="/inventory/categories/new" className={buttonVariants()}>
           {t("categoryPage.new")}
         </Link>
@@ -57,20 +54,20 @@ async function Categories({
   return (
     <>
       {categories.length ? (
-        <ul className="flex flex-col divide-y rounded-lg border">
+        <ul className={listStyle}>
           {categories.map((category) => (
             <li
               key={category.id}
-              className="flex flex-wrap items-center justify-between gap-2 p-4"
+              className="flex flex-wrap items-center justify-between gap-x-space-3 px-space-4 py-space-3"
             >
-              <div className="flex flex-col gap-1">
+              <div className="flex min-w-0 flex-col gap-0.5">
                 <Link
                   href={`/inventory/categories/${category.id}`}
-                  className="font-medium underline-offset-4 hover:underline"
+                  className={cn(itemLinkStyle, "font-heading text-title-sm")}
                 >
                   {category.name}
                 </Link>
-                <span className="text-sm text-muted-foreground">
+                <span className="text-small text-ink-muted">
                   {category.fields.map(({ name }) => name).join(" · ") ||
                     t("noFields")}
                 </span>
@@ -78,7 +75,7 @@ async function Categories({
               {!archived && (
                 <Link
                   href={`/inventory?category=${category.id}`}
-                  className="text-sm underline-offset-4 hover:underline"
+                  className={buttonVariants({ variant: "text" })}
                 >
                   {t("showItems")}
                 </Link>
@@ -87,7 +84,7 @@ async function Categories({
           ))}
         </ul>
       ) : (
-        archived && <p className="text-muted-foreground">{t("noArchived")}</p>
+        archived && <EmptyStateInline>{t("noArchived")}</EmptyStateInline>
       )}
       <Link
         href={
@@ -95,7 +92,10 @@ async function Categories({
             ? "/inventory/categories"
             : "/inventory/categories?archived=1"
         }
-        className="text-sm underline-offset-4 hover:underline"
+        className={cn(
+          buttonVariants({ variant: "text" }),
+          "-ml-space-1 self-start",
+        )}
       >
         {archived ? t("showActive") : t("showArchived")}
       </Link>

@@ -5,8 +5,11 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { ItemForm } from "@/components/inventory/item-form";
+import { BackLink } from "@/components/ui/back-link";
 import { buttonVariants } from "@/components/ui/button";
+import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
+import { linkStyle } from "@/components/ui/styles";
 import { fieldValueOptions } from "@/server/inventory/browse";
 import { listCategories } from "@/server/inventory/categories";
 import { requireWorkspaceContext } from "@/server/session";
@@ -22,14 +25,9 @@ export default function NewItemPage({
 }: PageProps<"/[locale]/inventory/items/new">) {
   const t = useTranslations("Inventory.item");
   return (
-    <main className="flex max-w-xl flex-col gap-6">
-      <Link
-        href="/inventory"
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-      >
-        {t("backToInventory")}
-      </Link>
-      <h1 className="text-2xl font-semibold tracking-tight">{t("newTitle")}</h1>
+    <main className="flex max-w-xl flex-col gap-space-6">
+      <BackLink href="/inventory">{t("backToInventory")}</BackLink>
+      <h1 className="text-title-lg">{t("newTitle")}</h1>
       <Suspense fallback={<Loader />}>
         <NewItem searchParams={searchParams} />
       </Suspense>
@@ -52,12 +50,10 @@ async function NewItem({
 
   if (!category) {
     return (
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold tracking-tight">
-          {t("item.chooseCategory")}
-        </h2>
+      <section className="flex flex-col gap-space-3">
+        <h2 className="text-title-md">{t("item.chooseCategory")}</h2>
         {categories.length ? (
-          <ul className="flex flex-wrap gap-2">
+          <ul className="flex flex-wrap gap-space-2">
             {categories.map(({ id, name }) => (
               <li key={id}>
                 <Link
@@ -70,28 +66,22 @@ async function NewItem({
             ))}
           </ul>
         ) : (
-          <p className="text-muted-foreground">
+          <EmptyStateInline>
             {t("item.noCategories")}{" "}
-            <Link
-              href="/inventory/categories/new"
-              className="underline underline-offset-4"
-            >
+            <Link href="/inventory/categories/new" className={linkStyle}>
               {t("categoryPage.new")}
             </Link>
-          </p>
+          </EmptyStateInline>
         )}
       </section>
     );
   }
 
   return (
-    <section className="flex flex-col gap-4">
-      <p className="text-muted-foreground">
+    <section className="flex flex-col gap-space-5">
+      <p className="text-ink-muted">
         {t("category")}: {category.name} ·{" "}
-        <Link
-          href="/inventory/items/new"
-          className="underline underline-offset-4"
-        >
+        <Link href="/inventory/items/new" className={linkStyle}>
           {t("item.chooseCategory")}
         </Link>
       </p>

@@ -59,7 +59,7 @@ export function VariantForm({
       key={sent.key}
       ref={formRef}
       action={action}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-space-4"
     >
       {adding ? (
         <input type="hidden" name="itemId" value={target.itemId} />
@@ -67,7 +67,7 @@ export function VariantForm({
         <input type="hidden" name="id" value={target.variantId} />
       )}
       {named ? (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-space-2">
           <Label htmlFor={nameId}>{t("variants.name")}</Label>
           <CheckedInput
             id={nameId}

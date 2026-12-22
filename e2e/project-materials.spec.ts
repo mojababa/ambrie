@@ -66,8 +66,13 @@ test("maker maps a project's materials and reserves them", async ({ page }) => {
 
   // The inventory shows it reserved, and for which project.
   await page.goto("/inventory");
+  const card = page
+    .getByRole("main")
+    .getByRole("listitem")
+    .filter({ hasText: "Cotton DK" });
+  await expect(card.getByText("3 skeins", { exact: true })).toBeVisible();
   await expect(
-    page.getByText("On hand: 3 skeins · Reserved: 4 skeins · Available: -1"),
+    card.getByText("Reserved: 4 skeins · Available: -1"),
   ).toBeVisible();
   await page.goto(item);
   await expect(page.getByText("Reserved: 4 skeins")).toBeVisible();

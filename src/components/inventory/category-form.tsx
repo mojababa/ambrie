@@ -93,7 +93,7 @@ export function CategoryForm({ category }: { category?: Category }) {
       key={sent.key}
       ref={formRef}
       action={action}
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-space-6"
     >
       {category && <input type="hidden" name="id" value={category.id} />}
       <LabeledInput
@@ -104,12 +104,15 @@ export function CategoryForm({ category }: { category?: Category }) {
         error={messages.name}
         required
       />
-      <fieldset className="flex flex-col gap-3">
+      <fieldset className="flex flex-col gap-space-3">
         <Legend>{t("fields")}</Legend>
-        <p className="text-xs text-muted-foreground">{t("fieldsHint")}</p>
-        <ul className="flex flex-col gap-2">
+        <p className="text-caption text-ink-muted">{t("fieldsHint")}</p>
+        <ul className="flex flex-col gap-space-2">
           {rows.map((row, index) => (
-            <li key={row.key} className="flex flex-wrap items-start gap-2">
+            <li
+              key={row.key}
+              className="flex flex-wrap items-start gap-space-2"
+            >
               <input type="hidden" name="fieldId" value={row.id ?? ""} />
               <CheckedInput
                 name="fieldName"
@@ -125,7 +128,7 @@ export function CategoryForm({ category }: { category?: Category }) {
                 <>
                   <input type="hidden" name="fieldKind" value={row.kind} />
                   <span
-                    className="w-28 text-sm text-muted-foreground"
+                    className="flex min-h-control w-28 items-center text-small text-ink-muted"
                     title={t("kindLocked")}
                   >
                     {t(`kinds.${row.kind}`)}

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 
+import { EmptyStateInline } from "@/components/ui/empty-state";
+import { linkStyle, listStyle } from "@/components/ui/styles";
 import { startOfDay } from "@/lib/dates";
 import { minorUnitDigits, type Currency } from "@/lib/currencies";
 import { editableNumber, fromMinorUnits, moneyFormat } from "@/lib/money";
@@ -43,11 +45,11 @@ export function VariantStock({
   const locale = useLocale();
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-space-6">
+      <div className="flex flex-col gap-space-3">
         <StockSummary variant={variant} unit={unit} currency={currency} />
         {active && (
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-space-3">
             <StockDialog
               target={{
                 record: "purchase",
@@ -74,10 +76,8 @@ export function VariantStock({
       </div>
 
       {active && (
-        <section className="flex flex-col gap-3">
-          <h3 className="font-semibold tracking-tight">
-            {t("threshold.title")}
-          </h3>
+        <section className="flex flex-col gap-space-3">
+          <h3 className="text-title-sm">{t("threshold.title")}</h3>
           <LowStockThreshold
             variant={variant}
             unit={unit}
@@ -88,10 +88,10 @@ export function VariantStock({
 
       <VariantReservations reservations={reservations} unit={unit} />
 
-      <section className="flex flex-col gap-3">
-        <h3 className="font-semibold tracking-tight">{t("stock.history")}</h3>
+      <section className="flex flex-col gap-space-3">
+        <h3 className="text-title-sm">{t("stock.history")}</h3>
         {history.length ? (
-          <ul className="flex flex-col divide-y rounded-lg border">
+          <ul className={listStyle}>
             {history.map((transaction) => (
               <HistoryEntry
                 key={transaction.id}
@@ -112,9 +112,7 @@ export function VariantStock({
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            {t("stock.noHistory")}
-          </p>
+          <EmptyStateInline>{t("stock.noHistory")}</EmptyStateInline>
         )}
       </section>
     </div>
@@ -137,10 +135,10 @@ export function StockSummary({
   const t = useTranslations("Inventory");
   const format = useFormatter();
   return (
-    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+    <p className="flex flex-wrap items-center gap-x-space-3 gap-y-space-1">
       <StockLevels stock={variant} unit={unit} className="font-medium" />
       {variant.lowStock && <LowStockBadge />}
-      <span className="text-muted-foreground">
+      <span className="text-small text-ink-muted">
         {variant.averageUnitCost === null
           ? t("stock.noCost")
           : t("stock.averageCost", {
@@ -172,17 +170,15 @@ function HistoryEntry({
   const format = useFormatter();
   const { quantity, amount } = transaction;
   return (
-    <li className="flex flex-wrap items-start justify-between gap-2 p-3">
-      <div className="flex flex-col gap-0.5">
-        <span className="text-sm">
+    <li className="flex flex-wrap items-start justify-between gap-space-2 px-space-4 py-space-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5 break-words">
+        <span>
           <span className="font-medium">
             {t(`stock.types.${transaction.type}`)}
           </span>{" "}
-          <span className={quantity < 0 ? "text-destructive" : undefined}>
-            {t(quantity < 0 ? "stock.removed" : "stock.added", {
-              quantity: t(`units.${unit}`, { count: Math.abs(quantity) }),
-            })}
-          </span>
+          {t(quantity < 0 ? "stock.removed" : "stock.added", {
+            quantity: t(`units.${unit}`, { count: Math.abs(quantity) }),
+          })}
           {amount !== null && (
             <>
               {" · "}
@@ -193,7 +189,7 @@ function HistoryEntry({
             </>
           )}
         </span>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-caption text-ink-muted">
           {format.dateTime(startOfDay(transaction.date), {
             dateStyle: "medium",
             timeZone: "UTC",
@@ -201,11 +197,11 @@ function HistoryEntry({
           {transaction.note && ` · ${transaction.note}`}
         </span>
         {isFromProject(transaction.type) && (
-          <span className="text-xs text-muted-foreground">
+          <span className="text-caption text-ink-muted">
             {transaction.project ? (
               <Link
                 href={`/projects/${transaction.project.id}`}
-                className="underline underline-offset-4"
+                className={linkStyle}
               >
                 {t("stock.usedFor", { project: transaction.project.name })}
               </Link>
