@@ -13,6 +13,7 @@ import { alias } from "drizzle-orm/pg-core";
 
 import {
   categories,
+  categoryFields,
   items,
   patternMaterialSlots,
   projectMaterials,
@@ -20,6 +21,7 @@ import {
   variants,
 } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
+import { variantColor } from "@/lib/colors";
 import { plannedQuantity } from "@/lib/materials";
 import { isFinished, reserves, type ProjectStatus } from "@/lib/projects";
 import { fromDecimal, maxQuantity, parseQuantity } from "@/lib/typed-numbers";
@@ -297,6 +299,59 @@ export async function getProjectMaterials(
         : null,
     quantity: fromDecimal(row.quantity),
   }));
+}
+
+/**
+ * The main colour of each of the workspace's projects `projectIds`, as a
+ * CSS colour, by project: that of the variant its first material uses. A
+ * project without one, or whose colour isn't known (`variantColor`), is
+ * left out.
+ */
+export async function mainColors(
+  ctx: WorkspaceScope,
+  projectIds: string[],
+): Promise<Map<string, string>> {
+  const colors = new Map<string, string>();
+  if (!projectIds.length) return colors;
+  const used = await ctx.db
+    .selectDistinctOn([projectMaterials.projectId], {
+      projectId: projectMaterials.projectId,
+      name: variants.name,
+      fieldValues: variants.fieldValues,
+      categoryId: items.categoryId,
+    })
+    .from(projectMaterials)
+    .innerJoin(variants, eq(variants.id, projectMaterials.variantId))
+    .innerJoin(items, eq(items.id, variants.itemId))
+    .where(
+      and(
+        inArray(projectMaterials.projectId, projectIds),
+        eq(projectMaterials.workspaceId, ctx.workspaceId),
+      ),
+    )
+    .orderBy(asc(projectMaterials.projectId), asc(projectMaterials.position));
+  if (!used.length) return colors;
+  const fields = await ctx.db
+    .select({
+      id: categoryFields.id,
+      name: categoryFields.name,
+      categoryId: categoryFields.categoryId,
+    })
+    .from(categoryFields)
+    .where(
+      inArray(categoryFields.categoryId, [
+        ...new Set(used.map((variant) => variant.categoryId)),
+      ]),
+    )
+    .orderBy(asc(categoryFields.position));
+  for (const { projectId, categoryId, ...variant } of used) {
+    const color = variantColor(
+      fields.filter((field) => field.categoryId === categoryId),
+      variant,
+    );
+    if (color) colors.set(projectId, color);
+  }
+  return colors;
 }
 
 /** The category of a material's variant, apart from the slot's own. */

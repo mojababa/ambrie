@@ -32,10 +32,18 @@ import {
   type MoveState,
 } from "@/app/[locale]/(app)/projects/actions";
 import { StoredImage } from "@/components/app/stored-image";
+import { useNow } from "@/components/app/use-now";
+import { ProgressBar } from "@/components/ui/progress-bar";
+import {
+  cardStyle,
+  itemLinkStyle,
+  photoFrameStyle,
+} from "@/components/ui/styles";
 import { useToastAfter } from "@/components/ui/toast";
-import { startOfDay } from "@/lib/dates";
+import { startOfDay, today } from "@/lib/dates";
 import {
   canMove,
+  isFinished,
   isProjectStatus,
   projectStatuses,
   type ProjectStatus,
@@ -195,7 +203,7 @@ export function ProjectBoard({ board }: { board: Board }) {
       <div
         aria-label={t("boardLabel")}
         role="region"
-        className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0"
+        className="-mx-4 flex snap-x scroll-px-space-4 gap-space-3 overflow-x-auto px-space-4 pb-space-2 sm:mx-0 sm:scroll-px-0 sm:px-0"
       >
         {projectStatuses.map((status) => (
           <Column
@@ -235,28 +243,25 @@ function Column({
       ref={setNodeRef}
       aria-label={t(`statuses.${status}`)}
       className={cn(
-        "flex w-64 shrink-0 snap-start flex-col gap-2 rounded-lg border bg-muted/40 p-2 transition-opacity",
+        "flex w-72 shrink-0 snap-start flex-col gap-space-3 rounded-panel border bg-surface-sidebar p-space-3 transition-[opacity,background-color,border-color] duration-motion-fast ease-settle",
         refuses && draggedFrom !== status && "opacity-40",
         isOver && !refuses && "border-pink-deep bg-pink-tint",
       )}
     >
-      <h2 className="flex items-baseline justify-between gap-2 px-1 text-sm font-semibold">
+      <h2 className="flex items-baseline justify-between gap-space-2 px-space-1 text-title-sm">
         {t(`statuses.${status}`)}
-        <span
-          aria-hidden
-          className="font-normal text-muted-foreground tabular-nums"
-        >
+        <span aria-hidden className="text-small text-ink-muted tabular-nums">
           {cards.length}
         </span>
       </h2>
       {cards.length ? (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col gap-space-3">
           {cards.map((card) => (
             <DraggableCard key={card.id} card={card} />
           ))}
         </ul>
       ) : (
-        <p className="px-1 py-2 text-sm text-muted-foreground">
+        <p className="px-space-1 py-space-2 text-small text-ink-muted">
           {t("emptyColumn")}
         </p>
       )}
@@ -287,7 +292,7 @@ function DraggableCard({ card }: { card: ProjectCard }) {
         {...attributes}
         onKeyDown={onKeyDown as React.KeyboardEventHandler | undefined}
         aria-label={t("moveCard", { name: card.name })}
-        className="absolute top-0 right-0 flex size-control cursor-grab items-center justify-center rounded-md text-muted-foreground hover:text-ink"
+        className="absolute top-2.5 right-0 flex size-control cursor-grab items-center justify-center rounded-md text-ink-muted transition-colors duration-motion-fast ease-settle hover:text-ink"
       >
         <GripVertical aria-hidden className="size-4" />
       </button>
@@ -296,54 +301,127 @@ function DraggableCard({ card }: { card: ProjectCard }) {
 }
 
 /**
- * What a card shows: the project's cover photo, its name, linking to it,
- * client and due date.
+ * What a card shows, the design system's ProjectCard: a band of its main
+ * material's colour, its cover photo, its name, linking to it, the current
+ * step and progress while it isn't finished, its client and due date, and
+ * when it was last worked on.
  */
 function CardBody({ card, lifted }: { card: ProjectCard; lifted?: boolean }) {
   const t = useTranslations("Projects");
   const format = useFormatter();
+  const finished = isFinished(card.status);
+  const { step, progress } = card;
   return (
     <div
       className={cn(
-        "flex cursor-grab touch-manipulation gap-3 rounded-md border bg-background py-3 pr-11 pl-3 text-sm transition-[scale] duration-motion-fast ease-settle select-none [-webkit-touch-callout:none]",
+        cardStyle,
+        "cursor-grab touch-manipulation overflow-hidden rounded-card-lg text-small transition-[scale] duration-motion-fast ease-settle select-none [-webkit-touch-callout:none]",
         !lifted && "motion-safe:active:scale-press-scale",
-        lifted && "cursor-grabbing shadow-lg",
+        lifted && "cursor-grabbing shadow-toast",
       )}
     >
-      {card.coverId && (
-        // Decorates the name beside it.
-        <StoredImage
-          fileId={card.coverId}
-          alt=""
-          loading="lazy"
-          draggable={false}
-          className="size-14 shrink-0 rounded-md border object-cover"
-        />
-      )}
-      <div className="flex min-w-0 flex-col gap-1">
-        <Link
-          href={`/projects/${card.id}`}
-          className="font-medium break-words underline-offset-4 hover:underline"
-          draggable={false}
-        >
-          {card.name}
-        </Link>
-        {card.clientName && (
-          <span className="text-muted-foreground">
-            {t("cardFor", { client: card.clientName })}
+      {/* The band's height and the spacing below are the design system's
+          own; neither has a token. */}
+      <div
+        aria-hidden
+        className="h-2.5 bg-pink"
+        style={card.color ? { backgroundColor: card.color } : undefined}
+      />
+      <div className="flex flex-col gap-2.5 px-space-5 pt-4.5 pb-space-5">
+        <div className="flex items-center gap-space-3 pr-space-5">
+          {card.coverId && (
+            // Decorates the name beside it.
+            <StoredImage
+              fileId={card.coverId}
+              alt=""
+              loading="lazy"
+              draggable={false}
+              className={cn(
+                photoFrameStyle(finished),
+                "shrink-0 object-cover",
+                finished ? "w-11 rounded-b-[6px]" : "w-16 rounded-sm",
+              )}
+            />
+          )}
+          <Link
+            href={`/projects/${card.id}`}
+            className={cn(itemLinkStyle, "min-w-0 font-heading text-title-md")}
+            draggable={false}
+          >
+            {card.name}
+          </Link>
+        </div>
+        {!finished && (step || card.rowCounter > 0) && (
+          <span className="break-words text-ink-secondary">
+            {step
+              ? t("progress.step", {
+                  part:
+                    step.instance === null
+                      ? step.part
+                      : t("project.instance", {
+                          name: step.part,
+                          number: step.instance,
+                        }),
+                  row: step.row,
+                  rows: step.rows,
+                })
+              : t("progress.rowsWorked", { count: card.rowCounter })}
           </span>
         )}
-        {card.dueDate && (
-          <span className="text-muted-foreground">
-            {t("cardDue", {
-              date: format.dateTime(startOfDay(card.dueDate), {
-                dateStyle: "medium",
-                timeZone: "UTC",
-              }),
-            })}
-          </span>
+        {!finished && progress.rows > 0 && (
+          <>
+            <ProgressBar done={progress.rowsDone} total={progress.rows} />
+            <span className="sr-only">{t("progress.summary", progress)}</span>
+          </>
         )}
+        {(card.clientName || card.dueDate) && (
+          <div className="flex flex-col gap-0.5 break-words text-ink-secondary">
+            {card.clientName && (
+              <span>{t("cardFor", { client: card.clientName })}</span>
+            )}
+            {card.dueDate && (
+              <span>
+                {t("cardDue", {
+                  date: format.dateTime(startOfDay(card.dueDate), {
+                    dateStyle: "medium",
+                    timeZone: "UTC",
+                  }),
+                })}
+              </span>
+            )}
+          </div>
+        )}
+        {card.workedAt && <WorkedOn at={card.workedAt} />}
       </div>
     </div>
+  );
+}
+
+/**
+ * "Worked on yesterday", or the date once a week has passed: by the days
+ * of the device's time zone, so only once it is known.
+ */
+function WorkedOn({ at }: { at: Date }) {
+  const t = useTranslations("Projects");
+  const format = useFormatter();
+  const now = useNow();
+  if (now === null) return null;
+  const thisDay = startOfDay(today(new Date(now)));
+  // Never ahead of today, should the device's clock run slow.
+  const day = new Date(
+    Math.min(startOfDay(today(at)).getTime(), thisDay.getTime()),
+  );
+  const daysAgo = (thisDay.getTime() - day.getTime()) / 86_400_000;
+  return (
+    <span className="text-caption text-ink-muted">
+      {daysAgo < 7
+        ? t("workedOnDaysAgo", { days: daysAgo })
+        : t("workedOn", {
+            date: format.dateTime(day, {
+              dateStyle: "medium",
+              timeZone: "UTC",
+            }),
+          })}
+    </span>
   );
 }

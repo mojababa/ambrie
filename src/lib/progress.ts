@@ -107,6 +107,49 @@ export function setRowDone(
   return done ? checkRow(progress, row, rowCount) : uncheckRow(progress, row);
 }
 
+/** Where work on a project stands: on a row of one of its part instances. */
+export type CurrentStep = {
+  part: string;
+  /** Which of its part's pieces it is, from 1; null for a part made once. */
+  instance: number | null;
+  /** The row's number, from 1, out of the part's `rows`. */
+  row: number;
+  rows: number;
+};
+
+/**
+ * The step a project's part instances, in display order, are at: the row
+ * being worked in the part last worked on or, between parts, the first row
+ * of the next one. Null before work starts and once every part is done.
+ */
+export function currentStep(
+  parts: {
+    name: string;
+    instance: number | null;
+    progress: PartProgress;
+    rowCount: number;
+    /** When its progress last changed. */
+    updatedAt: Date;
+  }[],
+): CurrentStep | null {
+  const written = parts.filter((part) => part.rowCount > 0);
+  const [current] = written
+    .filter((part) => partState(part.progress) === "in_progress")
+    .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+  const started = written.some((part) => part.progress.done);
+  const part =
+    current ?? (started && written.find((part) => !part.progress.done));
+  if (!part) return null;
+  const { bookmark } = part.progress;
+  const row = bookmark ? bookmark.row + (bookmark.stitch === null ? 2 : 1) : 1;
+  return {
+    part: part.name,
+    instance: part.instance,
+    row: Math.min(row, part.rowCount),
+    rows: part.rowCount,
+  };
+}
+
 /** A project's progress over its part instances. */
 export type ProjectProgress = {
   parts: number;

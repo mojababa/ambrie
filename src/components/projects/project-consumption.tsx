@@ -1,6 +1,8 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useId } from "react";
 
+import { EmptyStateInline } from "@/components/ui/empty-state";
+import { listStyle } from "@/components/ui/styles";
 import type { Currency } from "@/lib/currencies";
 import { fromMinorUnits, moneyFormat } from "@/lib/money";
 import type { ProjectConsumption as Consumption } from "@/server/projects/consumption";
@@ -25,20 +27,22 @@ export function ProjectConsumption({
     format.number(fromMinorUnits(minorUnits, currency), moneyFormat(currency));
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <h2 id={headingId} className="text-lg font-semibold tracking-tight">
+    <section aria-labelledby={headingId} className="flex flex-col gap-space-3">
+      <h2 id={headingId} className="text-title-md">
         {t("Projects.consumption.title")}
       </h2>
       {consumption.supplies.length ? (
-        <ul className="flex flex-col divide-y rounded-lg border">
+        <ul className={listStyle}>
           {consumption.supplies.map((supply) => (
             <li
               key={supply.id}
-              className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 p-3 sm:px-4"
+              className="flex flex-wrap items-baseline justify-between gap-x-space-3 gap-y-space-1 px-space-4 py-space-3"
             >
               <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="font-medium">{supplyName(supply)}</span>
-                <span className="text-sm text-muted-foreground">
+                <span className="font-medium break-words">
+                  {supplyName(supply)}
+                </span>
+                <span className="text-small text-ink-muted">
                   {t(`Inventory.units.${supply.unit}`, {
                     count: supply.quantity,
                   })}
@@ -53,11 +57,9 @@ export function ProjectConsumption({
           ))}
         </ul>
       ) : (
-        <p className="text-muted-foreground">
-          {t("Projects.consumption.none")}
-        </p>
+        <EmptyStateInline>{t("Projects.consumption.none")}</EmptyStateInline>
       )}
-      <p className="flex justify-between gap-3 font-medium">
+      <p className="flex justify-between gap-space-3 font-medium">
         {t("Projects.consumption.total")}
         <span className="tabular-nums">{money(consumption.total)}</span>
       </p>

@@ -629,6 +629,8 @@ export const projects = pgTable(
      * without written rows (one followed from a PDF or a video).
      */
     rowCounter: integer().notNull().default(0),
+    /** When a row was last counted by hand, for when it was last worked on. */
+    rowCountedAt: timestamp({ withTimezone: true }),
     ...timestamps,
   },
   (table) => [

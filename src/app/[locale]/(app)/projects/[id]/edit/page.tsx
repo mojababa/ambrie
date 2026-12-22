@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { ProjectForm } from "@/components/projects/project-form";
+import { BackLink } from "@/components/ui/back-link";
 import { Loader } from "@/components/ui/loader";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { getProject } from "@/server/projects/projects";
@@ -19,7 +19,7 @@ export default function EditProjectPage({
   params,
 }: PageProps<"/[locale]/projects/[id]/edit">) {
   return (
-    <main className="flex max-w-2xl flex-col gap-6">
+    <main className="flex max-w-2xl flex-col gap-space-6">
       <Suspense fallback={<Loader />}>
         <EditProject params={params} />
       </Suspense>
@@ -40,15 +40,8 @@ async function EditProject({ params }: { params: Promise<{ id: string }> }) {
   if (!project) notFound();
   return (
     <>
-      <Link
-        href={`/projects/${project.id}`}
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-      >
-        {project.name}
-      </Link>
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {t("editTitle")}
-      </h1>
+      <BackLink href={`/projects/${project.id}`}>{project.name}</BackLink>
+      <h1 className="text-title-lg">{t("editTitle")}</h1>
       <ProjectForm project={project} currency={workspace.currency} />
     </>
   );

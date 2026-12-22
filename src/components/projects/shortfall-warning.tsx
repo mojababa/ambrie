@@ -20,7 +20,7 @@ export function ShortfallWarning({
   if (!shortfalls?.length) return null;
   return (
     <Notice tone="low">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-space-1">
         <p className="font-semibold">{t("Projects.shortfall.title")}</p>
         <ul>
           {shortfalls.map((shortfall) => (

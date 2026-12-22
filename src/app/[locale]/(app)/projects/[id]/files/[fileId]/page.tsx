@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { PdfViewer } from "@/components/patterns/pdf-viewer";
 import { RowCounter } from "@/components/projects/progress-tracker";
+import { BackLink } from "@/components/ui/back-link";
 import { Loader } from "@/components/ui/loader";
+import { cardStyle } from "@/components/ui/styles";
 import { fileUrl } from "@/lib/files";
+import { cn } from "@/lib/utils";
 import { getProject } from "@/server/projects/projects";
 import { requireWorkspaceContext } from "@/server/session";
 
@@ -20,7 +22,7 @@ export default function ProjectPdfPage({
   params,
 }: PageProps<"/[locale]/projects/[id]/files/[fileId]">) {
   return (
-    <main className="flex flex-col gap-4">
+    <main className="flex flex-col gap-space-4">
       <Suspense fallback={<Loader />}>
         <ProjectPdf params={params} />
       </Suspense>
@@ -57,32 +59,32 @@ async function ProjectPdf({
   );
   return (
     <>
-      <Link
-        href={`/projects/${project.id}`}
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-      >
-        {t("backToProject")}
-      </Link>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold tracking-tight break-words">
-          {pdf.name}
-        </h1>
-        <p className="text-muted-foreground">{project.name}</p>
+      <BackLink href={`/projects/${project.id}`}>{t("backToProject")}</BackLink>
+      <div className="flex flex-col gap-space-1">
+        <h1 className="text-title-lg break-words">{pdf.name}</h1>
+        <p className="break-words text-ink-muted">{project.name}</p>
       </div>
       {project.progress.rows === 0 ? (
-        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div className="flex flex-col gap-space-4 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
           {viewer}
           {/* Above the tab bar phones show at the bottom. */}
-          <aside className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 flex flex-col gap-3 bg-background pt-2 md:bottom-0 lg:top-6 lg:bottom-auto lg:pt-0">
+          <aside className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 flex flex-col gap-space-3 bg-background pt-space-2 md:bottom-0 lg:top-6 lg:bottom-auto lg:pt-0">
             <RowCounter
               projectId={project.id}
               count={project.rowCounter}
               compact
             />
             {project.notes && (
-              <section className="hidden flex-col gap-1 rounded-lg border px-4 py-3 lg:flex">
-                <h2 className="font-semibold">{t("notes")}</h2>
-                <p className="text-sm whitespace-pre-wrap">{project.notes}</p>
+              <section
+                className={cn(
+                  cardStyle,
+                  "hidden flex-col gap-space-1 px-space-4 py-space-3 lg:flex",
+                )}
+              >
+                <h2 className="text-title-sm">{t("notes")}</h2>
+                <p className="text-small whitespace-pre-wrap">
+                  {project.notes}
+                </p>
               </section>
             )}
           </aside>

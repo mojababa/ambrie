@@ -19,14 +19,18 @@ import {
   DialogContent,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { EmptyStateInline } from "@/components/ui/empty-state";
 import { ListMotion } from "@/components/ui/list-motion";
 import { Notice } from "@/components/ui/notice";
+import { Pill } from "@/components/ui/pill";
+import { photoFrameStyle } from "@/components/ui/styles";
 import { acceptedTypes, fileLimits, type FileKind } from "@/lib/files";
 import type {
   PreparedUpload,
   Upload,
   UploadRequest,
 } from "@/server/files/files";
+import { cn } from "@/lib/utils";
 import type { Result } from "@/server/result";
 
 import {
@@ -73,6 +77,7 @@ export function PhotoGallery<E extends string>({
   hint,
   photos,
   kinds,
+  arch = false,
   actions,
 }: {
   title: string;
@@ -80,6 +85,8 @@ export function PhotoGallery<E extends string>({
   photos: GalleryPhoto[];
   /** The kinds of file it takes. */
   kinds: readonly FileKind[];
+  /** Whether they are of a finished piece, shown in arches. */
+  arch?: boolean;
   actions: GalleryActions<E>;
 }) {
   const t = useTranslations("Photos");
@@ -112,19 +119,17 @@ export function PhotoGallery<E extends string>({
   );
 
   return (
-    <section aria-label={title} className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-        <p className="text-sm text-muted-foreground">{hint}</p>
+    <section aria-label={title} className="flex flex-col gap-space-3">
+      <div className="flex flex-col gap-space-1">
+        <h2 className="text-title-md">{title}</h2>
+        <p className="text-small text-ink-muted">{hint}</p>
       </div>
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col gap-space-2">
+        <div className="flex flex-wrap gap-space-3">
           {picker(false)}
           {picker(true)}
         </div>
-        <p className="text-sm text-muted-foreground">
-          {t("limits", fileLimits)}
-        </p>
+        <p className="text-small text-ink-muted">{t("limits", fileLimits)}</p>
         <UploadQueue
           uploads={uploads}
           uploadingLabel={(name) => t("uploading", { name })}
@@ -135,9 +140,9 @@ export function PhotoGallery<E extends string>({
       </div>
       <ListMotion>
         {photos.length === 0 ? (
-          <p className="text-muted-foreground">{t("none")}</p>
+          <EmptyStateInline>{t("none")}</EmptyStateInline>
         ) : (
-          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-space-3">
             {photos.map((photo, index) => (
               <li key={photo.id} data-list-item className="relative">
                 <button
@@ -146,21 +151,27 @@ export function PhotoGallery<E extends string>({
                     number: index + 1,
                     name: photo.name,
                   })}
-                  className="block w-full overflow-hidden rounded-md border"
+                  className={cn(
+                    photoFrameStyle(arch),
+                    "block w-full cursor-pointer overflow-hidden",
+                  )}
                   onClick={() => setOpenId(photo.id)}
                 >
                   <StoredImage
                     fileId={photo.id}
                     alt=""
                     loading="lazy"
-                    className="aspect-square w-full object-cover"
+                    className="size-full object-cover"
                   />
                 </button>
                 {photo.cover && (
-                  <span className="pointer-events-none absolute bottom-1 left-1 flex items-center gap-1 rounded bg-background/90 px-1.5 py-0.5 text-xs font-medium">
+                  <Pill
+                    tone="calm"
+                    className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-space-1"
+                  >
                     <Star aria-hidden className="size-3" />
                     {t("cover")}
-                  </span>
+                  </Pill>
                 )}
               </li>
             ))}
@@ -211,9 +222,9 @@ function PhotoViewer<E extends string>({
         if (event.key === "ArrowRight" && index < count - 1) onShow(index + 1);
       }}
     >
-      <div className="flex items-baseline justify-between gap-3 pr-1">
+      <div className="flex items-baseline justify-between gap-space-3 pr-space-1">
         <DialogTitle className="truncate">{photo.name}</DialogTitle>
-        <span className="shrink-0 text-muted-foreground tabular-nums">
+        <span className="shrink-0 text-ink-muted tabular-nums">
           {t("position", { number: index + 1, count })}
         </span>
       </div>
@@ -221,9 +232,9 @@ function PhotoViewer<E extends string>({
         key={photo.id}
         fileId={photo.id}
         alt={photo.name}
-        className="max-h-[65vh] w-full rounded-md bg-muted object-contain"
+        className="max-h-[65vh] w-full rounded-card-sm bg-surface-track object-contain"
       />
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-space-2">
         <Button
           type="button"
           variant="outline"
@@ -267,11 +278,11 @@ function PhotoActions<E extends string>({
   const t = useTranslations("Photos");
   const [state, act, acting] = useActionState(actions.act, { error: null });
   return (
-    <div className="flex flex-col items-center gap-2">
-      <form action={act} className="flex flex-wrap justify-center gap-2">
+    <div className="flex flex-col items-center gap-space-2">
+      <form action={act} className="flex flex-wrap justify-center gap-space-2">
         <input type="hidden" name="id" value={photo.id} />
         {photo.cover ? (
-          <span className="flex items-center gap-1 px-2 text-muted-foreground">
+          <span className="flex items-center gap-space-1 px-space-2 text-ink-muted">
             <Star aria-hidden className="size-4" />
             {t("cover")}
           </span>

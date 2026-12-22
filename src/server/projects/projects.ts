@@ -16,7 +16,9 @@ import { minorUnitDigits } from "@/lib/currencies";
 import { isCalendarDate, today } from "@/lib/dates";
 import { fileKindOf, type FileKind } from "@/lib/files";
 import {
+  currentStep,
   projectProgress,
+  type CurrentStep,
   type PartProgress,
   type ProjectProgress,
 } from "@/lib/progress";
@@ -48,6 +50,7 @@ import {
 } from "@/server/result";
 
 import {
+  mainColors,
   projectMaterialCopies,
   projectShortfalls,
   usedVariants,
@@ -65,7 +68,12 @@ import {
   type UsedInput,
   type UsedQuantities,
 } from "./consumption";
-import { partProgress } from "./progress";
+import {
+  lastSessions,
+  partProgress,
+  partSummaries,
+  type PartSummary,
+} from "./progress";
 import {
   deleteSale,
   getProjectSale,
@@ -183,8 +191,23 @@ export type ProjectPhoto = {
 /** A project as its card on the board shows it. */
 export type ProjectCard = Pick<
   Project,
-  "id" | "name" | "status" | "clientName" | "dueDate"
+  | "id"
+  | "name"
+  | "status"
+  | "clientName"
+  | "dueDate"
+  | "progress"
+  | "rowCounter"
 > & {
+  /** The row being worked; null before work starts and once all are done. */
+  step: CurrentStep | null;
+  /**
+   * When it was last worked on: a row ticked, bookmarked or counted, or a
+   * work session. Null when it never was.
+   */
+  workedAt: Date | null;
+  /** Its main material's, as a CSS colour; null when none is known. */
+  color: string | null;
   /**
    * The stored file id of its cover photo, or else of its copy of the
    * pattern's cover; null when it has neither.
@@ -797,17 +820,34 @@ export async function getProject(
   };
 }
 
+/** When the part instance was last worked on; null when it never was. */
+function progressChangedAt(part: PartSummary): Date | null {
+  return part.updatedAt.getTime() === part.createdAt.getTime()
+    ? null
+    : part.updatedAt;
+}
+
+/** The latest of `dates`, or null when there is none. */
+function latest(dates: (Date | null)[]): Date | null {
+  return dates.reduce(
+    (last, date) => (date && (!last || date > last) ? date : last),
+    null,
+  );
+}
+
 /** The workspace's projects by column, the latest moved first. */
 export async function getBoard(
   ctx: WorkspaceContext,
 ): Promise<Record<ProjectStatus, ProjectCard[]>> {
-  const cards = await ctx.db
+  const rows = await ctx.db
     .select({
       id: projects.id,
       name: projects.name,
       status: projects.status,
       clientName: projects.clientName,
       dueDate: projects.dueDate,
+      rowCounter: projects.rowCounter,
+      rowCountedAt: projects.rowCountedAt,
       coverId: sql<string | null>`coalesce(${projectPhotos.fileId}, (
         select ${projectAttachments.fileId} from ${projectAttachments}
         where ${projectAttachments.projectId} = ${projects.id}
@@ -829,6 +869,25 @@ export async function getBoard(
   const board = Object.fromEntries(
     projectStatuses.map((status) => [status, [] as ProjectCard[]]),
   ) as Record<ProjectStatus, ProjectCard[]>;
-  for (const card of cards) board[card.status].push(card);
+  const ids = rows.map((row) => row.id);
+  const [parts, sessions, colors] = await Promise.all([
+    partSummaries(ctx, ids),
+    lastSessions(ctx, ids),
+    mainColors(ctx, ids),
+  ]);
+  for (const { rowCountedAt, ...row } of rows) {
+    const ownParts = parts.get(row.id) ?? [];
+    board[row.status].push({
+      ...row,
+      color: colors.get(row.id) ?? null,
+      step: currentStep(ownParts),
+      progress: projectProgress(ownParts),
+      workedAt: latest([
+        rowCountedAt,
+        sessions.get(row.id) ?? null,
+        ...ownParts.map(progressChangedAt),
+      ]),
+    });
+  }
   return board;
 }

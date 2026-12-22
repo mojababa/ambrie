@@ -66,8 +66,8 @@ export function ProjectFiles({
 }) {
   const t = useTranslations("Projects.project");
   return (
-    <section aria-label={t("files")} className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold tracking-tight">{t("files")}</h2>
+    <section aria-label={t("files")} className="flex flex-col gap-space-3">
+      <h2 className="text-title-md">{t("files")}</h2>
       <AttachmentLists
         attachments={attachments}
         pdfHref={(id) => `/projects/${projectId}/files/${id}`}

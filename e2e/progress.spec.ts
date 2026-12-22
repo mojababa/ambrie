@@ -100,6 +100,12 @@ test("maker follows a pattern row by row with bookmarks and ticks", async ({
   await expect(body.getByLabel("Row 1 done")).toBeChecked();
   await page.reload();
   await expect(main.getByText("1 of 3 parts done · 2 of 4 rows")).toBeVisible();
+
+  // The board's card is at the row after the one ticked.
+  await page.getByRole("link", { name: "All projects" }).click();
+  await expect(region(page, "Wishlist").getByRole("listitem")).toContainText(
+    "Body, row 2 of 2",
+  );
 });
 
 test("maker counts rows of a project without written rows", async ({
@@ -123,4 +129,10 @@ test("maker counts rows of a project without written rows", async ({
   await expect(counter).toContainText("1 row worked");
   await page.reload();
   await expect(counter).toContainText("1 row worked");
+
+  // Its card on the board says so too, and when.
+  await page.getByRole("link", { name: "All projects" }).click();
+  const card = region(page, "Wishlist").getByRole("listitem");
+  await expect(card).toContainText("1 row worked");
+  await expect(card).toContainText("Worked on today");
 });

@@ -1,7 +1,7 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, count, eq, inArray, max, sql } from "drizzle-orm";
 
 import type { Executor } from "@/db/client";
-import { projectParts, projectRows, projects } from "@/db/schema";
+import { projectParts, projectRows, projects, workSessions } from "@/db/schema";
 import { parseCrochetRow } from "@/lib/notation/crochet";
 import {
   bookmarkAt,
@@ -70,6 +70,93 @@ export function partProgress(part: {
         ? null
         : { row: part.bookmarkRow, stitch: part.bookmarkStitch },
   };
+}
+
+/** A part instance with its progress and how many rows it has. */
+export type PartSummary = {
+  id: string;
+  projectId: string;
+  name: string;
+  instance: number | null;
+  progress: PartProgress;
+  rowCount: number;
+  createdAt: Date;
+  /** When its progress last changed: nothing else about it does. */
+  updatedAt: Date;
+};
+
+/**
+ * The part instances of the workspace's projects `projectIds`, by project,
+ * each project's in display order.
+ */
+export async function partSummaries(
+  ctx: WorkspaceContext,
+  projectIds: string[],
+): Promise<Map<string, PartSummary[]>> {
+  const byProject = new Map<string, PartSummary[]>(
+    projectIds.map((id) => [id, []]),
+  );
+  if (!projectIds.length) return byProject;
+  const parts = await ctx.db
+    .select({
+      id: projectParts.id,
+      projectId: projectParts.projectId,
+      name: projectParts.name,
+      instance: projectParts.instance,
+      done: projectParts.done,
+      bookmarkRow: projectParts.bookmarkRow,
+      bookmarkStitch: projectParts.bookmarkStitch,
+      createdAt: projectParts.createdAt,
+      updatedAt: projectParts.updatedAt,
+      rowCount: count(projectRows.id),
+    })
+    .from(projectParts)
+    .innerJoin(projects, eq(projects.id, projectParts.projectId))
+    .leftJoin(projectRows, eq(projectRows.partId, projectParts.id))
+    .where(
+      and(
+        inArray(projectParts.projectId, projectIds),
+        eq(projects.workspaceId, ctx.workspaceId),
+      ),
+    )
+    .groupBy(projectParts.id)
+    .orderBy(asc(projectParts.position));
+  for (const { done, bookmarkRow, bookmarkStitch, ...part } of parts) {
+    byProject.get(part.projectId)?.push({
+      ...part,
+      progress: partProgress({ done, bookmarkRow, bookmarkStitch }),
+    });
+  }
+  return byProject;
+}
+
+/**
+ * When each of the workspace's projects `projectIds` last had a work
+ * session, by project: when it ended, or now for one still running.
+ */
+export async function lastSessions(
+  ctx: WorkspaceContext,
+  projectIds: string[],
+): Promise<Map<string, Date>> {
+  if (!projectIds.length) return new Map();
+  const rows = await ctx.db
+    .select({
+      projectId: workSessions.projectId,
+      endedAt: max(workSessions.endedAt),
+      running: sql<boolean>`bool_or(${workSessions.endedAt} is null)`,
+    })
+    .from(workSessions)
+    .where(
+      and(
+        inArray(workSessions.projectId, projectIds),
+        eq(workSessions.workspaceId, ctx.workspaceId),
+      ),
+    )
+    .groupBy(workSessions.projectId);
+  const now = new Date();
+  return new Map(
+    rows.map((row) => [row.projectId, row.running ? now : row.endedAt!]),
+  );
 }
 
 async function savePart(
@@ -170,7 +257,10 @@ export async function countRow(
     if (written) return err("has-rows");
     const [counted] = await tx
       .update(projects)
-      .set({ rowCounter: sql`greatest(${projects.rowCounter} + ${by}, 0)` })
+      .set({
+        rowCounter: sql`greatest(${projects.rowCounter} + ${by}, 0)`,
+        rowCountedAt: new Date(),
+      })
       .where(eq(projects.id, projectId))
       .returning({ rowCounter: projects.rowCounter });
     return ok(counted);

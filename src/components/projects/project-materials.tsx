@@ -24,6 +24,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Label } from "@/components/ui/label";
 import { ListMotion } from "@/components/ui/list-motion";
 import {
@@ -32,6 +33,7 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import { Pill } from "@/components/ui/pill";
+import { listStyle } from "@/components/ui/styles";
 import { plannedQuantity } from "@/lib/materials";
 import { editableNumber } from "@/lib/money";
 import { quantityDigits } from "@/lib/units";
@@ -92,13 +94,13 @@ export function ProjectMaterials({
       // Where setting up a project from a pattern continues.
       id="materials"
       aria-labelledby={headingId}
-      className="flex scroll-mt-4 flex-col gap-3"
+      className="flex scroll-mt-4 flex-col gap-space-3"
     >
-      <div className="flex flex-col gap-1">
-        <h2 id={headingId} className="text-lg font-semibold tracking-tight">
+      <div className="flex flex-col gap-space-1">
+        <h2 id={headingId} className="text-title-md">
           {t("title")}
         </h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-small text-ink-muted">
           {finished
             ? t("finishedHint")
             : reserving
@@ -109,7 +111,7 @@ export function ProjectMaterials({
       <ShortfallWarning shortfalls={shortfalls} />
       <ListMotion>
         {materials.length ? (
-          <ul className="flex flex-col divide-y rounded-lg border">
+          <ul className={listStyle}>
             {materials.map((material) => (
               <MaterialItem
                 key={material.id}
@@ -122,7 +124,7 @@ export function ProjectMaterials({
             ))}
           </ul>
         ) : (
-          <p className="text-muted-foreground">{t("none")}</p>
+          <EmptyStateInline>{t("none")}</EmptyStateInline>
         )}
       </ListMotion>
       {!finished && (
@@ -163,14 +165,14 @@ function MaterialItem({
     <li
       data-list-item
       data-removing={removing || undefined}
-      className="flex flex-wrap items-start justify-between gap-3 p-3 sm:p-4"
+      className="flex flex-wrap items-start justify-between gap-space-3 px-space-4 py-space-3"
     >
-      <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1">
-        <span className="font-medium">
+      <div className="flex min-w-0 flex-1 basis-60 flex-col gap-space-1">
+        <span className="font-medium break-words">
           {slot ? material.label : t("extra")}
         </span>
         {slot && (
-          <span className="text-sm text-muted-foreground">
+          <span className="text-small text-ink-muted">
             {[
               slot.category.name,
               material.description,
@@ -184,7 +186,7 @@ function MaterialItem({
         )}
         {variant && material.quantity !== null ? (
           <>
-            <span className="text-sm">
+            <span className="text-small">
               {supplyName(variant)}
               {variant.archived && ` (${t("archived")})`}
               {" · "}
@@ -192,7 +194,7 @@ function MaterialItem({
                 quantity: tUnits(variant.unit, { count: material.quantity }),
               })}
             </span>
-            <span className="text-sm text-muted-foreground">
+            <span className="text-small text-ink-muted">
               {t("available", {
                 quantity: tUnits(variant.unit, { count: variant.available }),
               })}
@@ -211,14 +213,12 @@ function MaterialItem({
             </span>
           </>
         ) : (
-          <span className="text-sm text-muted-foreground italic">
-            {t("notChosen")}
-          </span>
+          <span className="text-small text-ink-muted">{t("notChosen")}</span>
         )}
         <ProjectFormError code={state.error} />
       </div>
       {!finished && (
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-space-3">
           <MaterialDialog
             target={{ material }}
             choices={choices}
@@ -407,7 +407,7 @@ function MaterialForm({
         const form = new FormData(event.currentTarget);
         startTransition(() => action(form));
       }}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-space-4"
     >
       {material ? (
         <input type="hidden" name="id" value={material.id} />
@@ -418,7 +418,7 @@ function MaterialForm({
           value={"projectId" in target ? target.projectId : ""}
         />
       )}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-space-2">
         <Label htmlFor={variantSelectId}>{t("supply")}</Label>
         {choices.length ? (
           <NativeSelect
@@ -455,10 +455,10 @@ function MaterialForm({
             )}
           </NativeSelect>
         ) : (
-          <p className="text-sm text-muted-foreground">{t("noSupplies")}</p>
+          <p className="text-small text-ink-muted">{t("noSupplies")}</p>
         )}
         {chosen && (
-          <p className="text-xs text-muted-foreground">
+          <p className="text-caption text-ink-muted">
             {t("availableNow", {
               quantity: tInventory(`units.${chosen.unit}`, {
                 count: chosen.available,

@@ -1,0 +1,1 @@
+ALTER TABLE "projects" ADD COLUMN "row_counted_at" timestamp with time zone;
