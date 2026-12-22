@@ -46,6 +46,7 @@ import {
   isFinished,
   isProjectStatus,
   projectStatuses,
+  reserves,
   type ProjectStatus,
 } from "@/lib/projects";
 import { cn } from "@/lib/utils";
@@ -77,7 +78,7 @@ function moved(board: Board, { id, to }: Move): Board {
       board[status].filter((candidate) => candidate.id !== id),
     ]),
   ) as Board;
-  next[to] = [{ ...card, status: to }, ...next[to]];
+  next[to] = [{ ...card, status: to, touchedAt: new Date() }, ...next[to]];
   return next;
 }
 
@@ -310,6 +311,7 @@ function CardBody({ card, lifted }: { card: ProjectCard; lifted?: boolean }) {
   const t = useTranslations("Projects");
   const format = useFormatter();
   const finished = isFinished(card.status);
+  const workInProgress = reserves(card.status);
   const { step, progress } = card;
   return (
     <div
@@ -392,6 +394,7 @@ function CardBody({ card, lifted }: { card: ProjectCard; lifted?: boolean }) {
           </div>
         )}
         {card.workedAt && <WorkedOn at={card.workedAt} />}
+        {workInProgress && <StillHere since={card.touchedAt} />}
       </div>
     </div>
   );
@@ -424,4 +427,19 @@ function WorkedOn({ at }: { at: Date }) {
           })}
     </span>
   );
+}
+
+/** How long a work in progress goes untouched before its card says so. */
+const longGapDays = 60;
+
+/**
+ * A kind word on a work in progress untouched `since` months ago: it's
+ * welcome back, never late.
+ */
+function StillHere({ since }: { since: Date }) {
+  const t = useTranslations("Projects");
+  const now = useNow();
+  if (now === null) return null;
+  if (now - since.getTime() < longGapDays * 86_400_000) return null;
+  return <span className="text-caption text-ink-muted">{t("stillHere")}</span>;
 }

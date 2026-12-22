@@ -24,10 +24,10 @@ test("maker sells an offer's finished piece, then takes the sale back", async ({
   await page.getByLabel("Column").selectOption({ label: "In progress" });
   await page.getByRole("button", { name: "Move", exact: true }).click();
   await expect(page.getByLabel("Column")).toHaveValue("in_progress");
-  await page.getByLabel("Column").selectOption({ label: "Done" });
+  await page.getByLabel("Column").selectOption({ label: "Finished" });
   await page.getByRole("button", { name: "Move", exact: true }).click();
   const finish = page.getByRole("dialog", { name: "Finish Sleepy bunny" });
-  await finish.getByRole("button", { name: "Mark as done" }).click();
+  await finish.getByRole("button", { name: "Mark finished" }).click();
   await expect(finish).toBeHidden();
 
   // Selling from the offer asks the price, starting from the listed one.
@@ -49,13 +49,13 @@ test("maker sells an offer's finished piece, then takes the sale back", async ({
   await expect(sale).toContainText(/\+RSD\s*3,200\.00/);
   await expect(sale.getByRole("link", { name: "Sleepy bunny" })).toBeVisible();
 
-  // Moving it back to Done warns first, then deletes the sale.
+  // Moving it back to Finished warns first, then deletes the sale.
   await page.goto(project);
   await expect(page.getByText(/Bought by\s*Ana/)).toBeVisible();
-  await page.getByLabel("Column").selectOption({ label: "Done" });
+  await page.getByLabel("Column").selectOption({ label: "Finished" });
   await page.getByRole("button", { name: "Move", exact: true }).click();
   const unsell = page.getByRole("dialog", {
-    name: "Move Sleepy bunny back to Done?",
+    name: "Move Sleepy bunny back to Finished?",
   });
   await expect(unsell).toContainText("RSD");
   await unsell.getByRole("button", { name: "Move back" }).click();

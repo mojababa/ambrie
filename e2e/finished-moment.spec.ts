@@ -21,12 +21,12 @@ async function projectInProgress(page: Page, name: string) {
   await expect(page.getByLabel("Column")).toHaveValue("in_progress");
 }
 
-/** Moves the project on its page to Done, confirming what it used. */
+/** Moves the project on its page to Finished, confirming what it used. */
 async function finish(page: Page, name: string) {
-  await page.getByLabel("Column").selectOption({ label: "Done" });
+  await page.getByLabel("Column").selectOption({ label: "Finished" });
   await page.getByRole("button", { name: "Move", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: `Finish ${name}` });
-  await dialog.getByRole("button", { name: "Mark as done" }).click();
+  await dialog.getByRole("button", { name: "Mark finished" }).click();
   await expect(dialog).toBeHidden();
 }
 
@@ -36,7 +36,7 @@ test("finishing a project plays the finished moment once, and nothing else does"
   await newMaker(page);
   await projectInProgress(page, "Coasters");
 
-  // Moving it anywhere but Done is no celebration.
+  // Moving it anywhere but Finished is no celebration.
   await page.waitForTimeout(500);
   await expect(finishedToast(page)).toHaveCount(0);
   await expect(confetti(page)).toHaveCount(0);

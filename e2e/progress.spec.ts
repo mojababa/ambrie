@@ -86,10 +86,10 @@ test("maker follows a pattern row by row with bookmarks and ticks", async ({
   // Finish the Body by ticking its last row; an arm in any order.
   await saved(page, 2, async () => {
     await body.getByLabel("Row 2 done").check();
-    await expect(body).toContainText("Done");
+    await expect(body).toContainText("Finished");
     await region(page, "Arm #2").getByLabel("Row 1 done").check();
   });
-  await expect(region(page, "Arm #2")).toContainText("Done");
+  await expect(region(page, "Arm #2")).toContainText("Finished");
   await expect(main.getByText("2 of 3 parts done · 3 of 4 rows")).toBeVisible();
 
   // Untick a row of the done Body: it reopens.

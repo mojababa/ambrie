@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { signUp, verifyEmail } from "./support/account";
 import { newEmailAddress } from "./support/mailbox";
 
-test("maker maps a project's materials and reserves them", async ({ page }) => {
+test("maker plans what a project uses and reserves it", async ({ page }) => {
   const email = newEmailAddress();
   await signUp(page, email);
   await verifyEmail(page, email);
@@ -42,17 +42,17 @@ test("maker maps a project's materials and reserves them", async ({ page }) => {
   await page.goto("/projects/new");
   await page.getByLabel("Pattern").selectOption({ label: "Sleepy bunny" });
   await page.getByRole("button", { name: "Start project" }).click();
-  // Setting it up goes on at its materials: Colour A has no supply yet.
+  // Setting it up goes on at its planned uses: Colour A has no material yet.
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}#materials$/);
   const project = page.url().replace(/#.*/, "");
-  const materials = page.getByRole("region", { name: "Materials" });
+  const materials = page.getByRole("region", { name: "Uses" });
   const colourA = materials
     .getByRole("listitem")
     .filter({ hasText: "Colour A" });
   await expect(colourA).toContainText("Not chosen yet");
   await colourA.getByRole("button", { name: "Choose" }).click();
   const choose = page.getByRole("dialog");
-  await choose.getByLabel("Supply").selectOption({ label: "Cotton DK" });
+  await choose.getByLabel("Material").selectOption({ label: "Cotton DK" });
   await expect(choose.getByLabel("Quantity (skeins)")).toHaveValue("4");
   await choose.getByRole("button", { name: "Save" }).click();
   await expect(colourA).toContainText("Cotton DK · 4 skeins planned");

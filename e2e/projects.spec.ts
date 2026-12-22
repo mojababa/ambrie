@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { signUp, verifyEmail } from "./support/account";
+import { newMaker, signUp, verifyEmail } from "./support/account";
 import { newEmailAddress } from "./support/mailbox";
 
 /** A column of the project board. */
@@ -55,11 +55,11 @@ test("maker starts a project from a pattern and moves it on the board", async ({
   await expect(main.getByText("Wishlist · From the pattern")).toBeVisible();
   await expect(main.getByText("Soft and round")).toBeVisible();
 
-  // Drag it from Wishlist to Planned; Done takes no cards yet.
+  // Drag it from Wishlist to Planned; Finished takes no cards yet.
   await page.getByRole("link", { name: "All projects" }).click();
   const card = column(page, "Wishlist").getByRole("listitem");
   await expect(card).toHaveText(/Sleepy bunny.*For Mila/);
-  await drag(page, card, column(page, "Done"));
+  await drag(page, card, column(page, "Finished"));
   await expect(column(page, "Wishlist").getByRole("listitem")).toHaveCount(1);
   const saved = moveSaved(page, "planned");
   await drag(page, card, column(page, "Planned"));
@@ -176,4 +176,34 @@ test.describe("on a touch screen", () => {
       /Granny square blanket/,
     ]);
   });
+});
+
+test("a work in progress left for months is still welcome", async ({
+  page,
+}) => {
+  await newMaker(page);
+  for (const name of ["Blanket", "Someday shawl"]) {
+    await page.goto("/projects/new");
+    await page.getByLabel("Name").fill(name);
+    await page.getByRole("button", { name: "Start project" }).click();
+    await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
+  }
+  await page.goto("/projects");
+  await page.getByRole("link", { name: "Blanket" }).click();
+  await page.getByLabel("Column").selectOption({ label: "In progress" });
+  await page.getByRole("button", { name: "Move", exact: true }).click();
+  await expect(page.getByText("In progress · Freeform work")).toBeVisible();
+  await page.getByRole("link", { name: "All projects" }).click();
+  const underway = column(page, "In progress").getByRole("listitem");
+  await expect(underway).toHaveText(["Blanket"]);
+
+  // Three months on. The one still on the wishlist was never started.
+  await page.clock.setFixedTime(Date.now() + 90 * 24 * 60 * 60 * 1000);
+  await page.reload();
+  await expect(underway).toContainText(
+    "Still here whenever you want to pick it up.",
+  );
+  await expect(column(page, "Wishlist").getByRole("listitem")).toHaveText([
+    "Someday shawl",
+  ]);
 });

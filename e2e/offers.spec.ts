@@ -46,13 +46,13 @@ test("maker lists an offer, makes a piece of it and sees it in stock", async ({
   await page.getByLabel("Column").selectOption({ label: "In progress" });
   await page.getByRole("button", { name: "Move", exact: true }).click();
   await expect(page.getByLabel("Column")).toHaveValue("in_progress");
-  await page.getByLabel("Column").selectOption({ label: "Done" });
+  await page.getByLabel("Column").selectOption({ label: "Finished" });
   await page.getByRole("button", { name: "Move", exact: true }).click();
   const finish = page.getByRole("dialog", { name: "Finish Sleepy bunny" });
   await expect(finish.getByLabel("A piece of the offer")).toHaveValue(
     /[0-9a-f-]{36}/,
   );
-  await finish.getByRole("button", { name: "Mark as done" }).click();
+  await finish.getByRole("button", { name: "Mark finished" }).click();
   await expect(finish).toBeHidden();
 
   // The offer counts it as finished stock.
