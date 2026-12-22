@@ -667,7 +667,7 @@
       "suggested": "Suggested: {name}",
       "itemVariant": "{item} · {variant}",
       "archived": "{name} (archived)",
-      "add": "Add requirement",
+      "add": "Add a requirement",
       "adding": "Adding…",
       "save": "Save",
       "saving": "Saving…",
@@ -753,7 +753,7 @@
       "category-not-found": "That kind of material is archived or no longer exists. Reload the page.",
       "invalid-quantity": "Enter the quantity as a number above 0, like 100 or 1.5, with at most 3 decimals and no thousands separator.",
       "invalid-unit": "Choose a unit.",
-      "invalid-suggestion": "The suggested material has to be of the chosen kind, and the variant one of its own. Reload the page and choose again."
+      "invalid-suggestion": "The suggested material has to be of the chosen kind, and the variant has to belong to it. Reload the page and choose again."
     },
     "files": {
       "title": "Files",

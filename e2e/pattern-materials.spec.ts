@@ -39,7 +39,7 @@ test("maker lists what a pattern calls for", async ({ page }) => {
   await expect(page.getByText("No requirements listed yet.")).toBeVisible();
   await page.getByRole("link", { name: "Add requirements" }).click();
 
-  const add = page.getByRole("region", { name: "Add requirement" });
+  const add = page.getByRole("region", { name: "Add a requirement" });
   await add.getByLabel("Name").fill("Colour A – main");
   await add.getByLabel("Kind of material").selectOption({ label: "Yarn" });
   await add.getByLabel("Description").fill("DK cotton");
@@ -52,7 +52,7 @@ test("maker lists what a pattern calls for", async ({ page }) => {
   // Once the form is blank, the next one can be filled in: nothing of it is
   // lost when the page is done updating, however long that takes.
   const fullSpeed = await slowDownloads(page);
-  await add.getByRole("button", { name: "Add requirement" }).click();
+  await add.getByRole("button", { name: "Add a requirement" }).click();
   await expect(add.getByLabel("Name")).toHaveValue("");
 
   await add.getByLabel("Name").fill("Eyes");
@@ -63,7 +63,7 @@ test("maker lists what a pattern calls for", async ({ page }) => {
   await add.getByLabel("Unit").selectOption({ label: "Pieces" });
   // The quantity is marked with the unit chosen.
   await expect(add.getByText("pcs", { exact: true })).toBeVisible();
-  await add.getByRole("button", { name: "Add requirement" }).click();
+  await add.getByRole("button", { name: "Add a requirement" }).click();
   await fullSpeed();
   const quantity = add.getByLabel("Quantity");
   await expect(quantity).toHaveAttribute("aria-invalid", "true");
@@ -72,7 +72,7 @@ test("maker lists what a pattern calls for", async ({ page }) => {
   );
   await expect(quantity).toBeFocused();
   await add.getByLabel("Quantity").fill("2");
-  await add.getByRole("button", { name: "Add requirement" }).click();
+  await add.getByRole("button", { name: "Add a requirement" }).click();
 
   await expect(requirements(page)).toHaveText([
     /Colour A – main.*100 grams.*Yarn · DK cotton · Suggested: Cotton DK/,

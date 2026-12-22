@@ -85,17 +85,19 @@ test("maker stocks yarn, makes a pattern, sells it and sees the profit", async (
   await expect(body.getByRole("listitem")).toHaveCount(2);
   await page.getByRole("link", { name: "Back to the pattern" }).click();
   await page.getByRole("link", { name: "Add requirements" }).click();
-  const addRequirement = region(page, "Add requirement");
+  const addRequirement = region(page, "Add a requirement");
   await addRequirement.getByLabel("Name").fill("Main colour");
   await addRequirement
     .getByLabel("Kind of material")
     .selectOption({ label: "Yarn" });
   await addRequirement.getByLabel("Quantity").fill("100");
   await addRequirement.getByLabel("Unit").selectOption({ label: "Grams" });
-  await addRequirement.getByRole("button", { name: "Add requirement" }).click();
+  await addRequirement
+    .getByRole("button", { name: "Add a requirement" })
+    .click();
   await expect(addRequirement.getByLabel("Name")).toHaveValue("");
 
-  // Start a project from it; its slot takes the Mint yarn: 100 g is 2 skeins.
+  // Start a project from it; its requirement takes the Mint yarn: 100 g is 2 skeins.
   await page.getByRole("link", { name: "Back to the pattern" }).click();
   await page.getByRole("link", { name: "Start a project" }).click();
   await page.getByRole("button", { name: "Start project" }).click();
