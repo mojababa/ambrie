@@ -18,12 +18,14 @@ import {
   useFocusOnRefusedInput,
 } from "@/components/forms/refused-inputs";
 import { Button } from "@/components/ui/button";
+import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Label } from "@/components/ui/label";
 import { ListMotion } from "@/components/ui/list-motion";
 import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import { addBoxStyle, linkStyle, listStyle } from "@/components/ui/styles";
 import { editableNumber } from "@/lib/money";
 import { isItemUnit, itemUnits, quantityDigits } from "@/lib/units";
 import { cn } from "@/lib/utils";
@@ -62,23 +64,23 @@ export function MaterialsEditor({
   const addId = useId();
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-space-6">
       <PatternFormError code={state.error} />
       <ListMotion>
         {slots.length === 0 ? (
-          <p className="text-muted-foreground">{t("noSlots")}</p>
+          <EmptyStateInline>{t("noSlots")}</EmptyStateInline>
         ) : (
-          <ol className="flex flex-col rounded-lg border px-3 sm:px-4">
+          <ol className={listStyle}>
             {slots.map((slot, index) => (
               // The same item while it's edited: editing isn't adding.
               <li
                 key={slot.id}
                 data-list-item
                 className={cn(
-                  "border-b last:border-b-0",
+                  "px-space-4",
                   editing === slot.id
-                    ? "py-3"
-                    : "flex flex-wrap items-center justify-between gap-2 py-2",
+                    ? "py-space-4"
+                    : "flex flex-wrap items-center justify-between gap-x-space-2 py-space-2",
                 )}
               >
                 {editing === slot.id ? (
@@ -105,9 +107,9 @@ export function MaterialsEditor({
       </ListMotion>
       <section
         aria-labelledby={addId}
-        className="flex flex-col gap-3 rounded-lg border border-dashed p-3 sm:p-4"
+        className={cn(addBoxStyle, "flex flex-col gap-space-3")}
       >
-        <h2 id={addId} className="font-semibold">
+        <h2 id={addId} className="text-title-sm">
           {t("add")}
         </h2>
         {choices.length ? (
@@ -117,11 +119,8 @@ export function MaterialsEditor({
             variant={editing ? "outline" : "default"}
           />
         ) : (
-          <p className="text-sm text-muted-foreground">
-            <Link
-              href="/inventory/categories/new"
-              className="underline underline-offset-4"
-            >
+          <p>
+            <Link href="/inventory/categories/new" className={linkStyle}>
               {t("noCategories")}
             </Link>
           </p>
@@ -314,14 +313,14 @@ function SlotForm({
       key={sent.key}
       ref={formRef}
       action={action}
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-space-4"
     >
       {adding ? (
         <input type="hidden" name="patternId" value={target.patternId} />
       ) : (
         <input type="hidden" name="id" value={target.slot.id} />
       )}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-space-4 sm:grid-cols-2">
         <LabeledInput
           label={t("label")}
           name="label"
@@ -334,7 +333,7 @@ function SlotForm({
           required
           autoFocus={!adding}
         />
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-space-2">
           <Label htmlFor={categoryId}>{t("category")}</Label>
           <NativeSelect
             id={categoryId}
@@ -377,7 +376,7 @@ function SlotForm({
           setDraft({ ...draft, description: event.target.value })
         }
       />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-space-4">
         <LabeledInput
           label={t("quantity")}
           hint={t("quantityHint")}
@@ -395,7 +394,7 @@ function SlotForm({
             setDraft({ ...draft, quantity: event.target.value })
           }
         />
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-space-2">
           <Label htmlFor={unitId}>{t("unit")}</Label>
           <NativeSelect
             id={unitId}
@@ -417,8 +416,8 @@ function SlotForm({
         </div>
       </div>
       {category && category.items.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-2">
+        <div className="grid gap-space-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-space-2">
             <Label htmlFor={itemId}>{t("suggestedItem")}</Label>
             <NativeSelect
               id={itemId}
@@ -448,12 +447,12 @@ function SlotForm({
                 </NativeSelectOption>
               ))}
             </NativeSelect>
-            <p id={`${itemId}-hint`} className="text-xs text-muted-foreground">
+            <p id={`${itemId}-hint`} className="text-caption text-ink-muted">
               {t("suggestionHint")}
             </p>
           </div>
           {item && item.variants.length > 0 && (
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-space-2">
               <Label htmlFor={variantId}>{t("suggestedVariant")}</Label>
               <NativeSelect
                 id={variantId}
@@ -478,7 +477,7 @@ function SlotForm({
         </div>
       )}
       <PatternFormError code={state.error} />
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-space-3">
         <Button type="submit" variant={variant} disabled={pending}>
           {pending
             ? adding

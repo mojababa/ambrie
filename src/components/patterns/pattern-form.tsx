@@ -23,6 +23,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import { inputGridStyle } from "@/components/ui/styles";
 import { Textarea } from "@/components/ui/textarea";
 import { editableNumber } from "@/lib/money";
 import { hoursDigits, patternDifficulties } from "@/lib/patterns";
@@ -108,7 +109,7 @@ export function PatternForm({ pattern }: { pattern?: Pattern }) {
       key={sent.key}
       ref={formRef}
       action={action}
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-space-6"
     >
       {pattern && <input type="hidden" name="id" value={pattern.id} />}
       <LabeledInput
@@ -120,8 +121,8 @@ export function PatternForm({ pattern }: { pattern?: Pattern }) {
         error={messages.name}
         required
       />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-2">
+      <div className={inputGridStyle}>
+        <div className="flex flex-col gap-space-2">
           <Label htmlFor={difficultyId}>{t("pattern.difficulty")}</Label>
           <NativeSelect
             id={difficultyId}
@@ -150,7 +151,7 @@ export function PatternForm({ pattern }: { pattern?: Pattern }) {
           error={messages.estimatedHours}
         />
       </div>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-space-2">
         <Label htmlFor={overviewId}>{t("pattern.overview")}</Label>
         <Textarea
           id={overviewId}
@@ -162,14 +163,15 @@ export function PatternForm({ pattern }: { pattern?: Pattern }) {
           className="min-h-32"
         />
       </div>
-      <fieldset className="flex flex-col gap-3">
+      <fieldset className="flex flex-col gap-space-3">
         <Legend>{t("pattern.links")}</Legend>
-        <p className="text-xs text-muted-foreground">
-          {t("pattern.linksHint")}
-        </p>
-        <ul className="flex flex-col gap-3">
+        <p className="text-caption text-ink-muted">{t("pattern.linksHint")}</p>
+        <ul className="flex flex-col gap-space-3">
           {rows.map((row, index) => (
-            <li key={row.key} className="flex flex-wrap items-start gap-2">
+            <li
+              key={row.key}
+              className="flex flex-wrap items-start gap-space-2"
+            >
               <CheckedInput
                 name="linkUrl"
                 type="text"

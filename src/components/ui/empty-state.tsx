@@ -7,16 +7,15 @@ import materials from "./illustrations/empty-materials.svg";
 import patterns from "./illustrations/empty-patterns.svg";
 import projects from "./illustrations/empty-projects.svg";
 import search from "./illustrations/empty-search.svg";
+import { dashedStyle } from "./styles";
 
 // The design system's empty-state illustrations (its Illustrations group),
 // copied as they are. Each kind has its title and hint under EmptyState in
 // the messages.
 const illustrations = { materials, patterns, projects, search };
 
-// The outline, the illustration's size and the inline padding are the
-// design system's own values (its bundle.css); none has a token.
-/** Both kinds: a dashed outline, room on the shelf for what's to come. */
-const outline = "border-[1.5px] border-dashed border-border-strong";
+// The illustration's size and the inline padding are the design system's own
+// values (its bundle.css); neither has a token.
 
 /**
  * A section's list with nothing in it yet, or a search that found nothing:
@@ -35,7 +34,7 @@ function EmptyState({
       data-slot="empty-state"
       className={cn(
         "rounded-card-lg px-space-6 py-space-8 text-center",
-        outline,
+        dashedStyle,
         className,
       )}
       {...props}
@@ -63,7 +62,7 @@ function EmptyStateInline({ className, ...props }: React.ComponentProps<"p">) {
       data-slot="empty-state"
       className={cn(
         "rounded-card-sm px-[18px] py-space-4 text-ink-secondary",
-        outline,
+        dashedStyle,
         className,
       )}
       {...props}

@@ -80,8 +80,8 @@ export function PdfViewer({
   const pageWidth = width * zoomLevels[zoom];
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b bg-background py-2">
+    <div className="flex flex-col gap-space-3">
+      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-space-2 border-b bg-surface-ground py-space-2">
         <Button
           type="button"
           variant="outline"
@@ -115,7 +115,7 @@ export function PdfViewer({
           <Scan aria-hidden />
         </Button>
         {pdf && (
-          <span className="text-sm text-muted-foreground">
+          <span className="text-small text-ink-muted">
             {t("pages", { count: pdf.numPages })}
           </span>
         )}
@@ -134,10 +134,10 @@ export function PdfViewer({
         {failed ? (
           <Notice tone="error">{t("failed")}</Notice>
         ) : !pdf ? (
-          <p className="text-muted-foreground">{t("loading")}</p>
+          <p className="text-ink-muted">{t("loading")}</p>
         ) : (
           pageWidth > 0 && (
-            <div className="flex w-max flex-col gap-3">
+            <div className="flex w-max flex-col gap-space-3">
               {Array.from({ length: pdf.numPages }, (_, index) => (
                 <PdfPage
                   key={index}
@@ -225,7 +225,7 @@ function PdfPage({
       ref={canvas}
       role="img"
       aria-label={label}
-      className="rounded-sm border bg-paper shadow-sm"
+      className="rounded-sm border bg-paper"
       style={{ width, height: height ?? width * aspect }}
     />
   );

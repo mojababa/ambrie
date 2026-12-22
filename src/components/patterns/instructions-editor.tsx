@@ -25,13 +25,16 @@ import {
   useFocusOnRefusedInput,
 } from "@/components/forms/refused-inputs";
 import { Button } from "@/components/ui/button";
+import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ListMotion } from "@/components/ui/list-motion";
+import { addBoxStyle, cardStyle } from "@/components/ui/styles";
 import { Textarea } from "@/components/ui/textarea";
 import { parseCrochetRow } from "@/lib/notation/crochet";
 import { insertNotation, type Insertion } from "@/lib/notation/insert";
 import type { Terminology } from "@/lib/notation/terminology";
+import { cn } from "@/lib/utils";
 import type { PatternPart, PatternRow } from "@/server/patterns/instructions";
 
 import { PartHeading, RowText } from "./instructions-view";
@@ -81,11 +84,11 @@ export function InstructionsEditor({
   const addPartId = useId();
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-space-6">
       <PatternFormError code={state.error} />
       <ListMotion>
         {parts.length === 0 && (
-          <p className="text-muted-foreground">{t("noParts")}</p>
+          <EmptyStateInline>{t("noParts")}</EmptyStateInline>
         )}
         {parts.map((part, index) => (
           <PartEditor
@@ -101,9 +104,9 @@ export function InstructionsEditor({
       </ListMotion>
       <section
         aria-labelledby={addPartId}
-        className="flex flex-col gap-3 rounded-lg border border-dashed p-3 sm:p-4"
+        className={cn(addBoxStyle, "flex flex-col gap-space-3")}
       >
-        <h2 id={addPartId} className="font-semibold">
+        <h2 id={addPartId} className="text-title-sm">
           {t("addPart")}
         </h2>
         {/* The one primary button, until there are parts: then any number of
@@ -144,7 +147,7 @@ function PartEditor({
     <section
       aria-label={part.name}
       data-list-item
-      className="flex flex-col gap-3 rounded-lg border p-3 sm:p-4"
+      className={cn(cardStyle, "flex flex-col gap-space-3 p-space-4")}
     >
       {editing ? (
         <PartForm
@@ -153,7 +156,7 @@ function PartEditor({
           onCancel={() => setEditing(false)}
         />
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-space-2">
           <PartHeading part={part} as="h2" />
           <div
             role="group"
@@ -209,16 +212,14 @@ function PartEditor({
       )}
       <ListMotion>
         {part.rows.length > 0 && (
-          <ol className="flex flex-col">
+          <ol className="flex flex-col divide-y">
             {part.rows.map((row) => (
               // The same item while it's edited: editing isn't adding.
               <li
                 key={row.id}
                 data-list-item
                 className={
-                  editingRow === row.id
-                    ? "py-2"
-                    : "flex flex-col border-b last:border-b-0"
+                  editingRow === row.id ? "py-space-3" : "flex flex-col"
                 }
               >
                 {editingRow === row.id ? (
@@ -251,9 +252,9 @@ function PartEditor({
       </ListMotion>
       {/* A part without rows always offers to add the first. */}
       {addingRows || part.rows.length === 0 ? (
-        <div className="flex flex-col gap-2 border-t pt-3">
+        <div className="flex flex-col gap-space-2 border-t pt-space-3">
           {part.rows.length === 0 && (
-            <p className="text-sm text-muted-foreground">{t("noRows")}</p>
+            <p className="text-small text-ink-muted">{t("noRows")}</p>
           )}
           <RowForm
             target={{ partId: part.id }}
@@ -314,19 +315,22 @@ function RowItem({
         aria-expanded={selected}
         aria-controls={actionsId}
         onClick={onSelect}
-        className="-mx-2 flex min-h-control items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-muted aria-expanded:bg-muted"
+        className="-mx-space-2 flex min-h-control cursor-pointer items-center gap-space-3 rounded-md px-space-2 py-space-2 text-left transition-colors duration-motion-fast ease-settle hover:bg-surface-track aria-expanded:bg-surface-track"
       >
         <RowText row={row} />
       </button>
       {mismatch && (
-        <CountMismatchWarning mismatch={mismatch} className="mb-2 ml-9" />
+        <CountMismatchWarning
+          mismatch={mismatch}
+          className="mt-space-1 mb-space-2"
+        />
       )}
       {selected && (
         <div
           id={actionsId}
           role="group"
           aria-label={t("rowActions", { number: row.number })}
-          className="flex flex-wrap gap-1 pb-2 pl-9"
+          className="flex flex-wrap gap-space-2 py-space-2"
         >
           <Button type="button" variant="outline" onClick={onEdit}>
             <Pencil aria-hidden />
@@ -431,14 +435,14 @@ function PartForm({
       key={sent.key}
       ref={formRef}
       action={action}
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-space-3"
     >
       {adding ? (
         <input type="hidden" name="patternId" value={target.patternId} />
       ) : (
         <input type="hidden" name="id" value={target.part.id} />
       )}
-      <div className="grid gap-3 sm:grid-cols-[1fr_12rem]">
+      <div className="grid gap-space-3 sm:grid-cols-[1fr_12rem]">
         <LabeledInput
           label={t("partName")}
           name="name"
@@ -546,14 +550,14 @@ function RowForm({
       key={sent.key}
       ref={formRef}
       action={action}
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-space-3"
     >
       {adding ? (
         <input type="hidden" name="partId" value={target.partId} />
       ) : (
         <input type="hidden" name="id" value={target.row.id} />
       )}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-space-2">
         <Label htmlFor={instructionId}>
           {adding ? t("instruction") : t("row", { number: target.row.number })}
         </Label>
@@ -597,8 +601,8 @@ function RowForm({
         <StitchBar terminology={terminology} onInsert={insert} />
         <RowPreview row={parsed} terminology={terminology} />
       </div>
-      <div className="grid grid-cols-[6rem_1fr] gap-3">
-        <div className="flex flex-col gap-2">
+      <div className="grid grid-cols-[6rem_1fr] gap-space-3">
+        <div className="flex flex-col gap-space-2">
           <Label htmlFor={stitchCountId}>{t("stitchCount")}</Label>
           {/* Its message goes under the row, wider than the input. */}
           <NumberInput
@@ -619,7 +623,7 @@ function RowForm({
             }
           />
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-space-2">
           <Label htmlFor={noteId}>{t("note")}</Label>
           <Input
             id={noteId}
@@ -638,7 +642,7 @@ function RowForm({
         />
         <p
           id={`${stitchCountId}-hint`}
-          className="col-span-2 -mt-1 text-xs text-muted-foreground"
+          className="col-span-2 -mt-1 text-caption text-ink-muted"
         >
           {t("stitchCountHint")}
         </p>
@@ -676,7 +680,7 @@ function FormButtons({
 }) {
   const t = useTranslations("Patterns.instructions");
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex flex-wrap gap-space-3">
       <Button type="submit" variant={variant} disabled={pending}>
         {pending ? pendingLabel : label}
       </Button>

@@ -7,7 +7,9 @@ import { useTranslations } from "next-intl";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FilterChips } from "@/components/ui/filter-chips";
 import { SearchField } from "@/components/ui/search-field";
+import { cardStyle } from "@/components/ui/styles";
 import { patternContentTypes } from "@/lib/patterns";
+import { cn } from "@/lib/utils";
 
 export type PatternSearchParams = {
   q: string;
@@ -30,7 +32,7 @@ export function PatternFilters({ current }: { current: PatternSearchParams }) {
     <Form
       action="/patterns"
       role="search"
-      className="flex flex-col gap-4 rounded-lg border p-4"
+      className={cn(cardStyle, "flex flex-col gap-space-4 p-space-4")}
     >
       <SearchField
         key={inputsKey}
@@ -49,7 +51,7 @@ export function PatternFilters({ current }: { current: PatternSearchParams }) {
           label: t(`contentTypes.${type}`),
         }))}
       />
-      <label className="flex min-h-control items-center gap-2 text-body">
+      <label className="flex min-h-control items-center gap-space-2 text-body">
         <input
           key={inputsKey}
           type="checkbox"
@@ -59,7 +61,7 @@ export function PatternFilters({ current }: { current: PatternSearchParams }) {
         />
         {t("showArchived")}
       </label>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-space-3">
         <Button type="submit" variant="outline">
           {t("filter")}
         </Button>

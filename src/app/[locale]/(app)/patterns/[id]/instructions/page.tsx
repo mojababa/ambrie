@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { InstructionsEditor } from "@/components/patterns/instructions-editor";
+import { BackLink } from "@/components/ui/back-link";
 import { Loader } from "@/components/ui/loader";
 import { getStitchTerminology } from "@/server/accounts/preferences";
 import { getInstructions } from "@/server/patterns/instructions";
@@ -20,7 +20,7 @@ export default function EditInstructionsPage({
   params,
 }: PageProps<"/[locale]/patterns/[id]/instructions">) {
   return (
-    <main className="flex max-w-2xl flex-col gap-6">
+    <main className="flex max-w-2xl flex-col gap-space-6">
       <Suspense fallback={<Loader />}>
         <EditInstructions params={params} />
       </Suspense>
@@ -47,19 +47,14 @@ async function EditInstructions({
 
   return (
     <>
-      <Link
-        href={`/patterns/${pattern.id}`}
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-      >
+      <BackLink href={`/patterns/${pattern.id}`}>
         {t("pattern.backToPattern")}
-      </Link>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t("instructions.editTitle")}
-        </h1>
-        <p className="text-muted-foreground">{pattern.name}</p>
+      </BackLink>
+      <div className="flex flex-col gap-space-1">
+        <h1 className="text-title-lg">{t("instructions.editTitle")}</h1>
+        <p className="break-words text-ink-muted">{pattern.name}</p>
       </div>
-      <p className="text-sm text-muted-foreground">{t("instructions.intro")}</p>
+      <p className="text-small text-ink-muted">{t("instructions.intro")}</p>
       <InstructionsEditor
         patternId={pattern.id}
         parts={parts}
