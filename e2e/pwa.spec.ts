@@ -117,6 +117,8 @@ test("app shell is served by the service worker when offline", async ({
   await page.evaluate(() => navigator.serviceWorker.ready);
 
   await context.setOffline(true);
+  // In the dark theme, whose pattern the page above had no need to load.
+  await page.emulateMedia({ colorScheme: "dark" });
 
   await page.goto("/privacy");
   await expect(

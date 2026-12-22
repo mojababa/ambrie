@@ -6,7 +6,7 @@ import { locale as localeParam } from "next/root-params";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
-import { linkPreviewSize } from "@/components/public/link-preview/link-preview";
+import { linkPreviewSize } from "@/components/public/link-preview/size";
 import { ServiceWorkerRegistration } from "@/components/pwa/service-worker-registration";
 import { InlineScript } from "@/components/theme/inline-script";
 import { ThemeWatcher } from "@/components/theme/theme-watcher";
@@ -56,7 +56,7 @@ export async function generateMetadata(): Promise<Metadata> {
         {
           url: `/${await localeParam()}/link-preview.png`,
           ...linkPreviewSize,
-          alt: tPreview("alt"),
+          alt: `${t("title")}: ${tPreview("tagline")}`,
         },
       ],
     },

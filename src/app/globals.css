@@ -248,8 +248,8 @@
 
 /*
  * The Niche repeat pattern, at the size its guideline gives, smaller on
- * phones. For public pages only, through `PatternMain`, which names the
- * tiles; each one's ground is `surface-ground` in its theme.
+ * phones. For pages outside the app itself, through `PatternMain`, which
+ * names the tiles; each one's ground is `surface-ground` in its theme.
  */
 @utility bg-niche-repeat {
   --niche-tile: var(--niche-tile-light);

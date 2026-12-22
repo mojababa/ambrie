@@ -4,8 +4,7 @@ import path from "node:path";
 import { cacheLife } from "next/cache";
 import { ImageResponse } from "next/og";
 
-/** The size link previews are shown at (Open Graph's usual one). */
-export const linkPreviewSize = { width: 1200, height: 630 };
+import { linkPreviewSize } from "./size";
 
 // Drawn outside the page, where the stylesheet's tokens don't reach: these
 // are their light values (`surface-card`, `pink`, `ink`, `ink-secondary`).
@@ -22,8 +21,8 @@ const folder = path.join(process.cwd(), "src/components/public");
  * The picture a shared link to Ambrie shows, as a PNG: the design system's
  * link preview (its Marketing templates), with the pattern on the left
  * third, and the logo, the tagline and one line on a card on the right.
- * Sizes are the template's, drawn there at 480 wide, times 2.5, but for the
- * last line's, a little smaller to stay on one line.
+ * Sizes are 2.5 times the template's, which is drawn 480 wide. Only the last
+ * line is a little smaller, so that it stays on one line.
  */
 export async function linkPreview({
   tagline,
@@ -32,7 +31,7 @@ export async function linkPreview({
   tagline: string;
   body: string;
 }): Promise<ArrayBuffer> {
-  // Lets the route be drawn at build time: it only changes with a deploy.
+  // So that the route is drawn at build time, not when it's asked for.
   "use cache";
   cacheLife("max");
 

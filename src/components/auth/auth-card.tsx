@@ -1,6 +1,9 @@
 import { PatternMain } from "@/components/public/pattern-main";
 
-/** The frame of the sign-up, log-in and password pages. */
+/**
+ * The frame of every step on the way into the app: signing up, checking the
+ * email, logging in, a new password, and the first login's setup.
+ */
 export function AuthCard({
   title,
   intro,
