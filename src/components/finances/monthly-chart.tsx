@@ -1,6 +1,6 @@
 import { useFormatter, useTranslations } from "next-intl";
 
-import { cardStyle } from "@/components/ui/styles";
+import { cardStyle, summaryStyle } from "@/components/ui/styles";
 import type { Currency } from "@/lib/currencies";
 import { startOfDay } from "@/lib/dates";
 import { fromMinorUnits, moneyFormat } from "@/lib/money";
@@ -149,9 +149,7 @@ export function MonthlyChart({
       </div>
 
       <details className="text-small">
-        <summary className="min-h-control cursor-pointer py-space-3 font-semibold text-pink-deep transition-colors duration-motion-fast ease-settle hover:text-ink">
-          {t("showTable")}
-        </summary>
+        <summary className={summaryStyle}>{t("showTable")}</summary>
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead className="text-ink-muted">
