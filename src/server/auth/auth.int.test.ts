@@ -71,7 +71,7 @@ describe("signing up", () => {
     ]);
     expect(fieldsOf("Hooks")).toEqual([
       "Size in mm (number)",
-      "Material (text)",
+      "Made of (text)",
     ]);
   });
 
