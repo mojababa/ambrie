@@ -1,17 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { startTransition, useActionState } from "react";
+import { startTransition } from "react";
 
-import {
-  moveProjectAction,
-  type MoveState,
-} from "@/app/[locale]/(app)/projects/actions";
 import { MoveConfirmation } from "@/components/projects/move-confirmation";
 import { ProjectFormError } from "@/components/projects/project-form-error";
+import { useMoveAction } from "@/components/projects/use-move-action";
 import { Button } from "@/components/ui/button";
-
-const initialState: MoveState = { error: null };
 
 /**
  * Sells one of an offer's finished pieces, `piece` (the one in stock
@@ -24,10 +19,7 @@ export function OfferSellButton({
   piece: { id: string; name: string };
 }) {
   const t = useTranslations("Offers.offer");
-  const [state, action, pending] = useActionState(
-    moveProjectAction,
-    initialState,
-  );
+  const [state, action, pending] = useMoveAction();
 
   return (
     <div className="flex flex-col gap-space-2">

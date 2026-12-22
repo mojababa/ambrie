@@ -2,7 +2,6 @@
 
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState } from "react";
 
 import {
   createCategoryAction,
@@ -17,6 +16,7 @@ import {
   useFocusOnRefusedInput,
   useRefusedRows,
 } from "@/components/forms/refused-inputs";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { Legend } from "@/components/ui/label";
 import {
@@ -64,9 +64,10 @@ export function CategoryForm({ category }: { category?: Category }) {
   const tItem = useTranslations("Inventory.item");
   const tError = useTranslations("Inventory.errors");
   const locale = useLocale();
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useSaveAction(
     category ? updateCategoryAction : createCategoryAction,
     initialState,
+    "save-failed",
   );
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);

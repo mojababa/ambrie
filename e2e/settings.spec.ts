@@ -83,7 +83,7 @@ test("maker changes their email once they open the link sent to the new address"
   await section.getByRole("button", { name: "Change email" }).click();
   await expect(address).toHaveAttribute("aria-invalid", "true");
   await expect(address).toHaveAccessibleDescription(
-    "That's already your email address.",
+    "That's already your email address, so enter a different one.",
   );
   await expect(address).toBeFocused();
 
@@ -118,7 +118,7 @@ test("maker changes their password, then deletes their account", async ({
   await security.getByLabel("New password").fill(newPassword);
   await security.getByRole("button", { name: "Change password" }).click();
   await expect(security.getByRole("alert")).toHaveText(
-    "That password isn't right.",
+    "That password doesn't match, so try typing it again.",
   );
   await security.getByLabel("Current password").fill(password);
   await security.getByRole("button", { name: "Change password" }).click();
@@ -134,7 +134,7 @@ test("maker changes their password, then deletes their account", async ({
   await confirm.getByLabel("Password").fill(password);
   await confirm.getByRole("button", { name: "Delete for good" }).click();
   await expect(confirm.getByRole("alert")).toHaveText(
-    "That password isn't right.",
+    "That password doesn't match, so try typing it again.",
   );
   await confirm.getByLabel("Password").fill(newPassword);
   await confirm.getByRole("button", { name: "Delete for good" }).click();
@@ -146,7 +146,9 @@ test("maker changes their password, then deletes their account", async ({
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(
     page.getByRole("alert").filter({ hasText: "That email and password" }),
-  ).toContainText("That email and password don't match.");
+  ).toContainText(
+    "That email and password don't match, so try again or reset your password.",
+  );
 });
 
 test("logging out of all devices ends the session on each of them", async ({

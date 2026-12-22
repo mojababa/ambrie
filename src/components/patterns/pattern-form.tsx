@@ -2,7 +2,7 @@
 
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useId, useState } from "react";
+import { useId, useState } from "react";
 
 import {
   createPatternAction,
@@ -17,6 +17,7 @@ import {
   useFocusOnRefusedInput,
   useRefusedRows,
 } from "@/components/forms/refused-inputs";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { Label, Legend } from "@/components/ui/label";
 import {
@@ -55,9 +56,10 @@ export function PatternForm({ pattern }: { pattern?: Pattern }) {
   const tError = useTranslations("Patterns.errors");
   const tMarker = useTranslations("Forms.markers");
   const locale = useLocale();
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useSaveAction(
     pattern ? updatePatternAction : createPatternAction,
     initialState,
+    "save-failed",
   );
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);

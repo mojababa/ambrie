@@ -68,7 +68,7 @@ test("maker lists what a pattern calls for", async ({ page }) => {
   const quantity = add.getByLabel("Quantity");
   await expect(quantity).toHaveAttribute("aria-invalid", "true");
   await expect(quantity).toHaveAccessibleDescription(
-    /^Enter the quantity as a number above 0/,
+    /^Add an amount above 0, with up to 3 decimals, like 1500 or 2\.5\./,
   );
   await expect(quantity).toBeFocused();
   await add.getByLabel("Quantity").fill("2");

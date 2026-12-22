@@ -2,13 +2,7 @@
 
 import { Play, Square } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import {
-  startTransition,
-  useActionState,
-  useId,
-  useState,
-  useTransition,
-} from "react";
+import { startTransition, useId, useState, useTransition } from "react";
 
 import {
   addWorkSessionAction,
@@ -25,6 +19,7 @@ import {
   inputMessages,
   useFocusOnRefusedInput,
 } from "@/components/forms/refused-inputs";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -302,7 +297,7 @@ function SessionForm({
   const tError = useTranslations("Projects.errors");
   const editing = "edit" in target ? target.edit : undefined;
   const stillRunning = editing?.endedAt === null;
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useSaveAction(
     async (previous: FormState, form: FormData) => {
       const next = await (
         editing ? updateWorkSessionAction : addWorkSessionAction
@@ -311,6 +306,7 @@ function SessionForm({
       return next;
     },
     initialState,
+    "save-failed",
   );
   const formRef = useFocusOnRefusedInput(state);
   const errors = inputMessages(state.fieldErrors, tError);
@@ -409,13 +405,14 @@ function DeleteSession({
   onDeleted: () => void;
 }) {
   const t = useTranslations("Projects.timer");
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useSaveAction(
     async (previous: FormState, form: FormData) => {
       const next = await deleteWorkSessionAction(previous, form);
       if (!next.error) onDeleted();
       return next;
     },
     initialState,
+    "save-failed",
   );
   return (
     <form

@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { startTransition, useActionState, useId, useState } from "react";
+import { startTransition, useId, useState } from "react";
 
 import {
   removeMaterialAction,
@@ -13,6 +13,7 @@ import {
   inputMessages,
   useFocusOnRefusedInput,
 } from "@/components/forms/refused-inputs";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -58,11 +59,15 @@ function useSettledAction(
   action: (previous: FormState, form: FormData) => Promise<FormState>,
   onSettled: (state: FormState) => void,
 ) {
-  return useActionState(async (previous: FormState, form: FormData) => {
-    const next = await action(previous, form);
-    if (!next.error && !next.fieldErrors) onSettled(next);
-    return next;
-  }, initialState);
+  return useSaveAction(
+    async (previous: FormState, form: FormData) => {
+      const next = await action(previous, form);
+      if (!next.error && !next.fieldErrors) onSettled(next);
+      return next;
+    },
+    initialState,
+    "save-failed",
+  );
 }
 
 /**

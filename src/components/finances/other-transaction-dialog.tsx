@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { startTransition, useActionState, useId, useState } from "react";
+import { startTransition, useId, useState } from "react";
 
 import {
   deleteOtherAction,
@@ -18,6 +18,7 @@ import {
   inputMessages,
   useFocusOnRefusedInput,
 } from "@/components/forms/refused-inputs";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -123,7 +124,7 @@ function OtherForm({
 }) {
   const t = useTranslations("Finances.other");
   const editing = "edit" in target ? target.edit : undefined;
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useSaveAction(
     async (previous: FormState, form: FormData) => {
       const next = await (editing ? updateOtherAction : recordOtherAction)(
         previous,
@@ -133,6 +134,7 @@ function OtherForm({
       return next;
     },
     initialState,
+    "save-failed",
   );
   const formRef = useFocusOnRefusedInput(state);
   const errors = inputMessages(
@@ -217,13 +219,14 @@ function OtherForm({
 /** Deletes the transaction, after asking: below its edit form. */
 function DeleteOther({ id, onDeleted }: { id: string; onDeleted: () => void }) {
   const t = useTranslations("Finances.other");
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useSaveAction(
     async (previous: FormState, form: FormData) => {
       const next = await deleteOtherAction(previous, form);
       if (!next.error) onDeleted();
       return next;
     },
     initialState,
+    "save-failed",
   );
   return (
     <form

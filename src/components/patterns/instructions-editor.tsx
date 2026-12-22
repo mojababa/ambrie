@@ -2,7 +2,7 @@
 
 import { ArrowDown, ArrowUp, Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useActionState, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import {
@@ -24,6 +24,7 @@ import {
   inputMessages,
   useFocusOnRefusedInput,
 } from "@/components/forms/refused-inputs";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
@@ -77,9 +78,10 @@ export function InstructionsEditor({
 }) {
   const t = useTranslations("Patterns.instructions");
   // Moves, copies and deletions share one action: one runs at a time.
-  const [state, arrange, arranging] = useActionState(
+  const [state, arrange, arranging] = useSaveAction(
     arrangeInstructionsAction,
     initialState,
+    "save-failed",
   );
   const addPartId = useId();
 
@@ -412,7 +414,7 @@ function PartForm({
             target.part.repeatCount > 1 ? String(target.part.repeatCount) : "",
         },
   );
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useSaveAction(
     async (previous: FormState, form: FormData) => {
       const next = await (adding ? addPartAction : updatePartAction)(
         previous,
@@ -425,6 +427,7 @@ function PartForm({
       return next;
     },
     initialState,
+    "save-failed",
   );
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);
@@ -507,7 +510,7 @@ function RowForm({
         },
   );
   const instructionRef = useRef<HTMLTextAreaElement>(null);
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useSaveAction(
     async (previous: FormState, form: FormData) => {
       const next = await (adding ? addRowAction : updateRowAction)(
         previous,
@@ -523,6 +526,7 @@ function RowForm({
       return next;
     },
     initialState,
+    "save-failed",
   );
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);

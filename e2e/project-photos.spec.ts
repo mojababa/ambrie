@@ -36,7 +36,7 @@ test("maker adds photos to a project, picks the cover the board shows and delete
       pdfFile("Chart.pdf", "Round 1"),
     ]);
   await expect(photos.getByRole("alert")).toContainText(
-    "Chart.pdf: Only JPEG, PNG, WebP or GIF images can be added as photos.",
+    "Chart.pdf: Choose a JPEG, PNG, WebP or GIF photo.",
   );
   const head = photos.getByRole("button", {
     name: "Open photo 1: Head done.png",

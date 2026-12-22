@@ -2,7 +2,6 @@
 
 import { FileText, ImagePlus, Star, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
 
 import {
   attachmentAction,
@@ -17,6 +16,7 @@ import {
   useUploadQueue,
 } from "@/components/app/file-uploads";
 import { StoredImage } from "@/components/app/stored-image";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import { FileButton } from "@/components/ui/file-button";
@@ -53,7 +53,11 @@ export function AttachmentsEditor({
       }),
     "upload-failed",
   );
-  const [state, act, acting] = useActionState(attachmentAction, initialState);
+  const [state, act, acting] = useSaveAction(
+    attachmentAction,
+    initialState,
+    "save-failed",
+  );
 
   return (
     <div className="flex flex-col gap-space-6">

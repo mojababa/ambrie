@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useActionState, useId, useState } from "react";
+import { useId, useState } from "react";
 
 import {
   createOfferAction,
@@ -14,6 +14,7 @@ import {
   inputMessages,
   useFocusOnRefusedInput,
 } from "@/components/forms/refused-inputs";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -63,9 +64,10 @@ export function OfferForm({
       : editableNumber(fromMinorUnits(amount, currency), locale, {
           max: digits,
         });
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useSaveAction(
     offer ? updateOfferAction : createOfferAction,
     initialState,
+    "save-failed",
   );
   // The offer's own pattern stays a choice, though it was archived since.
   const choices =

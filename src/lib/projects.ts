@@ -99,3 +99,15 @@ export function isDueSoon(
 export const projectPhotoKinds = [
   "image",
 ] as const satisfies readonly FileKind[];
+
+/**
+ * Whether `form`, sent to move a project, confirms a move asked about
+ * before (see `moveProjectAction`).
+ */
+export function confirmsMove(form: FormData): boolean {
+  return (
+    form.has("finishing") ||
+    form.has("selling") ||
+    form.get("confirmed") === "1"
+  );
+}

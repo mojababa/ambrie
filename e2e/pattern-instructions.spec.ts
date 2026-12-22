@@ -108,7 +108,7 @@ test("maker writes a pattern's instructions part by part, row by row", async ({
   const stitches = ear.getByLabel("Stitches");
   await expect(stitches).toHaveAttribute("aria-invalid", "true");
   await expect(stitches).toHaveAccessibleDescription(
-    /^Enter the stitches as a whole number/,
+    /^Add the stitches as a whole number, like 24, or leave it blank\./,
   );
   await expect(stitches).toBeFocused();
   await expect(ear.getByLabel("Instruction")).toHaveValue("inc x4");

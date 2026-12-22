@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { startTransition, useActionState, useId, useState } from "react";
+import { startTransition, useId, useState } from "react";
 
 import {
   deleteTransactionAction,
@@ -18,6 +18,7 @@ import {
   inputMessages,
   useFocusOnRefusedInput,
 } from "@/components/forms/refused-inputs";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -155,7 +156,7 @@ function StockForm({
   const t = useTranslations("Inventory");
   const locale = useLocale();
   const editing = "edit" in target ? target.edit : undefined;
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useSaveAction(
     async (previous: FormState, form: FormData) => {
       const next = await (
         editing ? updateTransactionAction : recordStockAction
@@ -164,6 +165,7 @@ function StockForm({
       return next;
     },
     initialState,
+    "save-failed",
   );
   const formRef = useFocusOnRefusedInput(state);
   const errors = inputMessages(
@@ -322,13 +324,14 @@ function DeleteTransaction({
   onDeleted: () => void;
 }) {
   const t = useTranslations("Inventory");
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useSaveAction(
     async (previous: FormState, form: FormData) => {
       const next = await deleteTransactionAction(previous, form);
       if (!next.error) onDeleted();
       return next;
     },
     initialState,
+    "save-failed",
   );
   return (
     <form

@@ -66,7 +66,9 @@ test("finishing marks every wrong used quantity, and moves once fixed", async ({
   // first one to fix.
   for (const used of [cotton, merino]) {
     await expect(used).toHaveAttribute("aria-invalid", "true");
-    await expect(used).toHaveAccessibleDescription(/^Enter how much was used/);
+    await expect(used).toHaveAccessibleDescription(
+      /^Add how much you used, with up to 3 decimals, like 1500 or 2\.5, or 0 for none\./,
+    );
   }
   await expect(cotton).toBeFocused();
   // Nothing is reported for the whole form, and what was typed stays.

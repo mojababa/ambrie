@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
 import type { Currency } from "@/lib/currencies";
+import { confirmsMove } from "@/lib/projects";
 import { inputsRefusal, refusal, type Refusable } from "@/lib/sent-values";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { offerChoices, type OfferChoice } from "@/server/offers/offers";
@@ -168,7 +169,7 @@ export async function moveProjectAction(
   const to = text(form, "to");
   const finishing = form.has("finishing");
   const selling = form.has("selling");
-  const confirming = finishing || selling || form.get("confirmed") === "1";
+  const confirming = confirmsMove(form);
   const used = finishing
     ? [...form.entries()].flatMap(([name, quantity]) =>
         name.startsWith("used.")

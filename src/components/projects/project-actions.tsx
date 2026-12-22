@@ -1,14 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { startTransition, useActionState, useId } from "react";
+import { startTransition, useId } from "react";
 
 import {
-  moveProjectAction,
   projectAction,
   type FormState,
-  type MoveState,
 } from "@/app/[locale]/(app)/projects/actions";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -21,9 +20,9 @@ import { canMove, projectStatuses, type ProjectStatus } from "@/lib/projects";
 import { MoveConfirmation } from "./move-confirmation";
 import { ProjectFormError } from "./project-form-error";
 import { ShortfallWarning } from "./shortfall-warning";
+import { useMoveAction } from "./use-move-action";
 
 const initialState: FormState = { error: null };
-const initialMove: MoveState = { error: null };
 
 /**
  * Moves the project to another column, as dragging its card on the board
@@ -40,10 +39,7 @@ export function ProjectMove({
   status: ProjectStatus;
 }) {
   const t = useTranslations("Projects");
-  const [state, action, pending] = useActionState(
-    moveProjectAction,
-    initialMove,
-  );
+  const [state, action, pending] = useMoveAction();
   // Moving saves where it is, without a redirect: a finish shows its toast
   // (and the finished moment) as the state comes back.
   useToastAfter(state);
@@ -99,7 +95,11 @@ export function ProjectMove({
 /** Duplicate and delete, for a project. Deleting asks first. */
 export function ProjectLifecycleButtons({ id }: { id: string }) {
   const t = useTranslations("Projects.project");
-  const [state, action, pending] = useActionState(projectAction, initialState);
+  const [state, action, pending] = useSaveAction(
+    projectAction,
+    initialState,
+    "save-failed",
+  );
 
   return (
     <form action={action} className="flex flex-col gap-space-2">

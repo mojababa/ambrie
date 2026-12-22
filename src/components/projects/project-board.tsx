@@ -19,18 +19,8 @@ import {
 import { GripVertical } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
-import {
-  startTransition,
-  useActionState,
-  useId,
-  useOptimistic,
-  useState,
-} from "react";
+import { startTransition, useId, useOptimistic, useState } from "react";
 
-import {
-  moveProjectAction,
-  type MoveState,
-} from "@/app/[locale]/(app)/projects/actions";
 import { StoredImage } from "@/components/app/stored-image";
 import { useNow } from "@/components/app/use-now";
 import { ProgressBar } from "@/components/ui/progress-bar";
@@ -55,8 +45,7 @@ import type { ProjectCard } from "@/server/projects/projects";
 import { MoveConfirmation } from "./move-confirmation";
 import { ProjectFormError } from "./project-form-error";
 import { ShortfallWarning } from "./shortfall-warning";
-
-const initialState: MoveState = { error: null };
+import { useMoveAction } from "./use-move-action";
 
 type Board = Record<ProjectStatus, ProjectCard[]>;
 type Move = { id: string; to: ProjectStatus };
@@ -116,10 +105,7 @@ const nextColumn: KeyboardCoordinateGetter = (
  */
 export function ProjectBoard({ board }: { board: Board }) {
   const t = useTranslations("Projects");
-  const [state, action, pending] = useActionState(
-    moveProjectAction,
-    initialState,
-  );
+  const [state, action, pending] = useMoveAction();
   // Moving saves where it is, without a redirect: a finish shows its toast
   // (and the finished moment) as the state comes back.
   useToastAfter(state);

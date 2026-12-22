@@ -1,13 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useId } from "react";
+import { useId } from "react";
 
 import {
   setStitchTerminologyAction,
   type FormState,
 } from "@/app/[locale]/(app)/settings/actions";
 import { useSentValues } from "@/components/app/use-sent-values";
+import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { terminologies, type Terminology } from "@/lib/notation/terminology";
@@ -23,9 +24,10 @@ export function StitchTerminologySection({
   terminology: Terminology;
 }) {
   const t = useTranslations("AppPages.settings.stitches");
-  const [state, save, saving] = useActionState(
+  const [state, save, saving] = useSaveAction(
     setStitchTerminologyAction,
     initialState,
+    "save-failed",
   );
   const sent = useSentValues(state);
   const chosen = sent.value("terminology") ?? terminology;

@@ -4,10 +4,13 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { getDb } from "@/db";
+import { refusal, type Refusable } from "@/lib/sent-values";
 import { setUpPersonalWorkspace } from "@/server/accounts/workspace-context";
 import { requireUser } from "@/server/session";
 
-export type SetUpWorkspaceState = { error: "INVALID_CURRENCY" | null };
+export type SetUpWorkspaceState = Refusable & {
+  error: "INVALID_CURRENCY" | "UNKNOWN" | null;
+};
 
 /** Creates the logged-in user's workspace in the currency they chose. */
 export async function setUpWorkspace(
@@ -27,7 +30,7 @@ export async function setUpWorkspace(
     locale: user.locale,
   });
   if (!result.ok && result.error === "invalid-currency") {
-    return { error: "INVALID_CURRENCY" };
+    return refusal("INVALID_CURRENCY", form);
   }
   // Set up now, or already set up (e.g. in another tab): either way, go in.
   redirect("/home");
