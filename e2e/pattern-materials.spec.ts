@@ -15,12 +15,12 @@ async function slowDownloads(page: Page) {
   return () => network.detach();
 }
 
-/** The pattern's material slots as listed. */
-function slots(page: Page) {
+/** The pattern's requirements as listed. */
+function requirements(page: Page) {
   return page.getByRole("main").getByRole("listitem");
 }
 
-test("maker lists the materials a pattern needs", async ({ page }) => {
+test("maker lists what a pattern calls for", async ({ page }) => {
   const email = newEmailAddress();
   await signUp(page, email);
   await verifyEmail(page, email);
@@ -36,30 +36,34 @@ test("maker lists the materials a pattern needs", async ({ page }) => {
   await page.goto("/patterns/new");
   await page.getByLabel("Name").fill("Sleepy bunny");
   await page.getByRole("button", { name: "Add pattern" }).click();
-  await expect(page.getByText("No materials listed yet.")).toBeVisible();
-  await page.getByRole("link", { name: "List materials" }).click();
+  await expect(page.getByText("No requirements listed yet.")).toBeVisible();
+  await page.getByRole("link", { name: "Add requirements" }).click();
 
-  const add = page.getByRole("region", { name: "Add material" });
-  await add.getByLabel("Name").fill("Color A – main");
-  await add.getByLabel("Kind of supply").selectOption({ label: "Yarn" });
+  const add = page.getByRole("region", { name: "Add requirement" });
+  await add.getByLabel("Name").fill("Colour A – main");
+  await add.getByLabel("Kind of material").selectOption({ label: "Yarn" });
   await add.getByLabel("Description").fill("DK cotton");
   await add.getByLabel("Quantity").fill("100");
-  // Picking the item takes its unit.
-  await add.getByLabel("Suggested item").selectOption({ label: "Cotton DK" });
+  // Picking the material takes its unit.
+  await add
+    .getByLabel("Suggested material")
+    .selectOption({ label: "Cotton DK" });
   await expect(add.getByLabel("Unit")).toHaveValue("gram");
   // Once the form is blank, the next one can be filled in: nothing of it is
   // lost when the page is done updating, however long that takes.
   const fullSpeed = await slowDownloads(page);
-  await add.getByRole("button", { name: "Add material" }).click();
+  await add.getByRole("button", { name: "Add requirement" }).click();
   await expect(add.getByLabel("Name")).toHaveValue("");
 
   await add.getByLabel("Name").fill("Eyes");
-  await add.getByLabel("Kind of supply").selectOption({ label: "Safety eyes" });
+  await add
+    .getByLabel("Kind of material")
+    .selectOption({ label: "Safety eyes" });
   await add.getByLabel("Quantity").fill("0");
   await add.getByLabel("Unit").selectOption({ label: "Pieces" });
   // The quantity is marked with the unit chosen.
   await expect(add.getByText("pcs", { exact: true })).toBeVisible();
-  await add.getByRole("button", { name: "Add material" }).click();
+  await add.getByRole("button", { name: "Add requirement" }).click();
   await fullSpeed();
   const quantity = add.getByLabel("Quantity");
   await expect(quantity).toHaveAttribute("aria-invalid", "true");
@@ -68,38 +72,38 @@ test("maker lists the materials a pattern needs", async ({ page }) => {
   );
   await expect(quantity).toBeFocused();
   await add.getByLabel("Quantity").fill("2");
-  await add.getByRole("button", { name: "Add material" }).click();
+  await add.getByRole("button", { name: "Add requirement" }).click();
 
-  await expect(slots(page)).toHaveText([
-    /Color A – main.*100 grams.*Yarn · DK cotton · Suggested: Cotton DK/,
+  await expect(requirements(page)).toHaveText([
+    /Colour A – main.*100 grams.*Yarn · DK cotton · Suggested: Cotton DK/,
     /Eyes.*2 pieces.*Safety eyes/,
   ]);
 
   // Reorder, then edit the eyes.
   const eyes = page.getByRole("group", { name: "Eyes: actions" });
   await eyes.getByRole("button", { name: "Move up" }).click();
-  await expect(slots(page)).toHaveText([/^Eyes/, /^Color A – main/]);
+  await expect(requirements(page)).toHaveText([/^Eyes/, /^Colour A – main/]);
   await eyes.getByRole("button", { name: "Edit" }).click();
   await page.getByLabel("Name").first().fill("Safety eyes");
   await page.getByLabel("Description").first().fill("10 mm");
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(slots(page).first()).toHaveText(
+  await expect(requirements(page).first()).toHaveText(
     /Safety eyes.*2 pieces.*Safety eyes · 10 mm/,
   );
 
-  // The pattern lists what it needs.
+  // The pattern lists what it calls for.
   await page.getByRole("link", { name: "Back to the pattern" }).click();
-  const materials = page.getByRole("region", { name: "Materials" });
-  await expect(materials.getByRole("listitem")).toHaveText([
+  const callsFor = page.getByRole("region", { name: "Calls for" });
+  await expect(callsFor.getByRole("listitem")).toHaveText([
     /Safety eyes.*2 pieces/,
-    /Color A – main.*100 grams/,
+    /Colour A – main.*100 grams/,
   ]);
 
   // Delete one.
-  await materials.getByRole("link", { name: "Edit materials" }).click();
+  await callsFor.getByRole("link", { name: "Edit requirements" }).click();
   await page
     .getByRole("group", { name: "Safety eyes: actions" })
     .getByRole("button", { name: "Delete" })
     .click();
-  await expect(slots(page)).toHaveText([/^Color A – main/]);
+  await expect(requirements(page)).toHaveText([/^Colour A – main/]);
 });

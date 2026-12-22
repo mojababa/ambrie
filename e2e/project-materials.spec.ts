@@ -28,13 +28,13 @@ test("maker maps a project's materials and reserves them", async ({ page }) => {
   await page.goto("/patterns/new");
   await page.getByLabel("Name").fill("Sleepy bunny");
   await page.getByRole("button", { name: "Add pattern" }).click();
-  await page.getByRole("link", { name: "List materials" }).click();
-  const add = page.getByRole("region", { name: "Add material" });
+  await page.getByRole("link", { name: "Add requirements" }).click();
+  const add = page.getByRole("region", { name: "Add requirement" });
   await add.getByLabel("Name").fill("Color A");
-  await add.getByLabel("Kind of supply").selectOption({ label: "Yarn" });
+  await add.getByLabel("Kind of material").selectOption({ label: "Yarn" });
   await add.getByLabel("Quantity").fill("200");
   await add.getByLabel("Unit").selectOption({ label: "Grams" });
-  await add.getByRole("button", { name: "Add material" }).click();
+  await add.getByRole("button", { name: "Add requirement" }).click();
   await expect(add.getByLabel("Name")).toHaveValue("");
 
   // Start a project from it and choose the yarn for Color A: 200 g is 4
