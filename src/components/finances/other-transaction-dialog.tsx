@@ -152,7 +152,7 @@ function OtherForm({
           const form = new FormData(event.currentTarget);
           startTransition(() => action(form));
         }}
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-space-4"
       >
         {editing ? (
           <input type="hidden" name="id" value={editing.id} />
@@ -160,7 +160,7 @@ function OtherForm({
           <input type="hidden" name="type" value={type} />
         )}
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-space-2">
           <Label htmlFor={ids.amount}>{t("amount", { currency })}</Label>
           <NumberInput
             id={ids.amount}
@@ -172,7 +172,7 @@ function OtherForm({
           />
         </div>
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-space-2">
           <Label htmlFor={ids.date}>{t("date")}</Label>
           <CheckedInput
             id={ids.date}
@@ -184,7 +184,7 @@ function OtherForm({
           />
         </div>
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-space-2">
           <Label htmlFor={ids.note}>{t("note")}</Label>
           <Input
             id={ids.note}
@@ -226,7 +226,10 @@ function DeleteOther({ id, onDeleted }: { id: string; onDeleted: () => void }) {
     initialState,
   );
   return (
-    <form action={action} className="flex flex-col gap-2 border-t pt-4">
+    <form
+      action={action}
+      className="flex flex-col gap-space-2 border-t pt-space-4"
+    >
       <input type="hidden" name="id" value={id} />
       <div>
         <Button

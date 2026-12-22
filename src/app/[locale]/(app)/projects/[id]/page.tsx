@@ -26,8 +26,9 @@ import { WorkTimer } from "@/components/projects/work-timer";
 import { BackLink } from "@/components/ui/back-link";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyStateInline } from "@/components/ui/empty-state";
+import { FactList } from "@/components/ui/fact-list";
 import { Loader } from "@/components/ui/loader";
-import { cardStyle, linkStyle, photoFrameStyle } from "@/components/ui/styles";
+import { linkStyle, photoFrameStyle } from "@/components/ui/styles";
 import { startOfDay } from "@/lib/dates";
 import { embedUrl, linkSite } from "@/lib/pattern-links";
 import { fromMinorUnits, moneyFormat } from "@/lib/money";
@@ -210,21 +211,7 @@ async function ProjectDetails({ params }: { params: Promise<{ id: string }> }) {
         totalMs={workTime.totalMs}
         running={running}
       />
-      {commission.length > 0 && (
-        <dl
-          className={cn(
-            cardStyle,
-            "grid gap-x-space-6 gap-y-space-1 px-space-4 py-space-3 sm:grid-cols-[auto_1fr]",
-          )}
-        >
-          {commission.map((fact) => (
-            <div key={fact.term} className="contents">
-              <dt className="text-small text-ink-muted">{fact.term}</dt>
-              <dd className="mb-space-2 break-words sm:mb-0">{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      {commission.length > 0 && <FactList facts={commission} />}
       <ProjectMaterials
         projectId={project.id}
         materials={materials}

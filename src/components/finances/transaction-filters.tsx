@@ -8,8 +8,10 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { FilterChips } from "@/components/ui/filter-chips";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cardStyle, inputGridStyle } from "@/components/ui/styles";
 import type { TransactionSearchParams } from "@/app/[locale]/(app)/finances/search-params";
 import { transactionTypes } from "@/lib/transaction-types";
+import { cn } from "@/lib/utils";
 
 /**
  * The transaction list's filters, as a GET form: the URL holds them, so a
@@ -31,7 +33,7 @@ export function TransactionFilters({
     <Form
       action="/finances/transactions"
       role="search"
-      className="flex flex-col gap-4 rounded-lg border p-4"
+      className={cn(cardStyle, "flex flex-col gap-space-4 p-space-4")}
     >
       <FilterChips
         label={t("filters.type")}
@@ -53,8 +55,8 @@ export function TransactionFilters({
           label: archived ? t("filters.archivedCategory", { name }) : name,
         }))}
       />
-      <div key={inputsKey} className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-2">
+      <div key={inputsKey} className={inputGridStyle}>
+        <div className="flex flex-col gap-space-2">
           <Label htmlFor="transactions-from">{t("filters.from")}</Label>
           <Input
             id="transactions-from"
@@ -63,7 +65,7 @@ export function TransactionFilters({
             defaultValue={current.from}
           />
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-space-2">
           <Label htmlFor="transactions-to">{t("filters.to")}</Label>
           <Input
             id="transactions-to"
@@ -73,7 +75,7 @@ export function TransactionFilters({
           />
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-space-3">
         <Button type="submit" variant="outline">
           {t("filters.filter")}
         </Button>

@@ -20,6 +20,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import { inputGridStyle } from "@/components/ui/styles";
 import { Textarea } from "@/components/ui/textarea";
 import { minorUnitDigits, type Currency } from "@/lib/currencies";
 import { editableNumber, fromMinorUnits, moneyFormat } from "@/lib/money";
@@ -118,7 +119,7 @@ export function OfferForm({
       key={sent.key}
       ref={formRef}
       action={action}
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-space-6"
     >
       {offer && <input type="hidden" name="id" value={offer.id} />}
       <LabeledInput
@@ -130,7 +131,7 @@ export function OfferForm({
         error={errors.name}
         required
       />
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-space-2">
         <Label htmlFor={ids.description}>{t("description")}</Label>
         <Textarea
           id={ids.description}
@@ -141,7 +142,7 @@ export function OfferForm({
           placeholder={t("descriptionPlaceholder")}
         />
       </div>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-space-2">
         <Label htmlFor={ids.pattern}>{t("pattern")}</Label>
         <NativeSelect
           id={ids.pattern}
@@ -158,29 +159,31 @@ export function OfferForm({
             </NativeSelectOption>
           ))}
         </NativeSelect>
-        <p id={`${ids.pattern}-hint`} className="text-xs text-muted-foreground">
+        <p id={`${ids.pattern}-hint`} className="text-caption text-ink-muted">
           {choices.length ? t("patternHint") : t("noPatterns")}
         </p>
       </div>
-      <LabeledInput
-        label={t("estimatedHours")}
-        hint={t("estimatedHoursHint")}
-        name="estimatedHours"
-        number={{ marker: tMarker("hours"), example: 6.5 }}
-        value={details.estimatedHours}
-        onChange={change("estimatedHours")}
-        error={errors.estimatedHours}
-      />
-      <LabeledInput
-        label={t("hourlyRate", { currency })}
-        hint={t("hourlyRateHint")}
-        name="hourlyRate"
-        number={moneyHints(currency, tMarker("perHour", { currency }))}
-        value={details.hourlyRate}
-        onChange={change("hourlyRate")}
-        error={errors.hourlyRate}
-      />
-      <div className="flex flex-col gap-2">
+      <div className={inputGridStyle}>
+        <LabeledInput
+          label={t("estimatedHours")}
+          hint={t("estimatedHoursHint")}
+          name="estimatedHours"
+          number={{ marker: tMarker("hours"), example: 6.5 }}
+          value={details.estimatedHours}
+          onChange={change("estimatedHours")}
+          error={errors.estimatedHours}
+        />
+        <LabeledInput
+          label={t("hourlyRate", { currency })}
+          hint={t("hourlyRateHint")}
+          name="hourlyRate"
+          number={moneyHints(currency, tMarker("perHour", { currency }))}
+          value={details.hourlyRate}
+          onChange={change("hourlyRate")}
+          error={errors.hourlyRate}
+        />
+      </div>
+      <div className="flex flex-col gap-space-2">
         <LabeledInput
           label={t("listedPrice", { currency })}
           hint={t("listedPriceHint")}
@@ -191,12 +194,12 @@ export function OfferForm({
           error={errors.listedPrice}
         />
         {/* Always there, so a change to the suggestion is announced. */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-space-3 gap-y-space-1">
           <p
             className={
               typeof suggestedPrice === "number"
-                ? "text-sm"
-                : "text-sm text-muted-foreground"
+                ? "text-small"
+                : "text-small text-ink-muted"
             }
             aria-live="polite"
           >

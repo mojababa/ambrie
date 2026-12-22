@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { SearchField } from "@/components/ui/search-field";
+import { cardStyle } from "@/components/ui/styles";
+import { cn } from "@/lib/utils";
 
 export type OfferSearchParams = { q: string; archived: boolean };
 
@@ -21,7 +23,7 @@ export function OfferFilters({ current }: { current: OfferSearchParams }) {
     <Form
       action="/offers"
       role="search"
-      className="flex flex-col gap-4 rounded-lg border p-4"
+      className={cn(cardStyle, "flex flex-col gap-space-4 p-space-4")}
     >
       <SearchField
         label={t("search")}
@@ -29,7 +31,7 @@ export function OfferFilters({ current }: { current: OfferSearchParams }) {
         defaultValue={current.q}
         placeholder={t("searchPlaceholder")}
       />
-      <label className="flex min-h-control items-center gap-2 text-body">
+      <label className="flex min-h-control items-center gap-space-2 text-body">
         <input
           type="checkbox"
           name="archived"
@@ -38,7 +40,7 @@ export function OfferFilters({ current }: { current: OfferSearchParams }) {
         />
         {t("showArchived")}
       </label>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-space-3">
         <Button type="submit" variant="outline">
           {t("filter")}
         </Button>

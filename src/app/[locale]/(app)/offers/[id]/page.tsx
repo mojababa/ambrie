@@ -9,10 +9,20 @@ import { StoredImage } from "@/components/app/stored-image";
 import { OfferPhotos } from "@/components/offers/offer-photos";
 import { OfferPricing } from "@/components/offers/offer-pricing";
 import { OfferSellButton } from "@/components/offers/offer-sell-button";
+import { BackLink } from "@/components/ui/back-link";
 import { buttonVariants } from "@/components/ui/button";
-import { Notice } from "@/components/ui/notice";
+import { EmptyStateInline } from "@/components/ui/empty-state";
+import { FactList } from "@/components/ui/fact-list";
 import { Loader } from "@/components/ui/loader";
+import { Notice } from "@/components/ui/notice";
+import {
+  itemLinkStyle,
+  linkStyle,
+  listStyle,
+  photoFrameStyle,
+} from "@/components/ui/styles";
 import { fromMinorUnits, moneyFormat } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { getOffer } from "@/server/offers/offers";
 import { getOfferPricing } from "@/server/offers/pricing";
@@ -28,13 +38,8 @@ export default function OfferPage({
 }: PageProps<"/[locale]/offers/[id]">) {
   const t = useTranslations("Offers.offer");
   return (
-    <main className="flex flex-col gap-6">
-      <Link
-        href="/offers"
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-      >
-        {t("backToOffers")}
-      </Link>
+    <main className="flex flex-col gap-space-6">
+      <BackLink href="/offers">{t("backToOffers")}</BackLink>
       <Suspense fallback={<Loader />}>
         <OfferDetails params={params} />
       </Suspense>
@@ -82,20 +87,18 @@ async function OfferDetails({ params }: { params: Promise<{ id: string }> }) {
         <StoredImage
           fileId={cover.id}
           alt={tFiles("coverOf", { name: offer.name })}
-          className="max-h-80 w-full rounded-lg border object-cover"
+          className={cn(photoFrameStyle(false), "w-full max-w-md object-cover")}
         />
       )}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {offer.name}
-          </h1>
+      <div className="flex flex-wrap items-start justify-between gap-space-3">
+        <div className="flex min-w-0 flex-col gap-space-1">
+          <h1 className="text-title-lg break-words">{offer.name}</h1>
           {offer.pattern && (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-small text-ink-muted">
               {t("offer.madeFrom")}{" "}
               <Link
                 href={`/patterns/${offer.pattern.id}`}
-                className="underline underline-offset-4"
+                className={linkStyle}
               >
                 {offer.pattern.name}
               </Link>
@@ -103,7 +106,7 @@ async function OfferDetails({ params }: { params: Promise<{ id: string }> }) {
             </p>
           )}
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-space-3">
           {!offer.archived && (
             <Link
               href={`/projects/new?offer=${offer.id}`}
@@ -123,51 +126,40 @@ async function OfferDetails({ params }: { params: Promise<{ id: string }> }) {
       {offer.archived && (
         <Notice tone="calm">{t("offer.archivedNotice")}</Notice>
       )}
-      <dl className="grid gap-x-6 gap-y-1 rounded-lg border px-4 py-3 sm:grid-cols-[auto_1fr]">
-        {facts.map((fact) => (
-          <div key={fact.term} className="contents">
-            <dt className="text-sm text-muted-foreground">{fact.term}</dt>
-            <dd className="mb-2 break-words sm:mb-0">{fact.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <FactList facts={facts} />
       {offer.description ? (
-        <p className="whitespace-pre-wrap">{offer.description}</p>
+        <p className="break-words whitespace-pre-wrap">{offer.description}</p>
       ) : (
-        <p className="text-muted-foreground">{t("offer.noDescription")}</p>
+        <EmptyStateInline>{t("offer.noDescription")}</EmptyStateInline>
       )}
       <OfferPricing
         pricing={pricing}
         currency={currency}
         hasPattern={offer.pattern !== null}
       />
-      <section aria-label={t("offer.pieces")} className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold tracking-tight">
-            {t("offer.pieces")}
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {t("offer.piecesHint")}
-          </p>
+      <section
+        aria-label={t("offer.pieces")}
+        className="flex flex-col gap-space-3"
+      >
+        <div className="flex flex-col gap-space-1">
+          <h2 className="text-title-md">{t("offer.pieces")}</h2>
+          <p className="text-small text-ink-muted">{t("offer.piecesHint")}</p>
         </div>
         {offer.finishedPieces.length > 0 && (
           <OfferSellButton piece={offer.finishedPieces[0]} />
         )}
         {offer.finishedPieces.length ? (
-          <ul className="flex flex-col gap-1">
+          <ul className={listStyle}>
             {offer.finishedPieces.map((piece) => (
-              <li key={piece.id}>
-                <Link
-                  href={`/projects/${piece.id}`}
-                  className="underline-offset-4 hover:underline"
-                >
+              <li key={piece.id} className="px-space-4 py-space-3">
+                <Link href={`/projects/${piece.id}`} className={itemLinkStyle}>
                   {piece.name}
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-muted-foreground">{t("offer.noPieces")}</p>
+          <EmptyStateInline>{t("offer.noPieces")}</EmptyStateInline>
         )}
       </section>
       <OfferPhotos offerId={offer.id} photos={offer.photos} />

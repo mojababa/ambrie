@@ -170,7 +170,7 @@ shadcn/ui components are added with `pnpm dlx shadcn@latest add <component>` and
 
 - A view has at most one `default` button, its main action. The rest are `outline`, `text` or `destructive`; in a row, the main one comes first.
 - Controls are at least 44px tall (`min-h-control`).
-- A page's way back to the one above it is a `BackLink`. Looks that aren't components (cards, lists, the dashed box for adding to a list, links in text) are in `src/components/ui/styles.ts`.
+- A page's way back to the one above it is a `BackLink`. What is known of a thing (its price, its stock) is a `FactList`. Looks that aren't components (cards, lists, the dashed box for adding to a list, links in text) are in `src/components/ui/styles.ts`.
 - Keyboard focus is styled once, in `globals.css`: don't remove or restyle the outline in a component.
 - What a page tells the user goes in a `Notice`: `low` for warnings, `calm` for information, `error` for what didn't work. A thing's state in a word or two is a `Pill`, and how much of it is done a `ProgressBar`.
 - Saving or deleting a material, pattern, project or offer is confirmed by a toast, not a `Notice`: its server action calls `leaveToast` before it returns or redirects, and the `Toaster` in the app layout shows it once. A form that saves without redirecting also calls `useToastAfter(state)`.

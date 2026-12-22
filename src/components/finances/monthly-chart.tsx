@@ -1,5 +1,6 @@
 import { useFormatter, useTranslations } from "next-intl";
 
+import { cardStyle } from "@/components/ui/styles";
 import type { Currency } from "@/lib/currencies";
 import { startOfDay } from "@/lib/dates";
 import { fromMinorUnits, moneyFormat } from "@/lib/money";
@@ -45,22 +46,20 @@ export function MonthlyChart({
     months.length <= 12 ? index % 2 === 0 : index % 6 === 0;
 
   return (
-    <figure className="flex flex-col gap-4">
-      <figcaption className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-heading text-lg font-semibold tracking-tight">
-          {t("byMonth")}
-        </span>
-        <span className="flex gap-4 text-sm text-muted-foreground">
+    <figure className={cn(cardStyle, "flex flex-col gap-space-4 p-space-4")}>
+      <figcaption className="flex flex-wrap items-center justify-between gap-x-space-4 gap-y-space-2">
+        <span className="font-heading text-title-md">{t("byMonth")}</span>
+        <span className="flex gap-space-4 text-small text-ink-muted">
           <LegendKey className="bg-chart-income">{t("income")}</LegendKey>
           <LegendKey className="bg-chart-expenses">{t("expenses")}</LegendKey>
         </span>
       </figcaption>
 
-      <div className="flex gap-2">
+      <div className="flex gap-space-2">
         {/* The money axis: its ticks from the top down. */}
         <div
           aria-hidden
-          className="relative h-48 w-16 shrink-0 text-right text-xs text-muted-foreground tabular-nums"
+          className="relative h-48 w-16 shrink-0 text-right text-caption text-ink-muted tabular-nums"
         >
           {ticks.map((tick) => (
             <span
@@ -76,7 +75,7 @@ export function MonthlyChart({
             </span>
           ))}
         </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-space-1">
           <div className="relative h-48">
             {ticks.map((tick) => (
               <div
@@ -96,14 +95,14 @@ export function MonthlyChart({
                     income: money(month.income),
                     expenses: money(month.expenses),
                   })}
-                  className="group relative flex h-full flex-1 items-end justify-center gap-0.5 hover:bg-muted/60 focus-visible:bg-muted/60"
+                  className="group relative flex h-full flex-1 items-end justify-center gap-0.5 hover:bg-surface-track/60 focus-visible:bg-surface-track/60"
                 >
                   <Column amount={height(month.income)} income />
                   <Column amount={height(month.expenses)} />
                   <div
                     role="tooltip"
                     className={cn(
-                      "pointer-events-none absolute bottom-full z-10 mb-2 hidden w-max flex-col gap-1 rounded-md border bg-popover p-2 text-xs text-popover-foreground shadow-md group-hover:flex group-focus-visible:flex",
+                      "pointer-events-none absolute bottom-full z-10 mb-space-2 hidden w-max flex-col gap-space-1 rounded-lg border bg-surface-card p-space-3 text-caption text-ink shadow-toast group-hover:flex group-focus-visible:flex",
                       index < 2
                         ? "left-0"
                         : index >= months.length - 2
@@ -133,7 +132,7 @@ export function MonthlyChart({
               ))}
             </ol>
           </div>
-          <ol aria-hidden className="flex text-xs text-muted-foreground">
+          <ol aria-hidden className="flex text-caption text-ink-muted">
             {months.map((month, index) => (
               <li
                 key={month.month}
@@ -149,37 +148,41 @@ export function MonthlyChart({
         </div>
       </div>
 
-      <details className="text-sm">
-        <summary className="cursor-pointer py-3 text-muted-foreground">
+      <details className="text-small">
+        <summary className="min-h-control cursor-pointer py-space-3 font-semibold text-pink-deep transition-colors duration-motion-fast ease-settle hover:text-ink">
           {t("showTable")}
         </summary>
-        <div className="mt-2 overflow-x-auto">
+        <div className="overflow-x-auto">
           <table className="w-full text-left">
-            <thead className="text-muted-foreground">
+            <thead className="text-ink-muted">
               <tr>
-                <th className="py-1 pr-4 font-medium">{t("month")}</th>
-                <th className="py-1 pr-4 text-right font-medium">
+                <th className="py-space-2 pr-space-4 font-medium">
+                  {t("month")}
+                </th>
+                <th className="py-space-2 pr-space-4 text-right font-medium">
                   {t("income")}
                 </th>
-                <th className="py-1 pr-4 text-right font-medium">
+                <th className="py-space-2 pr-space-4 text-right font-medium">
                   {t("expenses")}
                 </th>
-                <th className="py-1 text-right font-medium">{t("profit")}</th>
+                <th className="py-space-2 text-right font-medium">
+                  {t("profit")}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y">
               {months.map((month) => (
                 <tr key={month.month}>
-                  <td className="py-1 pr-4">
+                  <td className="py-space-2 pr-space-4">
                     {monthName(month.month, "long")}
                   </td>
-                  <td className="py-1 pr-4 text-right tabular-nums">
+                  <td className="py-space-2 pr-space-4 text-right tabular-nums">
                     {money(month.income)}
                   </td>
-                  <td className="py-1 pr-4 text-right tabular-nums">
+                  <td className="py-space-2 pr-space-4 text-right tabular-nums">
                     {money(month.expenses)}
                   </td>
-                  <td className="py-1 text-right tabular-nums">
+                  <td className="py-space-2 text-right tabular-nums">
                     {money(month.income - month.expenses, true)}
                   </td>
                 </tr>
@@ -198,7 +201,7 @@ function Column({ amount, income }: { amount: string; income?: boolean }) {
     <span
       aria-hidden
       className={cn(
-        "w-[40%] max-w-6 rounded-t-[4px]",
+        "w-[40%] max-w-6 rounded-t-xs",
         income ? "bg-chart-income" : "bg-chart-expenses",
       )}
       style={{ height: amount }}
@@ -215,7 +218,7 @@ function LegendKey({
 }) {
   return (
     <span className="flex items-center gap-1.5">
-      <span aria-hidden className={cn("size-2.5 rounded-sm", className)} />
+      <span aria-hidden className={cn("size-2.5 rounded-xs", className)} />
       {children}
     </span>
   );
@@ -231,11 +234,11 @@ function TooltipRow({
   className?: string;
 }) {
   return (
-    <span className="flex items-center justify-between gap-4">
+    <span className="flex items-center justify-between gap-space-4">
       <span className="flex items-center gap-1.5">
         <span
           aria-hidden
-          className={cn("size-2 rounded-sm", className ?? "invisible")}
+          className={cn("size-2 rounded-xs", className ?? "invisible")}
         />
         {label}
       </span>

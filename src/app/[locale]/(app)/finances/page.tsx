@@ -34,8 +34,8 @@ export default function FinancesPage({
 }: PageProps<"/[locale]/finances">) {
   const t = useTranslations("AppPages.finances");
   return (
-    <main className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+    <main className="flex flex-col gap-space-6">
+      <h1 className="text-title-lg">{t("title")}</h1>
       <Suspense fallback={<Loader />}>
         <Finances searchParams={searchParams} />
       </Suspense>
@@ -75,7 +75,7 @@ async function Finances({
 
   return (
     <>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-space-3">
         <OtherTransactionDialog
           target={{ record: "other_expense" }}
           currency={workspace.currency}
@@ -91,10 +91,10 @@ async function Finances({
 
       <PeriodPicker key={JSON.stringify(period)} current={period} />
 
-      <section className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold tracking-tight">{days}</h2>
-          <div className="flex flex-wrap gap-3">
+      <section className="flex flex-col gap-space-4">
+        <div className="flex flex-wrap items-center justify-between gap-space-3">
+          <h2 className="text-title-md">{days}</h2>
+          <div className="flex flex-wrap gap-space-3">
             <Link
               href={`/finances/transactions?${periodQuery}`}
               className={buttonVariants({ variant: "outline" })}
@@ -112,19 +112,15 @@ async function Finances({
           </div>
         </div>
         <FinanceTotals totals={report.totals} currency={workspace.currency} />
-        <p className="text-xs text-muted-foreground">
-          {t("reports.cashBasis")}
-        </p>
+        <p className="text-caption text-ink-muted">{t("reports.cashBasis")}</p>
       </section>
 
       <MonthlyChart months={report.months} currency={workspace.currency} />
 
-      <section className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold tracking-tight">
-            {t("reports.projects")}
-          </h2>
-          <p className="text-sm text-muted-foreground">
+      <section className="flex flex-col gap-space-4">
+        <div className="flex flex-col gap-space-1">
+          <h2 className="text-title-md">{t("reports.projects")}</h2>
+          <p className="text-small text-ink-muted">
             {t("reports.projectsHint")}
           </p>
         </div>

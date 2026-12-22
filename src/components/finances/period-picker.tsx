@@ -11,11 +11,13 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import { cardStyle } from "@/components/ui/styles";
 import {
   periodChoices,
   type PeriodChoice,
   type ResolvedPeriod,
 } from "@/lib/periods";
+import { cn } from "@/lib/utils";
 
 /**
  * The reports' period, as a GET form: the URL holds it, so a report can be
@@ -28,9 +30,12 @@ export function PeriodPicker({ current }: { current: ResolvedPeriod }) {
   return (
     <Form
       action="/finances"
-      className="flex flex-wrap items-end gap-3 rounded-lg border p-4"
+      className={cn(
+        cardStyle,
+        "flex flex-wrap items-end gap-space-3 p-space-4",
+      )}
     >
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-space-2">
         <Label htmlFor="report-period">{t("period")}</Label>
         <NativeSelect
           id="report-period"
@@ -47,7 +52,7 @@ export function PeriodPicker({ current }: { current: ResolvedPeriod }) {
       </div>
       {choice === "custom" && (
         <>
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-space-2">
             <Label htmlFor="report-from">{t("from")}</Label>
             <Input
               id="report-from"
@@ -57,7 +62,7 @@ export function PeriodPicker({ current }: { current: ResolvedPeriod }) {
               defaultValue={current.from}
             />
           </div>
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-space-2">
             <Label htmlFor="report-to">{t("to")}</Label>
             <Input
               id="report-to"

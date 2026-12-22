@@ -1,7 +1,9 @@
 import { useFormatter, useTranslations } from "next-intl";
 
+import { cardStyle } from "@/components/ui/styles";
 import type { Currency } from "@/lib/currencies";
 import { fromMinorUnits, moneyFormat } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import type { FinanceTotals as Totals } from "@/server/finances/reports";
 
 /** A period's income, expenses and profit, each with what it is made of. */
@@ -18,16 +20,17 @@ export function FinanceTotals({
     format.number(fromMinorUnits(amount, currency), moneyFormat(currency));
 
   return (
-    <dl className="grid gap-3 sm:grid-cols-3">
-      <div className="flex flex-col gap-1 rounded-lg border p-4">
-        <dt className="text-sm text-muted-foreground">{t("profit")}</dt>
-        <dd className="font-display text-3xl font-semibold">
+    <dl className="grid gap-space-3 sm:grid-cols-2">
+      {/* On its own row: an amount this large may be long. */}
+      <div className={cn(tileStyle, "sm:col-span-2")}>
+        <dt className="text-small text-ink-muted">{t("profit")}</dt>
+        <dd className="font-display text-stat break-words">
           {format.number(fromMinorUnits(totals.profit, currency), {
             ...moneyFormat(currency),
             signDisplay: "exceptZero",
           })}
         </dd>
-        <dd className="text-xs text-muted-foreground">{t("profitHint")}</dd>
+        <dd className="text-caption text-ink-muted">{t("profitHint")}</dd>
       </div>
       <Tile
         label={t("income")}
@@ -49,6 +52,8 @@ export function FinanceTotals({
   );
 }
 
+const tileStyle = cn(cardStyle, "flex min-w-0 flex-col gap-space-2 p-space-5");
+
 function Tile({
   label,
   total,
@@ -59,13 +64,16 @@ function Tile({
   parts: [string, string][];
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-lg border p-4">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="font-display text-2xl font-semibold">{total}</dd>
+    <div className={tileStyle}>
+      <dt className="text-small text-ink-muted">{label}</dt>
+      <dd className="font-display text-title-md break-words">{total}</dd>
       <dd>
-        <dl className="flex flex-col gap-0.5 text-xs text-muted-foreground">
+        <dl className="flex flex-col gap-space-1 border-t pt-space-2 text-small text-ink-muted">
           {parts.map(([name, amount]) => (
-            <div key={name} className="flex justify-between gap-2">
+            <div
+              key={name}
+              className="flex flex-wrap justify-between gap-x-space-3"
+            >
               <dt>{name}</dt>
               <dd className="tabular-nums">{amount}</dd>
             </div>
