@@ -37,20 +37,27 @@ describe.each(locales.filter((locale) => locale !== "en"))(
   },
 );
 
-/** Every message saying why something was refused, by its full path. */
-function refusals(catalogue: object, path = ""): [string, string][] {
+/** Every message, by its full path. */
+function texts(catalogue: object, path = ""): [string, string][] {
   return Object.entries(catalogue).flatMap(([key, value]) => {
     const keyPath = path ? `${path}.${key}` : key;
-    if (typeof value !== "string") return refusals(value, keyPath);
-    const refusal =
-      /\.(errors|googleErrors)\./.test(keyPath) ||
+    return typeof value === "string"
+      ? [[keyPath, value] as [string, string]]
+      : texts(value, keyPath);
+  });
+}
+
+/** Every message saying why something was refused, by its full path. */
+function refusals(catalogue: object): [string, string][] {
+  return texts(catalogue).filter(
+    ([path]) =>
+      /\.(errors|googleErrors)\./.test(path) ||
       [
         "ResetPasswordPage.invalidLink",
         "AppPages.settings.email.same",
         "AppPages.settings.email.linkFailed",
-      ].includes(keyPath);
-    return refusal ? [[keyPath, value]] : [];
-  });
+      ].includes(path),
+  );
 }
 
 // The design system's field errors: one sentence saying how to fix it.
@@ -75,4 +82,42 @@ describe.each(locales)("the %s refusals", (locale) => {
       ),
     ).toEqual([]);
   });
+});
+
+test.each([
+  ["en", "Home for your handmade."],
+  ["sr-Latn", "Dom za tvoje rukotvorine."],
+] as const)("the %s descriptions are the tagline", (locale, tagline) => {
+  const { Metadata, Manifest, LinkPreview, LandingPage } = messages[locale];
+  expect([
+    Metadata.description,
+    Manifest.description,
+    LinkPreview.tagline,
+    LandingPage.tagline,
+  ]).toEqual([tagline, tagline, tagline, tagline]);
+});
+
+// The design system's voice: warm and calm, so only a real finish may be
+// exclaimed.
+test.each(locales)("the %s copy has no exclamation marks", (locale) => {
+  expect(
+    texts(messages[locale]).filter(
+      ([path, message]) => path !== "Toast.finished" && message.includes("!"),
+    ),
+  ).toEqual([]);
+});
+
+// The words that materials, requirements and workspaces went by before. The legal pages describe the data in their own words.
+test.each([
+  ["en", /\b(items?|suppl(y|ies)|slots?|nook)\b/i],
+  ["sr-Latn", /\b(artik\p{L}*|stavk\p{L}*|kuta\p{L}*)/iu],
+] as const)("the %s copy has left the old words behind", (locale, avoided) => {
+  expect(
+    texts(messages[locale]).filter(
+      ([path, message]) =>
+        !/^(Privacy|Terms)Page\./.test(path) &&
+        // Placeholders keep the code's names.
+        avoided.test(message.replace(/\{\w+\}/g, "")),
+    ),
+  ).toEqual([]);
 });

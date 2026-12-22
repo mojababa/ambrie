@@ -36,7 +36,7 @@ describe("setUpPersonalWorkspace", () => {
 
     const result = await setUpPersonalWorkspace(testDb(), {
       ownerId: user.id,
-      name: "Ana's nook",
+      name: "Ana's ambrie",
       currency: "GBP",
       locale: "en",
     });
@@ -45,7 +45,7 @@ describe("setUpPersonalWorkspace", () => {
     const ctx = await workspaceContextForUser(testDb(), user.id);
     expect(ctx).toMatchObject({ role: "owner" });
     expect(await getWorkspace(ctx!)).toMatchObject({
-      name: "Ana's nook",
+      name: "Ana's ambrie",
       currency: "GBP",
     });
   });
@@ -55,7 +55,7 @@ describe("setUpPersonalWorkspace", () => {
 
     await setUpPersonalWorkspace(testDb(), {
       ownerId: user.id,
-      name: "Kutak · Ana",
+      name: "Ambrie · Ana",
       currency: "RSD",
       locale: "sr-Latn",
     });
@@ -77,7 +77,7 @@ describe("setUpPersonalWorkspace", () => {
 
     const result = await setUpPersonalWorkspace(testDb(), {
       ownerId: user.id,
-      name: "Ana's nook",
+      name: "Ana's ambrie",
       currency: "XYZ",
       locale: "en",
     });

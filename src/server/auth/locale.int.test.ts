@@ -38,7 +38,7 @@ describe("signing up", () => {
     const { user } = await response.json();
     expect(await getUserLocale(testDb(), user.id)).toBe("sr-Latn");
     const ctx = await workspaceContextForUser(testDb(), user.id);
-    expect(await getWorkspace(ctx!)).toMatchObject({ name: "Kutak · Ana" });
+    expect(await getWorkspace(ctx!)).toMatchObject({ name: "Ambrie · Ana" });
     expect((await listCategories(ctx!)).map(({ name }) => name)).toEqual([
       "Dugmad",
       "Heklice",

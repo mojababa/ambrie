@@ -1,4 +1,4 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 
 import {
   projectMaterials,
@@ -7,7 +7,7 @@ import {
   variants,
 } from "@/db/schema";
 
-import { reservingStatuses } from "@/lib/projects";
+import { reservingStatuses, type ProjectStatus } from "@/lib/projects";
 import { quantityDigits } from "@/lib/units";
 import type { WorkspaceScope } from "@/server/context";
 
@@ -125,6 +125,54 @@ export async function averageCostOfItems(
  */
 export function isReserving() {
   return inArray(projects.status, [...reservingStatuses]);
+}
+
+/** What one project reserves of a variant. */
+export type Reservation = {
+  projectId: string;
+  projectName: string;
+  status: ProjectStatus;
+  /** Over all its materials using the variant, in its item's unit. */
+  quantity: number;
+};
+
+/**
+ * Looks up which of the workspace's projects reserve `variantIds`: what
+ * `reservations(variantId)` returns for each of them, the latest moved
+ * first.
+ */
+export async function reservationsOf(
+  ctx: WorkspaceScope,
+  variantIds: string[],
+): Promise<(variantId: string) => Reservation[]> {
+  if (!variantIds.length) return () => [];
+  const rows = await ctx.db
+    .select({
+      variantId: projectMaterials.variantId,
+      projectId: projects.id,
+      projectName: projects.name,
+      status: projects.status,
+      quantity: sql<string>`sum(${projectMaterials.quantity})`,
+    })
+    .from(projectMaterials)
+    .innerJoin(projects, eq(projects.id, projectMaterials.projectId))
+    .where(
+      and(
+        eq(projectMaterials.workspaceId, ctx.workspaceId),
+        inArray(projectMaterials.variantId, variantIds),
+        isReserving(),
+      ),
+    )
+    .groupBy(projectMaterials.variantId, projects.id)
+    .orderBy(desc(projects.movedAt), asc(projects.id));
+  const byVariant = new Map<string, Reservation[]>();
+  for (const { variantId, quantity, ...project } of rows) {
+    const reservation = { ...project, quantity: Number(quantity) };
+    const reservations = byVariant.get(variantId!);
+    if (reservations) reservations.push(reservation);
+    else byVariant.set(variantId!, [reservation]);
+  }
+  return (variantId) => byVariant.get(variantId) ?? [];
 }
 
 /** What the workspace's projects reserve of `variantIds`, by variant. */

@@ -122,13 +122,22 @@ function NotificationEntry({ notification }: { notification: Notification }) {
   );
 }
 
+/** What may be needed more of, and for which projects when any reserve it. */
 function LowStockTitle({
-  notification: { variant },
+  notification: { variant, projects },
 }: {
   notification: LowStockNotification;
 }) {
   const t = useTranslations("Notifications");
-  return t("lowStock", { name: variantLabel(variant) });
+  const format = useFormatter();
+  const name = variantLabel(variant);
+  return projects.length
+    ? t("lowStockFor", {
+        name,
+        count: projects.length,
+        projects: format.list(projects.map((project) => project.name)),
+      })
+    : t("lowStock", { name });
 }
 
 /** How much of the variant is left, and at what it alerts. */

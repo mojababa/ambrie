@@ -33,7 +33,7 @@ describe("signing up", () => {
     const ctx = await workspaceContextForUser(testDb(), user.id);
     expect(ctx).toMatchObject({ role: "owner" });
     expect(await getWorkspace(ctx!)).toMatchObject({
-      name: "Ana's nook",
+      name: "Ana's ambrie",
       currency: "RSD",
       plan: "free",
     });
@@ -131,8 +131,8 @@ describe("workspaceContextForUser", () => {
     const benCtx = await workspaceContextForUser(testDb(), ben.id);
 
     expect(anaCtx!.workspaceId).not.toBe(benCtx!.workspaceId);
-    expect(await getWorkspace(anaCtx!)).toMatchObject({ name: "Ana's nook" });
-    expect(await getWorkspace(benCtx!)).toMatchObject({ name: "Ben's nook" });
+    expect(await getWorkspace(anaCtx!)).toMatchObject({ name: "Ana's ambrie" });
+    expect(await getWorkspace(benCtx!)).toMatchObject({ name: "Ben's ambrie" });
   });
 
   test("gives no workspace to a user who isn't a member of one", async () => {

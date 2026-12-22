@@ -24,7 +24,7 @@ import type { MemberContext } from "@/server/accounts/workspace-context";
 import type { WorkspaceContext } from "@/server/context";
 import { lowStockOf } from "@/server/inventory/low-stock";
 import { isId } from "@/server/inventory/values";
-import { stockOf } from "@/server/ledger/stock";
+import { reservationsOf, stockOf } from "@/server/ledger/stock";
 import { err, ok, type Result } from "@/server/result";
 
 // In-app notifications. A low-stock notification is open while its variant
@@ -70,6 +70,8 @@ export type LowStockNotification = NotificationBase & {
     /** The threshold that applies to it; null once it has none. */
     threshold: number | null;
   };
+  /** The projects that reserve the variant, the latest moved first. */
+  projects: { id: string; name: string }[];
 };
 
 /**
@@ -226,10 +228,13 @@ export async function listNotifications(
     .leftJoin(notificationReads, readBy(ctx))
     .where(listed(ctx))
     .orderBy(desc(notifications.createdAt), desc(notifications.id));
-  const stock = await stockOf(
-    ctx,
-    rows.flatMap((row) => (row.variant ? [row.variant.id] : [])),
+  const variantIds = rows.flatMap((row) =>
+    row.variant ? [row.variant.id] : [],
   );
+  const [stock, reservations] = await Promise.all([
+    stockOf(ctx, variantIds),
+    reservationsOf(ctx, variantIds),
+  ]);
   return rows.flatMap((row): Notification[] => {
     const base = {
       id: row.id,
@@ -263,6 +268,10 @@ export async function listNotifications(
             categoryDefault: fromDecimal(row.categoryDefault),
           }).effectiveThreshold,
         },
+        projects: reservations(row.variant.id).map((reservation) => ({
+          id: reservation.projectId,
+          name: reservation.projectName,
+        })),
       },
     ];
   });

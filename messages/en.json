@@ -2,7 +2,7 @@
   "Metadata": {
     "title": "Ambrie",
     "titleTemplate": "%s · Ambrie",
-    "description": "Your crochet workshop in one place: supplies, patterns, projects and what they earn."
+    "description": "Home for your handmade."
   },
   "LinkPreview": {
     "tagline": "Home for your handmade.",
@@ -11,7 +11,7 @@
   "Manifest": {
     "name": "Ambrie",
     "shortName": "Ambrie",
-    "description": "Your crochet workshop in one place: supplies, patterns, projects and what they earn."
+    "description": "Home for your handmade."
   },
   "PublicHeader": {
     "logIn": "Log in"
@@ -24,30 +24,31 @@
   },
   "LandingPage": {
     "title": "Ambrie",
-    "tagline": "Your crochet workshop in one place.",
-    "description": "Keep track of your yarn and supplies, write up patterns row by row, follow every project from wishlist to sold, and see what your work really costs and earns.",
+    "tagline": "Home for your handmade.",
+    "description": "Keep your stash, patterns and projects together, follow each piece from wishlist to finished, and see what it really costs and earns.",
     "signUp": "Sign up",
     "logIn": "Log in",
-    "featuresTitle": "Everything your hobby needs",
+    "featuresTitle": "A place for everything you make",
     "features": {
       "inventory": {
         "title": "Inventory",
-        "body": "See every skein, hook and safety eye at a glance, with stock levels, costs and low-stock alerts."
+        "body": "Keep every skein, hook and safety eye in one place, with how much you have, what it cost and a quiet word when it's running low."
       },
       "patterns": {
         "title": "Patterns",
-        "body": "Write patterns in standard crochet notation, part by part, and keep PDFs, photos and video links alongside."
+        "body": "Write patterns in standard crochet notation, part by part, and keep PDFs, photos and video links beside them."
       },
       "projects": {
         "title": "Projects",
-        "body": "Move pieces across your board, tick off rows, bookmark where you stopped and time your work."
+        "body": "Tick off rows, bookmark the stitch where you stopped and time your work. Your WIPs keep your place until you're back."
       },
       "finances": {
-        "title": "Offers & finances",
-        "body": "Get a suggested price from materials and hours, and see spending, income and profit per piece."
+        "title": "Offers and finances",
+        "body": "Get a suggested price from your materials and hours, and see what you spend and what each piece earns."
       }
     },
-    "install": "Add Ambrie to your phone's home screen to keep it next to your crochet work."
+    "nameStory": "Ambrie (n.): an old word for a small cupboard where treasured things are kept.",
+    "install": "Add Ambrie to your phone's home screen to keep it next to your hook and yarn."
   },
   "PrivacyPage": {
     "title": "Privacy Policy",
@@ -153,7 +154,7 @@
   },
   "SignupPage": {
     "title": "Sign up",
-    "intro": "Create your Ambrie workspace.",
+    "intro": "Make a home for your stash, patterns and projects.",
     "submit": "Create account",
     "submitting": "Creating account…",
     "haveAccount": "Already have an account?",
@@ -162,8 +163,8 @@
   },
   "CheckEmailPage": {
     "title": "Check your email",
-    "body": "We've sent you a link to confirm your email address. Open it on this device to start using Ambrie.",
-    "hint": "No email? Check your spam folder, or log in to get a new link.",
+    "body": "We've sent you a link to confirm your email address. Open it on this device, and your ambrie is ready.",
+    "hint": "No email yet? Look in your spam folder, or log in to get a new link.",
     "logIn": "Log in"
   },
   "LoginPage": {
@@ -177,7 +178,7 @@
   },
   "WelcomePage": {
     "title": "Welcome to Ambrie",
-    "intro": "One last step: choose the currency for your workspace.",
+    "intro": "A place to keep your materials, patterns and projects together. Choose the currency for your workspace, and it's yours.",
     "submit": "Create my workspace",
     "submitting": "Creating workspace…"
   },
@@ -211,7 +212,7 @@
     "home": {
       "title": "Home",
       "heading": "Your ambrie",
-      "greeting": "Hi, {name}!",
+      "greeting": "Hi, {name}.",
       "workspace": "You're in {workspace}. Amounts are shown in {currency}, like {example}."
     },
     "inventory": {
@@ -241,7 +242,7 @@
         "linking": "Opening Google…",
         "unlink": "Unlink",
         "unlinking": "Unlinking…",
-        "onlyMethod": "This is your only way to log in, so it can't be unlinked."
+        "onlyMethod": "This is your only way to log in, so it stays linked."
       },
       "language": {
         "title": "Language",
@@ -249,16 +250,16 @@
       },
       "theme": {
         "title": "Theme",
-        "hint": "Saved on this device only."
+        "hint": "Kept on this device only, so your phone can stay dark while your laptop stays light."
       },
       "stitches": {
-        "title": "Stitch terminology",
-        "hint": "The stitch names you write rows in and read them back in. US and UK patterns name stitches differently: a US single crochet (sc) is a UK double crochet (dc).",
+        "title": "Stitch names",
+        "hint": "The stitch names you write and read rows in. US and UK patterns name stitches differently: a US single crochet (sc) is a UK double crochet (dc).",
         "us": "US terms",
         "usExample": "sc, hdc, dc, tr",
         "uk": "UK terms",
         "ukExample": "dc, htr, tr, dtr",
-        "save": "Save terminology",
+        "save": "Save stitch names",
         "saving": "Saving…",
         "saved": "Saved."
       },
@@ -283,7 +284,7 @@
         "newEmail": "New email address",
         "submit": "Change email",
         "submitting": "Sending link…",
-        "sent": "We've sent a link to {email}. Your email changes once you open it. If it doesn't arrive, check spam: that address may also already have an account.",
+        "sent": "We've sent a link to {email}. Your email changes once you open it. If it doesn't arrive, look in your spam folder. That address may also already have an account.",
         "same": "That's already your email address, so enter a different one.",
         "changed": "Your new email address is confirmed. Log in with it from now on.",
         "linkFailed": "That email link no longer works, so ask for a new one below."
@@ -294,8 +295,8 @@
         "save": "Save name",
         "saving": "Saving…",
         "saved": "Saved.",
-        "currencyHint": "All costs and prices in your workspace use this currency. It can change only until you record your first transaction.",
-        "currencyLocked": "Your workspace has transactions recorded in {currency}, so its currency can no longer change.",
+        "currencyHint": "All costs and prices in your workspace use this currency. You can change it until you record your first transaction.",
+        "currencyLocked": "Your workspace has transactions recorded in {currency}, so its currency stays as it is.",
         "changeCurrency": "Change currency",
         "changingCurrency": "Changing…",
         "currencyChanged": "Currency changed.",
@@ -318,12 +319,12 @@
         "passwordChanged": "Your password is changed.",
         "noPassword": "You log in with Google, so there's no password to change.",
         "logOutEverywhere": "Log out of all devices",
-        "logOutEverywhereHint": "Ends every session, this one included: you'll need to log in again everywhere.",
+        "logOutEverywhereHint": "Ends every session, this one included, so you'll log in again on each device.",
         "loggingOut": "Logging out…"
       },
       "deleteAccount": {
         "title": "Delete account",
-        "intro": "Deletes your account and your workspace for good: its inventory, patterns, transactions and every uploaded file. This can't be undone.",
+        "intro": "Deletes your account and your workspace for good: your stash, patterns, projects, offers, transactions and every uploaded file. This can't be undone.",
         "open": "Delete account…",
         "confirmTitle": "Delete your account?",
         "confirmPassword": "Everything in your workspace is deleted for good. Enter your password to confirm.",
@@ -351,20 +352,20 @@
   "Emails": {
     "verifyEmail": {
       "subject": "Confirm your email for Ambrie",
-      "body": "Hi {name},\n\nWelcome to Ambrie! Confirm your email address to start using your workspace:\n\n{url}\n\nThe link is valid for one hour. If you didn't sign up, you can ignore this email."
+      "body": "Hi {name},\n\nWelcome to Ambrie. Confirm your email address, and you have a place to keep your materials, patterns and projects together:\n\n{url}\n\nThe link works for one hour. If you didn't sign up, you can ignore this email."
     },
     "changeEmail": {
       "subject": "Confirm your new email for Ambrie",
-      "body": "Hi {name},\n\nYou asked to change your Ambrie email address to this one. Confirm it here, and you'll log in with it from then on:\n\n{url}\n\nThe link is valid for one hour. If you didn't ask for this, you can ignore this email and nothing changes."
+      "body": "Hi {name},\n\nYou asked to change your Ambrie email address to this one. Confirm it here, and you'll log in with it from then on:\n\n{url}\n\nThe link works for one hour. If you didn't ask for this, you can ignore this email and nothing changes."
     },
     "resetPassword": {
       "subject": "Reset your Ambrie password",
-      "body": "Hi {name},\n\nWe received a request to reset your Ambrie password. Choose a new one here:\n\n{url}\n\nThe link is valid for one hour. If you didn't ask for this, you can ignore this email and your password stays the same."
+      "body": "Hi {name},\n\nHere's your link to choose a new Ambrie password:\n\n{url}\n\nThe link works for one hour. If you didn't ask for this, you can ignore this email and your password stays the same."
     }
   },
   "OfflinePage": {
     "title": "You're offline",
-    "body": "Ambrie needs an internet connection. Check your connection and try again.",
+    "body": "What you've saved is still tucked away. Check your connection and try again.",
     "retry": "Try again"
   },
   "EmptyState": {
@@ -1070,7 +1071,7 @@
   "Offers": {
     "newOffer": "New offer",
     "search": "Search",
-    "searchPlaceholder": "Name or description",
+    "searchPlaceholder": "Search by name or description",
     "showArchived": "Show only archived",
     "filter": "Filter",
     "clearFilters": "Clear filters",
@@ -1100,9 +1101,9 @@
       "hourlyRate": "Hourly rate ({currency})",
       "hourlyRateHint": "What an hour of work on this offer is worth. Leave it blank to use your workspace's rate.",
       "estimatedHours": "Hours to make one",
-      "estimatedHoursHint": "Leave it blank to use the estimate: the average time timed on finished projects from its pattern, or else the pattern's estimate.",
+      "estimatedHoursHint": "Leave it blank to use the average time tracked on finished projects from its pattern, or the pattern's estimate if there is none.",
       "suggestedPrice": "Suggested price: {price}",
-      "noSuggestedPrice": "No suggested price yet: it needs the hours to make one and an hourly rate.",
+      "noSuggestedPrice": "No suggested price yet. Add the hours to make one and an hourly rate to see it.",
       "useSuggestedPrice": "Use suggested price",
       "create": "Add offer",
       "creating": "Adding…",
@@ -1116,14 +1117,14 @@
       "startProject": "Start a project",
       "sell": "Sell a piece",
       "sellHint": "Selling takes the piece in stock longest: {name}.",
-      "archivedNotice": "This offer is archived: it's hidden from your offers and takes no new pieces, but it's kept for the projects linked to it.",
+      "archivedNotice": "This offer is archived. It's hidden from your offers and takes no new pieces, but kept for the projects linked to it.",
       "pieces": "Finished pieces",
-      "piecesHint": "Projects linked to this offer that are finished and not sold yet. Link a project when you start it or when you mark it finished.",
-      "noPieces": "None ready: it's made to order."
+      "piecesHint": "Finished projects linked to this offer, ready to sell. Link a project when you start it or when you mark it finished.",
+      "noPieces": "None ready, so it's made to order."
     },
     "pricing": {
       "title": "Pricing",
-      "hint": "Estimated from the pattern's materials at what you paid for them on average, and the time one piece takes. The listed price is always yours to set.",
+      "hint": "Worked out from what the pattern calls for, at what you paid on average, and the time one piece takes. The listed price is always yours to set.",
       "materialCost": "Material cost",
       "hours": "Hours to make",
       "hourlyRate": "Hourly rate",
@@ -1141,20 +1142,20 @@
         "offer": "set on this offer",
         "workspace": "your workspace's"
       },
-      "noHours": "Unknown: give the pattern an estimate, or set the hours on this offer.",
-      "noRate": "Not set: set your hourly rate in <link>Settings</link>.",
+      "noHours": "Not known yet. Give the pattern an estimate, or set the hours on this offer.",
+      "noRate": "Not set yet. Add your hourly rate in <link>Settings</link>.",
       "needsHoursAndRate": "Needs the hours to make one and an hourly rate.",
       "materials": "Materials",
       "noPattern": "It has no pattern, so no materials are counted.",
-      "noMaterials": "Its pattern lists no materials.",
+      "noMaterials": "Its pattern has no requirements listed.",
       "slot": "{quantity} of {item}",
       "itemVariant": "{item} · {variant}",
       "typical": "{item} (average of its variants)",
-      "unboughtVariant": "{variant} was never bought, so this uses the average across the item's variants.",
+      "unboughtVariant": "You haven't bought {variant} yet, so this uses the average across the material's variants.",
       "unpriced": {
-        "no-suggestion": "Not counted: the pattern suggests no item for it.",
-        "units-differ": "Not counted: its amount doesn't convert to the suggested item's unit.",
-        "never-bought": "Not counted: never bought, so there's no cost to go by."
+        "no-suggestion": "Not counted: the pattern suggests no material for it.",
+        "units-differ": "Not counted: its amount doesn't convert to the suggested material's unit.",
+        "never-bought": "Not counted: you haven't bought it yet, so there's no cost to go by."
       }
     },
     "photos": {
@@ -1184,7 +1185,7 @@
     }
   },
   "Workspace": {
-    "personalName": "{name}'s nook"
+    "personalName": "{name}'s ambrie"
   },
   "LanguageSwitcher": {
     "label": "Language"
@@ -1201,11 +1202,12 @@
     "title": "Notifications",
     "open": "Notifications",
     "unread": "{count, plural, one {# unread notification} other {# unread notifications}}",
-    "empty": "No notifications. You'll find low-stock alerts and client orders coming due here.",
-    "lowStock": "{name} is running low",
+    "empty": "All quiet here. You'll find a note when a material may be running low, or when a client's order is coming due.",
+    "lowStock": "You may need more {name} soon.",
+    "lowStockFor": "You may need more {name} for {projects}.",
     "dueSoon": "{name} is due on {date}",
     "forClient": "For {client}",
-    "left": "{quantity} left, alert at {threshold}",
+    "left": "Available: {quantity} · alert at {threshold}",
     "new": "New",
     "markRead": "Mark as read",
     "markAllRead": "Mark all as read"
@@ -1231,14 +1233,14 @@
     "dueSoon": "Due soon",
     "noneDueSoon": "No client orders due in the next {days, plural, one {day} other {# days}}.",
     "due": "Due {date}",
-    "overdue": "Overdue since {date}",
+    "overdue": "Was due {date}",
     "forClient": "for {client}",
-    "lowStock": "Low stock",
+    "lowStock": "Running low",
     "noneLow": "Nothing is running low.",
-    "noInventory": "Add your supplies to be told when they run low.",
+    "noInventory": "Once your stash is in, set low-stock alerts to see here what's running low.",
     "getStarted": "Get started",
-    "getStartedIntro": "A few steps to set up your nook.",
-    "addInventory": "Add your supplies",
+    "getStartedIntro": "Start with whatever is closest to hand.",
+    "addInventory": "Add your stash",
     "addInventoryHint": "Yarn, hooks, safety eyes and the rest, with how much you have.",
     "createPattern": "Write up a pattern",
     "createPatternHint": "Rows, materials, PDFs and links for a piece you make.",
@@ -1278,7 +1280,7 @@
     "edit": "Edit",
     "boughtBy": "Bought by {buyer}",
     "other": {
-      "expenseIntro": "Money paid for anything but supplies, like shipping or a market fee. Record yarn and other supplies you buy as a restock in Inventory.",
+      "expenseIntro": "Money paid for anything but materials, like shipping or a market fee. Record yarn and other materials you buy as a restock in Inventory.",
       "incomeIntro": "Money received for anything but a sale, like a tip.",
       "editTitle": "Edit {type}",
       "editIntro": "Correct the amount, date or note, or delete it.",
@@ -1298,7 +1300,7 @@
       "date": "Date",
       "type": "Type",
       "category": "Category",
-      "item": "Item",
+      "item": "Material",
       "variant": "Variant",
       "quantity": "Quantity",
       "unit": "Unit",

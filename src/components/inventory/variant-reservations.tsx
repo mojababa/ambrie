@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import { itemLinkStyle, listStyle } from "@/components/ui/styles";
 import type { ItemUnit } from "@/lib/units";
-import type { Reservation } from "@/server/projects/materials";
+import type { Reservation } from "@/server/ledger/stock";
 
 /** The projects reserving a variant, each with how much. */
 export function VariantReservations({

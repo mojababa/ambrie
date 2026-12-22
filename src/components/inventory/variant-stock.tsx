@@ -10,7 +10,7 @@ import { isFromProject, type StockType } from "@/lib/transaction-types";
 import { quantityDigits, type ItemUnit } from "@/lib/units";
 import type { Variant } from "@/server/inventory/items";
 import type { Transaction } from "@/server/ledger/transactions";
-import type { Reservation } from "@/server/projects/materials";
+import type { Reservation } from "@/server/ledger/stock";
 
 import { LowStockBadge } from "./low-stock-badge";
 import { LowStockThreshold } from "./low-stock-threshold";

@@ -1,14 +1,4 @@
-import {
-  and,
-  asc,
-  count,
-  desc,
-  eq,
-  gt,
-  inArray,
-  isNull,
-  sql,
-} from "drizzle-orm";
+import { and, asc, count, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import {
@@ -23,12 +13,17 @@ import {
 import type { Locale } from "@/i18n/config";
 import { variantColor } from "@/lib/colors";
 import { plannedQuantity } from "@/lib/materials";
-import { isFinished, reserves, type ProjectStatus } from "@/lib/projects";
+import { isFinished, reserves } from "@/lib/projects";
 import { fromDecimal, maxQuantity, parseQuantity } from "@/lib/typed-numbers";
 import type { ItemUnit } from "@/lib/units";
 import type { WorkspaceContext, WorkspaceScope } from "@/server/context";
 import { isId } from "@/server/inventory/values";
-import { isReserving, stockOf, type Stock } from "@/server/ledger/stock";
+import {
+  reservationsOf,
+  stockOf,
+  type Reservation,
+  type Stock,
+} from "@/server/ledger/stock";
 import { refreshLowStock } from "@/server/notifications/notifications";
 import { err, ok, refuseFields, type Result } from "@/server/result";
 
@@ -694,15 +689,6 @@ export async function usedVariants(
   return distinctIds(rows.map((row) => row.id));
 }
 
-/** What one project reserves of a variant. */
-export type Reservation = {
-  projectId: string;
-  projectName: string;
-  status: ProjectStatus;
-  /** Over all its materials using the variant, in its item's unit. */
-  quantity: number;
-};
-
 /**
  * The workspace's projects reserving its variant `variantId`: those in a
  * reserving status whose materials use it, the latest moved first.
@@ -712,25 +698,7 @@ export async function getReservations(
   variantId: string,
 ): Promise<Reservation[]> {
   if (!isId(variantId)) return [];
-  const rows = await ctx.db
-    .select({
-      projectId: projects.id,
-      projectName: projects.name,
-      status: projects.status,
-      quantity: sql<string>`sum(${projectMaterials.quantity})`,
-    })
-    .from(projectMaterials)
-    .innerJoin(projects, eq(projects.id, projectMaterials.projectId))
-    .where(
-      and(
-        eq(projectMaterials.workspaceId, ctx.workspaceId),
-        eq(projectMaterials.variantId, variantId),
-        isReserving(),
-      ),
-    )
-    .groupBy(projects.id)
-    .orderBy(desc(projects.movedAt), asc(projects.id));
-  return rows.map((row) => ({ ...row, quantity: Number(row.quantity) }));
+  return (await reservationsOf(ctx, [variantId]))(variantId);
 }
 
 /** A variant a material can use, as its form offers it. */
