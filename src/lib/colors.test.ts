@@ -16,6 +16,9 @@ describe("knownColor", () => {
     expect(knownColor("Žuta")).toBe(knownColor("yellow"));
     expect(knownColor("zuta")).toBe(knownColor("yellow"));
     expect(knownColor("Smeđa")).toBe(knownColor("brown"));
+    expect(knownColor("Ružičasta")).toBe(knownColor("pink"));
+    expect(knownColor("roza")).toBe(knownColor("pink"));
+    expect(knownColor("slonova kost")).toBe(knownColor("ivory"));
   });
 
   test("takes a hex code as it is", () => {
@@ -34,6 +37,22 @@ describe("knownColor", () => {
     expect(knownColor("Cherry red")).toBe("#c8323c");
     expect(knownColor("navy blue")).toBe(knownColor("navy"));
     expect(knownColor("Off-white")).toBe(knownColor("cream"));
+    expect(knownColor("Red heather")).toBe("#c8323c");
+  });
+
+  test("takes the more exact of two names for the same colour", () => {
+    for (const [described, exact] of [
+      ["wine red", "wine"],
+      ["bordo crvena", "burgundy"],
+      ["teget plava", "navy"],
+      ["petrol blue", "petrol"],
+      ["maslinasto zelena", "olive"],
+      ["mint green", "mint"],
+      ["krem bela", "cream"],
+    ]) {
+      expect(knownColor(described), described).toBe(knownColor(exact));
+    }
+    expect(knownColor("rose gold")).not.toBe(knownColor("gold"));
   });
 
   test("tells light and dark shades from the colour itself", () => {
@@ -43,6 +62,7 @@ describe("knownColor", () => {
     expect(knownColor("dark blue")).not.toBe(blue);
     expect(knownColor("svetlo plava")).toBe(knownColor("light blue"));
     expect(knownColor("Tamnoplava")).toBe(knownColor("dark blue"));
+    expect(knownColor("pale blue")).toBe(knownColor("light blue"));
   });
 
   test("doesn't guess at names it doesn't know, or at several colours", () => {
@@ -52,6 +72,15 @@ describe("knownColor", () => {
     expect(knownColor("Red / white")).toBeUndefined();
     expect(knownColor("red and white")).toBeUndefined();
     expect(knownColor("crvena i bela")).toBeUndefined();
+    for (const several of [
+      "crno-bela",
+      "black white",
+      "Red with white",
+      "plavo-zelena",
+      "blue-green",
+    ]) {
+      expect(knownColor(several), several).toBeUndefined();
+    }
   });
 });
 

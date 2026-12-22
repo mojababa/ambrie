@@ -120,8 +120,8 @@ export function VariantStock({
 }
 
 /**
- * "On hand: 5 skeins · Reserved: 2 skeins · Available: 3 skeins", Low stock,
- * and "Average cost: €3.20 per skein".
+ * "On hand: 5 skeins · Reserved: 2 skeins · Available: 3 skeins", Running
+ * low, and "Average cost: €3.20 per skein".
  */
 export function StockSummary({
   variant,

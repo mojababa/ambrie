@@ -20,6 +20,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import { inputGridStyle } from "@/components/ui/styles";
 import { useToastAfter } from "@/components/ui/toast";
 import type { CategoryField } from "@/server/inventory/categories";
 import { isItemUnit, itemUnits, type ItemUnit } from "@/lib/units";
@@ -108,7 +109,7 @@ export function ItemForm(props: ItemFormProps) {
       </div>
       {unit === "skein" && (
         <div className="flex flex-col gap-space-2">
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-space-4">
+          <div className={inputGridStyle}>
             <LabeledInput
               label={t("item.gramsPerSkein")}
               name="gramsPerSkein"
@@ -141,7 +142,7 @@ export function ItemForm(props: ItemFormProps) {
       )}
       {props.mode === "create" && props.fields.length > 0 && (
         <fieldset className="flex flex-col gap-space-3">
-          <Legend className="mb-3">{t("item.details")}</Legend>
+          <Legend className="mb-space-3">{t("item.details")}</Legend>
           <FieldInputs
             fields={props.fields}
             values={sentFieldValues(sent)}

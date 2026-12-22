@@ -5,6 +5,7 @@ import { useId } from "react";
 import type { SentForm } from "@/components/app/use-sent-values";
 import { CheckedInput, NumberInput } from "@/components/forms/inputs";
 import { Label } from "@/components/ui/label";
+import { inputGridStyle } from "@/components/ui/styles";
 import type { CategoryField } from "@/server/inventory/categories";
 
 /** The field values a refused form sent, by field id: none unless refused. */
@@ -39,7 +40,7 @@ export function FieldInputs({
   const idPrefix = useId();
   if (!fields.length) return null;
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-space-4">
+    <div className={inputGridStyle}>
       {fields.map((field) => {
         const id = `${idPrefix}-${field.id}`;
         const options = suggestions[field.id] ?? [];

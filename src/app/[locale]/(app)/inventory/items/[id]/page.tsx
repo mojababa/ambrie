@@ -15,10 +15,11 @@ import {
   VariantStock,
 } from "@/components/inventory/variant-stock";
 import { BackLink } from "@/components/ui/back-link";
+import { buttonVariants } from "@/components/ui/button";
 import { ListMotion } from "@/components/ui/list-motion";
 import { Loader } from "@/components/ui/loader";
 import { Notice } from "@/components/ui/notice";
-import { cardStyle, linkStyle } from "@/components/ui/styles";
+import { cardStyle } from "@/components/ui/styles";
 import type { Currency } from "@/lib/currencies";
 import { cn } from "@/lib/utils";
 import { getWorkspace } from "@/server/accounts/workspaces";
@@ -201,7 +202,7 @@ function VariantList({
               </h3>
               <Link
                 href={`/inventory/variants/${variant.id}`}
-                className={cn(linkStyle, "text-small")}
+                className={buttonVariants({ variant: "text" })}
               >
                 {t("stock.stockAndHistory")}
               </Link>

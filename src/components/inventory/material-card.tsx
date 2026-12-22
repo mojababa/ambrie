@@ -36,6 +36,7 @@ export function MaterialCard({
     <li
       className={cn(cardStyle, "flex min-w-0 flex-col gap-space-3 p-space-4")}
     >
+      {/* 72px is the design system's own; it has no token. */}
       {simple && (
         <Swatch
           fields={fields}
@@ -56,7 +57,9 @@ export function MaterialCard({
             {item.category.name}
           </span>
         </div>
-        {simple && <FieldValues fields={fields} values={only.fieldValues} />}
+        {simple && (
+          <FieldValues compact fields={fields} values={only.fieldValues} />
+        )}
         {(item.archived || item.category.archived) && <Archived />}
       </div>
       {simple ? (
@@ -74,7 +77,11 @@ export function MaterialCard({
                   {variant.name || t("unnamed")}
                 </span>
               </span>
-              <FieldValues fields={fields} values={variant.fieldValues} />
+              <FieldValues
+                compact
+                fields={fields}
+                values={variant.fieldValues}
+              />
               {variant.archived && <Archived />}
               <Quantity variant={variant} unit={item.unit} />
             </li>

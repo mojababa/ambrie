@@ -1,6 +1,7 @@
 import { variantColor } from "@/lib/colors";
 import { cn } from "@/lib/utils";
 import type { CategoryField } from "@/server/inventory/categories";
+import type { Variant } from "@/server/inventory/items";
 
 /**
  * A variant's own colour, where one is known, or else nothing. Decoration:
@@ -14,7 +15,7 @@ export function Swatch({
 }: {
   /** Its category's. */
   fields: CategoryField[];
-  variant: { name: string; fieldValues: Record<string, string> };
+  variant: Pick<Variant, "name" | "fieldValues">;
   className?: string;
 }) {
   const color = variantColor(fields, variant);

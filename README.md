@@ -158,7 +158,7 @@ The interface is in English (`en`) and Serbian in Latin script (`sr-Latn`), list
 
 ### Theme
 
-The design system's light and dark tokens are in `src/app/globals.css`; the `dark` class on `<html>` switches between them, so components use tokens and never `dark:` variants or literal colours. The preference (Device setting, Light or Dark; `src/lib/theme.ts`) is kept per device in localStorage, not on the account. The server can't know it, so pages prerender with no theme, and an inline script in the root layout's `<head>` sets the class before first paint. `ThemeWatcher` then keeps it right as the device's colour scheme changes or another tab switches, and `ThemeSwitcher` (in settings and the public footer) changes it.
+The design system's light and dark tokens are in `src/app/globals.css`; the `dark` class on `<html>` switches between them, so components use tokens and never `dark:` variants or literal colours. The one exception is a material's own colour, which is data: `Swatch` draws it as `variantColor()` (`src/lib/colors.ts`) knows it by name. The preference (Device setting, Light or Dark; `src/lib/theme.ts`) is kept per device in localStorage, not on the account. The server can't know it, so pages prerender with no theme, and an inline script in the root layout's `<head>` sets the class before first paint. `ThemeWatcher` then keeps it right as the device's colour scheme changes or another tab switches, and `ThemeSwitcher` (in settings and the public footer) changes it.
 
 ### PWA
 
@@ -170,6 +170,7 @@ shadcn/ui components are added with `pnpm dlx shadcn@latest add <component>` and
 
 - A view has at most one `default` button, its main action. The rest are `outline`, `text` or `destructive`; in a row, the main one comes first.
 - Controls are at least 44px tall (`min-h-control`).
+- A page's way back to the one above it is a `BackLink`. Looks that aren't components (cards, lists, links in text) are in `src/components/ui/styles.ts`.
 - Keyboard focus is styled once, in `globals.css`: don't remove or restyle the outline in a component.
 - What a page tells the user goes in a `Notice`: `low` for warnings, `calm` for information, `error` for what didn't work. A thing's state in a word or two is a `Pill`, and how much of it is done a `ProgressBar`.
 - Saving or deleting a material, pattern, project or offer is confirmed by a toast, not a `Notice`: its server action calls `leaveToast` before it returns or redirects, and the `Toaster` in the app layout shows it once. A form that saves without redirecting also calls `useToastAfter(state)`.
