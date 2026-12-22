@@ -6,7 +6,7 @@
 // revisited) never shows it again.
 
 /** What a toast can say, by its message key in `Toast`. */
-export const toastKinds = ["saved", "removed"] as const;
+export const toastKinds = ["saved", "removed", "finished"] as const;
 
 export type ToastKind = (typeof toastKinds)[number];
 

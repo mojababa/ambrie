@@ -15,6 +15,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import { useToastAfter } from "@/components/ui/toast";
 import { canMove, projectStatuses, type ProjectStatus } from "@/lib/projects";
 
 import { MoveConfirmation } from "./move-confirmation";
@@ -43,6 +44,9 @@ export function ProjectMove({
     moveProjectAction,
     initialMove,
   );
+  // Moving saves where it is, without a redirect: a finish shows its toast
+  // (and the finished moment) as the state comes back.
+  useToastAfter(state);
   const selectId = useId();
   const targets = projectStatuses.filter(
     (to) => to === status || canMove(status, to),

@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { AttachmentsEditor } from "@/components/patterns/attachments-editor";
+import { Loader } from "@/components/ui/loader";
 import { getAttachments } from "@/server/patterns/attachments";
 import { getPattern } from "@/server/patterns/patterns";
 import { requireWorkspaceContext } from "@/server/session";
@@ -19,7 +20,7 @@ export default function PatternFilesPage({
 }: PageProps<"/[locale]/patterns/[id]/files">) {
   return (
     <main className="flex max-w-2xl flex-col gap-6">
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <ManageFiles params={params} />
       </Suspense>
     </main>

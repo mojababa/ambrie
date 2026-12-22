@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { PdfViewer } from "@/components/patterns/pdf-viewer";
 import { RowCounter } from "@/components/projects/progress-tracker";
+import { Loader } from "@/components/ui/loader";
 import { fileUrl } from "@/lib/files";
 import { getProject } from "@/server/projects/projects";
 import { requireWorkspaceContext } from "@/server/session";
@@ -20,7 +21,7 @@ export default function ProjectPdfPage({
 }: PageProps<"/[locale]/projects/[id]/files/[fileId]">) {
   return (
     <main className="flex flex-col gap-4">
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <ProjectPdf params={params} />
       </Suspense>
     </main>

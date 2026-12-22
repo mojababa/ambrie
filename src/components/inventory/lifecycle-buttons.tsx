@@ -5,6 +5,7 @@ import { useActionState } from "react";
 
 import type { FormState } from "@/app/[locale]/(app)/inventory/actions";
 import { Button } from "@/components/ui/button";
+import { MarkRemoving } from "@/components/ui/list-motion";
 
 import { InventoryFormError } from "./form-status";
 
@@ -32,6 +33,8 @@ export function LifecycleButtons({
   return (
     <form action={formAction} className="flex flex-col gap-2">
       <input type="hidden" name="id" value={id} />
+      {/* In a ListMotion list, what is deleted fades where it was. */}
+      <MarkRemoving intent="delete" />
       <div className="flex flex-wrap gap-3">
         <Button
           type="submit"

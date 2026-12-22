@@ -26,6 +26,7 @@ export const cn = createCn({
       radius: ["card-sm", "card", "card-lg", "panel", "arch", "pill"],
       shadow: ["toast", "shelf", "niche"],
       ease: ["settle", "exit"],
+      animate: ["confetti", "loader-in", "loader-bob", "loader-pulse"],
       spacing: [
         "space-1",
         "space-2",

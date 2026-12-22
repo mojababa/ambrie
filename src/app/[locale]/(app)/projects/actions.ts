@@ -212,6 +212,8 @@ export async function moveProjectAction(
       confirm: { id, to, confirmation: confirm, currency, offers },
     };
   }
+  // Finishing is celebrated, once: the toast brings its finished moment.
+  if (result.value.finished) await leaveToast("finished");
   refresh();
   return { error: null, shortfalls: result.value.shortfalls };
 }

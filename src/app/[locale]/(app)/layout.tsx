@@ -11,6 +11,7 @@ import { NotificationBell } from "@/components/app/notification-bell";
 import { RunningTimer } from "@/components/app/running-timer";
 import { SessionGate } from "@/components/app/session-gate";
 import { AccountLocaleSync } from "@/components/i18n/account-locale-sync";
+import { Loader } from "@/components/ui/loader";
 import { Logo } from "@/components/ui/logo";
 import { Toaster } from "@/components/ui/toast";
 
@@ -54,7 +55,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col px-space-4 pt-space-6 pb-24 md:px-[clamp(var(--space-5),4vw,var(--space-14))] md:pt-space-10 md:pb-space-10">
         <div className="flex w-full max-w-content-max flex-1 flex-col">
-          <Suspense>
+          <Suspense fallback={<Loader />}>
             <SessionGate>{children}</SessionGate>
           </Suspense>
           <Suspense>

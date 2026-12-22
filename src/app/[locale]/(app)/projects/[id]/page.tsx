@@ -24,6 +24,7 @@ import {
 } from "@/components/projects/project-snapshot";
 import { WorkTimer } from "@/components/projects/work-timer";
 import { buttonVariants } from "@/components/ui/button";
+import { Loader } from "@/components/ui/loader";
 import { startOfDay } from "@/lib/dates";
 import { embedUrl, linkSite } from "@/lib/pattern-links";
 import { fromMinorUnits, moneyFormat } from "@/lib/money";
@@ -57,7 +58,7 @@ export default function ProjectPage({
       >
         {t("backToProjects")}
       </Link>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <ProjectDetails params={params} />
       </Suspense>
     </main>

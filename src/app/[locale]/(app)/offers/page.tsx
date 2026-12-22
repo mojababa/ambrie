@@ -12,6 +12,7 @@ import {
 } from "@/components/offers/offer-filters";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyStateInline } from "@/components/ui/empty-state";
+import { Loader } from "@/components/ui/loader";
 import { fromMinorUnits, moneyFormat } from "@/lib/money";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { browseOffers } from "@/server/offers/browse";
@@ -44,7 +45,7 @@ export default function OffersPage({
           {t("Offers.newOffer")}
         </Link>
       </div>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <Offers searchParams={searchParams} />
       </Suspense>
     </main>

@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { InstructionsEditor } from "@/components/patterns/instructions-editor";
+import { Loader } from "@/components/ui/loader";
 import { getStitchTerminology } from "@/server/accounts/preferences";
 import { getInstructions } from "@/server/patterns/instructions";
 import { getPattern } from "@/server/patterns/patterns";
@@ -20,7 +21,7 @@ export default function EditInstructionsPage({
 }: PageProps<"/[locale]/patterns/[id]/instructions">) {
   return (
     <main className="flex max-w-2xl flex-col gap-6">
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <EditInstructions params={params} />
       </Suspense>
     </main>

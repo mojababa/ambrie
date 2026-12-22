@@ -146,7 +146,10 @@ describe("selling a project", () => {
         sale: { price: "27.50", buyer: "  Ana " },
         date: "2026-12-05",
       }),
-    ).toEqual({ ok: true, value: { moved: true, shortfalls: [] } });
+    ).toEqual({
+      ok: true,
+      value: { moved: true, shortfalls: [], finished: false },
+    });
 
     expect((await getProject(ctx, sold))?.status).toBe("sold");
     expect(await getOffer(ctx, offerId)).toMatchObject({
@@ -284,7 +287,7 @@ describe("taking back a sale", () => {
     expect((await getOffer(ctx, offerId))?.finishedStock).toBe(0);
 
     expect(await moveProject(ctx, { id, to: "done", confirmed: true })).toEqual(
-      { ok: true, value: { moved: true, shortfalls: [] } },
+      { ok: true, value: { moved: true, shortfalls: [], finished: false } },
     );
 
     expect((await getProject(ctx, id))?.status).toBe("done");

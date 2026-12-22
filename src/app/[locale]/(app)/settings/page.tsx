@@ -14,6 +14,7 @@ import { SettingsNotice } from "@/components/settings/settings-notice";
 import { StitchTerminologySection } from "@/components/settings/stitch-terminology-section";
 import { WorkspaceSection } from "@/components/settings/workspace-section";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
+import { Loader } from "@/components/ui/loader";
 import { getStitchTerminology } from "@/server/accounts/preferences";
 import { getProfile } from "@/server/accounts/profile";
 import { getWorkspace } from "@/server/accounts/workspaces";
@@ -38,7 +39,7 @@ export default function SettingsPage() {
         {/* Back from the new email's link, or from linking Google. */}
         <SettingsNotice />
       </Suspense>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <SessionGate>
           <AccountSections />
         </SessionGate>

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { OfferForm } from "@/components/offers/offer-form";
 import { OfferLifecycleButtons } from "@/components/offers/offer-lifecycle-buttons";
+import { Loader } from "@/components/ui/loader";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { getOffer } from "@/server/offers/offers";
 import { getOfferPricing } from "@/server/offers/pricing";
@@ -22,7 +23,7 @@ export default function EditOfferPage({
 }: PageProps<"/[locale]/offers/[id]/edit">) {
   return (
     <main className="flex max-w-2xl flex-col gap-6">
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <EditOffer params={params} />
       </Suspense>
     </main>

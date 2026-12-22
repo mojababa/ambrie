@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { ProjectForm } from "@/components/projects/project-form";
+import { Loader } from "@/components/ui/loader";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { getProject } from "@/server/projects/projects";
 import { requireWorkspaceContext } from "@/server/session";
@@ -19,7 +20,7 @@ export default function EditProjectPage({
 }: PageProps<"/[locale]/projects/[id]/edit">) {
   return (
     <main className="flex max-w-2xl flex-col gap-6">
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <EditProject params={params} />
       </Suspense>
     </main>

@@ -1347,6 +1347,10 @@
   },
   "Toast": {
     "saved": "Tucked away.",
-    "removed": "Removed."
+    "removed": "Removed.",
+    "finished": "Finished. Well done, that one's yours now."
+  },
+  "Loader": {
+    "label": "Loading"
   }
 }

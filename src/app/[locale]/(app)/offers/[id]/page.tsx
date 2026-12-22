@@ -11,6 +11,7 @@ import { OfferPricing } from "@/components/offers/offer-pricing";
 import { OfferSellButton } from "@/components/offers/offer-sell-button";
 import { buttonVariants } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { Loader } from "@/components/ui/loader";
 import { fromMinorUnits, moneyFormat } from "@/lib/money";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { getOffer } from "@/server/offers/offers";
@@ -34,7 +35,7 @@ export default function OfferPage({
       >
         {t("backToOffers")}
       </Link>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <OfferDetails params={params} />
       </Suspense>
     </main>

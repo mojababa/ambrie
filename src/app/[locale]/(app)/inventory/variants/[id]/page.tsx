@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { FieldValues } from "@/components/inventory/field-values";
 import { VariantStock } from "@/components/inventory/variant-stock";
 import { Notice } from "@/components/ui/notice";
+import { Loader } from "@/components/ui/loader";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { takesNewStock } from "@/server/inventory/items";
 import { getVariant } from "@/server/inventory/variants";
@@ -32,7 +33,7 @@ export default function VariantPage({
       >
         {t("backToInventory")}
       </Link>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <VariantDetails params={params} />
       </Suspense>
     </main>

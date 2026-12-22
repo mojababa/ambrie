@@ -7,6 +7,8 @@ import { Suspense, useEffect, useSyncExternalStore } from "react";
 import { toastCookie, waitingToast, type ToastKind } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
+import { FinishedMoment } from "./finished-moment";
+
 /** How long a toast stays before it leaves on its own. */
 const showMs = 2800;
 /** Its way out: the design system's `motion-fast`. */
@@ -104,19 +106,24 @@ export function Toaster() {
         className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-space-4 md:bottom-space-8 md:pl-sidebar"
       >
         {toast && (
-          <p
+          <div
             key={toast.id}
-            data-slot="toast"
             className={cn(
-              "rounded-pill bg-ink px-space-5 py-space-3 text-body font-medium text-ink-inverse shadow-toast",
+              "relative flex flex-col items-center gap-space-3",
               // Rises in and drops out; with reduced motion, only fades.
               toast.leaving
                 ? "animate-out duration-motion-fast ease-exit fill-mode-forwards fade-out slide-out-to-bottom-4 motion-reduce:slide-out-to-bottom-0"
                 : "animate-in duration-motion-base ease-settle fade-in slide-in-from-bottom-4 motion-reduce:slide-in-from-bottom-0",
             )}
           >
-            {t(toast.kind)}
-          </p>
+            {toast.kind === "finished" && <FinishedMoment />}
+            <p
+              data-slot="toast"
+              className="relative rounded-pill bg-ink px-space-5 py-space-3 text-body font-medium text-ink-inverse shadow-toast"
+            >
+              {t(toast.kind)}
+            </p>
+          </div>
         )}
       </div>
       <Suspense>

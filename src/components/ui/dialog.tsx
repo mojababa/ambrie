@@ -31,7 +31,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-night/40 duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-night/40 data-open:animate-in data-open:duration-motion-base data-open:ease-settle data-open:fade-in-0 data-closed:animate-out data-closed:duration-motion-fast data-closed:ease-exit data-closed:fade-out-0",
         className,
       )}
       {...props}
@@ -54,7 +54,9 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           // No focus outline: it holds the controls, and isn't one.
-          "fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-card-lg border bg-surface-card p-space-6 text-body text-ink duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-card-lg border bg-surface-card p-space-6 text-body text-ink outline-none sm:max-w-sm",
+          // Soft settle: quick in, quicker out; with reduced motion, a fade.
+          "data-open:animate-in data-open:duration-motion-base data-open:ease-settle data-open:fade-in-0 motion-safe:data-open:zoom-in-95 data-closed:animate-out data-closed:duration-motion-fast data-closed:ease-exit data-closed:fade-out-0 motion-safe:data-closed:zoom-out-95",
           // Room for the close button beside the title.
           showCloseButton && "[&_[data-slot=dialog-title]]:pr-8",
           className,

@@ -193,7 +193,10 @@ describe("confirming what was used", () => {
         [hat.creamMaterial]: "1.5",
         [hat.greenMaterial]: "1",
       }),
-    ).toEqual({ ok: true, value: { moved: true, shortfalls: [] } });
+    ).toEqual({
+      ok: true,
+      value: { moved: true, shortfalls: [], finished: true },
+    });
 
     expect((await getProject(ctx, hat.id))?.status).toBe("done");
     expect(await stock(ctx, hat.cream)).toEqual({
@@ -283,6 +286,32 @@ describe("confirming what was used", () => {
     );
 
     expect((await getProject(ctx, hat.id))?.status).toBe("done");
+  });
+
+  test("says it finished the project only when it did", async ({ ctx }) => {
+    const hat = await hatInProgress(ctx);
+    const used = { [hat.creamMaterial]: "2", [hat.greenMaterial]: "1" };
+
+    expect(await moveProject(ctx, { id: hat.id, to: "paused" })).toMatchObject({
+      ok: true,
+      value: { finished: false },
+    });
+    expect(await finish(ctx, hat.id, used)).toMatchObject({
+      ok: true,
+      value: { moved: true, finished: true },
+    });
+    // Sent again, it finds the project already finished.
+    expect(await finish(ctx, hat.id, used)).toMatchObject({
+      ok: true,
+      value: { moved: true, finished: false },
+    });
+    expect(
+      await moveProject(ctx, {
+        id: hat.id,
+        to: "in_progress",
+        confirmed: true,
+      }),
+    ).toMatchObject({ ok: true, value: { moved: true, finished: false } });
   });
 
   test("refuses each quantity that isn't 0 or more, all at once", async ({
@@ -401,7 +430,10 @@ describe("reopening a finished project", () => {
         to: "in_progress",
         confirmed: true,
       }),
-    ).toEqual({ ok: true, value: { moved: true, shortfalls: [] } });
+    ).toEqual({
+      ok: true,
+      value: { moved: true, shortfalls: [], finished: false },
+    });
 
     expect((await getProject(ctx, hat.id))?.status).toBe("in_progress");
     expect(await stock(ctx, hat.cream)).toEqual(before.cream);
@@ -459,7 +491,7 @@ describe("reopening a finished project", () => {
     );
 
     // 5 on hand once the hat's use is undone, 3 + 2 reserved: none short.
-    expect(reopened).toEqual({ moved: true, shortfalls: [] });
+    expect(reopened).toEqual({ moved: true, shortfalls: [], finished: false });
   });
 
   test("can be finished again, at the cost of the day", async ({ ctx }) => {

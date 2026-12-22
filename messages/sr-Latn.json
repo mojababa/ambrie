@@ -1347,6 +1347,10 @@
   },
   "Toast": {
     "saved": "Spremljeno na sigurno.",
-    "removed": "Uklonjeno."
+    "removed": "Uklonjeno.",
+    "finished": "Završeno. Bravo, sad je tvoje."
+  },
+  "Loader": {
+    "label": "Učitava se"
   }
 }

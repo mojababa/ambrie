@@ -32,6 +32,7 @@ import {
   type MoveState,
 } from "@/app/[locale]/(app)/projects/actions";
 import { StoredImage } from "@/components/app/stored-image";
+import { useToastAfter } from "@/components/ui/toast";
 import { startOfDay } from "@/lib/dates";
 import {
   canMove,
@@ -110,6 +111,9 @@ export function ProjectBoard({ board }: { board: Board }) {
     moveProjectAction,
     initialState,
   );
+  // Moving saves where it is, without a redirect: a finish shows its toast
+  // (and the finished moment) as the state comes back.
+  useToastAfter(state);
   const [shown, moveShown] = useOptimistic(board, moved);
   const [dragged, setDragged] = useState<ProjectCard>();
   const tDnd = useTranslations("Projects.dnd");
@@ -301,7 +305,8 @@ function CardBody({ card, lifted }: { card: ProjectCard; lifted?: boolean }) {
   return (
     <div
       className={cn(
-        "flex cursor-grab touch-manipulation gap-3 rounded-md border bg-background py-3 pr-11 pl-3 text-sm select-none [-webkit-touch-callout:none]",
+        "flex cursor-grab touch-manipulation gap-3 rounded-md border bg-background py-3 pr-11 pl-3 text-sm transition-[scale] duration-motion-fast ease-settle select-none [-webkit-touch-callout:none]",
+        !lifted && "motion-safe:active:scale-press-scale",
         lifted && "cursor-grabbing shadow-lg",
       )}
     >
