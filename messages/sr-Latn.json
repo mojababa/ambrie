@@ -796,6 +796,7 @@
     "dragHint": "Prevuci karticu u drugu kolonu da je pomeriš. Kolonu možeš izabrati i na stranici projekta.",
     "cardDue": "Rok {date}",
     "cardFor": "Za: {client}",
+    "workedOn": "Poslednji rad: {when}",
     "moveCard": "Pomeri {name}",
     "moving": "Pomera se…",
     "project": {
@@ -899,6 +900,7 @@
         "in_progress": "U izradi",
         "done": "Gotov"
       },
+      "step": "{part}, red {row, number} od {rows, number}",
       "partRows": "{done} od {total, plural, one {# reda} few {# reda} other {# redova}}",
       "hint": "Dodirni bod da označiš gde je rad stao: bodovi pre njega i redovi iznad postaju roze. Štikliraj red kad ga završiš.",
       "rowDone": "Red {number} gotov",

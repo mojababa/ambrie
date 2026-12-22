@@ -20,6 +20,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import { inputGridStyle } from "@/components/ui/styles";
 import { Textarea } from "@/components/ui/textarea";
 import { minorUnitDigits, type Currency } from "@/lib/currencies";
 import { editableNumber, fromMinorUnits } from "@/lib/money";
@@ -101,11 +102,11 @@ export function ProjectForm({
       key={sent.key}
       ref={formRef}
       action={action}
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-space-6"
     >
       {project && <input type="hidden" name="id" value={project.id} />}
       {!project && (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-space-2">
           <Label htmlFor={ids.pattern}>{t("pattern")}</Label>
           <NativeSelect
             id={ids.pattern}
@@ -123,16 +124,13 @@ export function ProjectForm({
               </NativeSelectOption>
             ))}
           </NativeSelect>
-          <p
-            id={`${ids.pattern}-hint`}
-            className="text-xs text-muted-foreground"
-          >
+          <p id={`${ids.pattern}-hint`} className="text-caption text-ink-muted">
             {patterns.length ? t("patternHint") : t("noPatterns")}
           </p>
         </div>
       )}
       {!project && offers.length > 0 && (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-space-2">
           <Label htmlFor={ids.offer}>{t("offer")}</Label>
           <NativeSelect
             id={ids.offer}
@@ -160,7 +158,7 @@ export function ProjectForm({
               </NativeSelectOption>
             ))}
           </NativeSelect>
-          <p id={`${ids.offer}-hint`} className="text-xs text-muted-foreground">
+          <p id={`${ids.offer}-hint`} className="text-caption text-ink-muted">
             {t("offerHint")}
           </p>
         </div>
@@ -181,9 +179,9 @@ export function ProjectForm({
         error={errors.name}
         required={!fromPattern && !forOffer}
       />
-      <fieldset className="flex flex-col gap-4">
+      <fieldset className="flex flex-col gap-space-4">
         <Legend>{t("commission")}</Legend>
-        <p className="-mt-2 text-xs text-muted-foreground">
+        <p className="-mt-space-2 text-caption text-ink-muted">
           {t("commissionHint")}
         </p>
         <LabeledInput
@@ -193,7 +191,7 @@ export function ProjectForm({
           value={details.clientName}
           onChange={change("clientName")}
         />
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className={inputGridStyle}>
           <LabeledInput
             label={t("dueDate")}
             name="dueDate"
@@ -212,7 +210,7 @@ export function ProjectForm({
           />
         </div>
       </fieldset>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-space-2">
         <Label htmlFor={ids.notes}>{t("notes")}</Label>
         <Textarea
           id={ids.notes}

@@ -20,11 +20,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function ProjectsPage() {
   const t = useTranslations();
   return (
-    <main className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t("AppPages.projects.title")}
-        </h1>
+    <main className="flex flex-col gap-space-6">
+      <div className="flex flex-wrap items-center justify-between gap-space-3">
+        <h1 className="text-title-lg">{t("AppPages.projects.title")}</h1>
         <Link href="/projects/new" className={buttonVariants()}>
           {t("Projects.newProject")}
         </Link>
@@ -52,7 +50,7 @@ async function Board() {
       {/* An empty board has nothing to move. */}
       {!empty && (
         <>
-          <p className="text-sm text-muted-foreground">{t("dragHint")}</p>
+          <p className="text-small text-ink-muted">{t("dragHint")}</p>
           <ProjectBoard board={board} />
         </>
       )}

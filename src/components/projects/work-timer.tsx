@@ -38,12 +38,14 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { ListMotion } from "@/components/ui/list-motion";
+import { cardStyle } from "@/components/ui/styles";
 import {
   clock,
   hoursAndMinutes,
   localInputValue,
   typedInstant,
 } from "@/lib/work-time";
+import { cn } from "@/lib/utils";
 import type {
   RunningTimer,
   WorkSession,
@@ -101,23 +103,23 @@ export function WorkTimer({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-3 rounded-lg border px-4 py-3"
+      className={cn(cardStyle, "flex flex-col gap-space-3 p-space-4")}
     >
-      <h2 id={headingId} className="text-lg font-semibold tracking-tight">
+      <h2 id={headingId} className="text-title-md">
         {t("title")}
       </h2>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-space-3">
         <div className="flex flex-col gap-0.5">
-          <p className="text-lg font-medium tabular-nums">
+          <p className="font-heading text-title-md">
             {sessions.length > 0
               ? t("total", hoursAndMinutes(total))
               : t("noTime")}
           </p>
           {myRunning && (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <p className="flex items-center gap-space-2 text-small text-ink-muted">
               <span
                 aria-hidden
-                className="size-2 animate-pulse rounded-full bg-pink"
+                className="size-2 shrink-0 animate-pulse rounded-full bg-pink"
               />
               {t("running")}
               {now !== null && (
@@ -128,7 +130,7 @@ export function WorkTimer({
             </p>
           )}
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-space-3">
           <Button
             type="button"
             variant={runningHere ? "destructive" : "default"}
@@ -144,12 +146,12 @@ export function WorkTimer({
         </div>
       </div>
       {running && !runningHere && (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-small text-ink-muted">
           {t("runningElsewhere", { name: running.projectName })}
         </p>
       )}
       <ProjectFormError code={error} />
-      <p className="text-sm text-muted-foreground">{t("hint")}</p>
+      <p className="text-small text-ink-muted">{t("hint")}</p>
       <ListMotion>
         {sessions.length > 0 && (
           <SessionList sessions={sessions} runningMs={runningMs} />
@@ -179,13 +181,13 @@ function SessionList({
     format.dateTime(instant, { timeStyle: "short", timeZone });
 
   return (
-    <div className="flex flex-col gap-2">
-      <h3 id={headingId} className="font-medium">
+    <div className="flex flex-col gap-space-2">
+      <h3 id={headingId} className="text-title-sm">
         {t("sessions")}
       </h3>
       <ul
         aria-labelledby={headingId}
-        className="flex flex-col divide-y rounded-lg border"
+        className="flex flex-col divide-y rounded-lg border bg-surface-inner"
       >
         {sessions.map((session) => {
           const { startedAt, endedAt } = session;
@@ -203,11 +205,11 @@ function SessionList({
             <li
               key={session.id}
               data-list-item
-              className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
+              className="flex flex-wrap items-center justify-between gap-space-2 px-space-3 py-space-2"
             >
-              <span className="text-sm">{label}</span>
-              <span className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground tabular-nums">
+              <span className="text-small">{label}</span>
+              <span className="flex items-center gap-space-2">
+                <span className="text-small text-ink-muted tabular-nums">
                   {endedAt
                     ? t(
                         "total",
@@ -350,9 +352,9 @@ function SessionForm({
           );
           startTransition(() => action(form));
         }}
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-space-4"
       >
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-space-2">
           <Label htmlFor={ids.startedAt}>{t("startedAt")}</Label>
           <CheckedInput
             id={ids.startedAt}
@@ -364,7 +366,7 @@ function SessionForm({
           />
         </div>
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-space-2">
           <Label htmlFor={ids.endedAt}>{t("endedAt")}</Label>
           <CheckedInput
             id={ids.endedAt}
@@ -376,7 +378,7 @@ function SessionForm({
             error={errors.endedAt}
           />
           {stillRunning && (
-            <p id={ids.endedHint} className="text-sm text-muted-foreground">
+            <p id={ids.endedHint} className="text-caption text-ink-muted">
               {t("endedAtRunning")}
             </p>
           )}
@@ -416,7 +418,10 @@ function DeleteSession({
     initialState,
   );
   return (
-    <form action={action} className="flex flex-col gap-2 border-t pt-4">
+    <form
+      action={action}
+      className="flex flex-col gap-space-2 border-t pt-space-4"
+    >
       <input type="hidden" name="id" value={id} />
       <div>
         <Button

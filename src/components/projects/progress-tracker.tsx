@@ -20,6 +20,7 @@ import type { ProjectError } from "@/app/[locale]/(app)/projects/errors";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { cardStyle } from "@/components/ui/styles";
 import {
   bookmarkAt,
   isRowDone,
@@ -112,11 +113,11 @@ export function ProgressTracker({ parts }: { parts: TrackedPart[] }) {
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-space-5">
+      <div className="flex flex-col gap-space-2">
         <p className="font-medium">{t("summary", total)}</p>
         <ProgressBar size="lg" done={total.rowsDone} total={total.rows} />
-        <p className="text-sm text-muted-foreground">{t("hint")}</p>
+        <p className="text-small text-ink-muted">{t("hint")}</p>
       </div>
       {shown.map((part) => (
         <PartTracker
@@ -183,15 +184,15 @@ function PartTracker({
   const state = partState(part.progress);
   const headingId = useId();
   const heading = (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <h3 id={headingId} className="font-semibold break-words">
+    <div className="flex flex-wrap items-center gap-x-space-3 gap-y-space-1">
+      <h3 id={headingId} className="min-w-0 text-title-sm break-words">
         {part.name}
       </h3>
       {/* A part without written rows has nothing to track. */}
       {part.rows.length > 0 && (
         <>
           <Pill tone="calm">{t(`states.${state}`)}</Pill>
-          <span className="text-sm text-muted-foreground tabular-nums">
+          <span className="text-small text-ink-muted tabular-nums">
             {t("partRows", {
               done: rowsDone(part.progress, part.rows.length),
               total: part.rows.length,
@@ -202,7 +203,7 @@ function PartTracker({
     </div>
   );
   const rows = part.rows.length > 0 && (
-    <ol className="flex flex-col gap-3">
+    <ol className="flex flex-col gap-space-3">
       {part.rows.map((row, index) => (
         <RowTracker
           key={row.id}
@@ -219,21 +220,21 @@ function PartTracker({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-3 rounded-lg border px-4 py-3"
+      className={cn(cardStyle, "flex flex-col gap-space-3 p-space-4")}
     >
       {state === "done" && rows ? (
         <details
           // Keyed by state: a part done afresh folds its rows away.
           key={state}
-          className="group flex flex-col gap-3"
+          className="group flex flex-col gap-space-3"
         >
-          <summary className="flex cursor-pointer list-none flex-col gap-1">
+          <summary className="flex cursor-pointer list-none flex-col gap-space-1">
             {heading}
-            <span className="text-sm text-muted-foreground underline underline-offset-4 group-open:hidden">
+            <span className="text-small font-semibold text-pink-deep group-open:hidden">
               {t("showRows")}
             </span>
           </summary>
-          <div className="mt-3">{rows}</div>
+          <div className="mt-space-3">{rows}</div>
         </details>
       ) : (
         <>
@@ -278,10 +279,10 @@ function RowTracker({
   return (
     <li
       id={holdsBookmark ? bookmarkAnchor(partId) : undefined}
-      className="flex scroll-mt-20 gap-3"
+      className="flex scroll-mt-20 gap-space-3"
     >
       {/* 44px to tap, taking no more room than the checkbox. */}
-      <label className="-mx-3 -mt-2.5 -mb-3 flex size-control shrink-0 items-center justify-center">
+      <label className="-mx-3 -mt-2.5 -mb-space-3 flex size-control shrink-0 items-center justify-center">
         <input
           type="checkbox"
           checked={done}
@@ -299,7 +300,7 @@ function RowTracker({
       </label>
       <span
         aria-hidden
-        className="w-7 shrink-0 text-right text-muted-foreground tabular-nums"
+        className="w-7 shrink-0 text-right text-ink-muted tabular-nums"
       >
         {format.number(number)}.
       </span>
@@ -308,17 +309,14 @@ function RowTracker({
           <span
             className={cn(
               "break-words whitespace-pre-wrap",
-              done && "text-muted-foreground",
+              done && "text-ink-muted",
             )}
           >
             {row.instruction}
             {row.stitchCount !== null && (
               <>
                 {" "}
-                <span
-                  aria-hidden
-                  className="text-muted-foreground tabular-nums"
-                >
+                <span aria-hidden className="text-ink-muted tabular-nums">
                   ({format.number(row.stitchCount)})
                 </span>
                 <span className="sr-only">
@@ -330,7 +328,7 @@ function RowTracker({
         )}
         <ol
           aria-label={t("stitchesOf", { number })}
-          className="flex flex-wrap gap-1"
+          className="flex flex-wrap gap-space-1"
         >
           {row.tokens.map((token, stitch) => {
             const isBookmark = bookmark === stitch;
@@ -348,12 +346,13 @@ function RowTracker({
                   })}
                   aria-current={isBookmark ? "step" : undefined}
                   className={cn(
-                    "flex min-h-control min-w-control items-center justify-center gap-1 rounded-md border px-1.5 text-xs transition-colors",
-                    row.parsed && "bg-muted/50",
-                    token.empty && "border-dashed bg-transparent",
+                    "flex min-h-control min-w-control items-center justify-center gap-space-1 rounded-md border px-1.5 text-caption transition-colors duration-motion-fast ease-settle",
+                    row.parsed && "bg-surface-inner",
+                    token.empty &&
+                      "border-dashed border-border-strong bg-transparent",
                     stitch < stitches && "border-pink bg-pink-tint text-ink",
                     isBookmark &&
-                      "border-pink-deep bg-background font-semibold ring-2 ring-pink-deep",
+                      "border-pink-deep bg-surface-card font-semibold ring-2 ring-pink-deep",
                   )}
                 >
                   {isBookmark && (
@@ -366,7 +365,7 @@ function RowTracker({
           })}
         </ol>
         {row.note && (
-          <span className="text-sm break-words whitespace-pre-wrap text-muted-foreground">
+          <span className="text-small break-words whitespace-pre-wrap text-ink-muted">
             {row.note}
           </span>
         )}
@@ -407,12 +406,12 @@ export function RowCounter({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-3 rounded-lg border px-4 py-3"
+      className={cn(cardStyle, "flex flex-col gap-space-3 p-space-4")}
     >
-      <h2 id={headingId} className="text-lg font-semibold tracking-tight">
+      <h2 id={headingId} className="text-title-md">
         {t("counter")}
       </h2>
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-space-4">
         <Button
           type="button"
           variant="outline"
@@ -426,7 +425,7 @@ export function RowCounter({
         </Button>
         <p
           aria-live="polite"
-          className="min-w-24 text-center text-lg font-medium tabular-nums"
+          className="min-w-24 text-center font-heading text-title-sm"
         >
           {t("rowsWorked", { count: shown })}
         </p>
@@ -442,7 +441,7 @@ export function RowCounter({
         </Button>
       </div>
       {!compact && (
-        <p className="text-sm text-muted-foreground">{t("counterHint")}</p>
+        <p className="text-small text-ink-muted">{t("counterHint")}</p>
       )}
       <ProjectFormError code={error} />
     </section>

@@ -16,9 +16,12 @@ import type { ProjectPhoto } from "@/server/projects/projects";
 export function ProjectPhotos({
   projectId,
   photos,
+  finished,
 }: {
   projectId: string;
   photos: ProjectPhoto[];
+  /** Whether the piece is finished: its photos sit in arches. */
+  finished: boolean;
 }) {
   const t = useTranslations("Projects");
   return (
@@ -26,6 +29,7 @@ export function ProjectPhotos({
       title={t("photos.title")}
       hint={t("photos.hint")}
       photos={photos}
+      kept={finished}
       kinds={projectPhotoKinds}
       actions={{
         prepare: (request) => preparePhotoUploadAction(projectId, request),

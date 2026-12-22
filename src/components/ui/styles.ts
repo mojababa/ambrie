@@ -15,6 +15,16 @@ export const dashedStyle = "border-[1.5px] border-dashed border-border-strong";
 /** The dashed box for adding to a list. */
 export const addBoxStyle = `rounded-card p-space-4 ${dashedStyle}`;
 
+/**
+ * The frame of a maker's photo, which fills it, cropped (`object-cover`):
+ * a soft 4:3 card or, for a finished piece (`kept`), an arch at 4:5, its
+ * top a true half circle at any size.
+ */
+export const photoFrameStyle = (kept: boolean) =>
+  kept
+    ? "aspect-4/5 rounded-t-[50%_40%] rounded-b-card border"
+    : "aspect-4/3 rounded-card-sm border";
+
 /** A form's short inputs, side by side as far as they fit. */
 export const inputGridStyle =
   "grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-space-4";

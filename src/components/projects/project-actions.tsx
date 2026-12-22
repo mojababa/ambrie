@@ -58,11 +58,11 @@ export function ProjectMove({
         // Keyed by status: the select starts afresh on the new column.
         key={status}
         action={action}
-        className="flex flex-col gap-2"
+        className="flex flex-col gap-space-2"
       >
         <input type="hidden" name="id" value={id} />
         <Label htmlFor={selectId}>{t("project.status")}</Label>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-space-3">
           <NativeSelect
             id={selectId}
             name="to"
@@ -102,9 +102,9 @@ export function ProjectLifecycleButtons({ id }: { id: string }) {
   const [state, action, pending] = useActionState(projectAction, initialState);
 
   return (
-    <form action={action} className="flex flex-col gap-2">
+    <form action={action} className="flex flex-col gap-space-2">
       <input type="hidden" name="id" value={id} />
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-space-3">
         <Button
           type="submit"
           name="intent"
@@ -127,7 +127,9 @@ export function ProjectLifecycleButtons({ id }: { id: string }) {
           {t("delete")}
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground">{t("duplicateHint")}</p>
+      <p className="max-w-prose text-caption text-ink-muted">
+        {t("duplicateHint")}
+      </p>
       <ProjectFormError code={state.error} />
     </form>
   );

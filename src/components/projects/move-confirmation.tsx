@@ -94,7 +94,7 @@ export function MoveConfirmation({
             event.preventDefault();
             confirm(new FormData(event.currentTarget));
           }}
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-space-4"
         >
           <input type="hidden" name="id" value={asked.id} />
           <input type="hidden" name="to" value={asked.to} />
@@ -106,7 +106,7 @@ export function MoveConfirmation({
                 <DialogDescription>{t("finish.intro")}</DialogDescription>
               </DialogHeader>
               {confirmation.materials.length ? (
-                <ul className="flex flex-col gap-3">
+                <ul className="flex flex-col gap-space-3">
                   {confirmation.materials.map((material) => (
                     <UsedField
                       key={material.id}
@@ -116,7 +116,7 @@ export function MoveConfirmation({
                   ))}
                 </ul>
               ) : (
-                <p className="text-muted-foreground">{t("finish.none")}</p>
+                <p className="text-ink-muted">{t("finish.none")}</p>
               )}
               <DateField label={t("finish.date")} error={errors.date} />
               <OfferField
@@ -228,7 +228,7 @@ function UsedField({
         aria-describedby={`${id}-hint`}
         error={error}
       />
-      <span id={`${id}-hint`} className="text-xs text-muted-foreground">
+      <span id={`${id}-hint`} className="text-caption text-ink-muted">
         {t("Projects.finish.used", {
           unit: t(`Inventory.unitNames.${supply.unit}`),
         })}
@@ -298,7 +298,7 @@ function PriceField({
         }
         aria-describedby={`${id}-hint`}
       />
-      <span id={`${id}-hint`} className="text-xs text-muted-foreground">
+      <span id={`${id}-hint`} className="text-caption text-ink-muted">
         {t("priceHint")}
       </span>
     </div>
@@ -353,7 +353,7 @@ function OfferField({
           </NativeSelectOption>
         ))}
       </NativeSelect>
-      <span id={`${id}-hint`} className="text-xs text-muted-foreground">
+      <span id={`${id}-hint`} className="text-caption text-ink-muted">
         {t("offerHint")}
       </span>
     </div>

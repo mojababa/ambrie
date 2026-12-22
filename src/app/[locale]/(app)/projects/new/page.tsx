@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { ProjectForm } from "@/components/projects/project-form";
+import { BackLink } from "@/components/ui/back-link";
 import { Loader } from "@/components/ui/loader";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { offerChoices } from "@/server/offers/offers";
@@ -21,14 +21,9 @@ export default function NewProjectPage({
 }: PageProps<"/[locale]/projects/new">) {
   const t = useTranslations("Projects.project");
   return (
-    <main className="flex max-w-2xl flex-col gap-6">
-      <Link
-        href="/projects"
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-      >
-        {t("backToProjects")}
-      </Link>
-      <h1 className="text-2xl font-semibold tracking-tight">{t("newTitle")}</h1>
+    <main className="flex max-w-2xl flex-col gap-space-6">
+      <BackLink href="/projects">{t("backToProjects")}</BackLink>
+      <h1 className="text-title-lg">{t("newTitle")}</h1>
       <Suspense fallback={<Loader />}>
         <NewProject searchParams={searchParams} />
       </Suspense>

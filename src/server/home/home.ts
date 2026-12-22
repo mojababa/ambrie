@@ -1,13 +1,6 @@
 import { and, asc, count, desc, eq, inArray, isNull } from "drizzle-orm";
 
-import {
-  categories,
-  items,
-  patterns,
-  projectParts,
-  projectRows,
-  projects,
-} from "@/db/schema";
+import { categories, items, patterns, projects } from "@/db/schema";
 import { today } from "@/lib/dates";
 import {
   projectProgress,
@@ -21,7 +14,7 @@ import {
   listNotifications,
   type LowStockNotification,
 } from "@/server/notifications/notifications";
-import { partProgress } from "@/server/projects/progress";
+import { partSummaries } from "@/server/projects/progress";
 import {
   runningTimer,
   type RunningTimer,
@@ -137,31 +130,11 @@ async function workInProgress(
   if (!rows.length) return { inProgress: [], bookmarks: [] };
   const working = rows.filter((row) => row.status === "in_progress");
   const paused = rows.filter((row) => row.status === "paused");
-  const parts = await ctx.db
-    .select({
-      id: projectParts.id,
-      projectId: projectParts.projectId,
-      name: projectParts.name,
-      instance: projectParts.instance,
-      done: projectParts.done,
-      bookmarkRow: projectParts.bookmarkRow,
-      bookmarkStitch: projectParts.bookmarkStitch,
-      rowCount: count(projectRows.id),
-    })
-    .from(projectParts)
-    .leftJoin(projectRows, eq(projectRows.partId, projectParts.id))
-    .where(
-      inArray(
-        projectParts.projectId,
-        rows.map((row) => row.id),
-      ),
-    )
-    .groupBy(projectParts.id)
-    .orderBy(asc(projectParts.position));
-  const partsOf = (projectId: string) =>
-    parts
-      .filter((part) => part.projectId === projectId)
-      .map((part) => ({ ...part, progress: partProgress(part) }));
+  const parts = await partSummaries(
+    ctx,
+    rows.map((row) => row.id),
+  );
+  const partsOf = (projectId: string) => parts.get(projectId) ?? [];
   return {
     inProgress: working.map(({ id, name }) => ({
       id,
