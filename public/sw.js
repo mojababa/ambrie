@@ -21,7 +21,7 @@ const MAX_ASSET_ENTRIES = 150;
 const OFFLINE_URL = "/offline";
 
 // Build assets referenced by a page's HTML (script src, stylesheet and font
-// preload hrefs). Stops at characters that end a URL in HTML or in the inline
+// preload hrefs, and the pattern tiles in an inline style). Stops at characters that end a URL in HTML or in the inline
 // RSC payload.
 const STATIC_ASSET_PATTERN = /\/_next\/static\/[^"'\s\\<>&)]+/g;
 

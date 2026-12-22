@@ -158,7 +158,7 @@ The interface is in English (`en`) and Serbian in Latin script (`sr-Latn`), list
 
 ### Theme
 
-The design system's light and dark tokens are in `src/app/globals.css`; the `dark` class on `<html>` switches between them, so components use tokens and never `dark:` variants or literal colours. The one exception is a material's own colour, which is data: `Swatch` draws it as `variantColor()` (`src/lib/colors.ts`) knows it by name, and the band of a project's card is that of its first material. The preference (Device setting, Light or Dark; `src/lib/theme.ts`) is kept per device in localStorage, not on the account. The server can't know it, so pages prerender with no theme, and an inline script in the root layout's `<head>` sets the class before first paint. `ThemeWatcher` then keeps it right as the device's colour scheme changes or another tab switches, and `ThemeSwitcher` (in settings and the public footer) changes it.
+The design system's light and dark tokens are in `src/app/globals.css`; the `dark` class on `<html>` switches between them, so components use tokens and never `dark:` variants or literal colours. There are two exceptions. The link preview image is drawn outside the page, so it writes out the light values it uses. And a material's own colour is data: `Swatch` draws it as `variantColor()` (`src/lib/colors.ts`) knows it by name, and the band of a project's card is that of its first material. The preference (Device setting, Light or Dark; `src/lib/theme.ts`) is kept per device in localStorage, not on the account. The server can't know it, so pages prerender with no theme, and an inline script in the root layout's `<head>` sets the class before first paint. `ThemeWatcher` then keeps it right as the device's colour scheme changes or another tab switches, and `ThemeSwitcher` (in settings and the public footer) changes it.
 
 ### PWA
 
@@ -177,6 +177,12 @@ shadcn/ui components are added with `pnpm dlx shadcn@latest add <component>` and
 - A list's search is a `SearchField`, and its single-choice filters are `FilterChips`, in a GET form so the URL holds them.
 - The brand is the `Logo` lockup, never the name in plain text; `size="lg"` on public pages. Inside a link it gives the link its name, "Ambrie".
 - Icons are Lucide's, drawn at the design system's 1.8 stroke (set once, by the `LucideProvider` in the root layout). Only the app's sections carry the design system's duotone icons, a line with a soft colour dot behind it: `SectionIcon`.
+
+### Public pages
+
+The landing, log-in, sign-up, password, check-email and offline pages, and the first login's welcome page, put their content in a `PatternMain`: a card over the design system's Niche repeat pattern. Text never sits on the pattern itself. Privacy and terms are plain, for reading. The service worker keeps only the assets that the offline page's HTML names, so `PatternMain` names the pattern's tiles in an inline style, not in the stylesheet.
+
+A shared link shows `/<locale>/link-preview.png`, drawn at build time by `src/components/public/link-preview/` with the fonts beside it (the image renderer can't use the page's). The root layout's metadata points every page to it, at `BETTER_AUTH_URL`, so redeploy after changing that. A page that sets its own `openGraph` must name the image again.
 
 ## CI
 

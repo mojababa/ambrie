@@ -117,11 +117,25 @@ test("app shell is served by the service worker when offline", async ({
   await page.evaluate(() => navigator.serviceWorker.ready);
 
   await context.setOffline(true);
+  // In the dark theme, whose pattern the page above had no need to load.
+  await page.emulateMedia({ colorScheme: "dark" });
 
   await page.goto("/privacy");
   await expect(
     page.getByRole("heading", { level: 1, name: "You're offline" }),
   ).toBeVisible();
+  // The pattern behind it comes along.
+  const patternLoads = await page.getByRole("main").evaluate(async (main) => {
+    const url = /url\("(.+?)"\)/.exec(getComputedStyle(main).backgroundImage);
+    if (!url) return false;
+    const image = new Image();
+    image.src = url[1];
+    return image.decode().then(
+      () => true,
+      () => false,
+    );
+  });
+  expect(patternLoads).toBe(true);
 
   await context.setOffline(false);
   await page.getByRole("link", { name: "Try again" }).click();

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getDb } from "@/db";
+import { appBaseUrl } from "@/server/app-url";
 import { mailerFromEnv } from "@/server/email/mailer";
 import { getFileStore } from "@/server/files";
 
@@ -35,11 +36,4 @@ function googleClient() {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
   return clientId && clientSecret ? { clientId, clientSecret } : undefined;
-}
-
-function appBaseUrl(): string {
-  if (process.env.BETTER_AUTH_URL) return process.env.BETTER_AUTH_URL;
-  // Vercel preview deployments get a URL per deployment.
-  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
-  return "http://localhost:3000";
 }

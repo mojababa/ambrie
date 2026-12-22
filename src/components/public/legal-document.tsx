@@ -18,19 +18,17 @@ export function LegalDocument({
   sections,
 }: LegalDocumentProps) {
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">
-      <article className="flex flex-col gap-8">
-        <header className="flex flex-col gap-2">
-          <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-          <p className="text-sm text-muted-foreground">{lastUpdated}</p>
-          <p className="text-muted-foreground">{intro}</p>
+    <main className="mx-auto w-full max-w-3xl flex-1 px-space-4 py-space-10 sm:px-space-6">
+      <article className="flex flex-col gap-space-8">
+        <header className="flex flex-col gap-space-2">
+          <h1 className="text-title-lg">{title}</h1>
+          <p className="text-small text-ink-muted">{lastUpdated}</p>
+          <p className="text-body-lg text-ink-secondary">{intro}</p>
         </header>
         {sections.map((section) => (
-          <section key={section.id} className="flex flex-col gap-2">
-            <h2 className="text-xl font-semibold tracking-tight">
-              {section.title}
-            </h2>
-            <p className="leading-relaxed">{section.body}</p>
+          <section key={section.id} className="flex flex-col gap-space-2">
+            <h2 className="text-title-md">{section.title}</h2>
+            <p>{section.body}</p>
           </section>
         ))}
       </article>

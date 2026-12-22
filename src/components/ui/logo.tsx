@@ -12,10 +12,10 @@ const sizes = {
     mark: "h-[30px] w-6",
     word: "ml-[calc(0.04em-0.5px)] text-wordmark",
   },
-  /** Three times as big, for public pages. */
+  /** Three times as big, for public pages; twice on phones, where it fits. */
   lg: {
-    mark: "h-[90px] w-[72px]",
-    word: "ml-[calc(0.04em-1.5px)] text-[93px] leading-[0.82] font-semibold tracking-[-1.5px]",
+    mark: "h-[60px] w-12 sm:h-[90px] sm:w-[72px]",
+    word: "ml-[calc(0.04em-1px)] text-[62px] leading-[0.82] font-semibold tracking-[-1px] sm:ml-[calc(0.04em-1.5px)] sm:text-[93px] sm:tracking-[-1.5px]",
   },
 };
 

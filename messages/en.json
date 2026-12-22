@@ -4,6 +4,10 @@
     "titleTemplate": "%s · Ambrie",
     "description": "Your crochet workshop in one place: supplies, patterns, projects and what they earn."
   },
+  "LinkPreview": {
+    "tagline": "Home for your handmade.",
+    "body": "Keep your stash, patterns and projects together."
+  },
   "Manifest": {
     "name": "Ambrie",
     "shortName": "Ambrie",

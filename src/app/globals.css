@@ -247,6 +247,22 @@
 }
 
 /*
+ * The Niche repeat pattern, at the size its guideline gives, smaller on
+ * phones. For pages outside the app itself, through `PatternMain`, which
+ * names the tiles; each one's ground is `surface-ground` in its theme.
+ */
+@utility bg-niche-repeat {
+  --niche-tile: var(--niche-tile-light);
+  background: var(--surface-ground) var(--niche-tile) 0 0 / 48px 54px;
+  @variant sm {
+    background-size: 64px 72px;
+  }
+  @variant dark {
+    --niche-tile: var(--niche-tile-dark);
+  }
+}
+
+/*
  * Soft settle, the design system's motion, in its own words: quick in,
  * quicker out, a press scales, and nothing takes longer than `motion-slow`
  * but the confetti, which plays once, in under a second, for a finish, and
