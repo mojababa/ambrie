@@ -5,15 +5,15 @@ import finished from "./illustrations/moment-finished.svg";
 // The bright colours, the same in both themes, with hot pink for the brand.
 const colours = ["pink", "lemon", "mint", "lavender", "periwinkle", "rose"];
 
-const count = 18;
+const pieceCount = 18;
 
 /**
  * The confetti's pieces, fanned out above where they start: where each
  * flies to (px), how far it turns (deg), and its colour and shape. Fixed
  * rather than random, so every finish looks as kind as the last.
  */
-const pieces = Array.from({ length: count }, (_, i) => {
-  const angle = ((-165 + (150 * i) / (count - 1)) * Math.PI) / 180;
+const pieces = Array.from({ length: pieceCount }, (_, i) => {
+  const angle = ((-165 + (150 * i) / (pieceCount - 1)) * Math.PI) / 180;
   const distance = 80 + ((i * 37) % 50);
   return {
     x: Math.round(Math.cos(angle) * distance),

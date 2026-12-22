@@ -44,7 +44,8 @@ export function ProjectMove({
     moveProjectAction,
     initialMove,
   );
-  // Finishing celebrates: it saves where it is.
+  // Moving saves where it is, without a redirect: a finish shows its toast
+  // (and the finished moment) as the state comes back.
   useToastAfter(state);
   const selectId = useId();
   const targets = projectStatuses.filter(

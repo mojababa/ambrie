@@ -249,14 +249,18 @@
 /*
  * Soft settle, the design system's motion, in its own words: quick in,
  * quicker out, a press scales, and nothing takes longer than `motion-slow`
- * but the confetti, which plays once, in under a second, for a finish.
- * With reduced motion every move is a fade (see the base layer).
+ * but the confetti, which plays once, in under a second, for a finish, and
+ * the loader, the only loop. With reduced motion every move is a fade: each
+ * component that moves says so itself (`motion-safe:`, `motion-reduce:`).
+ * Neither duration has a token: the confetti's is ours, under the design
+ * system's second, and the loader's is its bundle.css's own.
  */
 @theme {
   --animate-confetti: confetti 900ms linear both;
   /* Hidden until `loader-delay` has passed, then fading in. */
   --animate-loader-in: loader-in var(--motion-base) var(--ease-settle)
     var(--loader-delay) both;
+  /* The mark's button bobbing; with reduced motion, pulsing. */
   --animate-loader-bob: loader-bob 1.2s ease-in-out infinite;
   --animate-loader-pulse: loader-pulse 1.2s ease-in-out infinite;
 
@@ -322,7 +326,11 @@
       }
     }
   }
-  [data-list-item]:is([data-removing], :has([data-removing])) {
+  /* The nearest item: deleting a row doesn't fade the part it is in. */
+  [data-list-item]:is(
+    [data-removing],
+    :has([data-removing]):not(:has([data-list-item] [data-removing]))
+  ) {
     opacity: 0;
     transition: opacity var(--motion-fast) var(--ease-exit);
   }

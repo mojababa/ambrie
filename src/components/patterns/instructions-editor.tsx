@@ -27,6 +27,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ListMotion } from "@/components/ui/list-motion";
 import { Textarea } from "@/components/ui/textarea";
 import { parseCrochetRow } from "@/lib/notation/crochet";
 import { insertNotation, type Insertion } from "@/lib/notation/insert";
@@ -82,20 +83,22 @@ export function InstructionsEditor({
   return (
     <div className="flex flex-col gap-6">
       <PatternFormError code={state.error} />
-      {parts.length === 0 && (
-        <p className="text-muted-foreground">{t("noParts")}</p>
-      )}
-      {parts.map((part, index) => (
-        <PartEditor
-          key={part.id}
-          part={part}
-          place={index + 1}
-          last={index === parts.length - 1}
-          arrange={arrange}
-          arranging={arranging}
-          terminology={terminology}
-        />
-      ))}
+      <ListMotion>
+        {parts.length === 0 && (
+          <p className="text-muted-foreground">{t("noParts")}</p>
+        )}
+        {parts.map((part, index) => (
+          <PartEditor
+            key={part.id}
+            part={part}
+            place={index + 1}
+            last={index === parts.length - 1}
+            arrange={arrange}
+            arranging={arranging}
+            terminology={terminology}
+          />
+        ))}
+      </ListMotion>
       <section
         aria-labelledby={addPartId}
         className="flex flex-col gap-3 rounded-lg border border-dashed p-3 sm:p-4"
@@ -140,6 +143,7 @@ function PartEditor({
   return (
     <section
       aria-label={part.name}
+      data-list-item
       className="flex flex-col gap-3 rounded-lg border p-3 sm:p-4"
     >
       {editing ? (
@@ -203,36 +207,48 @@ function PartEditor({
           </div>
         </div>
       )}
-      {part.rows.length > 0 && (
-        <ol className="flex flex-col">
-          {part.rows.map((row) =>
-            editingRow === row.id ? (
-              <li key={row.id} className="py-2">
-                <RowForm
-                  target={{ row }}
-                  terminology={terminology}
-                  onDone={() => setEditingRow(undefined)}
-                  onCancel={() => setEditingRow(undefined)}
-                />
-              </li>
-            ) : (
-              <RowItem
+      <ListMotion>
+        {part.rows.length > 0 && (
+          <ol className="flex flex-col">
+            {part.rows.map((row) => (
+              // The same item while it's edited: editing isn't adding.
+              <li
                 key={row.id}
-                row={row}
-                last={row.number === part.rows.length}
-                selected={selectedRow === row.id}
-                onSelect={() =>
-                  setSelectedRow(selectedRow === row.id ? undefined : row.id)
+                data-list-item
+                className={
+                  editingRow === row.id
+                    ? "py-2"
+                    : "flex flex-col border-b last:border-b-0"
                 }
-                onEdit={() => setEditingRow(row.id)}
-                arrange={arrange}
-                arranging={arranging}
-                terminology={terminology}
-              />
-            ),
-          )}
-        </ol>
-      )}
+              >
+                {editingRow === row.id ? (
+                  <RowForm
+                    target={{ row }}
+                    terminology={terminology}
+                    onDone={() => setEditingRow(undefined)}
+                    onCancel={() => setEditingRow(undefined)}
+                  />
+                ) : (
+                  <RowItem
+                    row={row}
+                    last={row.number === part.rows.length}
+                    selected={selectedRow === row.id}
+                    onSelect={() =>
+                      setSelectedRow(
+                        selectedRow === row.id ? undefined : row.id,
+                      )
+                    }
+                    onEdit={() => setEditingRow(row.id)}
+                    arrange={arrange}
+                    arranging={arranging}
+                    terminology={terminology}
+                  />
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+      </ListMotion>
       {/* A part without rows always offers to add the first. */}
       {addingRows || part.rows.length === 0 ? (
         <div className="flex flex-col gap-2 border-t pt-3">
@@ -263,6 +279,7 @@ function PartEditor({
   );
 }
 
+/** A row in its list item: its text, and its actions once selected. */
 function RowItem({
   row,
   last,
@@ -291,7 +308,7 @@ function RowItem({
   );
 
   return (
-    <li className="flex flex-col border-b last:border-b-0">
+    <>
       <button
         type="button"
         aria-expanded={selected}
@@ -357,7 +374,7 @@ function RowItem({
           />
         </div>
       )}
-    </li>
+    </>
   );
 }
 

@@ -111,7 +111,8 @@ export function ProjectBoard({ board }: { board: Board }) {
     moveProjectAction,
     initialState,
   );
-  // Finishing celebrates: it saves where it is.
+  // Moving saves where it is, without a redirect: a finish shows its toast
+  // (and the finished moment) as the state comes back.
   useToastAfter(state);
   const [shown, moveShown] = useOptimistic(board, moved);
   const [dragged, setDragged] = useState<ProjectCard>();
