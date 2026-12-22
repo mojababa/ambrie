@@ -25,7 +25,12 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
-import { addBoxStyle, linkStyle, listStyle } from "@/components/ui/styles";
+import {
+  addBoxStyle,
+  inputGridStyle,
+  linkStyle,
+  listStyle,
+} from "@/components/ui/styles";
 import { editableNumber } from "@/lib/money";
 import { isItemUnit, itemUnits, quantityDigits } from "@/lib/units";
 import { cn } from "@/lib/utils";
@@ -320,7 +325,7 @@ function SlotForm({
       ) : (
         <input type="hidden" name="id" value={target.slot.id} />
       )}
-      <div className="grid gap-space-4 sm:grid-cols-2">
+      <div className={inputGridStyle}>
         <LabeledInput
           label={t("label")}
           name="label"
@@ -416,7 +421,7 @@ function SlotForm({
         </div>
       </div>
       {category && category.items.length > 0 && (
-        <div className="grid gap-space-4 sm:grid-cols-2">
+        <div className={inputGridStyle}>
           <div className="flex flex-col gap-space-2">
             <Label htmlFor={itemId}>{t("suggestedItem")}</Label>
             <NativeSelect

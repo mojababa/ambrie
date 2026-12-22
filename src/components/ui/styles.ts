@@ -6,10 +6,13 @@ export const cardStyle = "rounded-card border bg-surface-card text-ink";
 /** A list as one card, a row per item. */
 export const listStyle = `flex flex-col divide-y ${cardStyle}`;
 
-/** A dashed outline: room for something that isn't there yet. */
+/**
+ * A dashed outline: room for something that isn't there yet. 1.5px is the
+ * design system's own; it has no token.
+ */
 export const dashedStyle = "border-[1.5px] border-dashed border-border-strong";
 
-/** The dashed box a list ends with, for adding to it. */
+/** The dashed box for adding to a list. */
 export const addBoxStyle = `rounded-card p-space-4 ${dashedStyle}`;
 
 /** A form's short inputs, side by side as far as they fit. */

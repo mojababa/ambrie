@@ -8,7 +8,7 @@ import {
   PatternFilters,
   type PatternSearchParams,
 } from "@/components/patterns/pattern-filters";
-import { PatternRow } from "@/components/patterns/pattern-row";
+import { PatternListRow } from "@/components/patterns/pattern-list-row";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState, EmptyStateInline } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
@@ -75,7 +75,7 @@ async function Patterns({
         // 10px is the design system's own gap between rows.
         <ul className="flex flex-col gap-2.5">
           {patterns.map((pattern) => (
-            <PatternRow key={pattern.id} pattern={pattern} />
+            <PatternListRow key={pattern.id} pattern={pattern} />
           ))}
         </ul>
       ) : current.q || current.content ? (

@@ -115,7 +115,10 @@ export function UploadQueue<E extends string>({
         <ul className="flex flex-col gap-space-1">
           {sending.map((each) => (
             <li key={each.id} className="flex items-center gap-space-2">
-              <Loader2 aria-hidden className="size-4 animate-spin" />
+              <Loader2
+                aria-hidden
+                className="size-4 motion-safe:animate-spin motion-reduce:animate-loader-pulse"
+              />
               {uploadingLabel(each.name)}
             </li>
           ))}

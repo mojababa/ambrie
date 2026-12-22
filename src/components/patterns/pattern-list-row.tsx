@@ -15,7 +15,7 @@ import { usePatternFacts } from "./pattern-facts";
  * facts and what it holds in one line. The text goes under the thumbnail
  * where there's no room beside it.
  */
-export function PatternRow({ pattern }: { pattern: BrowsedPattern }) {
+export function PatternListRow({ pattern }: { pattern: BrowsedPattern }) {
   const t = useTranslations("Patterns");
   const meta = [
     ...usePatternFacts(pattern),
