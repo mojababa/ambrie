@@ -9,7 +9,7 @@ import type { FieldKind } from "./categories";
 type Translated = Record<Locale, string>;
 
 const brand: Translated = { en: "Brand", "sr-Latn": "Proizvođač" };
-const color: Translated = { en: "Color", "sr-Latn": "Boja" };
+const color: Translated = { en: "Colour", "sr-Latn": "Boja" };
 const material: Translated = { en: "Material", "sr-Latn": "Materijal" };
 const sizeInMm: Translated = { en: "Size in mm", "sr-Latn": "Veličina u mm" };
 
@@ -23,7 +23,7 @@ const starterCategories: {
     fields: [
       { name: brand, kind: "text" },
       { name: { en: "Weight", "sr-Latn": "Debljina" }, kind: "text" },
-      { name: { en: "Fiber", "sr-Latn": "Sastav" }, kind: "text" },
+      { name: { en: "Fibre", "sr-Latn": "Sastav" }, kind: "text" },
       { name: color, kind: "text" },
     ],
   },

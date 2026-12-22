@@ -13,7 +13,7 @@ async function signedUp(page: Page) {
   await verifyEmail(page, email);
 }
 
-test("a refused item marks every wrong input, and takes them once fixed", async ({
+test("a refused material marks every wrong input, and takes them once fixed", async ({
   page,
 }) => {
   await signedUp(page);
@@ -22,9 +22,9 @@ test("a refused item marks every wrong input, and takes them once fixed", async 
   const main = page.getByRole("main");
   const name = main.getByLabel("Name");
   const grams = main.getByLabel("Grams per skein");
-  const meters = main.getByLabel("Meters per skein");
+  const meters = main.getByLabel("Metres per skein");
   const size = main.getByLabel("Size in mm");
-  const color = main.getByLabel("Color");
+  const color = main.getByLabel("Colour");
 
   // Number inputs show they take a number, in the user's own format.
   await expect(size).toHaveAttribute("placeholder", "3.5");
@@ -36,7 +36,7 @@ test("a refused item marks every wrong input, and takes them once fixed", async 
   await meters.fill("120");
   await size.fill("big");
   await color.fill("Oak");
-  await page.getByRole("button", { name: "Add item" }).click();
+  await page.getByRole("button", { name: "Add material" }).click();
 
   // Both wrong inputs are marked, each with its message under it, and
   // focus is on the first one to fix.
@@ -59,13 +59,13 @@ test("a refused item marks every wrong input, and takes them once fixed", async 
 
   // Fixing one leaves just the other marked.
   await grams.fill("50");
-  await page.getByRole("button", { name: "Add item" }).click();
+  await page.getByRole("button", { name: "Add material" }).click();
   await expect(size).toBeFocused();
   await expect(grams).not.toHaveAttribute("aria-invalid");
   await expect(size).toHaveAttribute("aria-invalid", "true");
 
   await size.fill("12.5");
-  await page.getByRole("button", { name: "Add item" }).click();
+  await page.getByRole("button", { name: "Add material" }).click();
   await expect(page).toHaveURL(/\/inventory\/items\/[0-9a-f-]{36}$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "Wooden buttons" }),
@@ -95,12 +95,12 @@ test("in Serbian, number inputs show and take a decimal comma", async ({
 
   await main.getByLabel("Naziv").fill("Drvena dugmad");
   await size.fill("veliko");
-  await page.getByRole("button", { name: "Dodaj stavku" }).click();
+  await page.getByRole("button", { name: "Dodaj materijal" }).click();
   await expect(size).toHaveAttribute("aria-invalid", "true");
   await expect(size).toHaveAccessibleDescription("Unesi broj, npr. 3,5.");
 
   await size.fill("2,5");
-  await page.getByRole("button", { name: "Dodaj stavku" }).click();
+  await page.getByRole("button", { name: "Dodaj materijal" }).click();
   await expect(page).toHaveURL(/\/inventory\/items\/[0-9a-f-]{36}$/);
   // Read as 2.5: its variant's details start from what was saved.
   await expect(main.getByLabel("Size in mm").first()).toHaveValue("2.5");

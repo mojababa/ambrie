@@ -82,7 +82,7 @@ async function NewItem({
       <p className="text-ink-muted">
         {t("category")}: {category.name} ·{" "}
         <Link href="/inventory/items/new" className={linkStyle}>
-          {t("item.chooseCategory")}
+          {t("item.changeCategory")}
         </Link>
       </p>
       <ItemForm

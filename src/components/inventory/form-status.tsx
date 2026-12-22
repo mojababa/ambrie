@@ -12,7 +12,7 @@ export function InventoryFormError({ code }: { code: InventoryError | null }) {
   return <Notice tone="error">{t(code)}</Notice>;
 }
 
-/** "Saved." after an edit form went through. */
+/** "Tucked away." after an edit form went through. */
 export function SavedNotice({ saved }: { saved?: boolean }) {
   const t = useTranslations("Inventory.item");
   if (!saved) return null;

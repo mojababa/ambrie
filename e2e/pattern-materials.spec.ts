@@ -30,7 +30,7 @@ test("maker lists the materials a pattern needs", async ({ page }) => {
   await page.getByRole("link", { name: "Yarn" }).click();
   await page.getByLabel("Name").fill("Cotton DK");
   await page.getByLabel("Counted in").selectOption({ label: "Grams" });
-  await page.getByRole("button", { name: "Add item" }).click();
+  await page.getByRole("button", { name: "Add material" }).click();
   await expect(page).toHaveURL(/\/inventory\/items\//);
 
   await page.goto("/patterns/new");
