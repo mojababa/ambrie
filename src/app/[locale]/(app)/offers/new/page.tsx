@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { OfferForm } from "@/components/offers/offer-form";
+import { Loader } from "@/components/ui/loader";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { browsePatterns } from "@/server/patterns/browse";
 import { requireWorkspaceContext } from "@/server/session";
@@ -25,7 +26,7 @@ export default function NewOfferPage() {
         {t("backToOffers")}
       </Link>
       <h1 className="text-2xl font-semibold tracking-tight">{t("newTitle")}</h1>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <NewOffer />
       </Suspense>
     </main>

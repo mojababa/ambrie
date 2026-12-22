@@ -19,6 +19,7 @@ import {
   DialogContent,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ListMotion } from "@/components/ui/list-motion";
 import { Notice } from "@/components/ui/notice";
 import { acceptedTypes, fileLimits, type FileKind } from "@/lib/files";
 import type {
@@ -132,35 +133,40 @@ export function PhotoGallery<E extends string>({
           }
         />
       </div>
-      {photos.length === 0 ? (
-        <p className="text-muted-foreground">{t("none")}</p>
-      ) : (
-        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-          {photos.map((photo, index) => (
-            <li key={photo.id} className="relative">
-              <button
-                type="button"
-                aria-label={t("open", { number: index + 1, name: photo.name })}
-                className="block w-full overflow-hidden rounded-md border"
-                onClick={() => setOpenId(photo.id)}
-              >
-                <StoredImage
-                  fileId={photo.id}
-                  alt=""
-                  loading="lazy"
-                  className="aspect-square w-full object-cover"
-                />
-              </button>
-              {photo.cover && (
-                <span className="pointer-events-none absolute bottom-1 left-1 flex items-center gap-1 rounded bg-background/90 px-1.5 py-0.5 text-xs font-medium">
-                  <Star aria-hidden className="size-3" />
-                  {t("cover")}
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+      <ListMotion>
+        {photos.length === 0 ? (
+          <p className="text-muted-foreground">{t("none")}</p>
+        ) : (
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+            {photos.map((photo, index) => (
+              <li key={photo.id} data-list-item className="relative">
+                <button
+                  type="button"
+                  aria-label={t("open", {
+                    number: index + 1,
+                    name: photo.name,
+                  })}
+                  className="block w-full overflow-hidden rounded-md border"
+                  onClick={() => setOpenId(photo.id)}
+                >
+                  <StoredImage
+                    fileId={photo.id}
+                    alt=""
+                    loading="lazy"
+                    className="aspect-square w-full object-cover"
+                  />
+                </button>
+                {photo.cover && (
+                  <span className="pointer-events-none absolute bottom-1 left-1 flex items-center gap-1 rounded bg-background/90 px-1.5 py-0.5 text-xs font-medium">
+                    <Star aria-hidden className="size-3" />
+                    {t("cover")}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </ListMotion>
       <Dialog
         open={openIndex >= 0}
         onOpenChange={(next) => {

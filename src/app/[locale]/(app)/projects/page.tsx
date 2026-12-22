@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { ProjectBoard } from "@/components/projects/project-board";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Loader } from "@/components/ui/loader";
 import { reservingStatuses } from "@/lib/projects";
 import { getBoard } from "@/server/projects/projects";
 import { requireWorkspaceContext } from "@/server/session";
@@ -28,7 +29,7 @@ export default function ProjectsPage() {
           {t("Projects.newProject")}
         </Link>
       </div>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <Board />
       </Suspense>
     </main>

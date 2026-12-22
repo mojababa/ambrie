@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { SessionGate } from "@/components/app/session-gate";
 import { PatternForm } from "@/components/patterns/pattern-form";
+import { Loader } from "@/components/ui/loader";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Patterns.pattern");
@@ -23,7 +24,7 @@ export default function NewPatternPage() {
         {t("backToPatterns")}
       </Link>
       <h1 className="text-2xl font-semibold tracking-tight">{t("newTitle")}</h1>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <SessionGate>
           <PatternForm />
         </SessionGate>

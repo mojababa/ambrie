@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { MaterialsEditor } from "@/components/patterns/materials-editor";
+import { Loader } from "@/components/ui/loader";
 import {
   getMaterialChoices,
   getMaterialSlots,
@@ -22,7 +23,7 @@ export default function EditMaterialsPage({
 }: PageProps<"/[locale]/patterns/[id]/materials">) {
   return (
     <main className="flex max-w-2xl flex-col gap-6">
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <EditMaterials params={params} />
       </Suspense>
     </main>

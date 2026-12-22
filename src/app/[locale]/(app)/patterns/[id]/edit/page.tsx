@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { PatternForm } from "@/components/patterns/pattern-form";
 import { PatternLifecycleButtons } from "@/components/patterns/pattern-lifecycle-buttons";
+import { Loader } from "@/components/ui/loader";
 import { getPattern } from "@/server/patterns/patterns";
 import { requireWorkspaceContext } from "@/server/session";
 
@@ -19,7 +20,7 @@ export default function EditPatternPage({
 }: PageProps<"/[locale]/patterns/[id]/edit">) {
   return (
     <main className="flex max-w-2xl flex-col gap-6">
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <EditPattern params={params} />
       </Suspense>
     </main>

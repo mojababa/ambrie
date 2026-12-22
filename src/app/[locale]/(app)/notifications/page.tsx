@@ -10,6 +10,7 @@ import {
 } from "@/components/app/alert-parts";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
+import { Loader } from "@/components/ui/loader";
 import {
   listNotifications,
   type DueSoonNotification,
@@ -34,7 +35,7 @@ export default function NotificationsPage() {
   return (
     <main className="flex max-w-2xl flex-col gap-6">
       <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <Notifications />
       </Suspense>
     </main>

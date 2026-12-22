@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
+import { Loader } from "@/components/ui/loader";
 import { listCategories } from "@/server/inventory/categories";
 import { requireWorkspaceContext } from "@/server/session";
 
@@ -33,7 +34,7 @@ export default function CategoriesPage({
           {t("categoryPage.new")}
         </Link>
       </div>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <Categories searchParams={searchParams} />
       </Suspense>
     </main>

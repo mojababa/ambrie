@@ -19,6 +19,7 @@ import {
 import { StoredImage } from "@/components/app/stored-image";
 import { Button } from "@/components/ui/button";
 import { FileButton } from "@/components/ui/file-button";
+import { ListMotion, MarkRemoving } from "@/components/ui/list-motion";
 import { acceptedTypes, fileLimits } from "@/lib/files";
 import { patternAttachmentKinds } from "@/lib/patterns";
 import type { PatternAttachment } from "@/server/patterns/attachments";
@@ -76,68 +77,74 @@ export function AttachmentsEditor({
       </section>
 
       <PatternFormError code={state.error} />
-      {attachments.length === 0 ? (
-        <p className="text-muted-foreground">{t("none")}</p>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {attachments.map((attachment) => (
-            <li
-              key={attachment.id}
-              className="flex flex-wrap items-center gap-3 rounded-lg border p-3"
-            >
-              <AttachmentPreview attachment={attachment} />
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="truncate font-medium">{attachment.name}</span>
-                {attachment.cover && (
-                  <span className="flex items-center gap-1 text-sm text-muted-foreground">
-                    <Star aria-hidden className="size-3.5" />
-                    {t("cover")}
-                  </span>
-                )}
-              </div>
-              <form
-                action={act}
-                role="group"
-                aria-label={t("fileActions", { name: attachment.name })}
-                className="flex flex-wrap gap-3"
+      <ListMotion>
+        {attachments.length === 0 ? (
+          <p className="text-muted-foreground">{t("none")}</p>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {attachments.map((attachment) => (
+              <li
+                key={attachment.id}
+                data-list-item
+                className="flex flex-wrap items-center gap-3 rounded-lg border p-3"
               >
-                <input type="hidden" name="id" value={attachment.id} />
-                {attachment.kind === "image" && !attachment.cover && (
+                <AttachmentPreview attachment={attachment} />
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="truncate font-medium">
+                    {attachment.name}
+                  </span>
+                  {attachment.cover && (
+                    <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                      <Star aria-hidden className="size-3.5" />
+                      {t("cover")}
+                    </span>
+                  )}
+                </div>
+                <form
+                  action={act}
+                  role="group"
+                  aria-label={t("fileActions", { name: attachment.name })}
+                  className="flex flex-wrap gap-3"
+                >
+                  <input type="hidden" name="id" value={attachment.id} />
+                  <MarkRemoving intent="remove" />
+                  {attachment.kind === "image" && !attachment.cover && (
+                    <Button
+                      type="submit"
+                      name="intent"
+                      value="cover"
+                      variant="outline"
+                      disabled={acting}
+                    >
+                      <Star aria-hidden />
+                      {t("useAsCover")}
+                    </Button>
+                  )}
                   <Button
                     type="submit"
                     name="intent"
-                    value="cover"
-                    variant="outline"
+                    value="remove"
+                    variant="destructive"
                     disabled={acting}
+                    onClick={(event) => {
+                      if (
+                        !window.confirm(
+                          t("confirmRemove", { name: attachment.name }),
+                        )
+                      ) {
+                        event.preventDefault();
+                      }
+                    }}
                   >
-                    <Star aria-hidden />
-                    {t("useAsCover")}
+                    <Trash2 aria-hidden />
+                    {t("remove")}
                   </Button>
-                )}
-                <Button
-                  type="submit"
-                  name="intent"
-                  value="remove"
-                  variant="destructive"
-                  disabled={acting}
-                  onClick={(event) => {
-                    if (
-                      !window.confirm(
-                        t("confirmRemove", { name: attachment.name }),
-                      )
-                    ) {
-                      event.preventDefault();
-                    }
-                  }}
-                >
-                  <Trash2 aria-hidden />
-                  {t("remove")}
-                </Button>
-              </form>
-            </li>
-          ))}
-        </ul>
-      )}
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </ListMotion>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { CategoryForm } from "@/components/inventory/category-form";
 import { LifecycleButtons } from "@/components/inventory/lifecycle-buttons";
 import { Notice } from "@/components/ui/notice";
+import { Loader } from "@/components/ui/loader";
 import { getCategory } from "@/server/inventory/categories";
 import { requireWorkspaceContext } from "@/server/session";
 
@@ -33,7 +34,7 @@ export default function CategoryPage({
       <h1 className="text-2xl font-semibold tracking-tight">
         {t("editTitle")}
       </h1>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <EditCategory params={params} />
       </Suspense>
     </main>

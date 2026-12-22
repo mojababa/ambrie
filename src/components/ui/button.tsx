@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const variants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-space-2 rounded-pill border-[1.5px] border-transparent text-label whitespace-nowrap transition-colors duration-motion-fast ease-settle select-none active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-space-2 rounded-pill border-[1.5px] border-transparent text-label whitespace-nowrap transition-[color,background-color,border-color,scale] duration-motion-fast ease-settle select-none motion-safe:active:not-aria-[haspopup]:scale-press-scale disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
   {
     variants: {
       variant: {

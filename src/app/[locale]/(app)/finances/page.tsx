@@ -11,6 +11,7 @@ import { PeriodPicker } from "@/components/finances/period-picker";
 import { ProjectMargins } from "@/components/finances/project-margins";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyStateInline } from "@/components/ui/empty-state";
+import { Loader } from "@/components/ui/loader";
 import { startOfDay, today } from "@/lib/dates";
 import { resolvePeriod } from "@/lib/periods";
 import { getWorkspace } from "@/server/accounts/workspaces";
@@ -35,7 +36,7 @@ export default function FinancesPage({
   return (
     <main className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <Finances searchParams={searchParams} />
       </Suspense>
     </main>

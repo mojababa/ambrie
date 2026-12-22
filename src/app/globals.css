@@ -247,6 +247,88 @@
 }
 
 /*
+ * Soft settle, the design system's motion, in its own words: quick in,
+ * quicker out, a press scales, and nothing takes longer than `motion-slow`
+ * but the confetti, which plays once, in under a second, for a finish.
+ * With reduced motion every move is a fade (see the base layer).
+ */
+@theme {
+  --animate-confetti: confetti 900ms linear both;
+  /* Hidden until `loader-delay` has passed, then fading in. */
+  --animate-loader-in: loader-in var(--motion-base) var(--ease-settle)
+    var(--loader-delay) both;
+  --animate-loader-bob: loader-bob 1.2s ease-in-out infinite;
+  --animate-loader-pulse: loader-pulse 1.2s ease-in-out infinite;
+
+  @keyframes loader-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes loader-bob {
+    50% {
+      transform: translateY(-14px);
+    }
+  }
+  @keyframes loader-pulse {
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  /* From the middle of where it starts, out to (x, y) while slowing, then
+     falling a little as it fades. */
+  @keyframes confetti {
+    0% {
+      opacity: 1;
+      transform: translate(-50%, -50%) rotate(0) scale(0.4);
+      animation-timing-function: var(--ease-settle);
+    }
+    45% {
+      opacity: 1;
+      transform: translate(
+          calc(-50% + var(--confetti-x) * 0.85),
+          calc(-50% + var(--confetti-y))
+        )
+        rotate(calc(var(--confetti-turn) * 0.6)) scale(1);
+      animation-timing-function: ease-in;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(
+          calc(-50% + var(--confetti-x)),
+          calc(-50% + var(--confetti-y) + 48px)
+        )
+        rotate(var(--confetti-turn)) scale(1);
+    }
+  }
+}
+
+/* A ListMotion list: an item added once the list is drawn rises into place
+   (the design system's `ab-enter`), and one being removed fades where it
+   was (`ab-remove`). With reduced motion, the new one only fades in. */
+@layer components {
+  [data-slot="list-motion"][data-ready] [data-list-item] {
+    transition:
+      opacity var(--motion-base) var(--ease-settle),
+      translate var(--motion-base) var(--ease-settle);
+    @starting-style {
+      opacity: 0;
+      translate: 0 16px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      @starting-style {
+        translate: none;
+      }
+    }
+  }
+  [data-list-item]:is([data-removing], :has([data-removing])) {
+    opacity: 0;
+    transition: opacity var(--motion-fast) var(--ease-exit);
+  }
+}
+
+/*
  * shadcn's semantic names, as aliases of the tokens above. `--border` is a
  * token itself.
  */

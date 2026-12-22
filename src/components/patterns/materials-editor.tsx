@@ -19,12 +19,14 @@ import {
 } from "@/components/forms/refused-inputs";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { ListMotion } from "@/components/ui/list-motion";
 import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import { editableNumber } from "@/lib/money";
 import { isItemUnit, itemUnits, quantityDigits } from "@/lib/units";
+import { cn } from "@/lib/utils";
 import type { MaterialChoice, MaterialSlot } from "@/server/patterns/materials";
 
 import { SlotText } from "./materials-list";
@@ -62,34 +64,45 @@ export function MaterialsEditor({
   return (
     <div className="flex flex-col gap-6">
       <PatternFormError code={state.error} />
-      {slots.length === 0 ? (
-        <p className="text-muted-foreground">{t("noSlots")}</p>
-      ) : (
-        <ol className="flex flex-col rounded-lg border px-3 sm:px-4">
-          {slots.map((slot, index) =>
-            editing === slot.id ? (
-              <li key={slot.id} className="border-b py-3 last:border-b-0">
-                <SlotForm
-                  target={{ slot }}
-                  choices={choices}
-                  onDone={() => setEditing(undefined)}
-                  onCancel={() => setEditing(undefined)}
-                />
-              </li>
-            ) : (
-              <SlotItem
+      <ListMotion>
+        {slots.length === 0 ? (
+          <p className="text-muted-foreground">{t("noSlots")}</p>
+        ) : (
+          <ol className="flex flex-col rounded-lg border px-3 sm:px-4">
+            {slots.map((slot, index) => (
+              // The same item while it's edited: editing isn't adding.
+              <li
                 key={slot.id}
-                slot={slot}
-                place={index + 1}
-                last={index === slots.length - 1}
-                onEdit={() => setEditing(slot.id)}
-                arrange={arrange}
-                arranging={arranging}
-              />
-            ),
-          )}
-        </ol>
-      )}
+                data-list-item
+                className={cn(
+                  "border-b last:border-b-0",
+                  editing === slot.id
+                    ? "py-3"
+                    : "flex flex-wrap items-center justify-between gap-2 py-2",
+                )}
+              >
+                {editing === slot.id ? (
+                  <SlotForm
+                    target={{ slot }}
+                    choices={choices}
+                    onDone={() => setEditing(undefined)}
+                    onCancel={() => setEditing(undefined)}
+                  />
+                ) : (
+                  <SlotItem
+                    slot={slot}
+                    place={index + 1}
+                    last={index === slots.length - 1}
+                    onEdit={() => setEditing(slot.id)}
+                    arrange={arrange}
+                    arranging={arranging}
+                  />
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+      </ListMotion>
       <section
         aria-labelledby={addId}
         className="flex flex-col gap-3 rounded-lg border border-dashed p-3 sm:p-4"
@@ -118,6 +131,7 @@ export function MaterialsEditor({
   );
 }
 
+/** A slot in its list item, with its actions. */
 function SlotItem({
   slot,
   place,
@@ -136,7 +150,7 @@ function SlotItem({
 }) {
   const t = useTranslations("Patterns.materials");
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 border-b py-2 last:border-b-0">
+    <>
       <div className="min-w-0 flex-1 basis-60">
         <SlotText slot={slot} />
       </div>
@@ -173,7 +187,7 @@ function SlotItem({
           disabled={arranging}
         />
       </div>
-    </li>
+    </>
   );
 }
 

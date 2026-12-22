@@ -13,6 +13,7 @@ import {
 import { PatternFacts } from "@/components/patterns/pattern-facts";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState, EmptyStateInline } from "@/components/ui/empty-state";
+import { Loader } from "@/components/ui/loader";
 import { browsePatterns, type BrowsedPattern } from "@/server/patterns/browse";
 import { requireWorkspaceContext } from "@/server/session";
 
@@ -47,7 +48,7 @@ export default function PatternsPage({
           {t("Patterns.newPattern")}
         </Link>
       </div>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <Patterns searchParams={searchParams} />
       </Suspense>
     </main>

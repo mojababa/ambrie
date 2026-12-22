@@ -13,6 +13,8 @@ import {
   StockSummary,
   VariantStock,
 } from "@/components/inventory/variant-stock";
+import { ListMotion } from "@/components/ui/list-motion";
+import { Loader } from "@/components/ui/loader";
 import { Notice } from "@/components/ui/notice";
 import type { Currency } from "@/lib/currencies";
 import { getWorkspace } from "@/server/accounts/workspaces";
@@ -41,7 +43,7 @@ export default function ItemPage({
       >
         {t("backToInventory")}
       </Link>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <ItemDetails params={params} />
       </Suspense>
     </main>
@@ -172,59 +174,62 @@ function VariantList({
 }) {
   const t = useTranslations("Inventory");
   return (
-    <ul className="flex flex-col gap-3">
-      {item.variants.map((variant) => (
-        <li
-          key={variant.id}
-          className="flex flex-col gap-2 rounded-lg border p-4"
-        >
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="font-medium">
-              {variant.name || t("unnamed")}
-              {variant.archived && (
-                <span className="font-normal text-muted-foreground">
-                  {" "}
-                  · {t("archived")}
-                </span>
-              )}
-            </span>
-            <Link
-              href={`/inventory/variants/${variant.id}`}
-              className="text-sm underline-offset-4 hover:underline"
-            >
-              {t("stock.stockAndHistory")}
-            </Link>
-          </div>
-          <StockSummary
-            variant={variant}
-            unit={item.unit}
-            currency={currency}
-          />
-          <FieldValues
-            fields={item.category.fields}
-            values={variant.fieldValues}
-          />
-          <details className="group">
-            <summary className="cursor-pointer py-3 text-sm underline-offset-4 hover:underline">
-              {t("variants.edit")}
-            </summary>
-            <div className="flex flex-col gap-4 pt-4">
-              <VariantForm
-                target={{ variantId: variant.id }}
-                fields={item.category.fields}
-                suggestions={suggestions}
-                defaults={variant}
-              />
-              <LifecycleButtons
-                id={variant.id}
-                archived={variant.archived}
-                action={variantLifecycleAction}
-                confirmDelete={t("lifecycle.confirmDeleteVariant")}
-              />
+    <ListMotion>
+      <ul className="flex flex-col gap-3">
+        {item.variants.map((variant) => (
+          <li
+            key={variant.id}
+            data-list-item
+            className="flex flex-col gap-2 rounded-lg border p-4"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <span className="font-medium">
+                {variant.name || t("unnamed")}
+                {variant.archived && (
+                  <span className="font-normal text-muted-foreground">
+                    {" "}
+                    · {t("archived")}
+                  </span>
+                )}
+              </span>
+              <Link
+                href={`/inventory/variants/${variant.id}`}
+                className="text-sm underline-offset-4 hover:underline"
+              >
+                {t("stock.stockAndHistory")}
+              </Link>
             </div>
-          </details>
-        </li>
-      ))}
-    </ul>
+            <StockSummary
+              variant={variant}
+              unit={item.unit}
+              currency={currency}
+            />
+            <FieldValues
+              fields={item.category.fields}
+              values={variant.fieldValues}
+            />
+            <details className="group">
+              <summary className="cursor-pointer py-3 text-sm underline-offset-4 hover:underline">
+                {t("variants.edit")}
+              </summary>
+              <div className="flex flex-col gap-4 pt-4">
+                <VariantForm
+                  target={{ variantId: variant.id }}
+                  fields={item.category.fields}
+                  suggestions={suggestions}
+                  defaults={variant}
+                />
+                <LifecycleButtons
+                  id={variant.id}
+                  archived={variant.archived}
+                  action={variantLifecycleAction}
+                  confirmDelete={t("lifecycle.confirmDeleteVariant")}
+                />
+              </div>
+            </details>
+          </li>
+        ))}
+      </ul>
+    </ListMotion>
   );
 }

@@ -15,6 +15,7 @@ import { HomeTimer } from "@/components/home/home-timer";
 import { LowStockBadge } from "@/components/inventory/low-stock-badge";
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { Loader } from "@/components/ui/loader";
 import { currencyName } from "@/lib/currencies";
 import { dueSoonDays } from "@/lib/projects";
 import { getWorkspace } from "@/server/accounts/workspaces";
@@ -41,7 +42,7 @@ export default async function HomePage() {
           <Welcome />
         </Suspense>
       </div>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <Dashboard />
       </Suspense>
     </main>
@@ -185,7 +186,7 @@ function SectionTiles({ counts }: { counts: Home["counts"] }) {
           <li key={tile.key} className="flex">
             <Link
               href={tile.href}
-              className="flex min-h-[150px] flex-1 flex-col items-start justify-end gap-1.5 rounded-t-arch rounded-b-card border bg-surface-card p-space-5 text-ink transition-[background-color,transform] duration-motion-fast ease-settle hover:bg-surface-track active:scale-press-scale motion-reduce:transition-colors motion-reduce:active:scale-100"
+              className="flex min-h-[150px] flex-1 flex-col items-start justify-end gap-1.5 rounded-t-arch rounded-b-card border bg-surface-card p-space-5 text-ink transition-[background-color,scale] duration-motion-fast ease-settle hover:bg-surface-track motion-safe:active:scale-press-scale"
             >
               {/* The spaces keep the parts apart in the link's name. The
                   label's 17px is the design system's ArchTile's own, off

@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { MarkRemoving } from "@/components/ui/list-motion";
 
 import { IconButton } from "./icon-button";
 
@@ -48,6 +49,8 @@ export function ArrangeButton({
       ))}
       <input type="hidden" name="intent" value={intent} />
       {to !== undefined && <input type="hidden" name="to" value={to} />}
+      {/* In a ListMotion list, what is deleted fades where it was. */}
+      <MarkRemoving intent="delete" />
       {!boxed ? (
         <IconButton
           icon={Icon}

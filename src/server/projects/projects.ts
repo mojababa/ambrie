@@ -372,11 +372,12 @@ export type MoveConfirmation =
     };
 
 /**
- * Either the move was made, with what it left the project short of, or
- * nothing changed yet and the user has to confirm it first.
+ * Either the move was made, with what it left the project short of and
+ * whether it finished the project (newly, from work in progress: not back
+ * from Sold), or nothing changed yet and the user has to confirm it first.
  */
 export type MoveOutcome =
-  | { moved: true; shortfalls: Shortfall[] }
+  | { moved: true; shortfalls: Shortfall[]; finished: boolean }
   | { moved: false; confirm: MoveConfirmation };
 
 export type MoveError =
@@ -457,6 +458,7 @@ export async function moveProject(
         moved: true as const,
         changed: [] as string[],
         shortfalls: [],
+        finished: false,
       });
     }
     if (!canMove(from, to)) return err("move-not-allowed");
@@ -543,14 +545,16 @@ export async function moveProject(
         !reserves(from) && reserves(to)
           ? await projectShortfalls(scope, id)
           : [],
+      // Back from Sold, it was finished already.
+      finished: to === "done" && from !== "sold",
     });
   });
   if (!result.ok || !result.value.moved) return result;
-  const { changed, shortfalls } = result.value;
+  const { changed, shortfalls, finished } = result.value;
   // A variant once, though it was both consumed and reserved.
   await refreshLowStock(ctx, [...new Set(changed)]);
   await refreshProjectsDueSoon(ctx, [id]);
-  return ok({ moved: true, shortfalls });
+  return ok({ moved: true, shortfalls, finished });
 }
 
 /** Changes a project's name, client details and notes. */

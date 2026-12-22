@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { PdfViewer } from "@/components/patterns/pdf-viewer";
+import { Loader } from "@/components/ui/loader";
 import { fileUrl } from "@/lib/files";
 import { getAttachments } from "@/server/patterns/attachments";
 import { getPattern } from "@/server/patterns/patterns";
@@ -20,7 +21,7 @@ export default function PatternPdfPage({
 }: PageProps<"/[locale]/patterns/[id]/files/[fileId]">) {
   return (
     <main className="flex flex-col gap-4">
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <PatternPdf params={params} />
       </Suspense>
     </main>

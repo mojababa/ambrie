@@ -13,6 +13,7 @@ import {
 } from "@/components/inventory/inventory-filters";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState, EmptyStateInline } from "@/components/ui/empty-state";
+import { Loader } from "@/components/ui/loader";
 import { browseInventory, fieldValueOptions } from "@/server/inventory/browse";
 import { listCategories, type Category } from "@/server/inventory/categories";
 import { requireWorkspaceContext } from "@/server/session";
@@ -64,7 +65,7 @@ export default function InventoryPage({
           </Link>
         </div>
       </div>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <Inventory searchParams={searchParams} />
       </Suspense>
     </main>

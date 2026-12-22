@@ -37,6 +37,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { ListMotion } from "@/components/ui/list-motion";
 import {
   clock,
   hoursAndMinutes,
@@ -149,9 +150,11 @@ export function WorkTimer({
       )}
       <ProjectFormError code={error} />
       <p className="text-sm text-muted-foreground">{t("hint")}</p>
-      {sessions.length > 0 && (
-        <SessionList sessions={sessions} runningMs={runningMs} />
-      )}
+      <ListMotion>
+        {sessions.length > 0 && (
+          <SessionList sessions={sessions} runningMs={runningMs} />
+        )}
+      </ListMotion>
     </section>
   );
 }
@@ -199,6 +202,7 @@ function SessionList({
           return (
             <li
               key={session.id}
+              data-list-item
               className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
             >
               <span className="text-sm">{label}</span>

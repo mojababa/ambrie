@@ -9,6 +9,7 @@ import { TransactionFilters } from "@/components/finances/transaction-filters";
 import { TransactionList } from "@/components/finances/transaction-list";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyStateInline } from "@/components/ui/empty-state";
+import { Loader } from "@/components/ui/loader";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { listTransactions } from "@/server/finances/transactions";
 import { listCategories } from "@/server/inventory/categories";
@@ -41,7 +42,7 @@ export default function TransactionsPage({
       <h1 className="text-2xl font-semibold tracking-tight">
         {t("transactions")}
       </h1>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <Transactions searchParams={searchParams} />
       </Suspense>
     </main>

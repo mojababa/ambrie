@@ -13,6 +13,7 @@ import { PatternFiles } from "@/components/patterns/pattern-files";
 import { PatternViewer } from "@/components/patterns/pattern-viewer";
 import { buttonVariants } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { Loader } from "@/components/ui/loader";
 import { embedUrl, linkSite } from "@/lib/pattern-links";
 import { getAttachments } from "@/server/patterns/attachments";
 import { getInstructions } from "@/server/patterns/instructions";
@@ -37,7 +38,7 @@ export default function PatternPage({
       >
         {t("backToPatterns")}
       </Link>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <PatternDetails params={params} />
       </Suspense>
     </main>

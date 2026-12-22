@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { SessionGate } from "@/components/app/session-gate";
 import { CategoryForm } from "@/components/inventory/category-form";
+import { Loader } from "@/components/ui/loader";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Inventory.categoryPage");
@@ -23,7 +24,7 @@ export default function NewCategoryPage() {
         {t("backToCategories")}
       </Link>
       <h1 className="text-2xl font-semibold tracking-tight">{t("newTitle")}</h1>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <SessionGate>
           <CategoryForm />
         </SessionGate>

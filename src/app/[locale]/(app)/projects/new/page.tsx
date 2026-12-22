@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { ProjectForm } from "@/components/projects/project-form";
+import { Loader } from "@/components/ui/loader";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { offerChoices } from "@/server/offers/offers";
 import { browsePatterns } from "@/server/patterns/browse";
@@ -28,7 +29,7 @@ export default function NewProjectPage({
         {t("backToProjects")}
       </Link>
       <h1 className="text-2xl font-semibold tracking-tight">{t("newTitle")}</h1>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <NewProject searchParams={searchParams} />
       </Suspense>
     </main>

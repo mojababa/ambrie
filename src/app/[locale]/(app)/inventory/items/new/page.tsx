@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { ItemForm } from "@/components/inventory/item-form";
 import { buttonVariants } from "@/components/ui/button";
+import { Loader } from "@/components/ui/loader";
 import { fieldValueOptions } from "@/server/inventory/browse";
 import { listCategories } from "@/server/inventory/categories";
 import { requireWorkspaceContext } from "@/server/session";
@@ -29,7 +30,7 @@ export default function NewItemPage({
         {t("backToInventory")}
       </Link>
       <h1 className="text-2xl font-semibold tracking-tight">{t("newTitle")}</h1>
-      <Suspense>
+      <Suspense fallback={<Loader />}>
         <NewItem searchParams={searchParams} />
       </Suspense>
     </main>

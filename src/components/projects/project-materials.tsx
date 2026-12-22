@@ -25,6 +25,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { ListMotion } from "@/components/ui/list-motion";
 import {
   NativeSelect,
   NativeSelectOptGroup,
@@ -106,22 +107,24 @@ export function ProjectMaterials({
         </p>
       </div>
       <ShortfallWarning shortfalls={shortfalls} />
-      {materials.length ? (
-        <ul className="flex flex-col divide-y rounded-lg border">
-          {materials.map((material) => (
-            <MaterialItem
-              key={material.id}
-              material={material}
-              choices={choices}
-              reserving={reserving}
-              finished={finished}
-              onSaved={setShortfalls}
-            />
-          ))}
-        </ul>
-      ) : (
-        <p className="text-muted-foreground">{t("none")}</p>
-      )}
+      <ListMotion>
+        {materials.length ? (
+          <ul className="flex flex-col divide-y rounded-lg border">
+            {materials.map((material) => (
+              <MaterialItem
+                key={material.id}
+                material={material}
+                choices={choices}
+                reserving={reserving}
+                finished={finished}
+                onSaved={setShortfalls}
+              />
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted-foreground">{t("none")}</p>
+        )}
+      </ListMotion>
       {!finished && (
         <div>
           <MaterialDialog
@@ -157,7 +160,11 @@ function MaterialItem({
   );
 
   return (
-    <li className="flex flex-wrap items-start justify-between gap-3 p-3 sm:p-4">
+    <li
+      data-list-item
+      data-removing={removing || undefined}
+      className="flex flex-wrap items-start justify-between gap-3 p-3 sm:p-4"
+    >
       <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1">
         <span className="font-medium">
           {slot ? material.label : t("extra")}
