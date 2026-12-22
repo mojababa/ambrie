@@ -51,7 +51,7 @@ type ItemDetails = {
 
 /** Refusals of the inputs an item's details are typed into. */
 type ItemInputError =
-  "name-required" | "invalid-skein-weight" | "invalid-skein-length";
+  "name-required" | "invalid-grams-per-skein" | "invalid-meters-per-skein";
 
 /**
  * The item's details as stored, or, with the field errors of every wrong
@@ -75,10 +75,10 @@ function validateItemDetails(input: ItemDetails): {
   const unit = input.unit;
   const gramsPerSkein = skeinSize(unit, input.gramsPerSkein);
   if (gramsPerSkein === false)
-    fieldErrors.gramsPerSkein = "invalid-skein-weight";
+    fieldErrors.gramsPerSkein = "invalid-grams-per-skein";
   const metersPerSkein = skeinSize(unit, input.metersPerSkein);
   if (metersPerSkein === false) {
-    fieldErrors.metersPerSkein = "invalid-skein-length";
+    fieldErrors.metersPerSkein = "invalid-meters-per-skein";
   }
   if (!name || gramsPerSkein === false || metersPerSkein === false) {
     return { fieldErrors };

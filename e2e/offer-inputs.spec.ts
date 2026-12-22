@@ -40,7 +40,7 @@ test("a refused offer marks every wrong input, and saves once fixed", async ({
   // focus is on the first one to fix.
   await expect(hours).toHaveAttribute("aria-invalid", "true");
   await expect(hours).toHaveAccessibleDescription(
-    /^Add the hours as a number, like 6\.5 or 0\.25, or leave it blank\./,
+    /^Add the hours as a number above 0, like 6\.5 or 0\.25, or leave it blank\./,
   );
   await expect(rate).toHaveAttribute("aria-invalid", "true");
   await expect(rate).toHaveAccessibleDescription(

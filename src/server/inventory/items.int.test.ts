@@ -105,11 +105,11 @@ describe("createItem", () => {
     [{ unit: "bucket" }, { error: "invalid-unit" }],
     [
       { gramsPerSkein: "-5" },
-      { fieldErrors: { gramsPerSkein: "invalid-skein-weight" } },
+      { fieldErrors: { gramsPerSkein: "invalid-grams-per-skein" } },
     ],
     [
       { metersPerSkein: "lots" },
-      { fieldErrors: { metersPerSkein: "invalid-skein-length" } },
+      { fieldErrors: { metersPerSkein: "invalid-meters-per-skein" } },
     ],
   ] as const)("refuses %o with %o", async ([override, refusal], { ctx }) => {
     const yarn = await yarnCategory(ctx);
@@ -140,7 +140,7 @@ describe("createItem", () => {
       ok: false,
       fieldErrors: {
         name: "name-required",
-        gramsPerSkein: "invalid-skein-weight",
+        gramsPerSkein: "invalid-grams-per-skein",
         [`field.${yarn.weight.id}`]: "invalid-number",
       },
     });

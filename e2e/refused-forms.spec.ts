@@ -70,7 +70,7 @@ test("a refused category keeps every field row added", async ({ page }) => {
   await expect(
     page.getByLabel("Default low-stock alert"),
   ).toHaveAccessibleDescription(
-    /^Add a number with up to 3 decimals, like 1500 or 2\.5, or leave it blank\./,
+    /^Add a number of 0 or more, with up to 3 decimals, like 1500 or 2\.5, or leave it blank\./,
   );
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Beads");
   await expect(names).toHaveCount(2);
@@ -103,7 +103,7 @@ test("a refused form keeps what was typed before the page is interactive", async
   await expect(
     page.getByLabel("Default low-stock alert"),
   ).toHaveAccessibleDescription(
-    /^Add a number with up to 3 decimals, like 1500 or 2\.5, or leave it blank\./,
+    /^Add a number of 0 or more, with up to 3 decimals, like 1500 or 2\.5, or leave it blank\./,
   );
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Beads");
   await expect(page.getByRole("textbox", { name: "Field name" })).toHaveValue(
@@ -149,7 +149,7 @@ test("a form whose save fails unexpectedly keeps everything, to send again", asy
   await expect(page.getByText("Beads")).toBeVisible();
 });
 
-test("a dialog whose save fails unexpectedly stays open as it was", async ({
+test("a move whose save fails unexpectedly keeps what was chosen", async ({
   page,
 }) => {
   await signedUp(page);
@@ -159,8 +159,19 @@ test("a dialog whose save fails unexpectedly stays open as it was", async ({
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
   const column = page.getByLabel("Column");
   const move = page.getByRole("button", { name: "Move", exact: true });
+  await page.route("**/projects/*", (route) =>
+    route.request().method() === "POST" ? route.abort() : route.fallback(),
+  );
   await column.selectOption({ label: "In progress" });
   await move.click();
+  // The column chosen stays, to move there again.
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+    didNotSave,
+  );
+  await expect(column).toHaveValue("in_progress");
+  await page.unroute("**/projects/*");
+  await move.click();
+  await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
   await expect(column).toHaveValue("in_progress");
   await column.selectOption({ label: "Finished" });
   await move.click();
@@ -194,4 +205,18 @@ test("logging in when the connection drops can be tried again", async ({
   );
   await expect(page.getByLabel("Email")).toHaveValue("mila@example.com");
   await expect(send).toBeEnabled();
+});
+
+test("a form sent once the session has ended isn't said to be worth sending again", async ({
+  page,
+  context,
+}) => {
+  await signedUp(page);
+  await page.goto("/inventory/categories/new");
+  await page.getByLabel("Name", { exact: true }).fill("Beads");
+  await context.clearCookies();
+  await page.getByRole("button", { name: "Add category" }).click();
+  // The error page, whose reload leads to logging in.
+  await page.getByRole("button", { name: "Reload" }).click();
+  await expect(page).toHaveURL(/\/login$/);
 });

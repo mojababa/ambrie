@@ -59,7 +59,7 @@ type PatternInput = {
  * `links`).
  */
 export type PatternInputError =
-  "name-required" | "invalid-hours" | "invalid-link";
+  "name-required" | "invalid-hours" | "link-required" | "invalid-link";
 
 type ValidPattern = {
   name: string;
@@ -90,7 +90,11 @@ function validatePattern(
   for (const [position, link] of input.links.entries()) {
     const url = linkUrl(link.url);
     if (url) links.push({ url, label: link.label.trim() });
-    else fieldErrors[`linkUrl.${position}`] = "invalid-link";
+    else {
+      fieldErrors[`linkUrl.${position}`] = link.url.trim()
+        ? "invalid-link"
+        : "link-required";
+    }
   }
   const refused = refuseFields(
     fieldErrors,

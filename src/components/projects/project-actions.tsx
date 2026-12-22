@@ -7,6 +7,7 @@ import {
   projectAction,
   type FormState,
 } from "@/app/[locale]/(app)/projects/actions";
+import { useSentValues } from "@/components/app/use-sent-values";
 import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -43,6 +44,9 @@ export function ProjectMove({
   // Moving saves where it is, without a redirect: a finish shows its toast
   // (and the finished moment) as the state comes back.
   useToastAfter(state);
+  const sent = useSentValues(state);
+  // A move asked to be confirmed hasn't been made: the dialog holds it.
+  const chosen = state.confirm ? undefined : sent.value("to");
   const selectId = useId();
   const targets = projectStatuses.filter(
     (to) => to === status || canMove(status, to),
@@ -51,8 +55,9 @@ export function ProjectMove({
   return (
     <>
       <form
-        // Keyed by status: the select starts afresh on the new column.
-        key={status}
+        // Keyed by status: the select starts afresh on the new column, or on
+        // the one chosen when the move was refused.
+        key={`${status}.${sent.key}`}
         action={action}
         className="flex flex-col gap-space-2"
       >
@@ -62,7 +67,7 @@ export function ProjectMove({
           <NativeSelect
             id={selectId}
             name="to"
-            defaultValue={status}
+            defaultValue={chosen ?? status}
             disabled={targets.length < 2}
           >
             {targets.map((to) => (

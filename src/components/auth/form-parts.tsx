@@ -53,13 +53,17 @@ export function useAuthSubmit({ staysPending = true } = {}) {
   ) {
     setPending(true);
     setError(null);
-    // A dropped connection fails the call, not the form.
-    const { error } = await call().catch((error: unknown) => {
+    let refused: ErrorCode | null;
+    try {
+      const { error } = await call();
+      refused = error && toErrorCode(error);
+    } catch (error) {
+      // The connection dropped.
       console.error(error);
-      return { error: {} as AuthClientError };
-    });
-    if (error) {
-      setError(toErrorCode(error));
+      refused = "UNKNOWN";
+    }
+    if (refused) {
+      setError(refused);
       setPending(false);
       return;
     }

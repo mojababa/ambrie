@@ -1,4 +1,7 @@
-import { unstable_rethrow } from "next/navigation";
+import {
+  unstable_isUnrecognizedActionError,
+  unstable_rethrow,
+} from "next/navigation";
 import { useActionState } from "react";
 
 import { refusal } from "@/lib/sent-values";
@@ -22,6 +25,9 @@ export function useSaveAction<S extends { error: string | null }>(
     } catch (error) {
       // Next.js redirects by throwing, too.
       unstable_rethrow(error);
+      // The page is from before a deploy, or its session ended: sending it
+      // again never works, and the error page offers the reload that does.
+      if (unstable_isUnrecognizedActionError(error)) throw error;
       console.error(error);
       const state = { ...keep?.(previous, form), ...refusal(failed, form) };
       return state as unknown as S;
