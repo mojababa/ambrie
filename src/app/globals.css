@@ -387,9 +387,9 @@
   --chart-3: var(--mint);
   --chart-4: var(--lavender);
   --chart-5: var(--periwinkle);
-  /* Income vs expenses, the app's own: blue and orange stay apart for
-     colour-blind readers, and each is at least 3:1 on surface-ground and
-     surface-card, hovered months included. */
+  /* Income vs expenses, the design system's chart colours: blue and orange
+     stay apart for colour-blind readers, and each is at least 3:1 on
+     surface-ground and surface-card, hovered months included. */
   --chart-income: #257de0;
   --chart-expenses: #de5813;
 }
