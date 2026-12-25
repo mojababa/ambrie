@@ -14,6 +14,7 @@ test("maker plans what a project uses and reserves it", async ({ page }) => {
   await page.getByLabel("Name").fill("Cotton DK");
   await page.getByLabel("Counted in").selectOption({ label: "Skeins" });
   await page.getByLabel("Grams per skein").fill("50");
+  await page.getByLabel("Pick a colour").fill("#6fd3a0");
   await page.getByRole("button", { name: "Add material" }).click();
   await expect(page).toHaveURL(/\/inventory\/items\/[0-9a-f-]{36}$/);
   const item = page.url();

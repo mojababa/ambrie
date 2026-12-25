@@ -27,6 +27,7 @@ async function cottonGold(ctx: WorkspaceContext) {
   const item = await createItem(ctx, {
     categoryId: created.value.id,
     name: "Cotton Gold",
+    color: "#c8323c",
     unit: "skein",
     fieldValues: { [brand.id]: "Alize", [color.id]: "Red" },
   });
@@ -42,12 +43,15 @@ async function cottonGold(ctx: WorkspaceContext) {
 }
 
 describe("addVariant", () => {
-  test("adds a named variant with its own field values", async ({ ctx }) => {
+  test("adds a named variant with its own colour and field values", async ({
+    ctx,
+  }) => {
     const yarn = await cottonGold(ctx);
 
     const result = await addVariant(ctx, {
       itemId: yarn.itemId,
       name: " Blue ",
+      color: "#4a7fc6",
       fieldValues: { [yarn.brand.id]: "Alize", [yarn.color.id]: "Blue" },
     });
 
@@ -58,6 +62,7 @@ describe("addVariant", () => {
       {
         id: result.value.id,
         name: "Blue",
+        color: "#4a7fc6",
         fieldValues: { [yarn.brand.id]: "Alize", [yarn.color.id]: "Blue" },
         archived: false,
         onHand: 0,
@@ -77,6 +82,7 @@ describe("addVariant", () => {
     const result = await addVariant(ctx, {
       itemId: yarn.itemId,
       name: " ",
+      color: "",
       fieldValues: { [yarn.color.id]: "Blue", [yarn.hook.id]: "big" },
     });
 
@@ -84,8 +90,24 @@ describe("addVariant", () => {
       ok: false,
       fieldErrors: {
         name: "name-required",
+        color: "color-required",
         [`field.${yarn.hook.id}`]: "invalid-number",
       },
+    });
+  });
+
+  test("refuses a colour that isn't one", async ({ ctx }) => {
+    const yarn = await cottonGold(ctx);
+
+    const result = await addVariant(ctx, {
+      itemId: yarn.itemId,
+      name: "Blue",
+      color: "blue",
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      fieldErrors: { color: "invalid-color" },
     });
   });
 
@@ -95,6 +117,7 @@ describe("addVariant", () => {
     const result = await addVariant(ctx, {
       itemId: theirs.itemId,
       name: "Blue",
+      color: "#4a7fc6",
     });
 
     expect(result).toEqual({ ok: false, error: "item-not-found" });
@@ -102,12 +125,13 @@ describe("addVariant", () => {
 });
 
 describe("updateVariant", () => {
-  test("changes its name and field values", async ({ ctx }) => {
+  test("changes its name, colour and field values", async ({ ctx }) => {
     const yarn = await cottonGold(ctx);
 
     const result = await updateVariant(ctx, {
       id: yarn.defaultVariantId,
       name: "Red",
+      color: "#7D1F35",
       fieldValues: { [yarn.brand.id]: "Alize", [yarn.color.id]: "Cherry" },
     });
 
@@ -115,6 +139,7 @@ describe("updateVariant", () => {
     expect((await getItem(ctx, yarn.itemId))!.variants).toEqual([
       expect.objectContaining({
         name: "Red",
+        color: "#7d1f35",
         fieldValues: { [yarn.brand.id]: "Alize", [yarn.color.id]: "Cherry" },
       }),
     ]);
@@ -126,6 +151,7 @@ describe("updateVariant", () => {
     const result = await updateVariant(ctx, {
       id: yarn.defaultVariantId,
       name: "",
+      color: "#ffffff",
       fieldValues: {},
     });
 
@@ -134,11 +160,16 @@ describe("updateVariant", () => {
 
   test("requires a name once the item has other variants", async ({ ctx }) => {
     const yarn = await cottonGold(ctx);
-    await addVariant(ctx, { itemId: yarn.itemId, name: "Blue" });
+    await addVariant(ctx, {
+      itemId: yarn.itemId,
+      name: "Blue",
+      color: "#4a7fc6",
+    });
 
     const result = await updateVariant(ctx, {
       id: yarn.defaultVariantId,
       name: "",
+      color: "",
       fieldValues: { [yarn.hook.id]: "3.5mm" },
     });
 
@@ -146,8 +177,33 @@ describe("updateVariant", () => {
       ok: false,
       fieldErrors: {
         name: "name-required",
+        color: "color-required",
         [`field.${yarn.hook.id}`]: "invalid-number",
       },
+    });
+  });
+
+  test("refuses a missing or wrong colour, keeping the one it has", async ({
+    ctx,
+  }) => {
+    const yarn = await cottonGold(ctx);
+    const edit = {
+      id: yarn.defaultVariantId,
+      name: "Red",
+      fieldValues: {},
+    };
+
+    expect(await updateVariant(ctx, { ...edit, color: "" })).toEqual({
+      ok: false,
+      fieldErrors: { color: "color-required" },
+    });
+    expect(await updateVariant(ctx, { ...edit, color: "Juniper" })).toEqual({
+      ok: false,
+      fieldErrors: { color: "invalid-color" },
+    });
+    expect((await getItem(ctx, yarn.itemId))!.variants[0]).toMatchObject({
+      name: "",
+      color: "#c8323c",
     });
   });
 
@@ -157,6 +213,7 @@ describe("updateVariant", () => {
     const result = await updateVariant(ctx, {
       id: theirs.defaultVariantId,
       name: "Mine now",
+      color: "#ffffff",
       fieldValues: {},
     });
 
@@ -185,7 +242,11 @@ describe("removing a category field", () => {
 describe("getVariant", () => {
   test("returns the variant with its stock and its item", async ({ ctx }) => {
     const yarn = await cottonGold(ctx);
-    const blue = await addVariant(ctx, { itemId: yarn.itemId, name: "Blue" });
+    const blue = await addVariant(ctx, {
+      itemId: yarn.itemId,
+      name: "Blue",
+      color: "#4a7fc6",
+    });
     if (!blue.ok) throw new Error(blue.error);
     await recordPurchase(ctx, {
       variantId: blue.value.id,
@@ -199,6 +260,7 @@ describe("getVariant", () => {
     expect(found?.variant).toEqual({
       id: blue.value.id,
       name: "Blue",
+      color: "#4a7fc6",
       fieldValues: {},
       archived: false,
       onHand: 2,

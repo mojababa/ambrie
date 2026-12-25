@@ -110,15 +110,24 @@ async function bunnyPattern(ctx: StorageContext) {
     await createItem(ctx, {
       categoryId: yarn.id,
       name: "Cotton DK",
+      color: "#ffffff",
       unit: "skein",
       gramsPerSkein: "50",
     }),
   );
   const rose = value(
-    await addVariant(ctx, { itemId: cotton.id, name: "Rose" }),
+    await addVariant(ctx, {
+      itemId: cotton.id,
+      name: "Rose",
+      color: "#d58f9c",
+    }),
   ).id;
   const mint = value(
-    await addVariant(ctx, { itemId: cotton.id, name: "Mint" }),
+    await addVariant(ctx, {
+      itemId: cotton.id,
+      name: "Mint",
+      color: "#a9dfc4",
+    }),
   ).id;
   await buy(ctx, rose, "2", "6");
   await buy(ctx, rose, "2", "8");
@@ -127,6 +136,7 @@ async function bunnyPattern(ctx: StorageContext) {
     await createItem(ctx, {
       categoryId: eyes.id,
       name: "Safety eyes 10 mm",
+      color: "#ffffff",
       unit: "piece",
     }),
   );
@@ -135,6 +145,7 @@ async function bunnyPattern(ctx: StorageContext) {
     await createItem(ctx, {
       categoryId: stuffing.id,
       name: "Fiberfill",
+      color: "#ffffff",
       unit: "gram",
     }),
   );
@@ -261,14 +272,23 @@ describe("an offer's price estimate", () => {
       await createItem(ctx, {
         categoryId: notions.id,
         name: "Button",
+        color: "#ffffff",
         unit: "piece",
       }),
     );
     const red = value(
-      await addVariant(ctx, { itemId: buttons.id, name: "Red" }),
+      await addVariant(ctx, {
+        itemId: buttons.id,
+        name: "Red",
+        color: "#c8323c",
+      }),
     ).id;
     const blue = value(
-      await addVariant(ctx, { itemId: buttons.id, name: "Blue" }),
+      await addVariant(ctx, {
+        itemId: buttons.id,
+        name: "Blue",
+        color: "#4a7fc6",
+      }),
     ).id;
     // 33⅓ cents a button.
     await buy(ctx, red, "3", "1");
@@ -397,6 +417,7 @@ describe("an offer's price estimate", () => {
       await createItem(ctx, {
         categoryId: yarn.id,
         name: "Cotton DK",
+        color: "#ffffff",
         unit: "skein",
       }),
     );

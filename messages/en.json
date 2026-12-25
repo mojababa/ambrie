@@ -441,6 +441,10 @@
       "archivedNotice": "This material is archived. It's hidden from your inventory, but kept for your history.",
       "categoryArchivedNotice": "Its category is archived, so it doesn't show in your inventory."
     },
+    "color": {
+      "label": "Pick a colour",
+      "empty": "No colour picked yet"
+    },
     "variants": {
       "title": "Variants",
       "intro": "Keep each colour or size apart, with its own details and stock.",
@@ -493,6 +497,8 @@
     },
     "errors": {
       "name-required": "Give it a name so you can find it later.",
+      "color-required": "Pick a colour so you can spot it at a glance.",
+      "invalid-color": "That colour can't be shown, so pick another.",
       "field-name-required": "Name this field, or remove it.",
       "invalid-field-kind": "Choose text or number as the field's type.",
       "duplicate-field-name": "Give this field another name, as two can't share one.",

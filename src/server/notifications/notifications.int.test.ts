@@ -44,6 +44,7 @@ async function yarn(ctx: WorkspaceContext, threshold: string) {
   const item = await createItem(ctx, {
     categoryId: category.value.id,
     name: "Cotton Gold",
+    color: "#ffffff",
     unit: "skein",
   });
   if (!item.ok) throw new Error(item.error);
@@ -206,7 +207,11 @@ describe("low-stock notifications", () => {
     maker: ctx,
   }) => {
     const ids = await yarn(ctx, "");
-    const red = await addVariant(ctx, { itemId: ids.itemId, name: "Red" });
+    const red = await addVariant(ctx, {
+      itemId: ids.itemId,
+      name: "Red",
+      color: "#c8323c",
+    });
     if (!red.ok) throw new Error(red.error);
     await setLowStockThreshold(ctx, { id: red.value.id, threshold: "1" });
     await restock(ctx, ids.variantId, "3");
@@ -236,12 +241,14 @@ describe("low-stock notifications", () => {
     const item = await createItem(ctx, {
       categoryId: category.value.id,
       name: "Eyes 10 mm",
+      color: "#ffffff",
       unit: "piece",
     });
     if (!item.ok) throw new Error(item.error);
     const black = await addVariant(ctx, {
       itemId: item.value.id,
       name: "Black",
+      color: "#2b2a2e",
     });
     if (!black.ok) throw new Error(black.error);
 
@@ -277,7 +284,11 @@ describe("low-stock notifications", () => {
 
   test("can all be marked read at once", async ({ maker: ctx }) => {
     const ids = await yarn(ctx, "2");
-    const red = await addVariant(ctx, { itemId: ids.itemId, name: "Red" });
+    const red = await addVariant(ctx, {
+      itemId: ids.itemId,
+      name: "Red",
+      color: "#c8323c",
+    });
     if (!red.ok) throw new Error(red.error);
     await restock(ctx, ids.variantId, "1");
     await restock(ctx, red.value.id, "0.5");

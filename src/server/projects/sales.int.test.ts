@@ -302,11 +302,16 @@ describe("taking back a sale", () => {
       await createItem(ctx, {
         categoryId: yarn.id,
         name: "Cotton",
+        color: "#ffffff",
         unit: "skein",
       }),
     );
     const cream = value(
-      await addVariant(ctx, { itemId: cotton.id, name: "Cream" }),
+      await addVariant(ctx, {
+        itemId: cotton.id,
+        name: "Cream",
+        color: "#f6eedd",
+      }),
     ).id;
     value(
       await recordPurchase(ctx, {

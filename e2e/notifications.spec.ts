@@ -15,6 +15,7 @@ test("a low-stock notification names the material and the project it's for", asy
   await page.getByRole("link", { name: "Yarn" }).click();
   await page.getByLabel("Name").fill("Juniper");
   await page.getByLabel("Counted in").selectOption({ label: "Skeins" });
+  await page.getByLabel("Pick a colour").fill("#6fd3a0");
   await page.getByRole("button", { name: "Add material" }).click();
   await expect(page).toHaveURL(/\/inventory\/items\/[0-9a-f-]{36}$/);
   await page.getByRole("button", { name: "Restock" }).click();

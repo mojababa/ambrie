@@ -59,11 +59,7 @@ async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
     <>
       <div className="flex flex-col gap-space-1">
         <h1 className="flex items-center gap-space-3 text-title-lg">
-          <Swatch
-            fields={item.category.fields}
-            variant={variant}
-            className="size-8"
-          />
+          <Swatch color={variant.color} className="size-8" />
           <span className="min-w-0 break-words">
             {/* An item without variations: its only variant is the item. */}
             {variant.name ||

@@ -38,11 +38,7 @@ export function MaterialCard({
     >
       {/* 72px is the design system's own; it has no token. */}
       {simple && (
-        <Swatch
-          fields={fields}
-          variant={only}
-          className="h-[72px] w-full rounded-lg"
-        />
+        <Swatch color={only.color} className="h-[72px] w-full rounded-lg" />
       )}
       <div className="flex flex-col gap-0.5">
         <div className="flex items-baseline justify-between gap-space-2">
@@ -72,7 +68,7 @@ export function MaterialCard({
               className="flex flex-col gap-0.5 py-space-3 last:pb-0"
             >
               <span className="flex items-center gap-space-2 font-medium">
-                <Swatch fields={fields} variant={variant} />
+                <Swatch color={variant.color} />
                 <span className="min-w-0 break-words">
                   {variant.name || t("unnamed")}
                 </span>

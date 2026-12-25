@@ -237,6 +237,12 @@ export const variants = pgTable(
       .references(() => items.id, { onDelete: "cascade" }),
     /** Empty for the default variant of an item without variations. */
     name: text().notNull().default(""),
+    /**
+     * The shade it is shown in, as `#rrggbb`. Adding one always sets it: the
+     * default is for the variants from before there were colours, and for the
+     * code that was live while the column was added.
+     */
+    color: text().notNull().default("#ffffff"),
     /** The category's field values, by field id. Blank values are left out. */
     fieldValues: jsonb().$type<Record<string, string>>().notNull().default({}),
     /**
@@ -247,7 +253,14 @@ export const variants = pgTable(
     archivedAt: timestamp({ withTimezone: true }),
     ...timestamps,
   },
-  (table) => [index().on(table.workspaceId), index().on(table.itemId)],
+  (table) => [
+    index().on(table.workspaceId),
+    index().on(table.itemId),
+    check(
+      "inventory_variants_color_check",
+      sql`${table.color} ~ '^#[0-9a-f]{6}$'`,
+    ),
+  ],
 );
 
 // ── Ledger ────────────────────────────────────────────────────────────────────

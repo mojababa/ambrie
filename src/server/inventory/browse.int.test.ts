@@ -40,6 +40,7 @@ async function stash(ctx: WorkspaceContext) {
   const cotton = await createItem(ctx, {
     categoryId: yarnCategory.value.id,
     name: "Cotton Gold",
+    color: "#ffffff",
     unit: "skein",
     fieldValues: { [color.id]: "Red" },
   });
@@ -47,22 +48,26 @@ async function stash(ctx: WorkspaceContext) {
   await updateVariant(ctx, {
     id: cotton.value.variantId,
     name: "Cherry",
+    color: "#c8323c",
     fieldValues: { [color.id]: "Red" },
   });
   const blue = await addVariant(ctx, {
     itemId: cotton.value.id,
     name: "Navy",
+    color: "#263a63",
     fieldValues: { [color.id]: "Blue" },
   });
   const wool = await createItem(ctx, {
     categoryId: yarnCategory.value.id,
     name: "Baby Wool",
+    color: "#ffffff",
     unit: "gram",
     fieldValues: { [color.id]: "Red" },
   });
   const hook = await createItem(ctx, {
     categoryId: hookCategory.value.id,
     name: "Ergonomic hook",
+    color: "#ffffff",
     unit: "piece",
     fieldValues: { [size.id]: "3.5" },
   });
@@ -124,6 +129,7 @@ describe("browseInventory", () => {
         {
           id: ids.cherryId,
           name: "Cherry",
+          color: "#c8323c",
           fieldValues: { [ids.color.id]: "Red" },
           archived: false,
           onHand: 2,
@@ -137,6 +143,7 @@ describe("browseInventory", () => {
         {
           id: ids.navyId,
           name: "Navy",
+          color: "#263a63",
           fieldValues: { [ids.color.id]: "Blue" },
           archived: false,
           onHand: 0,
@@ -259,7 +266,11 @@ describe("browseInventory", () => {
       fields: [ids.color],
       defaultLowStockThreshold: "2",
     });
-    const cream = await addVariant(ctx, { itemId: ids.woolId, name: "Cream" });
+    const cream = await addVariant(ctx, {
+      itemId: ids.woolId,
+      name: "Cream",
+      color: "#f6eedd",
+    });
     if (!cream.ok) throw new Error(cream.error);
     await setLowStockThreshold(ctx, { id: cream.value.id, threshold: "0" });
     const bought = await recordPurchase(ctx, {
@@ -287,7 +298,11 @@ describe("browseInventory", () => {
     ctx,
   }) => {
     const ids = await stash(ctx);
-    const cream = await addVariant(ctx, { itemId: ids.woolId, name: "Cream" });
+    const cream = await addVariant(ctx, {
+      itemId: ids.woolId,
+      name: "Cream",
+      color: "#f6eedd",
+    });
     if (!cream.ok) throw new Error(cream.error);
     const deleted = await deleteVariant(ctx, ids.woolVariantId);
     if (!deleted.ok) throw new Error(deleted.error);

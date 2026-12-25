@@ -21,7 +21,7 @@ async function yarnCategory(ctx: WorkspaceContext) {
 }
 
 describe("createItem", () => {
-  test("adds an item with one default variant holding its field values", async ({
+  test("adds an item with one default variant holding its colour and field values", async ({
     ctx,
   }) => {
     const yarn = await yarnCategory(ctx);
@@ -32,6 +32,7 @@ describe("createItem", () => {
       unit: "skein",
       gramsPerSkein: "100",
       metersPerSkein: "330,5",
+      color: "#3E6B5A",
       fieldValues: { [yarn.brand.id]: " Alize ", [yarn.weight.id]: "" },
     });
 
@@ -48,6 +49,7 @@ describe("createItem", () => {
         {
           id: expect.any(String),
           name: "",
+          color: "#3e6b5a",
           fieldValues: { [yarn.brand.id]: "Alize" },
           archived: false,
           onHand: 0,
@@ -70,6 +72,7 @@ describe("createItem", () => {
     const result = await createItem(ctx, {
       categoryId: yarn.id,
       name: "Bulk acrylic",
+      color: "#ffffff",
       unit: "gram",
       gramsPerSkein: "100",
       metersPerSkein: "200",
@@ -91,6 +94,7 @@ describe("createItem", () => {
     const result = await createItem(ctx, {
       categoryId: yarn.id,
       name: "Baby wool",
+      color: "#ffffff",
       unit: "skein",
       fieldValues: { [yarn.weight.id]: "2,5" },
     });
@@ -111,6 +115,10 @@ describe("createItem", () => {
       { metersPerSkein: "lots" },
       { fieldErrors: { metersPerSkein: "invalid-meters-per-skein" } },
     ],
+    [{ color: "" }, { fieldErrors: { color: "color-required" } }],
+    [{ color: "Juniper" }, { fieldErrors: { color: "invalid-color" } }],
+    [{ color: "#3e6b5" }, { fieldErrors: { color: "invalid-color" } }],
+    [{ color: "#3e6b5a;top:0" }, { fieldErrors: { color: "invalid-color" } }],
   ] as const)("refuses %o with %o", async ([override, refusal], { ctx }) => {
     const yarn = await yarnCategory(ctx);
 
@@ -118,6 +126,7 @@ describe("createItem", () => {
       categoryId: yarn.id,
       name: "Cotton Gold",
       unit: "skein",
+      color: "#3e6b5a",
       ...override,
     });
 
@@ -133,6 +142,7 @@ describe("createItem", () => {
       unit: "skein",
       gramsPerSkein: "fifty",
       metersPerSkein: "330",
+      color: " ",
       fieldValues: { [yarn.brand.id]: "Alize", [yarn.weight.id]: "heavy" },
     });
 
@@ -141,6 +151,7 @@ describe("createItem", () => {
       fieldErrors: {
         name: "name-required",
         gramsPerSkein: "invalid-grams-per-skein",
+        color: "color-required",
         [`field.${yarn.weight.id}`]: "invalid-number",
       },
     });
@@ -152,6 +163,7 @@ describe("createItem", () => {
     const result = await createItem(ctx, {
       categoryId: theirs.id,
       name: "Cotton Gold",
+      color: "#ffffff",
       unit: "skein",
     });
 
@@ -165,6 +177,7 @@ describe("updateItem", () => {
     const created = await createItem(ctx, {
       categoryId: yarn.id,
       name: "Cotton",
+      color: "#ffffff",
       unit: "gram",
     });
     if (!created.ok) throw new Error(created.error);
@@ -191,6 +204,7 @@ describe("updateItem", () => {
     const theirs = await createItem(other, {
       categoryId: (await yarnCategory(other)).id,
       name: "Cotton",
+      color: "#ffffff",
       unit: "skein",
     });
     if (!theirs.ok) throw new Error(theirs.error);

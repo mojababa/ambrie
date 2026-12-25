@@ -72,13 +72,7 @@ async function ItemDetails({ params }: { params: Promise<{ id: string }> }) {
     <>
       <div className="flex flex-col gap-space-1">
         <h1 className="flex items-center gap-space-3 text-title-lg">
-          {simple && (
-            <Swatch
-              fields={item.category.fields}
-              variant={only}
-              className="size-8"
-            />
-          )}
+          {simple && <Swatch color={only.color} className="size-8" />}
           <span className="min-w-0 break-words">{item.name}</span>
         </h1>
         <p className="text-ink-muted">
@@ -116,7 +110,7 @@ async function ItemDetails({ params }: { params: Promise<{ id: string }> }) {
         <ItemForm mode="edit" item={item} />
       </section>
 
-      {simple && item.category.fields.length > 0 && (
+      {simple && (
         <section className="flex flex-col gap-space-4">
           <h2 className="text-title-md">{t("item.details")}</h2>
           <div className={cn(cardStyle, "p-space-4")}>
@@ -189,7 +183,7 @@ function VariantList({
           >
             <div className="flex flex-wrap items-center justify-between gap-space-2">
               <h3 className="flex min-w-0 items-center gap-space-2 text-title-sm">
-                <Swatch fields={item.category.fields} variant={variant} />
+                <Swatch color={variant.color} />
                 <span className="min-w-0 break-words">
                   {variant.name || t("unnamed")}
                   {variant.archived && (

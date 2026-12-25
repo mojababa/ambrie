@@ -8,8 +8,9 @@ import {
 } from "@tests/integration/fixtures";
 
 import type { MemberContext } from "@/server/accounts/workspace-context";
-import { createCategory, getCategory } from "@/server/inventory/categories";
+import { createCategory } from "@/server/inventory/categories";
 import { createItem } from "@/server/inventory/items";
+import { updateVariant } from "@/server/inventory/variants";
 import { addPart, addRow } from "@/server/patterns/instructions";
 import { createPattern } from "@/server/patterns/patterns";
 
@@ -252,18 +253,14 @@ describe("a card's colour", () => {
   /** Adds a new material of the colour `color` to the project. */
   async function addColored(ctx: MemberContext, id: string, color: string) {
     const category = value(
-      await createCategory(ctx, {
-        name: "Yarn",
-        fields: [{ name: "Colour", kind: "text" }],
-      }),
+      await createCategory(ctx, { name: "Yarn", fields: [] }),
     );
-    const [field] = (await getCategory(ctx, category.id))!.fields;
     const item = value(
       await createItem(ctx, {
         categoryId: category.id,
         name: "Cotton DK",
+        color,
         unit: "gram",
-        fieldValues: { [field.id]: color },
       }),
     );
     value(
@@ -273,6 +270,7 @@ describe("a card's colour", () => {
         quantity: "100",
       }),
     );
+    return item;
   }
 
   test("is its first material's", async ({ ctx }) => {
@@ -284,13 +282,20 @@ describe("a card's colour", () => {
     expect((await cardOf(ctx, id)).color).toBe("#4f9a58");
   });
 
-  test("is none, rather than another material's, when that one's isn't known", async ({
+  test("follows the colour picked, whatever the material is called", async ({
     ctx,
   }) => {
     const id = await blanket(ctx);
-    await addColored(ctx, id, "Meadow");
-    await addColored(ctx, id, "#2b2a2e");
+    const { variantId } = await addColored(ctx, id, "#4f9a58");
 
-    expect((await cardOf(ctx, id)).color).toBeNull();
+    value(
+      await updateVariant(ctx, {
+        id: variantId,
+        name: "Red",
+        color: "#ffffff",
+        fieldValues: {},
+      }),
+    );
+    expect((await cardOf(ctx, id)).color).toBe("#ffffff");
   });
 });

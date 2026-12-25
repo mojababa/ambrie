@@ -78,6 +78,7 @@ export async function browseInventory(
       variant: {
         id: variants.id,
         name: variants.name,
+        color: variants.color,
         fieldValues: variants.fieldValues,
         lowStockThreshold: variants.lowStockThreshold,
         archivedAt: variants.archivedAt,
@@ -122,6 +123,7 @@ export async function browseInventory(
         {
           id: variant.id,
           name: variant.name,
+          color: variant.color,
           fieldValues: variant.fieldValues,
           archived: variant.archivedAt !== null,
         },

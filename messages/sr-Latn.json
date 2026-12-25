@@ -441,6 +441,10 @@
       "archivedNotice": "Ovaj materijal je arhiviran. Ne vidi se u zalihama, ali ostaje sačuvan za tvoju istoriju.",
       "categoryArchivedNotice": "Njegova kategorija je arhivirana, pa se ne vidi u zalihama."
     },
+    "color": {
+      "label": "Izaberi boju",
+      "empty": "Boja još nije izabrana"
+    },
     "variants": {
       "title": "Varijante",
       "intro": "Vodi svaku boju ili veličinu posebno, sa njenim detaljima i stanjem.",
@@ -493,6 +497,8 @@
     },
     "errors": {
       "name-required": "Unesi naziv po kom ćeš ovo kasnije lako naći.",
+      "color-required": "Izaberi boju po kojoj ćeš ovo lako prepoznati.",
+      "invalid-color": "Ta boja ne može da se prikaže, pa izaberi drugu.",
       "field-name-required": "Unesi naziv polja ili ga ukloni.",
       "invalid-field-kind": "Izaberi tekst ili broj kao vrstu polja.",
       "duplicate-field-name": "Daj ovom polju drugi naziv, jer dva polja ne mogu imati isti.",

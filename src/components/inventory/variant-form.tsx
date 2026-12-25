@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import type { CategoryField } from "@/server/inventory/categories";
 
+import { ColorPicker } from "./color-picker";
 import { FieldInputs, sentFieldValues } from "./field-inputs";
 import { InventoryFormError, SavedNotice } from "./form-status";
 
@@ -39,7 +40,12 @@ export function VariantForm({
   fields: CategoryField[];
   suggestions: Record<string, string[]>;
   named?: boolean;
-  defaults?: { name: string; fieldValues: Record<string, string> };
+  /** Without a `color`, one has to be picked. */
+  defaults?: {
+    name: string;
+    color?: string;
+    fieldValues: Record<string, string>;
+  };
 }) {
   const t = useTranslations("Inventory");
   const adding = "itemId" in target;
@@ -82,6 +88,10 @@ export function VariantForm({
       ) : (
         <input type="hidden" name="name" value={defaults?.name ?? ""} />
       )}
+      <ColorPicker
+        defaultValue={sent.value("color") ?? defaults?.color}
+        error={errors.color}
+      />
       <FieldInputs
         fields={fields}
         values={sentFieldValues(sent) ?? defaults?.fieldValues}

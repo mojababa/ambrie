@@ -51,6 +51,7 @@ async function yarn(ctx: WorkspaceContext) {
     await createItem(ctx, {
       categoryId: category.id,
       name: "Cotton",
+      color: "#ffffff",
       unit: "skein",
     }),
   ).variantId;

@@ -211,6 +211,7 @@ async function yarn(
   const item = await createItem(ctx, {
     categoryId: category.value.id,
     name: names.item,
+    color: "#ffffff",
     unit: "skein",
   });
   if (!item.ok) throw new Error(item.error);
@@ -362,10 +363,15 @@ describe("exportTransactionsCsv", () => {
     const item = await createItem(ctx, {
       categoryId: category.value.id,
       name: "Cotton",
+      color: "#ffffff",
       unit: "gram",
     });
     if (!item.ok) throw new Error(item.error);
-    const red = await addVariant(ctx, { itemId: item.value.id, name: "Red" });
+    const red = await addVariant(ctx, {
+      itemId: item.value.id,
+      name: "Red",
+      color: "#c8323c",
+    });
     if (!red.ok) throw new Error(red.error);
     await recordPurchase(ctx, {
       variantId: red.value.id,
