@@ -34,10 +34,12 @@ export function ColorPicker({
   const [picked, setPicked] = useState<string | null>(null);
   const color = picked ?? defaultValue;
 
-  // A form that went through is reset, for the next one to start afresh.
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    const form = input.current?.form;
+    const { value, defaultValue, form } = input.current!;
+    // Picked before the page was interactive, when nothing was listening.
+    if (value !== defaultValue) setPicked(value);
+    // A form that went through is reset, for the next one to start afresh.
     const reset = () => setPicked(null);
     form?.addEventListener("reset", reset);
     return () => form?.removeEventListener("reset", reset);

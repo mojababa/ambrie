@@ -100,6 +100,35 @@ test("a refused material marks every wrong input, and takes them once fixed", as
   await expect(newColor).toHaveAccessibleDescription("No colour picked yet");
 });
 
+test.describe("while the page's scripts are on their way", () => {
+  // The service worker would answer for them from its cache.
+  test.use({ serviceWorkers: "block" });
+
+  test("a colour picked before the page is interactive is kept", async ({
+    page,
+  }) => {
+    await signedUp(page);
+    await page.goto("/inventory/items/new");
+    await page.getByRole("link", { name: "Buttons" }).click();
+    await expect(page).toHaveURL(/category=/);
+
+    let arrive = () => {};
+    const picked = new Promise<void>((resolve) => (arrive = resolve));
+    await page.route("**/_next/static/**/*.js*", async (route) => {
+      await picked;
+      await route.continue();
+    });
+    await page.reload({ waitUntil: "commit" });
+    const picker = page.getByRole("main").getByLabel("Pick a colour");
+    await picker.fill("#8a5a3c");
+    await expect(picker).toHaveAccessibleDescription("No colour picked yet");
+    arrive();
+
+    await expect(picker).toHaveAccessibleDescription("");
+    await expect(picker).toHaveValue("#8a5a3c");
+  });
+});
+
 test("in Serbian, number inputs show and take a decimal comma", async ({
   page,
 }) => {
