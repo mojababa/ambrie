@@ -18,6 +18,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:migrate:deploy": "node scripts/migrate-on-deploy.mts",
+    "db:check-order": "node scripts/check-migration-order.mts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {

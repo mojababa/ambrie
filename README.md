@@ -93,7 +93,7 @@ pnpm db:migrate                    # apply pending migrations to DATABASE_URL
 pnpm db:studio                     # browse the dev database
 ```
 
-Never edit an applied migration; generate a new one.
+Never edit an applied migration; generate a new one. If someone else's migration was merged while you worked on yours, see [Migrations made in parallel](#migrations-made-in-parallel).
 
 ## Scripts
 
@@ -185,6 +185,21 @@ The landing, log-in, sign-up, password, check-email and offline pages, and the f
 
 A shared link shows `/<locale>/link-preview.png`, drawn at build time by `src/components/public/link-preview/` with the fonts beside it (the image renderer can't use the page's). The root layout's metadata points every page to it, at `BETTER_AUTH_URL`, so redeploy after changing that. A page that sets its own `openGraph` must name the image again.
 
+## Working together
+
+`main` is the only long-lived branch, and merging to it deploys to production. Work on a branch cut from `main`, open a pull request to `main`, and merge it once CI passes; no approval is needed. A pull request must also be up to date with `main` before it can merge, so after someone else's merge use **Update branch** and let CI run again.
+
+### Migrations made in parallel
+
+If a migration reaches `main` while your branch has its own, generate yours again rather than resolving the conflict in `drizzle/` by hand. Drizzle applies only migrations newer than the last one it applied, so production would silently skip yours if it is the older.
+
+1. If you wrote any SQL in your migration by hand, copy it out. Then put `drizzle/` back to where your branch started, keeping your change to `src/db/schema.ts`, and commit: `git fetch && git rm -r -q drizzle && git checkout $(git merge-base origin/main HEAD) -- drizzle`.
+2. Merge `origin/main` into your branch.
+3. Run `pnpm db:generate --name <change>`, and add the handwritten SQL back.
+4. If your dev database already ran the old migration, recreate it: the new one would fail on what is already there.
+
+CI fails a pull request with a migration older than the newest on `main`. To check locally: `git fetch && pnpm db:check-order`.
+
 ## CI
 
-`.github/workflows/ci.yml` runs on pull requests to `main` and pushes to `main`: **lint** (ESLint + Prettier), **typecheck**, **test** (Postgres 17 service container, migrations applied), **e2e** (Playwright, Chromium, production build) and **build**. A newer run cancels a superseded one. Dependabot keeps npm packages and GitHub Actions up to date.
+`.github/workflows/ci.yml` runs on pull requests to `main` and pushes to `main`: **lint** (ESLint + Prettier), **typecheck**, **test** (Postgres 17 service container, migrations applied; on pull requests, also that new migrations are newer than `main`'s), **e2e** (Playwright, Chromium, production build) and **build**. A newer run cancels a superseded one. Dependabot keeps npm packages and GitHub Actions up to date.

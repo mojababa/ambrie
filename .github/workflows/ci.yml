@@ -54,6 +54,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
+      - name: Check new migrations are newer than main's
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth=1 origin main:refs/remotes/origin/main
+          pnpm db:check-order
       # The tests rebuild the database themselves; this checks that the
       # committed migrations also apply through drizzle-kit (`pnpm db:migrate`),
       # the path deployments use.
