@@ -22,8 +22,11 @@ One version of a material, such as one colour of a yarn, holding its own stock a
 _Avoid_: colourway, option
 
 **Category field**:
-An attribute a category defines, of kind text or number (such as colour or hook size), whose value each variant of the category's materials holds.
+An attribute a category defines, of kind text or number (such as fibre or hook size), whose value each variant of the category's materials holds.
 _Avoid_: custom field, property, attribute
+
+**Colour**:
+The exact shade a variant is shown in. Every variant has one, whatever its category.
 
 **Skein size**:
 The grams and metres in one skein of a material counted in skeins; part of the material, not a category field.
@@ -39,7 +42,7 @@ _Avoid_: slot, pattern material
 
 **Planned use**:
 One entry in what a project uses: a variant and how much of it the project plans to use, reserved from the inventory while the project is a work in progress.
-_Avoid_: project material, allocation, reservation
+_Avoid_: project material, allocation, reservation, set aside
 
 **Consumption**:
 What a project actually used of a variant, taken off the inventory when the project is marked Finished.
