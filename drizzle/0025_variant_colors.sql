@@ -1,0 +1,2 @@
+ALTER TABLE "inventory_variants" ADD COLUMN "color" text DEFAULT '#ffffff' NOT NULL;--> statement-breakpoint
+ALTER TABLE "inventory_variants" ADD CONSTRAINT "inventory_variants_color_check" CHECK ("inventory_variants"."color" ~ '^#[0-9a-f]{6}$');

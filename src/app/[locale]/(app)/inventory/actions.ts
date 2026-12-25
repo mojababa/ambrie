@@ -194,6 +194,7 @@ export async function createItemAction(
     unit: text(form, "unit"),
     gramsPerSkein: text(form, "gramsPerSkein"),
     metersPerSkein: text(form, "metersPerSkein"),
+    color: text(form, "color"),
     fieldValues: fieldValues(form),
   });
   if (!result.ok) return refused(result, form);
@@ -255,6 +256,7 @@ export async function addVariantAction(
   const result = await addVariant(ctx, {
     itemId: text(form, "itemId"),
     name: text(form, "name"),
+    color: text(form, "color"),
     fieldValues: fieldValues(form),
   });
   if (!result.ok) return refused(result, form);
@@ -270,6 +272,7 @@ export async function updateVariantAction(
   const result = await updateVariant(ctx, {
     id: text(form, "id"),
     name: text(form, "name"),
+    color: text(form, "color"),
     fieldValues: fieldValues(form),
   });
   if (!result.ok) return refused(result, form);

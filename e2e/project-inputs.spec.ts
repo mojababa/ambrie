@@ -13,6 +13,7 @@ async function addYarn(page: Page, name: string, unit: string) {
   await page.getByRole("link", { name: "Yarn" }).click();
   await page.getByLabel("Name").fill(name);
   await page.getByLabel("Counted in").selectOption({ label: unit });
+  await page.getByLabel("Pick a colour").fill("#6fd3a0");
   await page.getByRole("button", { name: "Add material" }).click();
   await expect(page).toHaveURL(/\/inventory\/items\/[0-9a-f-]{36}$/);
 }

@@ -17,12 +17,19 @@ import {
 import { getCategory, type Category } from "./categories";
 import { deleteUnlessInHistory } from "@/server/history";
 import { lowStockOf, type LowStock, type Thresholds } from "./low-stock";
-import { isId, normalizeFieldValues, parseDecimal } from "./values";
+import {
+  isId,
+  normalizeColor,
+  normalizeFieldValues,
+  parseDecimal,
+} from "./values";
 
 export type Variant = {
   id: string;
   /** Empty for the default variant of an item without variations. */
   name: string;
+  /** The shade it is shown in, as `#rrggbb`. */
+  color: string;
   /** By field id; blank values are left out. */
   fieldValues: Record<string, string>;
   archived: boolean;
@@ -99,19 +106,21 @@ function skeinSize(unit: ItemUnit, input = ""): string | null | false {
 
 /**
  * Adds an item to a category, with the default variant every item starts
- * with holding `fieldValues`. Items without variations keep just that one.
+ * with holding `color` and `fieldValues`. Items without variations keep just
+ * that one.
  */
 export async function createItem(
   ctx: WorkspaceContext,
   input: ItemDetails & {
     categoryId: string;
+    color: string;
     fieldValues?: Record<string, string>;
   },
 ): Promise<
   Result<
     { id: string; variantId: string },
     "invalid-unit" | "category-not-found" | "category-archived",
-    ItemInputError | "invalid-number"
+    ItemInputError | "color-required" | "invalid-color" | "invalid-number"
   >
 > {
   const { details, ...detailsRefused } = validateItemDetails(input);
@@ -127,8 +136,13 @@ export async function createItem(
     category?.fields ?? [],
     input.fieldValues,
   );
+  const color = normalizeColor(input.color);
   const refused = refuseFields(
-    { ...detailsRefused.fieldErrors, ...fieldValues.fieldErrors },
+    {
+      ...detailsRefused.fieldErrors,
+      ...color.fieldErrors,
+      ...fieldValues.fieldErrors,
+    },
     detailsRefused.error ?? categoryError,
   );
   if (refused) return refused;
@@ -147,6 +161,7 @@ export async function createItem(
       .values({
         workspaceId: ctx.workspaceId,
         itemId: item.id,
+        color: color.normalized,
         fieldValues: fieldValues.normalized,
       })
       .returning({ id: variants.id });
@@ -204,6 +219,7 @@ export async function getItem(
       .select({
         id: variants.id,
         name: variants.name,
+        color: variants.color,
         fieldValues: variants.fieldValues,
         lowStockThreshold: variants.lowStockThreshold,
         archivedAt: variants.archivedAt,
@@ -252,7 +268,7 @@ export function takesNewStock(item: Item, variant: Variant): boolean {
 
 /** A variant as read, with its stock and whether it runs low. */
 export function variantWithStock(
-  variant: Pick<Variant, "id" | "name" | "fieldValues" | "archived">,
+  variant: Pick<Variant, "id" | "name" | "color" | "fieldValues" | "archived">,
   stock: Stock,
   thresholds: Thresholds,
 ): Variant {

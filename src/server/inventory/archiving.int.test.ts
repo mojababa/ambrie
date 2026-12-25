@@ -39,15 +39,21 @@ async function yarnWithTwoColours(ctx: WorkspaceContext) {
   const item = await createItem(ctx, {
     categoryId: category.value.id,
     name: "Cotton Gold",
+    color: "#ffffff",
     unit: "skein",
   });
   if (!item.ok) throw new Error(item.error);
   await updateVariant(ctx, {
     id: item.value.variantId,
     name: "Red",
+    color: "#c8323c",
     fieldValues: {},
   });
-  const blue = await addVariant(ctx, { itemId: item.value.id, name: "Blue" });
+  const blue = await addVariant(ctx, {
+    itemId: item.value.id,
+    name: "Blue",
+    color: "#4a7fc6",
+  });
   if (!blue.ok) throw new Error(blue.error);
   return {
     categoryId: category.value.id,
@@ -209,7 +215,11 @@ describe("items", () => {
     const yarn = await yarnWithTwoColours(ctx);
     await archiveItem(ctx, yarn.itemId);
 
-    const result = await addVariant(ctx, { itemId: yarn.itemId, name: "Pink" });
+    const result = await addVariant(ctx, {
+      itemId: yarn.itemId,
+      name: "Pink",
+      color: "#ef9fc0",
+    });
 
     expect(result).toEqual({ ok: false, error: "item-archived" });
   });
@@ -295,6 +305,7 @@ describe("categories", () => {
     const result = await createItem(ctx, {
       categoryId: yarn.categoryId,
       name: "Baby wool",
+      color: "#ffffff",
       unit: "skein",
     });
 
@@ -307,7 +318,11 @@ describe("categories", () => {
     const yarn = await yarnWithTwoColours(ctx);
     await archiveCategory(ctx, yarn.categoryId);
 
-    const result = await addVariant(ctx, { itemId: yarn.itemId, name: "Pink" });
+    const result = await addVariant(ctx, {
+      itemId: yarn.itemId,
+      name: "Pink",
+      color: "#ef9fc0",
+    });
 
     expect(result).toEqual({ ok: false, error: "category-archived" });
   });

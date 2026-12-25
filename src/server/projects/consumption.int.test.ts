@@ -87,14 +87,23 @@ async function hatInProgress(ctx: StorageContext) {
     await createItem(ctx, {
       categoryId: yarn.id,
       name: "Cotton DK",
+      color: "#ffffff",
       unit: "skein",
     }),
   );
   const cream = value(
-    await addVariant(ctx, { itemId: cotton.id, name: "Cream" }),
+    await addVariant(ctx, {
+      itemId: cotton.id,
+      name: "Cream",
+      color: "#f6eedd",
+    }),
   ).id;
   const green = value(
-    await addVariant(ctx, { itemId: cotton.id, name: "Green" }),
+    await addVariant(ctx, {
+      itemId: cotton.id,
+      name: "Green",
+      color: "#4f9a58",
+    }),
   ).id;
   await buy(ctx, cream, "5", "15");
   await buy(ctx, green, "4", "10");

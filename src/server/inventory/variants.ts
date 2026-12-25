@@ -17,7 +17,7 @@ import { getCategory } from "./categories";
 import { getItem, type Item, type Variant } from "./items";
 import { deleteUnlessInHistory } from "@/server/history";
 import { parseThreshold } from "./low-stock";
-import { isId, normalizeFieldValues } from "./values";
+import { isId, normalizeColor, normalizeFieldValues } from "./values";
 
 /** A workspace context whose queries may run inside a transaction. */
 type Scope = { db: Executor; workspaceId: string };
@@ -42,8 +42,9 @@ async function findItem(ctx: WorkspaceContext, itemId: string) {
   };
 }
 
-/** Refusals of a variant's inputs: its name and its field values. */
-type VariantInputError = "name-required" | "invalid-number";
+/** Refusals of a variant's inputs: its name, colour and field values. */
+type VariantInputError =
+  "name-required" | "color-required" | "invalid-color" | "invalid-number";
 
 /**
  * Adds a variant to an item, e.g. another colour of a yarn. Added variants
@@ -51,7 +52,12 @@ type VariantInputError = "name-required" | "invalid-number";
  */
 export async function addVariant(
   ctx: WorkspaceContext,
-  input: { itemId: string; name: string; fieldValues?: Record<string, string> },
+  input: {
+    itemId: string;
+    name: string;
+    color: string;
+    fieldValues?: Record<string, string>;
+  },
 ): Promise<
   Result<
     { id: string },
@@ -65,7 +71,11 @@ export async function addVariant(
     item?.fields ?? [],
     input.fieldValues,
   );
-  const fieldErrors: FieldErrors<VariantInputError> = fieldValues.fieldErrors;
+  const color = normalizeColor(input.color);
+  const fieldErrors: FieldErrors<VariantInputError> = {
+    ...color.fieldErrors,
+    ...fieldValues.fieldErrors,
+  };
   if (!name) fieldErrors.name = "name-required";
   const refused = refuseFields(
     fieldErrors,
@@ -85,6 +95,7 @@ export async function addVariant(
       workspaceId: ctx.workspaceId,
       itemId: item!.id,
       name,
+      color: color.normalized,
       fieldValues: fieldValues.normalized,
     })
     .returning({ id: variants.id });
@@ -94,18 +105,27 @@ export async function addVariant(
 }
 
 /**
- * Changes a variant's name and field values. The only variant of an item may
- * stay unnamed; once there are others, each needs a name.
+ * Changes a variant's name, colour and field values. The only variant of an
+ * item may stay unnamed; once there are others, each needs a name.
  */
 export async function updateVariant(
   ctx: WorkspaceContext,
-  input: { id: string; name: string; fieldValues: Record<string, string> },
+  input: {
+    id: string;
+    name: string;
+    color: string;
+    fieldValues: Record<string, string>;
+  },
 ): Promise<Result<undefined, "not-found", VariantInputError>> {
   const variant = await findVariant(ctx, input.id);
   if (!variant) return err("not-found");
   const item = await findItem(ctx, variant.itemId);
   const fieldValues = normalizeFieldValues(item!.fields, input.fieldValues);
-  const fieldErrors: FieldErrors<VariantInputError> = fieldValues.fieldErrors;
+  const color = normalizeColor(input.color);
+  const fieldErrors: FieldErrors<VariantInputError> = {
+    ...color.fieldErrors,
+    ...fieldValues.fieldErrors,
+  };
   const name = input.name.trim();
   if (!name && (await otherVariantCount(ctx, variant)) > 0) {
     fieldErrors.name = "name-required";
@@ -115,7 +135,7 @@ export async function updateVariant(
 
   await ctx.db
     .update(variants)
-    .set({ name, fieldValues: fieldValues.normalized })
+    .set({ name, color: color.normalized, fieldValues: fieldValues.normalized })
     .where(theVariant(ctx, variant.id));
   return ok();
 }

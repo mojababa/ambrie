@@ -20,6 +20,20 @@ export function parseDecimal(input: string): number | undefined {
   return Number(text);
 }
 
+/** A variant's colour as stored, `#rrggbb` in lower case, or its refusal. */
+export function normalizeColor(input: string): {
+  normalized: string;
+  fieldErrors: FieldErrors<"color-required" | "invalid-color">;
+} {
+  const normalized = input.trim().toLowerCase();
+  const error = !normalized
+    ? "color-required"
+    : /^#[0-9a-f]{6}$/.test(normalized)
+      ? undefined
+      : "invalid-color";
+  return { normalized, fieldErrors: error ? { color: error } : {} };
+}
+
 /**
  * A variant's field values, keyed by field id, as stored: trimmed, numbers
  * written with a decimal point, and blank values and unknown fields left out.

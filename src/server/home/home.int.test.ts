@@ -59,6 +59,7 @@ async function yarn(ctx: MemberContext, name = "Cotton Gold", threshold = "") {
     await createItem(ctx, {
       categoryId: category.id,
       name,
+      color: "#ffffff",
       unit: "skein",
     }),
   );

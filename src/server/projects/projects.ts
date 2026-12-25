@@ -208,7 +208,7 @@ export type ProjectCard = Pick<
   workedAt: Date | null;
   /** When it was last worked on or moved, whichever is later. */
   touchedAt: Date;
-  /** Its main material's, as a CSS colour; null when none is known. */
+  /** Its main material's, as a CSS colour; null without one. */
   color: string | null;
   /**
    * The stored file id of its cover photo, or else of its copy of the

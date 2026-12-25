@@ -51,10 +51,15 @@ test("maker stocks yarn, makes a pattern, sells it and sees the profit", async (
   await main.getByLabel("Name").fill("Cotton DK");
   await main.getByLabel("Counted in").selectOption({ label: "Skeins" });
   await main.getByLabel("Grams per skein").fill("50");
+  await page.getByLabel("Pick a colour").fill("#6fd3a0");
   await page.getByRole("button", { name: "Add material" }).click();
   await expect(page).toHaveURL(/\/inventory\/items\/[0-9a-f-]{36}$/);
-  await main.getByLabel("Variant name").fill("Mint");
-  await page.getByRole("button", { name: "Add a variant" }).click();
+  const addVariant = main
+    .locator("form")
+    .filter({ has: page.getByRole("button", { name: "Add a variant" }) });
+  await addVariant.getByLabel("Variant name").fill("Mint");
+  await addVariant.getByLabel("Pick a colour").fill("#a9dfc4");
+  await addVariant.getByRole("button", { name: "Add a variant" }).click();
   const mint = main.getByRole("listitem").filter({ hasText: "Mint" });
   await mint.getByRole("link", { name: "See stock and history" }).click();
   await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);

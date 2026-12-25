@@ -26,6 +26,7 @@ import { useToastAfter } from "@/components/ui/toast";
 import type { CategoryField } from "@/server/inventory/categories";
 import { isItemUnit, itemUnits, type ItemUnit } from "@/lib/units";
 
+import { ColorPicker } from "./color-picker";
 import { FieldInputs, sentFieldValues } from "./field-inputs";
 import { InventoryFormError } from "./form-status";
 
@@ -93,6 +94,9 @@ export function ItemForm(props: ItemFormProps) {
         error={errors.name}
         required
       />
+      {props.mode === "create" && (
+        <ColorPicker defaultValue={sent.value("color")} error={errors.color} />
+      )}
       <div className="flex flex-col gap-space-2">
         <Label htmlFor={unitId}>{t("item.unit")}</Label>
         <NativeSelect

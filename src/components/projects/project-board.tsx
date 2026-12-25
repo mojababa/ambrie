@@ -312,7 +312,7 @@ function CardBody({ card, lifted }: { card: ProjectCard; lifted?: boolean }) {
           own; neither has a token. */}
       <div
         aria-hidden
-        className="h-2.5 bg-pink"
+        className={cn("h-2.5 bg-pink", card.color && "border-b border-ink/20")}
         style={card.color ? { backgroundColor: card.color } : undefined}
       />
       <div className="flex flex-col gap-2.5 px-space-5 pt-4.5 pb-space-5">

@@ -24,12 +24,16 @@ test("a refused material marks every wrong input, and takes them once fixed", as
   const grams = main.getByLabel("Grams per skein");
   const meters = main.getByLabel("Metres per skein");
   const size = main.getByLabel("Size in mm");
-  const color = main.getByLabel("Colour");
+  const color = main.getByLabel("Colour", { exact: true });
+  const picker = main.getByLabel("Pick a colour");
 
   // Number inputs show they take a number, in the user's own format.
   await expect(size).toHaveAttribute("placeholder", "3.5");
   await expect(size).toHaveAttribute("inputmode", "decimal");
   await expect(main.getByText("123", { exact: true })).toBeVisible();
+
+  // No colour is picked for the maker.
+  await expect(picker).toHaveAccessibleDescription("No colour picked yet");
 
   await name.fill("Wooden buttons");
   await grams.fill("fifty");
@@ -38,15 +42,19 @@ test("a refused material marks every wrong input, and takes them once fixed", as
   await color.fill("Oak");
   await page.getByRole("button", { name: "Add material" }).click();
 
-  // Both wrong inputs are marked, each with its message under it, and
-  // focus is on the first one to fix.
+  // Every wrong input is marked, each with its message under it, and focus
+  // is on the first one to fix.
+  await expect(picker).toHaveAttribute("aria-invalid", "true");
+  await expect(picker).toHaveAccessibleDescription(
+    /^Pick a colour so you can spot it at a glance\./,
+  );
+  await expect(picker).toBeFocused();
   await expect(grams).toHaveAttribute("aria-invalid", "true");
   await expect(grams).toHaveAccessibleDescription(
     /^Add the weight in grams, like 100\./,
   );
   await expect(size).toHaveAttribute("aria-invalid", "true");
   await expect(size).toHaveAccessibleDescription("Add a number, like 3.5.");
-  await expect(grams).toBeFocused();
   for (const right of [name, meters, color]) {
     await expect(right).not.toHaveAttribute("aria-invalid");
   }
@@ -59,11 +67,14 @@ test("a refused material marks every wrong input, and takes them once fixed", as
   await expect(size).toHaveValue("big");
   await expect(color).toHaveValue("Oak");
 
-  // Fixing one leaves just the other marked.
+  // Fixing two leaves just the other marked, and keeps the colour picked.
+  await picker.fill("#8a5a3c");
   await grams.fill("50");
   await page.getByRole("button", { name: "Add material" }).click();
   await expect(size).toBeFocused();
   await expect(grams).not.toHaveAttribute("aria-invalid");
+  await expect(picker).not.toHaveAttribute("aria-invalid");
+  await expect(picker).toHaveValue("#8a5a3c");
   await expect(size).toHaveAttribute("aria-invalid", "true");
 
   await size.fill("12.5");
@@ -72,6 +83,50 @@ test("a refused material marks every wrong input, and takes them once fixed", as
   await expect(
     page.getByRole("heading", { level: 1, name: "Wooden buttons" }),
   ).toBeVisible();
+
+  // Its details have the colour, and a new variant starts without one, also
+  // after another was added.
+  const adding = main
+    .locator("form")
+    .filter({ has: page.getByRole("button", { name: "Add a variant" }) });
+  const newColor = adding.getByLabel("Pick a colour");
+  await expect(picker.first()).toHaveValue("#8a5a3c");
+  await expect(newColor).toHaveAccessibleDescription("No colour picked yet");
+  await adding.getByLabel("Variant name").fill("Pale");
+  await newColor.fill("#ffffff");
+  await expect(newColor).toHaveAccessibleDescription("");
+  await adding.getByRole("button", { name: "Add a variant" }).click();
+  await expect(main.getByRole("heading", { name: "Pale" })).toBeVisible();
+  await expect(newColor).toHaveAccessibleDescription("No colour picked yet");
+});
+
+test.describe("while the page's scripts are on their way", () => {
+  // The service worker would answer for them from its cache.
+  test.use({ serviceWorkers: "block" });
+
+  test("a colour picked before the page is interactive is kept", async ({
+    page,
+  }) => {
+    await signedUp(page);
+    await page.goto("/inventory/items/new");
+    await page.getByRole("link", { name: "Buttons" }).click();
+    await expect(page).toHaveURL(/category=/);
+
+    let arrive = () => {};
+    const picked = new Promise<void>((resolve) => (arrive = resolve));
+    await page.route("**/_next/static/**/*.js*", async (route) => {
+      await picked;
+      await route.continue();
+    });
+    await page.reload({ waitUntil: "commit" });
+    const picker = page.getByRole("main").getByLabel("Pick a colour");
+    await picker.fill("#8a5a3c");
+    await expect(picker).toHaveAccessibleDescription("No colour picked yet");
+    arrive();
+
+    await expect(picker).toHaveAccessibleDescription("");
+    await expect(picker).toHaveValue("#8a5a3c");
+  });
 });
 
 test("in Serbian, number inputs show and take a decimal comma", async ({
@@ -96,6 +151,7 @@ test("in Serbian, number inputs show and take a decimal comma", async ({
   );
 
   await main.getByLabel("Naziv").fill("Drvena dugmad");
+  await main.getByLabel("Izaberi boju").fill("#8a5a3c");
   await size.fill("veliko");
   await page.getByRole("button", { name: "Dodaj materijal" }).click();
   await expect(size).toHaveAttribute("aria-invalid", "true");

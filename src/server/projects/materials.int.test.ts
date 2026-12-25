@@ -69,6 +69,7 @@ async function supplies(ctx: StorageContext) {
     await createItem(ctx, {
       categoryId: yarn.id,
       name: "Cotton DK",
+      color: "#ffffff",
       unit: "skein",
       gramsPerSkein: "50",
     }),
@@ -76,15 +77,21 @@ async function supplies(ctx: StorageContext) {
   await updateVariant(ctx, {
     id: cotton.variantId,
     name: "Cream",
+    color: "#f6eedd",
     fieldValues: {},
   });
   const green = value(
-    await addVariant(ctx, { itemId: cotton.id, name: "Green" }),
+    await addVariant(ctx, {
+      itemId: cotton.id,
+      name: "Green",
+      color: "#4f9a58",
+    }),
   );
   const eyes = value(
     await createItem(ctx, {
       categoryId: eyesCategory.id,
       name: "Eyes 10 mm",
+      color: "#ffffff",
       unit: "piece",
     }),
   );

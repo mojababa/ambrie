@@ -51,17 +51,20 @@ async function supplies(ctx: WorkspaceContext) {
   const cotton = await createItem(ctx, {
     categoryId: yarn.value.id,
     name: "Cotton DK",
+    color: "#ffffff",
     unit: "skein",
   });
   if (!cotton.ok) throw new Error(cotton.error);
   await updateVariant(ctx, {
     id: cotton.value.variantId,
     name: "Cream",
+    color: "#f6eedd",
     fieldValues: {},
   });
   const rose = await addVariant(ctx, {
     itemId: cotton.value.id,
     name: "Rose",
+    color: "#d58f9c",
   });
   if (!rose.ok) throw new Error(rose.error);
   return {
@@ -319,6 +322,7 @@ describe("material slots", () => {
     const black = await createItem(ctx, {
       categoryId: s.eyesId,
       name: "Black 10 mm",
+      color: "#ffffff",
       unit: "piece",
     });
     if (!black.ok) throw new Error(black.error);
@@ -555,11 +559,13 @@ describe("material slots", () => {
     const plain = await createItem(ctx, {
       categoryId: s.eyesId,
       name: "Black 10 mm",
+      color: "#ffffff",
       unit: "piece",
     });
     const old = await createItem(ctx, {
       categoryId: s.eyesId,
       name: "Amber 8 mm",
+      color: "#ffffff",
       unit: "piece",
     });
     if (!plain.ok || !old.ok) throw new Error("No eyes");

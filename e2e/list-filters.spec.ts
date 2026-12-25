@@ -10,7 +10,8 @@ async function addItem(
   await page.goto("/inventory/items/new");
   await page.getByRole("link", { name: item.category }).click();
   await page.getByLabel("Name").fill(item.name);
-  await page.getByLabel("Colour").fill(item.color);
+  await page.getByLabel("Colour", { exact: true }).fill(item.color);
+  await page.getByLabel("Pick a colour").fill("#6fd3a0");
   await page.getByRole("button", { name: "Add material" }).click();
   await expect(page).toHaveURL(/\/inventory\/items\/[0-9a-f-]{36}$/);
 }

@@ -18,6 +18,7 @@ async function yarn(ctx: WorkspaceContext, defaultThreshold = "") {
   const item = await createItem(ctx, {
     categoryId: category.value.id,
     name: "Cotton Gold",
+    color: "#ffffff",
     unit: "skein",
   });
   if (!item.ok) throw new Error(item.error);
