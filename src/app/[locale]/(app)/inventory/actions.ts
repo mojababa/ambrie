@@ -11,13 +11,7 @@ import {
   restoreCategory,
   updateCategory,
 } from "@/server/inventory/categories";
-import {
-  archiveItem,
-  createItem,
-  deleteItem,
-  restoreItem,
-  updateItem,
-} from "@/server/inventory/items";
+import { archiveItem, createItem, updateItem } from "@/server/inventory/items";
 import {
   addVariant,
   archiveVariant,
@@ -201,7 +195,7 @@ export async function createItemAction(
   // It may start out low, raising an alert: the bell too.
   refresh();
   await leaveToast("saved");
-  redirect(`/inventory/items/${result.value.id}`);
+  redirect(`/inventory/variants/${result.value.variantId}`);
 }
 
 export async function updateItemAction(
@@ -219,29 +213,16 @@ export async function updateItemAction(
   if (!result.ok) return refused(result, form);
   refresh();
   await leaveToast("saved");
-  return { error: null };
+  return { error: null, saved: true };
 }
 
-/** Archive, restore or delete (`intent`) the item `id`. */
-export async function itemLifecycleAction(
+/** Archives the item `id` with all its variants. */
+export async function archiveItemAction(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
   const ctx = await requireWorkspaceContext();
-  const id = text(form, "id");
-  const intent = text(form, "intent");
-  if (intent === "delete") {
-    const result = await deleteItem(ctx, id);
-    if (!result.ok) return refused(result, form);
-    // Its variants' alerts go with it: the bell too.
-    refresh();
-    await leaveToast("removed");
-    redirect("/inventory");
-  }
-  const result =
-    intent === "restore"
-      ? await restoreItem(ctx, id)
-      : await archiveItem(ctx, id);
+  const result = await archiveItem(ctx, text(form, "id"));
   refresh();
   return failed(result, form) ?? { error: null };
 }
@@ -261,6 +242,7 @@ export async function addVariantAction(
   });
   if (!result.ok) return refused(result, form);
   refresh();
+  await leaveToast("saved");
   return { error: null, saved: true };
 }
 
@@ -274,9 +256,11 @@ export async function updateVariantAction(
     name: text(form, "name"),
     color: text(form, "color"),
     fieldValues: fieldValues(form),
+    notes: form.get("notes")?.toString(),
   });
   if (!result.ok) return refused(result, form);
   refresh();
+  await leaveToast("saved");
   return { error: null, saved: true };
 }
 
@@ -297,7 +281,10 @@ export async function setLowStockThresholdAction(
   return { error: null, saved: true };
 }
 
-/** Archive, restore or delete (`intent`) the variant `id`. */
+/**
+ * Archive, restore or delete (`intent`) the variant `id`. `withItem` says
+ * the maker was told that its item goes with it, as its last active variant.
+ */
 export async function variantLifecycleAction(
   _previous: FormState,
   form: FormData,
@@ -305,14 +292,20 @@ export async function variantLifecycleAction(
   const ctx = await requireWorkspaceContext();
   const id = text(form, "id");
   const intent = text(form, "intent");
+  const withItem = text(form, "withItem") === "1";
   const result =
     intent === "delete"
-      ? await deleteVariant(ctx, id)
+      ? await deleteVariant(ctx, id, { withItem })
       : intent === "restore"
         ? await restoreVariant(ctx, id)
-        : await archiveVariant(ctx, id);
+        : await archiveVariant(ctx, id, { withItem });
+  // Refused too: what it asks may no longer be right. Its alerts go with
+  // it: the bell too.
   refresh();
-  return failed(result, form) ?? { error: null };
+  if (!result.ok) return refused(result, form);
+  if (intent !== "delete") return { error: null };
+  await leaveToast("removed");
+  redirect("/inventory");
 }
 
 // ── Stock ─────────────────────────────────────────────────────────────────────

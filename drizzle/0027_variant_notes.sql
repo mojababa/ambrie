@@ -1,0 +1,1 @@
+ALTER TABLE "inventory_variants" ADD COLUMN "notes" text DEFAULT '' NOT NULL;

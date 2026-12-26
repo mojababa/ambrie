@@ -16,41 +16,50 @@ import {
 } from "@/components/forms/refused-inputs";
 import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
+import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import type { CategoryField } from "@/server/inventory/categories";
+import type { Variant } from "@/server/inventory/items";
 
 import { ColorPicker } from "./color-picker";
 import { FieldInputs, sentFieldValues } from "./field-inputs";
-import { InventoryFormError, SavedNotice } from "./form-status";
+import { InventoryFormError } from "./form-status";
 
 const initialState: FormState = { error: null };
 
-/**
- * Adds a variant to an item, or edits one. An item without variations edits
- * its only variant's details without a name (`named: false`).
- */
+/** A variant as its edit form starts from it. */
+export type EditableVariant = Pick<
+  Variant,
+  "id" | "name" | "color" | "fieldValues" | "notes"
+>;
+
+/** Adds a variant to an item, or edits one, in a dialog. */
 export function VariantForm({
   target,
   fields,
   suggestions,
-  named = true,
-  defaults,
+  onSaved,
 }: {
-  target: { itemId: string } | { variantId: string };
+  target:
+    | { itemId: string; defaultFieldValues: Record<string, string> }
+    | { variant: EditableVariant };
   fields: CategoryField[];
   suggestions: Record<string, string[]>;
-  named?: boolean;
-  /** Without a `color`, one has to be picked. */
-  defaults?: {
-    name: string;
-    color?: string;
-    fieldValues: Record<string, string>;
-  };
+  onSaved: () => void;
 }) {
   const t = useTranslations("Inventory");
   const adding = "itemId" in target;
+  const variant = adding ? undefined : target.variant;
   const [state, action, pending] = useSaveAction(
-    adding ? addVariantAction : updateVariantAction,
+    async (previous: FormState, form: FormData) => {
+      const next = await (adding ? addVariantAction : updateVariantAction)(
+        previous,
+        form,
+      );
+      if (next.saved) onSaved();
+      return next;
+    },
     initialState,
     "save-failed",
   );
@@ -60,7 +69,7 @@ export function VariantForm({
     state.fieldErrors,
     useTranslations("Inventory.errors"),
   );
-  const nameId = useId();
+  const ids = { name: useId(), notes: useId() };
 
   return (
     <form
@@ -72,36 +81,46 @@ export function VariantForm({
       {adding ? (
         <input type="hidden" name="itemId" value={target.itemId} />
       ) : (
-        <input type="hidden" name="id" value={target.variantId} />
+        <input type="hidden" name="id" value={target.variant.id} />
       )}
-      {named ? (
-        <div className="flex flex-col gap-space-2">
-          <Label htmlFor={nameId}>{t("variants.name")}</Label>
-          <CheckedInput
-            id={nameId}
-            name="name"
-            defaultValue={sent.value("name") ?? defaults?.name}
-            placeholder={t("variants.namePlaceholder")}
-            error={errors.name}
-          />
-        </div>
-      ) : (
-        <input type="hidden" name="name" value={defaults?.name ?? ""} />
-      )}
+      <div className="flex flex-col gap-space-2">
+        <Label htmlFor={ids.name}>{t("variants.name")}</Label>
+        <CheckedInput
+          id={ids.name}
+          name="name"
+          defaultValue={sent.value("name") ?? variant?.name}
+          placeholder={t("variants.namePlaceholder")}
+          error={errors.name}
+        />
+      </div>
       <ColorPicker
-        defaultValue={sent.value("color") ?? defaults?.color}
+        defaultValue={sent.value("color") ?? variant?.color}
         error={errors.color}
       />
       <FieldInputs
         fields={fields}
-        values={sentFieldValues(sent) ?? defaults?.fieldValues}
+        values={
+          sentFieldValues(sent) ??
+          (adding ? target.defaultFieldValues : target.variant.fieldValues)
+        }
         suggestions={suggestions}
         errors={errors}
       />
+      {variant && (
+        <div className="flex flex-col gap-space-2">
+          <Label htmlFor={ids.notes}>{t("variants.notes")}</Label>
+          <Textarea
+            id={ids.notes}
+            name="notes"
+            rows={4}
+            defaultValue={sent.value("notes") ?? variant.notes}
+            placeholder={t("variants.notesPlaceholder")}
+          />
+        </div>
+      )}
       <InventoryFormError code={state.error} />
-      {!adding && <SavedNotice saved={state.saved} />}
-      <div>
-        <Button type="submit" variant="outline" disabled={pending}>
+      <DialogFooter>
+        <Button type="submit" disabled={pending}>
           {adding
             ? pending
               ? t("variants.adding")
@@ -110,7 +129,10 @@ export function VariantForm({
               ? t("item.saving")
               : t("item.save")}
         </Button>
-      </div>
+        <DialogClose render={<Button type="button" variant="outline" />}>
+          {t("stock.cancel")}
+        </DialogClose>
+      </DialogFooter>
     </form>
   );
 }

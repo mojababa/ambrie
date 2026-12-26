@@ -439,7 +439,18 @@
       "saved": "Saved.",
       "backToInventory": "Back to inventory",
       "archivedNotice": "This material is archived. It's hidden from your inventory, but kept for your history.",
-      "categoryArchivedNotice": "Its category is archived, so it doesn't show in your inventory."
+      "categoryArchivedNotice": "Its category is archived, so it doesn't show in your inventory.",
+      "noDetails": "No details yet.",
+      "edit": "Edit material",
+      "editIntro": "Its name, how it's counted and its skein size. Its category can't change.",
+      "affects": "This applies to all {count, plural, one {# variant} other {# variants}} of this material{archived, plural, =0 {} other {, including # archived}}.",
+      "archiveWhole": "Archive the whole material",
+      "archiveWholeHint": "Hides it with all its variants, but keeps them for your history. You can restore it at any time.",
+      "perSkein": {
+        "grams": "{grams, number} g per skein",
+        "meters": "{meters, number} m per skein",
+        "both": "{grams, number} g and {meters, number} m per skein"
+      }
     },
     "color": {
       "label": "Pick a colour",
@@ -452,7 +463,12 @@
       "adding": "Adding…",
       "name": "Variant name",
       "namePlaceholder": "e.g. Red",
-      "edit": "Edit"
+      "edit": "Edit",
+      "editTitle": "Edit variant",
+      "notes": "Notes",
+      "notesPlaceholder": "e.g. where you bought it, or how it washes",
+      "noNotes": "No notes yet.",
+      "archivedNotice": "This variant is archived. It's hidden from your inventory, but kept for your history."
     },
     "categoryPage": {
       "title": "Categories",
@@ -491,9 +507,12 @@
       "restore": "Restore",
       "delete": "Delete",
       "confirmDeleteCategory": "Delete this category with all its materials? This can't be undone.",
-      "confirmDeleteItem": "Delete this material with all its variants? This can't be undone.",
       "confirmDeleteVariant": "Delete this variant? This can't be undone.",
-      "hint": "Archive hides it but keeps it for your history. Delete removes it for good, and only works for what your history doesn't use."
+      "hint": "Archive hides it but keeps it for your history. Delete removes it for good, and only works for what your history doesn't use.",
+      "confirmArchiveOnly": "Archive this material? You can restore it at any time.",
+      "confirmDeleteOnly": "Delete this material? This can't be undone.",
+      "confirmArchiveLast": "This is the last active variant, so the whole material is archived. You can restore it at any time.",
+      "confirmDeleteLast": "This is the last active variant, so the whole material is deleted{archived, plural, =0 {} one {, with its # archived variant} other {, with its # archived variants}}. This can't be undone."
     },
     "errors": {
       "name-required": "Give it a name so you can find it later.",
@@ -512,7 +531,7 @@
       "item-not-found": "That material is no longer here, so go back to your inventory.",
       "item-archived": "This material is archived, so restore it before you add variants.",
       "in-history": "Your history uses this, so archive it instead of deleting it.",
-      "last-variant": "A material keeps at least one variant, so archive or delete the material instead.",
+      "last-variant": "This is now the last active variant, so try again if the whole material should go with it.",
       "invalid-quantity": "Add an amount above 0, with up to 3 decimals, like 1500 or 2.5.",
       "invalid-count": "Add how much you counted, with up to 3 decimals, like 1500 or 2.5.",
       "invalid-price": "Add the price as a plain number, like 1500, or leave it blank.",
@@ -532,10 +551,9 @@
       "meter": "{cost} per metre"
     },
     "stock": {
-      "title": "Stock",
-      "averageCost": "Average cost: {cost}",
-      "noCost": "Average cost: known after your first restock with a price",
-      "stockAndHistory": "See stock and history",
+      "title": "What's left",
+      "averageCost": "Average cost",
+      "noCost": "Known after your first restock with a price",
       "restock": "Restock",
       "restockIntro": "Add what you bought to your stash.",
       "adjust": "Correct count",
@@ -563,7 +581,7 @@
       "editIntro": "On hand and the average cost are recalculated when you save.",
       "delete": "Delete",
       "confirmDelete": "Delete this transaction? On hand and the average cost will be recalculated.",
-      "history": "History",
+      "history": "Stock history",
       "noHistory": "Nothing recorded yet.",
       "added": "+{quantity}",
       "removed": "−{quantity}",
@@ -578,7 +596,10 @@
       },
       "archivedNotice": "This variant, its material or its category is archived. Restore it to add stock. You can still correct its history.",
       "usedFor": "Used for {project}",
-      "usedForDeleted": "Used for a deleted project"
+      "usedForDeleted": "Used for a deleted project",
+      "onHand": "On hand",
+      "reserved": "Reserved",
+      "available": "Available"
     },
     "lowStock": "Running low",
     "lowStockOnly": "Show running low only",

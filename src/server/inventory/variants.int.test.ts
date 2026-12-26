@@ -64,6 +64,7 @@ describe("addVariant", () => {
         name: "Blue",
         color: "#4a7fc6",
         fieldValues: { [yarn.brand.id]: "Alize", [yarn.color.id]: "Blue" },
+        notes: "",
         archived: false,
         onHand: 0,
         reserved: 0,
@@ -143,6 +144,30 @@ describe("updateVariant", () => {
         fieldValues: { [yarn.brand.id]: "Alize", [yarn.color.id]: "Cherry" },
       }),
     ]);
+  });
+
+  test("writes, changes and clears its notes", async ({ ctx }) => {
+    const yarn = await cottonGold(ctx);
+    const save = (notes?: string) =>
+      updateVariant(ctx, {
+        id: yarn.defaultVariantId,
+        name: "Red",
+        color: "#c8323c",
+        fieldValues: {},
+        notes,
+      });
+    const notes = async () =>
+      (await getVariant(ctx, yarn.defaultVariantId))!.variant.notes;
+
+    // Its lines stay as they were written, without the blank ones around.
+    await save("\n  Bought in Novi Sad.\nWash at 30.\n\n");
+    expect(await notes()).toBe("  Bought in Novi Sad.\nWash at 30.");
+
+    // An edit that leaves them out doesn't erase them; a blank one does.
+    await save(undefined);
+    expect(await notes()).toBe("  Bought in Novi Sad.\nWash at 30.");
+    await save(" ");
+    expect(await notes()).toBe("");
   });
 
   test("lets the only variant of an item stay unnamed", async ({ ctx }) => {
@@ -262,6 +287,7 @@ describe("getVariant", () => {
       name: "Blue",
       color: "#4a7fc6",
       fieldValues: {},
+      notes: "",
       archived: false,
       onHand: 2,
       reserved: 0,

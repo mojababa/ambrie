@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signUp, verifyEmail } from "./support/account";
+import { figure } from "./support/figure";
 import { newEmailAddress } from "./support/mailbox";
 
 test("maker plans what a project uses and reserves it", async ({ page }) => {
@@ -16,14 +17,14 @@ test("maker plans what a project uses and reserves it", async ({ page }) => {
   await page.getByLabel("Grams per skein").fill("50");
   await page.getByLabel("Pick a colour").fill("#6fd3a0");
   await page.getByRole("button", { name: "Add material" }).click();
-  await expect(page).toHaveURL(/\/inventory\/items\/[0-9a-f-]{36}$/);
+  await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
   const item = page.url();
   await page.getByRole("button", { name: "Restock" }).click();
   const restock = page.getByRole("dialog");
   await restock.getByLabel(/Quantity/).fill("3");
   await restock.getByLabel(/Total price paid/).fill("900");
   await restock.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("On hand: 3 skeins").first()).toBeVisible();
+  await expect(figure(page, "On hand")).toHaveText("3 skeins");
 
   // A pattern asking for 200 g of yarn.
   await page.goto("/patterns/new");
@@ -78,7 +79,8 @@ test("maker plans what a project uses and reserves it", async ({ page }) => {
     card.getByText("Reserved: 4 skeins · Available: -1"),
   ).toBeVisible();
   await page.goto(item);
-  await expect(page.getByText("Reserved: 4 skeins")).toBeVisible();
+  await expect(figure(page, "Reserved")).toHaveText("4 skeins");
+  await expect(figure(page, "Available")).toHaveText("-1 skein");
   await page.getByRole("link", { name: "Sleepy bunny" }).click();
   await expect(page).toHaveURL(project);
 

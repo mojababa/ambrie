@@ -51,6 +51,7 @@ describe("createItem", () => {
           name: "",
           color: "#3e6b5a",
           fieldValues: { [yarn.brand.id]: "Alize" },
+          notes: "",
           archived: false,
           onHand: 0,
           reserved: 0,

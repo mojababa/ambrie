@@ -13,7 +13,7 @@ async function addItem(
   await page.getByLabel("Colour", { exact: true }).fill(item.color);
   await page.getByLabel("Pick a colour").fill("#6fd3a0");
   await page.getByRole("button", { name: "Add material" }).click();
-  await expect(page).toHaveURL(/\/inventory\/items\/[0-9a-f-]{36}$/);
+  await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
 }
 
 test("maker narrows the inventory by chips and search together", async ({

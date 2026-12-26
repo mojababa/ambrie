@@ -439,7 +439,18 @@
       "saved": "Sačuvano.",
       "backToInventory": "Nazad na zalihe",
       "archivedNotice": "Ovaj materijal je arhiviran. Ne vidi se u zalihama, ali ostaje sačuvan za tvoju istoriju.",
-      "categoryArchivedNotice": "Njegova kategorija je arhivirana, pa se ne vidi u zalihama."
+      "categoryArchivedNotice": "Njegova kategorija je arhivirana, pa se ne vidi u zalihama.",
+      "noDetails": "Još nema detalja.",
+      "edit": "Izmeni materijal",
+      "editIntro": "Naziv, u čemu se meri i veličina klupka. Kategorija ne može da se promeni.",
+      "affects": "Izmena važi za {count, plural, one {# varijantu} few {# varijante} other {# varijanti}} ovog materijala{archived, plural, =0 {} one {, uključujući # arhiviranu} few {, uključujući # arhivirane} other {, uključujući # arhiviranih}}.",
+      "archiveWhole": "Arhiviraj ceo materijal",
+      "archiveWholeHint": "Sklanja ga sa svim varijantama, ali ostaju sačuvane za tvoju istoriju. Možeš da ga vratiš kad god želiš.",
+      "perSkein": {
+        "grams": "{grams, number} g po klupku",
+        "meters": "{meters, number} m po klupku",
+        "both": "{grams, number} g i {meters, number} m po klupku"
+      }
     },
     "color": {
       "label": "Izaberi boju",
@@ -452,7 +463,12 @@
       "adding": "Dodavanje…",
       "name": "Naziv varijante",
       "namePlaceholder": "npr. Crvena",
-      "edit": "Izmeni"
+      "edit": "Izmeni",
+      "editTitle": "Izmeni varijantu",
+      "notes": "Beleške",
+      "notesPlaceholder": "npr. gde je kupljeno ili kako se pere",
+      "noNotes": "Još nema beleški.",
+      "archivedNotice": "Ova varijanta je arhivirana. Ne vidi se u zalihama, ali ostaje sačuvana za tvoju istoriju."
     },
     "categoryPage": {
       "title": "Kategorije",
@@ -491,9 +507,12 @@
       "restore": "Vrati",
       "delete": "Obriši",
       "confirmDeleteCategory": "Obrisati ovu kategoriju sa svim njenim materijalima? Ovo se ne može poništiti.",
-      "confirmDeleteItem": "Obrisati ovaj materijal sa svim njegovim varijantama? Ovo se ne može poništiti.",
       "confirmDeleteVariant": "Obrisati ovu varijantu? Ovo se ne može poništiti.",
-      "hint": "Arhivirano se sklanja, ali ostaje sačuvano za tvoju istoriju. Obrisano nestaje zauvek, a obrisati se može samo ono što tvoja istorija ne koristi."
+      "hint": "Arhivirano se sklanja, ali ostaje sačuvano za tvoju istoriju. Obrisano nestaje zauvek, a obrisati se može samo ono što tvoja istorija ne koristi.",
+      "confirmArchiveOnly": "Arhivirati ovaj materijal? Možeš da ga vratiš kad god želiš.",
+      "confirmDeleteOnly": "Obrisati ovaj materijal? Ovo se ne može poništiti.",
+      "confirmArchiveLast": "Ovo je poslednja aktivna varijanta, pa se arhivira ceo materijal. Možeš da ga vratiš kad god želiš.",
+      "confirmDeleteLast": "Ovo je poslednja aktivna varijanta, pa se briše ceo materijal{archived, plural, =0 {} one {, zajedno sa # arhiviranom varijantom} few {, zajedno sa # arhivirane varijante} other {, zajedno sa # arhiviranih varijanti}}. Ovo se ne može poništiti."
     },
     "errors": {
       "name-required": "Unesi naziv po kom ćeš ovo kasnije lako naći.",
@@ -512,7 +531,7 @@
       "item-not-found": "Tog materijala više nema, pa se vrati na zalihe.",
       "item-archived": "Ovaj materijal je arhiviran, pa ga vrati iz arhive pre nego što dodaš varijante.",
       "in-history": "Tvoja istorija ovo koristi, pa ga arhiviraj umesto da ga obrišeš.",
-      "last-variant": "Materijal mora da ima bar jednu varijantu, pa umesto nje arhiviraj ili obriši ceo materijal.",
+      "last-variant": "Ovo je sada poslednja aktivna varijanta, pa pokušaj ponovo ako sa njom treba da ode ceo materijal.",
       "invalid-quantity": "Unesi količinu veću od 0, sa najviše 3 decimale, npr. 1500 ili 2,5.",
       "invalid-count": "Unesi prebrojanu količinu, sa najviše 3 decimale, npr. 1500 ili 2,5.",
       "invalid-price": "Unesi cenu kao običan broj, npr. 1500, ili ostavi prazno.",
@@ -532,10 +551,9 @@
       "meter": "{cost} po metru"
     },
     "stock": {
-      "title": "Stanje",
-      "averageCost": "Prosečna cena: {cost}",
-      "noCost": "Prosečna cena: poznata posle prve nabavke sa cenom",
-      "stockAndHistory": "Pogledaj stanje i istoriju",
+      "title": "Koliko je ostalo",
+      "averageCost": "Prosečna cena",
+      "noCost": "Poznata posle prve nabavke sa cenom",
       "restock": "Dopuni",
       "restockIntro": "Upiši šta je kupljeno, pa se dodaje na stanje.",
       "adjust": "Ispravi stanje",
@@ -563,7 +581,7 @@
       "editIntro": "Stanje i prosečna cena se ponovo računaju kad sačuvaš.",
       "delete": "Obriši",
       "confirmDelete": "Obrisati ovu transakciju? Stanje i prosečna cena će se ponovo izračunati.",
-      "history": "Istorija",
+      "history": "Istorija stanja",
       "noHistory": "Još ništa nije zabeleženo.",
       "added": "+{quantity}",
       "removed": "−{quantity}",
@@ -578,7 +596,10 @@
       },
       "archivedNotice": "Ova varijanta, njen materijal ili kategorija je u arhivi. Vrati iz arhive da dopuniš stanje. Istoriju i dalje možeš da ispraviš.",
       "usedFor": "Iskorišćeno za {project}",
-      "usedForDeleted": "Iskorišćeno za obrisan projekat"
+      "usedForDeleted": "Iskorišćeno za obrisan projekat",
+      "onHand": "Na stanju",
+      "reserved": "Rezervisano",
+      "available": "Dostupno"
     },
     "lowStock": "Pri kraju",
     "lowStockOnly": "Prikaži samo ono što je pri kraju",

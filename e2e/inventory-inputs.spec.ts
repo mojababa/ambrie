@@ -7,6 +7,9 @@ import { newEmailAddress } from "./support/mailbox";
 // every wrong input where it was typed, and number inputs say they take
 // numbers before anything is typed.
 
+const region = (page: Page, name: string) =>
+  page.getByRole("region", { name, exact: true });
+
 async function signedUp(page: Page) {
   const email = newEmailAddress();
   await signUp(page, email);
@@ -79,24 +82,30 @@ test("a refused material marks every wrong input, and takes them once fixed", as
 
   await size.fill("12.5");
   await page.getByRole("button", { name: "Add material" }).click();
-  await expect(page).toHaveURL(/\/inventory\/items\/[0-9a-f-]{36}$/);
+  await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "Wooden buttons" }),
   ).toBeVisible();
 
   // Its details have the colour, and a new variant starts without one, also
   // after another was added.
-  const adding = main
-    .locator("form")
-    .filter({ has: page.getByRole("button", { name: "Add a variant" }) });
+  await region(page, "Details").getByRole("button", { name: "Edit" }).click();
+  const editing = page.getByRole("dialog", { name: "Edit variant" });
+  await expect(editing.getByLabel("Pick a colour")).toHaveValue("#8a5a3c");
+  await editing.getByRole("button", { name: "Cancel" }).click();
+  await expect(editing).toBeHidden();
+  const add = main.getByRole("button", { name: "Add a variant" });
+  await add.click();
+  const adding = page.getByRole("dialog", { name: "Add a variant" });
   const newColor = adding.getByLabel("Pick a colour");
-  await expect(picker.first()).toHaveValue("#8a5a3c");
   await expect(newColor).toHaveAccessibleDescription("No colour picked yet");
   await adding.getByLabel("Variant name").fill("Pale");
   await newColor.fill("#ffffff");
   await expect(newColor).toHaveAccessibleDescription("");
   await adding.getByRole("button", { name: "Add a variant" }).click();
-  await expect(main.getByRole("heading", { name: "Pale" })).toBeVisible();
+  await expect(adding).toBeHidden();
+  await expect(main.getByRole("link", { name: "Pale" })).toBeVisible();
+  await add.click();
   await expect(newColor).toHaveAccessibleDescription("No colour picked yet");
 });
 
@@ -159,9 +168,14 @@ test("in Serbian, number inputs show and take a decimal comma", async ({
 
   await size.fill("2,5");
   await page.getByRole("button", { name: "Dodaj materijal" }).click();
-  await expect(page).toHaveURL(/\/inventory\/items\/[0-9a-f-]{36}$/);
-  // Read as 2.5: its variant's details start from what was saved.
-  await expect(main.getByLabel("Size in mm").first()).toHaveValue("2.5");
+  await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
+  // Read as 2.5: shown the Serbian way, and edited from what was saved.
+  const details = region(page, "Detalji");
+  await expect(details).toContainText("2,5");
+  await details.getByRole("button", { name: "Izmeni" }).click();
+  await expect(page.getByRole("dialog").getByLabel("Size in mm")).toHaveValue(
+    "2.5",
+  );
 });
 
 test("a refused category marks the rows to fix, as they move", async ({

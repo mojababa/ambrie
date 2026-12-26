@@ -38,6 +38,7 @@ import {
   type StorageContext,
 } from "@/server/files/files";
 import { isId } from "@/server/inventory/values";
+import { tidyNotes } from "@/server/notes";
 import { linkableOffer } from "@/server/offers/offers";
 import { refreshProjectsDueSoon } from "@/server/notifications/due-soon";
 import { refreshLowStock } from "@/server/notifications/notifications";
@@ -251,7 +252,7 @@ async function validateDetails(
     clientName: input.clientName.trim(),
     dueDate,
     agreedPrice,
-    notes: input.notes.replace(/^\s*\n|\s+$/g, ""),
+    notes: tidyNotes(input.notes),
   });
 }
 

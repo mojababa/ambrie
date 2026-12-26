@@ -245,6 +245,8 @@ export const variants = pgTable(
     color: text().notNull().default("#ffffff"),
     /** The category's field values, by field id. Blank values are left out. */
     fieldValues: jsonb().$type<Record<string, string>>().notNull().default({}),
+    /** Free text, such as where it was bought or how it washes. */
+    notes: text().notNull().default(""),
     /**
      * Alert when Available drops to or below this, in the item's unit. Null
      * to use the category's default.

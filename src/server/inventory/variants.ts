@@ -1,9 +1,8 @@
 import { and, count, eq, isNull, ne } from "drizzle-orm";
 
-import type { Executor } from "@/db/client";
 import { items, variants } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
-import type { WorkspaceContext } from "@/server/context";
+import type { WorkspaceContext, WorkspaceScope } from "@/server/context";
 import { refreshLowStock } from "@/server/notifications/notifications";
 import {
   err,
@@ -14,13 +13,18 @@ import {
 } from "@/server/result";
 
 import { getCategory } from "./categories";
-import { getItem, type Item, type Variant } from "./items";
+import {
+  archiveItem,
+  getItem,
+  removeItem,
+  restoreItem,
+  type Item,
+  type Variant,
+} from "./items";
 import { deleteUnlessInHistory } from "@/server/history";
+import { tidyNotes } from "@/server/notes";
 import { parseThreshold } from "./low-stock";
 import { isId, normalizeColor, normalizeFieldValues } from "./values";
-
-/** A workspace context whose queries may run inside a transaction. */
-type Scope = { db: Executor; workspaceId: string };
 
 /** One of the workspace's items, with what its variants are checked against. */
 async function findItem(ctx: WorkspaceContext, itemId: string) {
@@ -105,8 +109,8 @@ export async function addVariant(
 }
 
 /**
- * Changes a variant's name, colour and field values. The only variant of an
- * item may stay unnamed; once there are others, each needs a name.
+ * Changes a variant's name, colour, field values and notes. The only variant
+ * of an item may stay unnamed; once there are others, each needs a name.
  */
 export async function updateVariant(
   ctx: WorkspaceContext,
@@ -115,6 +119,8 @@ export async function updateVariant(
     name: string;
     color: string;
     fieldValues: Record<string, string>;
+    /** Blank for none; left out to keep those it has. */
+    notes?: string;
   },
 ): Promise<Result<undefined, "not-found", VariantInputError>> {
   const variant = await findVariant(ctx, input.id);
@@ -135,7 +141,12 @@ export async function updateVariant(
 
   await ctx.db
     .update(variants)
-    .set({ name, color: color.normalized, fieldValues: fieldValues.normalized })
+    .set({
+      name,
+      color: color.normalized,
+      fieldValues: fieldValues.normalized,
+      notes: input.notes === undefined ? undefined : tidyNotes(input.notes),
+    })
     .where(theVariant(ctx, variant.id));
   return ok();
 }
@@ -173,11 +184,11 @@ export async function getVariant(
 }
 
 /** The condition picking one of the workspace's variants. */
-function theVariant(scope: Scope, id: string) {
+function theVariant(scope: WorkspaceScope, id: string) {
   return and(eq(variants.id, id), eq(variants.workspaceId, scope.workspaceId));
 }
 
-async function findVariant(scope: Scope, id: string) {
+async function findVariant(scope: WorkspaceScope, id: string) {
   if (!isId(id)) return undefined;
   const [variant] = await scope.db
     .select({
@@ -192,7 +203,7 @@ async function findVariant(scope: Scope, id: string) {
 
 /** How many other variants the variant's item has (`active`: not archived). */
 async function otherVariantCount(
-  scope: Scope,
+  scope: WorkspaceScope,
   variant: { id: string; itemId: string },
   { active = false } = {},
 ) {
@@ -211,19 +222,30 @@ async function otherVariantCount(
 }
 
 /**
- * Hides the variant, keeping it for history. An item keeps at least one
- * variant that isn't archived: archive the item instead.
+ * What to do when the variant is its item's last one that isn't archived.
+ * An item keeps at least one, so the item goes with it, but only when the
+ * maker was told so (`withItem`): otherwise it's refused as "last-variant".
+ * It makes no difference to other variants.
+ */
+type LastVariant = { withItem?: boolean };
+
+/**
+ * Hides the variant, keeping it for history. For its item's last active one,
+ * hides the item instead (see `LastVariant`).
  */
 export async function archiveVariant(
   ctx: WorkspaceContext,
   id: string,
+  { withItem = false }: LastVariant = {},
 ): Promise<Result<undefined, "not-found" | "last-variant">> {
   return ctx.db.transaction(async (tx) => {
     const scope = { db: tx, workspaceId: ctx.workspaceId };
     const variant = await lockVariantItem(scope, id);
     if (!variant) return err("not-found");
     if (!(await otherVariantCount(scope, variant, { active: true }))) {
-      return err("last-variant");
+      return withItem
+        ? archiveItem(scope, variant.itemId)
+        : err("last-variant");
     }
     await tx
       .update(variants)
@@ -233,26 +255,33 @@ export async function archiveVariant(
   });
 }
 
-/** Brings an archived variant back. */
+/** Brings an archived variant back, and its item when that is archived. */
 export async function restoreVariant(
   ctx: WorkspaceContext,
   id: string,
 ): Promise<Result<undefined, "not-found">> {
-  const variant = await findVariant(ctx, id);
-  if (!variant) return err("not-found");
-  await ctx.db
-    .update(variants)
-    .set({ archivedAt: null })
-    .where(theVariant(ctx, variant.id));
-  return ok();
+  return ctx.db.transaction(async (tx) => {
+    const scope = { db: tx, workspaceId: ctx.workspaceId };
+    const variant = await lockVariantItem(scope, id);
+    if (!variant) return err("not-found");
+    await tx
+      .update(variants)
+      .set({ archivedAt: null })
+      .where(theVariant(scope, variant.id));
+    return restoreItem(scope, variant.itemId);
+  });
 }
 
 /**
- * Deletes the variant. Refused when history refers to it (archive it
- * instead), and for an item's last variant that isn't archived (delete the
- * item instead).
+ * Deletes the variant, or, for its item's last active one, the item with all
+ * its variants (see `LastVariant`). Refused when history refers to any of
+ * what would go: archive it instead.
  */
-export function deleteVariant(ctx: WorkspaceContext, id: string) {
+export function deleteVariant(
+  ctx: WorkspaceContext,
+  id: string,
+  { withItem = false }: LastVariant = {},
+) {
   return deleteUnlessInHistory(() =>
     ctx.db.transaction(
       async (tx): Promise<Result<undefined, "not-found" | "last-variant">> => {
@@ -262,7 +291,9 @@ export function deleteVariant(ctx: WorkspaceContext, id: string) {
         // An archived variant can go: the item keeps its active ones.
         const active = !variant.archivedAt;
         if (!(await otherVariantCount(scope, variant, { active }))) {
-          return err("last-variant");
+          return withItem
+            ? removeItem(scope, variant.itemId)
+            : err("last-variant");
         }
         await tx.delete(variants).where(theVariant(scope, variant.id));
         return ok();
@@ -275,7 +306,7 @@ export function deleteVariant(ctx: WorkspaceContext, id: string) {
  * Finds the variant and locks its item, so checks on the item's variants
  * and the change that depends on them happen one at a time.
  */
-async function lockVariantItem(scope: Scope, id: string) {
+async function lockVariantItem(scope: WorkspaceScope, id: string) {
   const variant = await findVariant(scope, id);
   if (!variant) return undefined;
   await scope.db

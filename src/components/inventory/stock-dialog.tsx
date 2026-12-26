@@ -20,16 +20,7 @@ import {
 } from "@/components/forms/refused-inputs";
 import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Currency } from "@/lib/currencies";
@@ -37,6 +28,7 @@ import { today } from "@/lib/dates";
 import type { ItemUnit } from "@/lib/units";
 import type { StockType } from "@/lib/transaction-types";
 
+import { FormDialog } from "./form-dialog";
 import { InventoryFormError } from "./form-status";
 
 const initialState: FormState = { error: null };
@@ -100,43 +92,31 @@ export function StockDialog({
   variant?: "default" | "outline" | "text";
 }) {
   const t = useTranslations("Inventory");
-  const [open, setOpen] = useState(false);
-  // Remounting the form on every opening starts it afresh (today's date).
-  const [opened, setOpened] = useState(0);
   const type = "record" in target ? target.record : target.edit.type;
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (next) setOpened((count) => count + 1);
-        setOpen(next);
-      }}
+    <FormDialog
+      trigger={<Button variant={variant} />}
+      label={label}
+      title={
+        "edit" in target
+          ? t("stock.editTitle", { type: t(`stock.typeNames.${type}`) })
+          : t(copy[type].title)
+      }
+      description={
+        "edit" in target ? t("stock.editIntro") : t(copy[type].intro)
+      }
     >
-      <DialogTrigger render={<Button variant={variant} />}>
-        {label}
-      </DialogTrigger>
-      <DialogContent showCloseButton={false} className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>
-            {"edit" in target
-              ? t("stock.editTitle", { type: t(`stock.typeNames.${type}`) })
-              : t(copy[type].title)}
-          </DialogTitle>
-          <DialogDescription>
-            {"edit" in target ? t("stock.editIntro") : t(copy[type].intro)}
-          </DialogDescription>
-        </DialogHeader>
+      {(close) => (
         <StockForm
-          key={opened}
           target={target}
           type={type}
           unit={unit}
           currency={currency}
-          onDone={() => setOpen(false)}
+          onDone={close}
         />
-      </DialogContent>
-    </Dialog>
+      )}
+    </FormDialog>
   );
 }
 

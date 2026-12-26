@@ -52,17 +52,21 @@ test("saving and removing a material each say so, one toast at a time", async ({
   await page.getByRole("main").getByLabel("Name").fill("Wooden buttons");
   await page.getByLabel("Pick a colour").fill("#6fd3a0");
   await page.getByRole("button", { name: "Add material" }).click();
-  await expect(page).toHaveURL(/\/inventory\/items\/[0-9a-f-]{36}$/);
+  await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
   await expect(toast(page, "Tucked away.")).toBeVisible();
   await expect(toast(page, "Tucked away.")).toBeHidden({ timeout: 6_000 });
 
   // Saved where it is, without leaving the page.
-  const details = page
-    .getByRole("main")
-    .locator("form", { has: page.getByLabel("Name", { exact: true }) });
-  await details.getByLabel("Name", { exact: true }).fill("Oak buttons");
-  await details.getByRole("button", { name: "Save" }).click();
+  const variantUrl = page.url();
+  await page.getByRole("button", { name: "Edit material" }).click();
+  const material = page.getByRole("dialog", { name: "Edit material" });
+  await material.getByLabel("Name", { exact: true }).fill("Oak buttons");
+  await material.getByRole("button", { name: "Save" }).click();
   await expect(toast(page, "Tucked away.")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Oak buttons" }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(variantUrl);
 
   // Removing it at once replaces that toast rather than piling up.
   page.once("dialog", (dialog) => dialog.accept());
@@ -114,14 +118,14 @@ test("toasts show where a browser can't watch cookies change", async ({
   await page.getByRole("button", { name: "Add material" }).click();
 
   // On arrival after the redirect,
-  await expect(page).toHaveURL(/\/inventory\/items\/[0-9a-f-]{36}$/);
+  await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
   await expect(toast(page, "Tucked away.")).toBeVisible();
   await expect(toast(page, "Tucked away.")).toBeHidden({ timeout: 6_000 });
 
   // and as a save without one comes back.
+  await page.getByRole("button", { name: "Edit material" }).click();
   await page
-    .getByRole("main")
-    .locator("form", { has: page.getByLabel("Name", { exact: true }) })
+    .getByRole("dialog", { name: "Edit material" })
     .getByRole("button", { name: "Save" })
     .click();
   await expect(toast(page, "Tucked away.")).toBeVisible();
