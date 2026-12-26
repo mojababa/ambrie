@@ -45,6 +45,30 @@ export function FieldLabels(props: FieldValuesProps) {
   );
 }
 
+/**
+ * A variant's details on one line, in a list: "Alize · Size in mm 3.5". As
+ * on a card, the field names of texts are for assistive technology only.
+ */
+export function FieldLine(props: FieldValuesProps) {
+  const shown = useShownFields(props);
+  if (!shown.length) return null;
+  return (
+    <dl className="break-words">
+      {shown.map((field, index) => (
+        <div key={field.id} className="inline">
+          <dt className={field.kind === "text" ? "sr-only" : "inline"}>
+            {field.name}{" "}
+          </dt>
+          <dd className="inline">
+            {field.value}
+            {index < shown.length - 1 && <span aria-hidden> · </span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** A variant's details on its page, each value under its field's name. */
 export function FieldFacts({
   empty,

@@ -12,6 +12,7 @@ import { InlineScript } from "@/components/theme/inline-script";
 import { ThemeWatcher } from "@/components/theme/theme-watcher";
 import { isLocale, locales } from "@/i18n/config";
 import { themeColor } from "@/lib/brand";
+import { inventoryViewScript } from "@/lib/inventory-view";
 import { themeScript } from "@/lib/theme";
 import { appBaseUrl } from "@/server/app-url";
 
@@ -77,13 +78,15 @@ export default async function RootLayout({
     <html
       lang={locale}
       className={`${outfit.variable} ${dmSans.variable} h-full antialiased`}
-      // The theme script adds the `dark` class before React hydrates.
+      // The scripts below add to it before React hydrates.
       suppressHydrationWarning
     >
       <head>
-        {/* The theme is chosen on each device, so the server can't render
-            it: setting it here, before first paint, keeps pages static. */}
+        {/* The theme and the Inventory's view are chosen on each device, so
+            the server can't render them: setting them here, before first
+            paint, keeps pages static. */}
         <InlineScript html={themeScript} />
+        <InlineScript html={inventoryViewScript} />
       </head>
       <body className="flex min-h-full flex-col">
         {/* The design system's stroke, for every Lucide icon. */}

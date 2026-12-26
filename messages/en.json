@@ -407,6 +407,12 @@
     "clearFilters": "Clear filters",
     "clearSearch": "Clear search",
     "clearSearchAndFilters": "Clear search and filters",
+    "views": {
+      "label": "View as",
+      "cards": "Cards",
+      "list": "List",
+      "swatches": "Swatches"
+    },
     "archived": "Archived",
     "unnamed": "Unnamed",
     "onHand": "On hand: {quantity}",
