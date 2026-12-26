@@ -20,6 +20,19 @@ export const noFilters: Omit<InventorySearch, "q"> = {
   archived: false,
 };
 
+/** What choosing a category changes: only its own fields can be wanted. */
+export const inCategory = (
+  id: string,
+): Pick<InventorySearch, "category" | "fieldValues"> => ({
+  category: id,
+  fieldValues: {},
+});
+
+/** Whether `search` asks for less than the whole Inventory. */
+export function isNarrowed(search: InventorySearch): boolean {
+  return inventoryHref(search) !== inventoryHref({ ...noFilters, q: "" });
+}
+
 /** Reads the search and filters from the address's parameters. */
 export function parseInventorySearch(
   params: Record<string, string | string[] | undefined>,
@@ -43,7 +56,8 @@ export function parseInventorySearch(
 /** The address of the Inventory narrowed to `search`. */
 export function inventoryHref(search: InventorySearch): string {
   const params = new URLSearchParams();
-  if (search.q.trim()) params.set("q", search.q.trim());
+  // As typed: the space ending it may be followed by another word.
+  if (search.q.trim()) params.set("q", search.q);
   if (search.category) params.set("category", search.category);
   for (const [fieldId, values] of Object.entries(search.fieldValues)) {
     for (const value of values) params.append(`f.${fieldId}`, value);

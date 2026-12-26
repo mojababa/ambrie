@@ -68,6 +68,7 @@ function FilterPanel({
         <DialogTrigger render={trigger}>{label}</DialogTrigger>
         <DialogPortal>
           <DialogOverlay />
+          {/* No focus outline: it holds the controls, and isn't one. */}
           <DialogPrimitive.Popup
             data-slot="filter-panel"
             className="fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-panel border-t bg-surface-card text-body text-ink outline-none data-open:animate-in data-open:duration-motion-base data-open:ease-settle data-open:fade-in-0 motion-safe:data-open:slide-in-from-bottom data-closed:animate-out data-closed:duration-motion-fast data-closed:ease-exit data-closed:fade-out-0 motion-safe:data-closed:slide-out-to-bottom"
@@ -100,6 +101,7 @@ function FilterPanel({
           collisionAvoidance={{ side: "none", fallbackAxisSide: "none" }}
           className="z-50"
         >
+          {/* No focus outline here either. */}
           <Popover.Popup
             data-slot="filter-panel"
             className="flex max-h-(--available-height) w-90 max-w-(--available-width) flex-col gap-space-5 overflow-y-auto overscroll-contain rounded-card-lg border bg-surface-card p-space-5 text-body text-ink shadow-toast outline-none data-open:animate-in data-open:duration-motion-base data-open:ease-settle data-open:fade-in-0 motion-safe:data-open:zoom-in-95 data-closed:animate-out data-closed:duration-motion-fast data-closed:ease-exit data-closed:fade-out-0 motion-safe:data-closed:zoom-out-95"

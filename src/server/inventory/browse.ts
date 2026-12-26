@@ -21,7 +21,7 @@ import {
 } from "@/server/ledger/stock";
 import { containing } from "@/server/search";
 
-import { getCategory, type Category } from "./categories";
+import { getCategory, type Category, type CategoryField } from "./categories";
 import { variantWithStock, type Item, type Variant } from "./items";
 import { isId, parseDecimal } from "./values";
 
@@ -157,7 +157,7 @@ export async function browseInventory(
 }
 
 /** That a variant, its item or its category is archived, or that none is. */
-function isArchived(archived: boolean): SQL {
+function archivedCondition(archived: boolean): SQL {
   return archived
     ? or(
         isNotNull(variants.archivedAt),
@@ -176,7 +176,7 @@ async function filterConditions(
   ctx: WorkspaceContext,
   filter: BrowseFilter,
 ): Promise<SQL[] | undefined> {
-  const conditions: SQL[] = [isArchived(filter.archived ?? false)];
+  const conditions: SQL[] = [archivedCondition(filter.archived ?? false)];
 
   const search = filter.search?.trim();
   if (search) {
@@ -233,6 +233,32 @@ async function filterConditions(
   return conditions;
 }
 
+/** Equal for the values of `field` that a filter takes as the same. */
+function sameValueKey(field: CategoryField, value: string): string {
+  return field.kind === "number"
+    ? String(parseDecimal(value) ?? value)
+    : value.trim().toLowerCase();
+}
+
+/**
+ * The `wanted` values of `field`, each once and written as `inUse` has it: an
+ * address may ask for one in another case, or for a number with a comma.
+ */
+export function asInUse(
+  field: CategoryField,
+  wanted: string[],
+  inUse: FieldValueCount[] = [],
+): string[] {
+  const byKey = new Map(
+    wanted.map((value) => [sameValueKey(field, value), value.trim()]),
+  );
+  for (const { value } of inUse) {
+    const key = sameValueKey(field, value);
+    if (byKey.has(key)) byKey.set(key, value);
+  }
+  return [...byKey.values()];
+}
+
 /** A field value in use, and how many variants have it. */
 export type FieldValueCount = { value: string; count: number };
 
@@ -246,7 +272,7 @@ export async function fieldValueCounts(
   categoryId: string,
   { archived = false }: Pick<BrowseFilter, "archived"> = {},
 ): Promise<Record<string, FieldValueCount[]>> {
-  return valuesInUse(ctx, categoryId, isArchived(archived));
+  return valuesInUse(ctx, categoryId, archivedCondition(archived));
 }
 
 /**
@@ -302,9 +328,9 @@ async function valuesInUse(
     for (const { fieldValues } of rows) {
       const value = fieldValues[field.id];
       if (!value) continue;
-      const same = byKey.get(value.toLowerCase());
+      const same = byKey.get(sameValueKey(field, value));
       if (same) same.count += 1;
-      else byKey.set(value.toLowerCase(), { value, count: 1 });
+      else byKey.set(sameValueKey(field, value), { value, count: 1 });
     }
     if (byKey.size) {
       inUse[field.id] = [...byKey.values()].sort((a, b) =>

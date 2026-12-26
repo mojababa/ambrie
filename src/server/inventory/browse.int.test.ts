@@ -14,7 +14,12 @@ import {
   listCategories,
   updateCategory,
 } from "./categories";
-import { browseInventory, fieldValueCounts, fieldValueOptions } from "./browse";
+import {
+  asInUse,
+  browseInventory,
+  fieldValueCounts,
+  fieldValueOptions,
+} from "./browse";
 import { archiveItem, createItem, updateItem } from "./items";
 import { seedStarterCategories } from "./starter-categories";
 import {
@@ -575,6 +580,25 @@ describe("fieldValueCounts", () => {
     const ids = await stash(await createWorkspace());
 
     expect(await fieldValueCounts(ctx, ids.yarnId)).toEqual({});
+  });
+});
+
+describe("asInUse", () => {
+  const inUse = (...values: string[]) =>
+    values.map((value) => ({ value, count: 1 }));
+
+  test("writes wanted values as those in use, each once, and keeps the others", () => {
+    const color = { id: "color", name: "Color", kind: "text" } as const;
+    const size = { id: "size", name: "Size (mm)", kind: "number" } as const;
+
+    expect(
+      asInUse(color, ["red", "RED ", "Green"], inUse("Blue", "Red")),
+    ).toEqual(["Red", "Green"]);
+    expect(asInUse(size, ["3,5", "big"], inUse("3.5", "4"))).toEqual([
+      "3.5",
+      "big",
+    ]);
+    expect(asInUse(color, ["Red"])).toEqual(["Red"]);
   });
 });
 

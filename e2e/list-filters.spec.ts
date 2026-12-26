@@ -63,9 +63,13 @@ test("the inventory follows the search as it's typed", async ({ page }) => {
   await expect(page).toHaveURL("/inventory?q=COTT");
   await search(page).fill("");
   await expectListed(page, "Cotton DK", "Soft merino", "Round");
-  // Slow enough to be followed by the letter, which mustn't lose any.
-  await search(page).pressSequentially("rust", { delay: 400 });
-  await expect(search(page)).toHaveValue("rust");
+  // Slow enough to be followed by the letter, which mustn't lose any, nor
+  // the space between two words.
+  await search(page).pressSequentially("soft m", { delay: 400 });
+  await expect(search(page)).toHaveValue("soft m");
+  await expectListed(page, "Soft merino");
+  await search(page).fill("rust");
+  await expect(page).toHaveURL("/inventory?q=rust");
   await expectListed(page, "Soft merino");
 
   // It's kept on a reload, and on coming back from a variant.
@@ -86,9 +90,10 @@ test("the inventory follows the search as it's typed", async ({ page }) => {
   await page.goto("/inventory?q=velvet");
   await expect(page.getByText("Nothing matches that.")).toBeVisible();
   await expectListed(page);
-  await page.getByRole("link", { name: "Clear search" }).click();
+  await page.getByRole("button", { name: "Clear search" }).click();
   await expectListed(page, "Cotton DK", "Soft merino", "Round");
   await expect(search(page)).toHaveValue("");
+  await expect(filterButton(page)).toBeFocused();
 });
 
 test("maker narrows the inventory from the Filter panel", async ({ page }) => {
@@ -128,6 +133,12 @@ test("maker narrows the inventory from the Filter panel", async ({ page }) => {
   await expectListed(page, "Cotton DK", "Soft merino");
   await expect(value(page, "Mint")).toBeChecked();
 
+  // What's ticked can be unticked, even where nothing has it.
+  await panel(page).getByLabel("Archived only").check();
+  await expect(value(page, "Mint 0 variants")).toBeChecked();
+  await panel(page).getByLabel("Archived only").uncheck();
+  await expectListed(page, "Cotton DK", "Soft merino");
+
   // Closing gives focus back to the button, which counts the filters.
   await page.keyboard.press("Escape");
   await expect(panel(page)).toBeHidden();
@@ -162,7 +173,12 @@ test("maker narrows the inventory from the Filter panel", async ({ page }) => {
   await search(page).fill("cotton");
   await expect(page.getByText("Nothing matches that.")).toBeVisible();
   await expect(activeFilters(page)).toBeVisible();
-  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(
+    page.getByRole("button", { name: "Clear search and filters" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Clear filters", exact: true })
+    .click();
   await expectListed(page, "Cotton DK");
   await expect(search(page)).toHaveValue("cotton");
   await expect(activeFilters(page)).toHaveCount(0);
@@ -174,7 +190,7 @@ test("maker narrows the inventory from the Filter panel", async ({ page }) => {
   await page.goto(`/inventory?category=${crypto.randomUUID()}`);
   await expect(page.getByText("Nothing matches that.")).toBeVisible();
   await expect(activeFilters(page)).toHaveText("Deleted category");
-  await page.getByRole("link", { name: "Clear filters" }).click();
+  await page.getByRole("button", { name: "Clear filters" }).last().click();
   await expectListed(page, "Cotton DK", "Soft merino", "Round");
 });
 

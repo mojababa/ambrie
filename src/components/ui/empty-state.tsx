@@ -21,7 +21,8 @@ const illustrations = { materials, patterns, projects, search };
  * A section's list with nothing in it yet, or a search that found nothing:
  * the illustration of its `kind`, one calm line and a hint of what to do.
  * The page's primary button already offers the action, so it has none of
- * its own, but for a way out of a search, as `children`. The illustration is decoration; the words carry the meaning.
+ * its own, but for a way out of a search, as `children`. The illustration
+ * is decoration; the words carry the meaning.
  */
 function EmptyState({
   kind,

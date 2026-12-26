@@ -11,20 +11,18 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
 import { inventoryWidthStyle, linkStyle } from "@/components/ui/styles";
 import {
+  isNarrowed,
   parseInventorySearch,
   type InventorySearch,
 } from "@/lib/inventory-search";
 import { cn } from "@/lib/utils";
 import {
+  asInUse,
   browseInventory,
   fieldValueCounts,
   type FieldValueCount,
 } from "@/server/inventory/browse";
-import {
-  listCategories,
-  type CategoryField,
-} from "@/server/inventory/categories";
-import { parseDecimal } from "@/server/inventory/values";
+import { listCategories } from "@/server/inventory/categories";
 import { requireWorkspaceContext } from "@/server/session";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -107,12 +105,10 @@ async function Inventory({
     fieldValues: Object.fromEntries(
       wantedFields.map((field) => [
         field.id,
-        asOffered(field, asked.fieldValues[field.id], counts[field.id]),
+        asInUse(field, asked.fieldValues[field.id], counts[field.id]),
       ]),
     ),
   };
-  const filtered =
-    current.category !== "" || current.archived || current.lowStock;
 
   return (
     <>
@@ -150,43 +146,11 @@ async function Inventory({
               />
             ))}
           </ul>
-        ) : filtered || current.q ? (
-          <EmptyState kind="search">
-            <Link
-              href="/inventory"
-              className={buttonVariants({ variant: "text" })}
-            >
-              {!current.q
-                ? t("clearFilters")
-                : filtered
-                  ? t("clearSearchAndFilters")
-                  : t("clearSearch")}
-            </Link>
-          </EmptyState>
         ) : (
-          <EmptyState kind="materials" />
+          // Nothing found is for the filters to say, with a way out.
+          !isNarrowed(current) && <EmptyState kind="materials" />
         )}
       </div>
     </>
   );
-}
-
-/**
- * The values an address asks for, each once and written as the filters offer
- * it: an address may have it in another case, or a number with a comma.
- */
-function asOffered(
-  field: CategoryField,
-  values: string[],
-  offered: FieldValueCount[] = [],
-): string[] {
-  const key = (value: string) =>
-    field.kind === "number"
-      ? String(parseDecimal(value) ?? value)
-      : value.trim().toLowerCase();
-  const byKey = new Map(values.map((value) => [key(value), value.trim()]));
-  for (const { value } of offered) {
-    if (byKey.has(key(value))) byKey.set(key(value), value);
-  }
-  return [...byKey.values()];
 }
