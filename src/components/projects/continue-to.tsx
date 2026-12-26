@@ -16,7 +16,8 @@ import type { ContinuePoint } from "@/server/projects/progress";
 
 import { bookmarkHref } from "./bookmark-link";
 
-const choiceStyle = "flex flex-col rounded-lg border px-3 py-2 hover:bg-muted";
+const choiceStyle =
+  "flex min-h-control flex-col justify-center rounded-lg border px-3 py-2 hover:bg-muted";
 
 /**
  * Takes the maker to where they stopped: straight to the bookmark when

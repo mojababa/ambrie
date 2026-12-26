@@ -33,7 +33,7 @@ import {
 import { getVariant } from "@/server/inventory/variants";
 import { listVariantTransactions } from "@/server/ledger/transactions";
 import { getPatternsSuggesting } from "@/server/patterns/materials";
-import { getProjectsUsing } from "@/server/projects/materials";
+import { getReservingProjects } from "@/server/projects/materials";
 import { requireWorkspaceContext } from "@/server/session";
 
 import { variantLifecycleAction } from "../../actions";
@@ -68,7 +68,7 @@ async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
     getVariant(ctx, id),
     listVariantTransactions(ctx, id),
     getWorkspace(ctx),
-    getProjectsUsing(ctx, id),
+    getReservingProjects(ctx, id),
     getPatternsSuggesting(ctx, id),
   ]);
   if (!found) notFound();

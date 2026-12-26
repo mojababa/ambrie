@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import { ContinueTo } from "@/components/projects/continue-to";
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import type { ItemUnit } from "@/lib/units";
-import type { ProjectUsing } from "@/server/projects/materials";
+import type { ReservingProject } from "@/server/projects/materials";
 
 import { Panel, PanelRow, panelRowStyle } from "./panel";
 
@@ -16,7 +16,7 @@ export function VariantProjects({
   unit,
   className,
 }: {
-  projects: ProjectUsing[];
+  projects: ReservingProject[];
   unit: ItemUnit;
   className?: string;
 }) {

@@ -30,7 +30,7 @@ import { listNotifications } from "@/server/notifications/notifications";
 import {
   addExtraMaterial,
   getProjectMaterials,
-  getProjectsUsing,
+  getReservingProjects,
   removeMaterial,
   setMaterialVariant,
 } from "./materials";
@@ -915,7 +915,7 @@ describe("the projects a variant is used in", () => {
       }),
     );
 
-    expect(await getProjectsUsing(ctx, creamId)).toEqual([
+    expect(await getReservingProjects(ctx, creamId)).toEqual([
       {
         projectId: paused,
         projectName: "Sleepy bunny",
@@ -951,7 +951,7 @@ describe("the projects a variant is used in", () => {
     const sale = { price: "20", buyer: "" };
     value(await moveProject(ctx, { id: sold, to: "sold", sale }));
 
-    expect(await getProjectsUsing(ctx, creamId)).toEqual([]);
+    expect(await getReservingProjects(ctx, creamId)).toEqual([]);
   });
 
   test("come with the bookmarks in them, in the order of their parts", async ({
@@ -978,7 +978,7 @@ describe("the projects a variant is used in", () => {
       await setBookmark(ctx, { partId: several.parts[0], row: 1, stitch: 2 }),
     );
 
-    const using = await getProjectsUsing(ctx, s.creamId);
+    const using = await getReservingProjects(ctx, s.creamId);
 
     const projectName = "Sleepy bunny";
     expect(using.map((each) => [each.projectId, each.bookmarks])).toEqual([
@@ -1025,7 +1025,7 @@ describe("the projects a variant is used in", () => {
     await move(ctx, projectId, "in_progress");
     const theirs = { ...(await createWorkspace()), files: store };
 
-    expect(await getProjectsUsing(theirs, creamId)).toEqual([]);
+    expect(await getReservingProjects(theirs, creamId)).toEqual([]);
   });
 });
 

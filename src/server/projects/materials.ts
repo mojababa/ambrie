@@ -663,20 +663,20 @@ export async function usedVariants(
   return distinctIds(rows.map((row) => row.id));
 }
 
-/** A project using a variant: what it reserves, and where work stopped. */
-export type ProjectUsing = Reservation & {
+/** A project reserving a variant: how much, and where work stopped. */
+export type ReservingProject = Reservation & {
   /** In the order of its parts. */
   bookmarks: ContinuePoint[];
 };
 
 /**
- * The workspace's projects using its variant `variantId`: those in a
+ * The workspace's projects reserving its variant `variantId`: those in a
  * reserving status whose materials take it, the latest moved first.
  */
-export async function getProjectsUsing(
+export async function getReservingProjects(
   ctx: WorkspaceContext,
   variantId: string,
-): Promise<ProjectUsing[]> {
+): Promise<ReservingProject[]> {
   if (!isId(variantId)) return [];
   const reservations = (await reservationsOf(ctx, [variantId]))(variantId);
   const parts = await partSummaries(
