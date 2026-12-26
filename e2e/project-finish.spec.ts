@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { signUp, verifyEmail } from "./support/account";
 import { figure } from "./support/figure";
 import { newEmailAddress } from "./support/mailbox";
+import { addToInventory, openVariant } from "./support/inventory";
 
 test("maker finishes a project with what it used, then reopens it", async ({
   page,
@@ -12,13 +13,8 @@ test("maker finishes a project with what it used, then reopens it", async ({
   await verifyEmail(page, email);
 
   // A yarn counted in skeins: 3 on hand, bought for 900 (300 a skein).
-  await page.goto("/inventory/items/new");
-  await page.getByRole("link", { name: "Yarn" }).click();
-  await page.getByLabel("Name").fill("Cotton DK");
-  await page.getByLabel("Counted in").selectOption({ label: "Skeins" });
-  await page.getByLabel("Pick a colour").fill("#6fd3a0");
-  await page.getByRole("button", { name: "Add material" }).click();
-  await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
+  await addToInventory(page, { name: "Cotton DK", unit: "Skeins" });
+  await openVariant(page, "Cotton DK");
   const item = page.url();
   await page.getByRole("button", { name: "Restock" }).click();
   const restock = page.getByRole("dialog");

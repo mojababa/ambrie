@@ -9,11 +9,7 @@ import { ItemDialog } from "@/components/inventory/item-dialog";
 import { LifecycleButtons } from "@/components/inventory/lifecycle-buttons";
 import { Panel } from "@/components/inventory/panel";
 import { Swatch } from "@/components/inventory/swatch";
-import {
-  AddVariantDialog,
-  EditVariantDialog,
-  type CategoryInputs,
-} from "@/components/inventory/variant-dialogs";
+import { EditVariantDialog } from "@/components/inventory/variant-dialogs";
 import { VariantDots } from "@/components/inventory/variant-dots";
 import { VariantPatterns } from "@/components/inventory/variant-patterns";
 import { VariantProjects } from "@/components/inventory/variant-projects";
@@ -73,14 +69,11 @@ async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
   ]);
   if (!found) notFound();
   const { item, variant } = found;
-  const inputs = {
-    fields: item.category.fields,
-    suggestions: await fieldValueOptions(ctx, item.category.id),
-  };
+  const suggestions = await fieldValueOptions(ctx, item.category.id);
 
   return (
     <>
-      <VariantHeader item={item} variant={variant} inputs={inputs} />
+      <VariantHeader item={item} variant={variant} />
 
       {/* Both, when both are: Restore brings both back. */}
       {item.archived && <Notice tone="calm">{t("item.archivedNotice")}</Notice>}
@@ -109,7 +102,13 @@ async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
         />
         <Panel
           title={t("item.details")}
-          action={<EditVariantDialog variant={variant} {...inputs} />}
+          action={
+            <EditVariantDialog
+              variant={variant}
+              fields={item.category.fields}
+              suggestions={suggestions}
+            />
+          }
           className="lg:col-start-1"
         >
           <FieldFacts
@@ -156,15 +155,7 @@ async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
 }
 
 /** "Cotton DK - Mint", its category and skein size, and the item's colours. */
-function VariantHeader({
-  item,
-  variant,
-  inputs,
-}: {
-  item: Item;
-  variant: Variant;
-  inputs: CategoryInputs;
-}) {
+function VariantHeader({ item, variant }: { item: Item; variant: Variant }) {
   const t = useTranslations("Inventory");
   // Without variations, its only variant is the item.
   const simple = isSimple(item);
@@ -214,16 +205,9 @@ function VariantHeader({
             label: name || (simple ? item.name : t("unnamed")),
           }))}
         currentId={variant.id}
-        add={
-          // Neither an archived item nor category takes new variants.
-          !item.archived &&
-          !item.category.archived && (
-            <AddVariantDialog
-              itemId={item.id}
-              defaultFieldValues={variant.fieldValues}
-              {...inputs}
-            />
-          )
+        // Neither an archived item nor category takes new variants.
+        addToItemId={
+          item.archived || item.category.archived ? undefined : item.id
         }
       />
     </header>

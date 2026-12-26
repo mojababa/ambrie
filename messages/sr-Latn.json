@@ -440,10 +440,24 @@
       "gram": "g",
       "meter": "m"
     },
+    "adding": {
+      "intro": "Većina ovoga piše na etiketi klupka. Popuni šta znaš, ostalo može da sačeka.",
+      "what": "Šta je to",
+      "howMuch": "Koliko imaš",
+      "preview": "Kako će izgledati",
+      "previewName": "Tvoj materijal",
+      "materialName": "Naziv materijala",
+      "known": "Ovaj materijal već imaš, pa mu ovim dodaješ varijantu.",
+      "variantNameHint": "Ostavi prazno ako postoji samo jedna vrsta.",
+      "duplicate": "{material} već ima varijantu {variant}. Ako je to ista, <link>dopuni nju</link>.",
+      "existingName": "Naziv za varijantu koju imaš",
+      "existingNameHint": "{material} za sada ima jednu varijantu, bez naziva. Daj naziv obema da ih razlikuješ.",
+      "sameNames": "Obe imaju isti naziv. Promeni jedan da ih razlikuješ.",
+      "measureHint": "Isto kao za {material} u tvojim zalihama.",
+      "quantityHint": "Ostavi prazno ako ga još nemaš.",
+      "adding": "Dodavanje…"
+    },
     "item": {
-      "newTitle": "Novi materijal",
-      "chooseCategory": "Koja je ovo vrsta materijala?",
-      "changeCategory": "Izaberi drugu kategoriju",
       "noCategories": "Prvo dodaj kategoriju, da materijal ima svoje mesto.",
       "name": "Naziv",
       "namePlaceholder": "npr. Alize Cotton Gold",
@@ -452,8 +466,6 @@
       "metersPerSkein": "Metara po klupku",
       "perSkeinHint": "Nije obavezno. Uz ovo se grami ili metri iz šeme mogu preračunati u klupka.",
       "details": "Detalji",
-      "create": "Dodaj materijal",
-      "creating": "Dodavanje…",
       "save": "Sačuvaj",
       "saving": "Čuvanje…",
       "saved": "Sačuvano.",
@@ -478,9 +490,7 @@
     },
     "variants": {
       "title": "Varijante",
-      "intro": "Vodi svaku boju ili veličinu posebno, sa njenim detaljima i stanjem.",
       "add": "Dodaj varijantu",
-      "adding": "Dodavanje…",
       "name": "Naziv varijante",
       "namePlaceholder": "npr. Crvena",
       "edit": "Izmeni",
@@ -546,7 +556,7 @@
       "invalid-meters-per-skein": "Unesi dužinu u metrima, npr. 137,5.",
       "invalid-number": "Unesi broj, npr. 3,5.",
       "not-found": "Ovoga više nema, pa osveži stranicu.",
-      "category-not-found": "Te kategorije više nema, pa se vrati i izaberi drugu.",
+      "category-not-found": "Te kategorije više nema, pa izaberi drugu.",
       "category-archived": "Ta kategorija je arhivirana, pa je vrati iz arhive pre nego što nešto dodaš.",
       "item-not-found": "Tog materijala više nema, pa se vrati na zalihe.",
       "item-archived": "Ovaj materijal je arhiviran, pa ga vrati iz arhive pre nego što dodaš varijante.",
@@ -562,7 +572,11 @@
       "invalid-threshold": "Unesi broj od 0 ili više, sa najviše 3 decimale, npr. 1500 ili 2,5, ili ostavi prazno.",
       "invalid-amount": "Unesi iznos veći od 0, npr. 1500.",
       "from-project": "Ovo je zabeležio projekat, pa vrati projekat u izradu da to poništiš.",
-      "save-failed": "Nije sačuvano. Tvoj rad je i dalje tu, pa pokušaj ponovo za koji trenutak."
+      "save-failed": "Nije sačuvano. Tvoj rad je i dalje tu, pa pokušaj ponovo za koji trenutak.",
+      "category-required": "Izaberi kategoriju, da materijal ima svoje mesto.",
+      "variant-name-required": "Unesi naziv po kom ćeš razlikovati ovu varijantu od drugih.",
+      "invalid-starting-quantity": "Unesi količinu od 0 ili više, sa najviše 3 decimale, npr. 1500 ili 2,5, ili ostavi prazno.",
+      "price-without-quantity": "Unesi koliko je kupljeno za tu cenu ili obriši cenu."
     },
     "perUnit": {
       "piece": "{cost} po komadu",

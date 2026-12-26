@@ -6,13 +6,12 @@ import {
   createWorkspace,
   test as base,
 } from "@tests/integration/fixtures";
+import { addVariant, createItem } from "@tests/integration/inventory";
 
 import type { MemberContext } from "@/server/accounts/workspace-context";
 import { setWorkspacePricing } from "@/server/accounts/workspaces";
 import type { StorageContext } from "@/server/files/files";
 import { createCategory } from "@/server/inventory/categories";
-import { createItem } from "@/server/inventory/items";
-import { addVariant } from "@/server/inventory/variants";
 import { recordPurchase } from "@/server/ledger/transactions";
 import { addMaterialSlot } from "@/server/patterns/materials";
 import { createPattern } from "@/server/patterns/patterns";

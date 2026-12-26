@@ -3,6 +3,7 @@ import { describe, expect } from "vitest";
 
 import { createTestFileStore } from "@tests/integration/file-store";
 import { createWorkspace, test } from "@tests/integration/fixtures";
+import { addVariant, createItem } from "@tests/integration/inventory";
 import { workspaces } from "@/db/schema";
 import type { WorkspaceContext } from "@/server/context";
 import {
@@ -11,9 +12,8 @@ import {
   deleteCategory,
   getCategory,
 } from "@/server/inventory/categories";
-import { archiveItem, createItem, deleteItem } from "@/server/inventory/items";
+import { archiveItem, deleteItem } from "@/server/inventory/items";
 import {
-  addVariant,
   archiveVariant,
   deleteVariant,
   updateVariant,

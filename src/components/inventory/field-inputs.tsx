@@ -2,19 +2,19 @@
 
 import { useId } from "react";
 
-import type { SentForm } from "@/components/app/use-sent-values";
 import { CheckedInput, NumberInput } from "@/components/forms/inputs";
 import { Label } from "@/components/ui/label";
 import { inputGridStyle } from "@/components/ui/styles";
+import type { SentValues } from "@/lib/sent-values";
 import type { CategoryField } from "@/server/inventory/categories";
 
-/** The field values a refused form sent, by field id: none unless refused. */
+/** The field values among what a form `sent`, if it did, by field id. */
 export function sentFieldValues(
-  sent: SentForm,
+  sent: SentValues | undefined,
 ): Record<string, string> | undefined {
-  if (!sent.values) return undefined;
+  if (!sent) return undefined;
   const values: Record<string, string> = {};
-  for (const [name, [value]] of Object.entries(sent.values)) {
+  for (const [name, [value]] of Object.entries(sent)) {
     if (name.startsWith("field.")) values[name.slice("field.".length)] = value;
   }
   return values;

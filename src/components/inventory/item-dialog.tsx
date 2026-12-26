@@ -61,7 +61,7 @@ export function ItemDialog({
     >
       {(close) => (
         <>
-          <ItemForm mode="edit" item={item} onSaved={close} />
+          <ItemForm item={item} onSaved={close} />
           {!item.archived && <ArchiveItem id={item.id} onArchived={close} />}
         </>
       )}

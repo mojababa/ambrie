@@ -10,7 +10,7 @@ import {
 } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
 import { minorUnitDigits } from "@/lib/currencies";
-import { isCalendarDate } from "@/lib/dates";
+import { isCalendarDate, today } from "@/lib/dates";
 import {
   isFromProject,
   isOther,
@@ -20,7 +20,7 @@ import {
 } from "@/lib/transaction-types";
 import { maxQuantity, parseMoney, parseQuantity } from "@/lib/typed-numbers";
 import { getWorkspace } from "@/server/accounts/workspaces";
-import type { WorkspaceContext } from "@/server/context";
+import type { WorkspaceContext, WorkspaceScope } from "@/server/context";
 import { isId } from "@/server/inventory/values";
 import { refreshLowStock } from "@/server/notifications/notifications";
 import {
@@ -153,6 +153,98 @@ export async function recordCount(
   });
   if (result.ok) await refreshLowStock(ctx, [input.variantId]);
   return result;
+}
+
+/** What the user enters of a variant they have some of as they add it. */
+export type StartingStockInput = {
+  /** Blank or 0 for none. */
+  quantity?: string;
+  /** What was paid for it if it was just bought; blank for no price. */
+  totalPrice?: string;
+  /**
+   * The user's day, as `YYYY-MM-DD`: their browser's, which may not be the
+   * server's. Left out, the server's.
+   */
+  date?: string;
+  typedIn?: Locale;
+};
+
+/** The transaction that records a variant's starting stock; null for none. */
+type StartingStock = {
+  type: StockType;
+  quantity: string;
+  amount: number | null;
+  date: string;
+} | null;
+
+/**
+ * The starting stock entered, checked, for `recordStartingStock`. With a
+ * price it was bought: a purchase, where 0 counts as a price. Without one
+ * nothing was: an adjustment (docs/adr/0004). A price needs a quantity.
+ */
+export async function validateStartingStock(
+  ctx: WorkspaceContext,
+  input: StartingStockInput,
+): Promise<
+  Result<
+    StartingStock,
+    "invalid-date",
+    "invalid-starting-quantity" | "price-without-quantity" | "invalid-price"
+  >
+> {
+  const fieldErrors: FieldErrors<
+    "invalid-starting-quantity" | "price-without-quantity" | "invalid-price"
+  > = {};
+  const quantity = parseQuantity(input.quantity?.trim() || "0", input.typedIn);
+  const priced = Boolean(input.totalPrice?.trim());
+  if (!quantity || Number(quantity) < 0) {
+    fieldErrors.quantity = "invalid-starting-quantity";
+  } else if (priced && Number(quantity) === 0) {
+    fieldErrors.quantity = "price-without-quantity";
+  }
+  const amount = priced
+    ? await parsePrice(ctx, input.totalPrice!, input.typedIn)
+    : null;
+  if (amount === undefined) fieldErrors.totalPrice = "invalid-price";
+  // No input of the form: only a hand-made one sends a wrong date.
+  const date = input.date?.trim() || today();
+  const refused = refuseFields(
+    fieldErrors,
+    isCalendarDate(date) ? undefined : "invalid-date",
+  );
+  if (refused) return refused;
+  if (Number(quantity) === 0) return ok(null);
+  return ok({
+    type: priced ? "purchase" : "adjustment",
+    quantity: quantity!,
+    amount: amount!,
+    date,
+  });
+}
+
+/**
+ * Records the starting stock of a variant just added, in the transaction
+ * that adds it.
+ */
+export async function recordStartingStock(
+  scope: WorkspaceScope,
+  variantId: string,
+  stock: StartingStock,
+): Promise<void> {
+  if (!stock) return;
+  await scope.db
+    .insert(transactions)
+    .values({ workspaceId: scope.workspaceId, variantId, ...stock });
+}
+
+/** The price typed, in minor units of the workspace currency. */
+async function parsePrice(
+  ctx: WorkspaceContext,
+  price: string,
+  typedIn?: Locale,
+): Promise<number | undefined> {
+  const { currency } = await getWorkspace(ctx);
+  return parseMoney(price, minorUnitDigits(currency), typedIn);
 }
 
 /** What the user enters for money paid or received for anything but stock. */
@@ -382,12 +474,7 @@ async function validateStockChange(
   let amount: number | null = null;
   // Left out, unlike blank, it is refused: an edit mustn't clear it unasked.
   if (type === "purchase" && input.totalPrice?.trim() !== "") {
-    const { currency } = await getWorkspace(ctx);
-    const paid = parseMoney(
-      input.totalPrice ?? "",
-      minorUnitDigits(currency),
-      input.typedIn,
-    );
+    const paid = await parsePrice(ctx, input.totalPrice ?? "", input.typedIn);
     if (paid === undefined) fieldErrors.totalPrice = "invalid-price";
     else amount = paid;
   }

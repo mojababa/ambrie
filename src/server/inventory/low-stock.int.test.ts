@@ -1,10 +1,11 @@
 import { describe, expect } from "vitest";
 
 import { test } from "@tests/integration/fixtures";
+import { createItem } from "@tests/integration/inventory";
 import type { WorkspaceContext } from "@/server/context";
 
 import { createCategory, updateCategory } from "./categories";
-import { createItem, getItem } from "./items";
+import { getItem } from "./items";
 import { setLowStockThreshold } from "./variants";
 
 /** A yarn without variations in a category whose default is `default`. */

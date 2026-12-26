@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { byFormRow, inputsRefusal, type Refusable } from "@/lib/sent-values";
+import { addToInventory } from "@/server/inventory/adding";
 import {
   archiveCategory,
   createCategory,
@@ -11,9 +12,8 @@ import {
   restoreCategory,
   updateCategory,
 } from "@/server/inventory/categories";
-import { archiveItem, createItem, updateItem } from "@/server/inventory/items";
+import { archiveItem, updateItem } from "@/server/inventory/items";
 import {
-  addVariant,
   archiveVariant,
   deleteVariant,
   restoreVariant,
@@ -175,28 +175,43 @@ export async function categoryLifecycleAction(
   return failed(result, form) ?? { error: null };
 }
 
-// ── Items ─────────────────────────────────────────────────────────────────────
+// ── Adding ────────────────────────────────────────────────────────────────────
 
-export async function createItemAction(
+/** Adds a variant, to a new item or to one the maker has. */
+export async function addToInventoryAction(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
   const ctx = await requireWorkspaceContext();
-  const result = await createItem(ctx, {
+  const { locale } = await requireUser();
+  const result = await addToInventory(ctx, {
     categoryId: text(form, "categoryId"),
+    itemId: text(form, "itemId"),
     name: text(form, "name"),
+    variantName: text(form, "variantName"),
+    existingVariantName: text(form, "existingVariantName"),
+    color: text(form, "color"),
+    fieldValues: fieldValues(form),
     unit: text(form, "unit"),
     gramsPerSkein: text(form, "gramsPerSkein"),
     metersPerSkein: text(form, "metersPerSkein"),
-    color: text(form, "color"),
-    fieldValues: fieldValues(form),
+    quantity: text(form, "quantity"),
+    totalPrice: text(form, "totalPrice"),
+    date: text(form, "date"),
+    lowStockThreshold: text(form, "lowStockThreshold"),
+    notes: text(form, "notes"),
+    typedIn: locale,
   });
-  if (!result.ok) return refused(result, form);
-  // It may start out low, raising an alert: the bell too.
+  // Refused too: a material may have been added, named or archived since the
+  // form was opened, and it asks by those. Added, it may start out low,
+  // raising an alert: the bell follows.
   refresh();
+  if (!result.ok) return refused(result, form);
   await leaveToast("saved");
-  redirect(`/inventory/variants/${result.value.variantId}`);
+  redirect("/inventory");
 }
+
+// ── Items ─────────────────────────────────────────────────────────────────────
 
 export async function updateItemAction(
   _previous: FormState,
@@ -228,23 +243,6 @@ export async function archiveItemAction(
 }
 
 // ── Variants ──────────────────────────────────────────────────────────────────
-
-export async function addVariantAction(
-  _previous: FormState,
-  form: FormData,
-): Promise<FormState> {
-  const ctx = await requireWorkspaceContext();
-  const result = await addVariant(ctx, {
-    itemId: text(form, "itemId"),
-    name: text(form, "name"),
-    color: text(form, "color"),
-    fieldValues: fieldValues(form),
-  });
-  if (!result.ok) return refused(result, form);
-  refresh();
-  await leaveToast("saved");
-  return { error: null, saved: true };
-}
 
 export async function updateVariantAction(
   _previous: FormState,

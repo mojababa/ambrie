@@ -7,14 +7,14 @@ import {
   createWorkspace,
   test as base,
 } from "@tests/integration/fixtures";
+import { addVariant, createItem } from "@tests/integration/inventory";
 
 import { workspaces } from "@/db/schema";
 import type { StorageContext } from "@/server/files/files";
 import { createCategory } from "@/server/inventory/categories";
-import { createItem, deleteItem } from "@/server/inventory/items";
+import { deleteItem } from "@/server/inventory/items";
 import { deleteCategory } from "@/server/inventory/categories";
 import {
-  addVariant,
   archiveVariant,
   deleteVariant,
   getVariant,

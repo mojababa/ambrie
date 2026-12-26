@@ -31,7 +31,14 @@ export function useFocusOnRefusedInput(state: {
   useEffect(() => {
     if (!state.fieldErrors || focused.current === state) return;
     focused.current = state;
-    form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    const refused = form.current?.querySelector<HTMLElement>(
+      '[aria-invalid="true"]',
+    );
+    // A group of radio buttons can't have focus itself: its first one can.
+    (refused?.matches("fieldset")
+      ? refused.querySelector("input")
+      : refused
+    )?.focus();
   }, [state]);
   return form;
 }

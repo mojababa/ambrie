@@ -1,14 +1,10 @@
 import { describe, expect } from "vitest";
 
 import { createWorkspace, test } from "@tests/integration/fixtures";
+import { createItem } from "@tests/integration/inventory";
 import type { WorkspaceContext } from "@/server/context";
 import { createCategory } from "@/server/inventory/categories";
-import {
-  archiveItem,
-  createItem,
-  deleteItem,
-  getItem,
-} from "@/server/inventory/items";
+import { archiveItem, deleteItem, getItem } from "@/server/inventory/items";
 
 import {
   deleteTransaction,

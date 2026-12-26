@@ -440,10 +440,24 @@
       "gram": "g",
       "meter": "m"
     },
+    "adding": {
+      "intro": "The ball band has most of this. Fill in what you know, the rest can wait.",
+      "what": "What is it",
+      "howMuch": "How much you have",
+      "preview": "How it will look",
+      "previewName": "Your material",
+      "materialName": "Material name",
+      "known": "You already have this one, so this adds a variant to it.",
+      "variantNameHint": "Leave blank if there's only one kind.",
+      "duplicate": "{material} already has a variant named {variant}. If it's the same one, <link>restock it instead</link>.",
+      "existingName": "Name for the variant you have",
+      "existingNameHint": "{material} has one variant so far, without a name. Name both to tell them apart.",
+      "sameNames": "Both have the same name. Change one to tell them apart.",
+      "measureHint": "Same as the {material} you already have.",
+      "quantityHint": "Leave blank if you have none yet.",
+      "adding": "Adding…"
+    },
     "item": {
-      "newTitle": "New material",
-      "chooseCategory": "What kind of material is it?",
-      "changeCategory": "Choose another category",
       "noCategories": "Add a category first, so your material has somewhere to go.",
       "name": "Name",
       "namePlaceholder": "e.g. Alize Cotton Gold",
@@ -452,8 +466,6 @@
       "metersPerSkein": "Metres per skein",
       "perSkeinHint": "Optional. With these, a pattern's grams or metres can be counted in skeins.",
       "details": "Details",
-      "create": "Add material",
-      "creating": "Adding…",
       "save": "Save",
       "saving": "Saving…",
       "saved": "Saved.",
@@ -478,9 +490,7 @@
     },
     "variants": {
       "title": "Variants",
-      "intro": "Keep each colour or size apart, with its own details and stock.",
       "add": "Add a variant",
-      "adding": "Adding…",
       "name": "Variant name",
       "namePlaceholder": "e.g. Red",
       "edit": "Edit",
@@ -546,7 +556,7 @@
       "invalid-meters-per-skein": "Add the length in metres, like 137.5.",
       "invalid-number": "Add a number, like 3.5.",
       "not-found": "This is no longer here, so reload the page.",
-      "category-not-found": "That category is no longer here, so go back and choose another.",
+      "category-not-found": "That category is no longer here, so choose another.",
       "category-archived": "That category is archived, so restore it before you add to it.",
       "item-not-found": "That material is no longer here, so go back to your inventory.",
       "item-archived": "This material is archived, so restore it before you add variants.",
@@ -562,7 +572,11 @@
       "invalid-threshold": "Add a number of 0 or more, with up to 3 decimals, like 1500 or 2.5, or leave it blank.",
       "invalid-amount": "Add an amount above 0, like 1500.",
       "from-project": "A project recorded this, so move the project back to In progress to undo it.",
-      "save-failed": "That didn't save. Your work is still here, so try again in a moment."
+      "save-failed": "That didn't save. Your work is still here, so try again in a moment.",
+      "category-required": "Choose a category so your material has somewhere to go.",
+      "variant-name-required": "Give this variant a name so you can tell it from the others.",
+      "invalid-starting-quantity": "Add an amount of 0 or more, with up to 3 decimals, like 1500 or 2.5, or leave it blank.",
+      "price-without-quantity": "Add how much you got for that price, or clear the price."
     },
     "perUnit": {
       "piece": "{cost} per piece",

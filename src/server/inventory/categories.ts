@@ -4,7 +4,7 @@ import { categories, categoryFields, items, variants } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
 import type { Placeholder } from "@/lib/placeholders";
 import { fromDecimal } from "@/lib/typed-numbers";
-import type { WorkspaceContext } from "@/server/context";
+import type { WorkspaceContext, WorkspaceScope } from "@/server/context";
 import { refreshCategoryLowStock } from "@/server/notifications/notifications";
 import {
   err,
@@ -297,7 +297,7 @@ async function saveCategory(
 
 /** One of the workspace's categories, archived or not. */
 export async function getCategory(
-  ctx: WorkspaceContext,
+  ctx: WorkspaceScope,
   id: string,
 ): Promise<Category | undefined> {
   if (!isId(id)) return undefined;
@@ -367,7 +367,7 @@ export async function listCategories(
 
 /** The fields of the given categories of the workspace, in display order. */
 async function fieldsOf(
-  ctx: WorkspaceContext,
+  ctx: WorkspaceScope,
   categoryIds: string[],
 ): Promise<Map<string, CategoryField[]>> {
   const byCategory = new Map<string, CategoryField[]>();

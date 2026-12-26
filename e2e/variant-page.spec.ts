@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { newMaker } from "./support/account";
+import { addToInventory, openVariant } from "./support/inventory";
 
 const main = (page: Page) => page.getByRole("main");
 const heading = (page: Page, name: string) =>
@@ -9,6 +10,9 @@ const region = (page: Page, name: string) =>
   main(page).getByRole("region", { name, exact: true });
 const dots = (page: Page) =>
   main(page).getByRole("navigation", { name: "Variants" });
+/** The links of the row of dots, but for the one to add another. */
+const colours = (page: Page) =>
+  dots(page).getByRole("link").filter({ hasNotText: "Add a variant" });
 
 /** Presses the button `name` and accepts what it asks, which it returns. */
 async function confirming(page: Page, name: string) {
@@ -22,27 +26,44 @@ async function confirming(page: Page, name: string) {
   return question;
 }
 
-/** Adds the yarn Cotton DK, 50 g a skein, and lands on its only variant. */
+/** Adds the yarn Cotton DK, 50 g a skein, and opens its only variant. */
 async function addYarn(page: Page) {
-  await page.goto("/inventory/items/new");
-  await page.getByRole("link", { name: "Yarn" }).click();
-  await page.getByLabel("Name").fill("Cotton DK");
-  await page.getByLabel("Counted in").selectOption({ label: "Skeins" });
-  await page.getByLabel("Grams per skein").fill("50");
-  await page.getByLabel("Pick a colour").fill("#6fd3a0");
-  await page.getByRole("button", { name: "Add material" }).click();
+  await addToInventory(page, {
+    name: "Cotton DK",
+    unit: "Skeins",
+    gramsPerSkein: "50",
+  });
+  await openVariant(page, "Cotton DK");
   await expect(heading(page, "Cotton DK")).toBeVisible();
 }
 
-/** Adds a variant from the end of the row of dots. */
-async function addVariant(page: Page, name: string, color: string) {
-  await main(page).getByRole("button", { name: "Add a variant" }).click();
-  const add = page.getByRole("dialog", { name: "Add a variant" });
-  const itemId = await add.locator('input[name="itemId"]').inputValue();
-  await add.getByLabel("Variant name").fill(name);
-  await add.getByLabel("Pick a colour").fill(color);
-  await add.getByRole("button", { name: "Add a variant" }).click();
-  await expect(add).toBeHidden();
+/**
+ * Adds a variant from the end of the row of dots, and comes back to the
+ * page it was added from. The only variant there is named `firstName` with it
+ * when it has no name yet. Returns the id of its material.
+ */
+async function addVariant(
+  page: Page,
+  {
+    name,
+    color,
+    firstName,
+  }: { name: string; color: string; firstName?: string },
+) {
+  const from = page.url();
+  await dots(page).getByRole("link", { name: "Add a variant" }).click();
+  await expect(main(page).getByLabel("Material name")).toHaveValue("Cotton DK");
+  const itemId = new URL(page.url()).searchParams.get("item");
+  await main(page).getByLabel("Variant name").fill(name);
+  if (firstName) {
+    await main(page)
+      .getByLabel("Name for the variant you have")
+      .fill(firstName);
+  }
+  await main(page).getByLabel("Pick a colour").fill(color);
+  await main(page).getByRole("button", { name: "Add to inventory" }).click();
+  await expect(page).toHaveURL("/inventory");
+  await page.goto(from);
   await expect(dots(page).getByRole("link", { name })).toBeVisible();
   return itemId;
 }
@@ -54,7 +75,7 @@ test("a maker edits a variant and its material, and moves between its colours", 
   await addYarn(page);
   const mintUrl = page.url();
   await expect(main(page)).toContainText("Yarn · 50 g per skein");
-  await expect(dots(page).getByRole("link")).toHaveCount(1);
+  await expect(colours(page)).toHaveCount(1);
 
   // Its own name, colour and notes, without leaving the page.
   await region(page, "Details").getByRole("button", { name: "Edit" }).click();
@@ -69,7 +90,7 @@ test("a maker edits a variant and its material, and moves between its colours", 
   await expect(region(page, "Notes")).toContainText("Wash at 30.");
 
   // Another colour joins the row; the one looked at stays marked.
-  await addVariant(page, "Rose", "#f7a8c8");
+  await addVariant(page, { name: "Rose", color: "#f7a8c8" });
   await expect(page).toHaveURL(mintUrl);
   const mint = dots(page).getByRole("link", { name: "Mint" });
   const rose = dots(page).getByRole("link", { name: "Rose" });
@@ -100,7 +121,11 @@ test("the last active variant takes its material along, and says so first", asyn
   await newMaker(page);
   await addYarn(page);
   const firstUrl = page.url();
-  const itemId = await addVariant(page, "Rose", "#f7a8c8");
+  const itemId = await addVariant(page, {
+    name: "Rose",
+    color: "#f7a8c8",
+    firstName: "Mint",
+  });
 
   // The material's old address leads to its first active variant.
   await page.goto(`/inventory/items/${itemId}`);
@@ -111,7 +136,7 @@ test("the last active variant takes its material along, and says so first", asyn
   await expect(main(page)).toContainText("This variant is archived.");
   await page.goto(`/inventory/items/${itemId}`);
   await expect(heading(page, "Cotton DK - Rose")).toBeVisible();
-  await expect(dots(page).getByRole("link")).toHaveCount(1);
+  await expect(colours(page)).toHaveCount(1);
 
   // Rose is the last active one.
   expect(await confirming(page, "Archive")).toContain(
@@ -135,7 +160,7 @@ test("the last active variant takes its material along, and says so first", asyn
   );
   await expect(page).toHaveURL("/inventory");
   await page.goto(firstUrl);
-  await expect(heading(page, "Cotton DK")).toHaveCount(0);
+  await expect(heading(page, "Cotton DK - Mint")).toHaveCount(0);
   await expect(main(page).getByRole("button")).toHaveCount(0);
 });
 
@@ -159,7 +184,7 @@ test("the inventory has a card per variant, each opening its page", async ({
   await editing.getByLabel("Variant name").fill("Mint");
   await editing.getByRole("button", { name: "Save" }).click();
   await expect(editing).toBeHidden();
-  await addVariant(page, "Rose", "#f7a8c8");
+  await addVariant(page, { name: "Rose", color: "#f7a8c8" });
   await region(page, "What's left")
     .getByRole("button", { name: "Restock" })
     .click();
@@ -203,7 +228,11 @@ test("a variant's page leads to where its projects stopped, and to patterns for 
     "Not reserved for any project.",
   );
   await expect(region(page, "Patterns that call for it")).toHaveCount(0);
-  await addVariant(page, "Rose", "#f7a8c8");
+  await addVariant(page, {
+    name: "Rose",
+    color: "#f7a8c8",
+    firstName: "Mint",
+  });
   await dots(page).getByRole("link", { name: "Rose" }).click();
   await expect(heading(page, "Cotton DK - Rose")).toBeVisible();
   const roseUrl = page.url();

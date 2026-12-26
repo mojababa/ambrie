@@ -55,3 +55,22 @@ export function skeinDots(skeins: number): { full: number; half: boolean } {
   if (skeins <= 0) return { full: 0, half: false };
   return { full: Math.floor(skeins), half: skeins % 1 !== 0 };
 }
+
+/**
+ * The one of a material's active `variants` that needs a name before it gets
+ * another beside it: its only one, when that has none.
+ */
+export function variantToName<V extends { name: string }>(
+  variants: V[],
+): V | undefined {
+  return variants.length === 1 && !variants[0].name ? variants[0] : undefined;
+}
+
+/**
+ * Whether two names of materials, or of a material's variants, are the same
+ * to a maker: ignoring case and the spaces around them.
+ */
+export function sameName(a: string, b: string): boolean {
+  const key = (name: string) => name.trim().normalize().toLowerCase();
+  return key(a) === key(b);
+}

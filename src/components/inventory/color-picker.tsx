@@ -35,10 +35,15 @@ export function ColorPicker({
   const color = picked ?? defaultValue;
 
   const input = useRef<HTMLInputElement>(null);
+  const sent = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const { value, defaultValue, form } = input.current!;
-    // Picked before the page was interactive, when nothing was listening.
-    if (value !== defaultValue) setPicked(value);
+    // Picked before the page was interactive, when nothing was listening. The
+    // form around may read it at once too.
+    if (value !== defaultValue) {
+      sent.current!.value = value;
+      setPicked(value);
+    }
     // A form that went through is reset, for the next one to start afresh.
     const reset = () => setPicked(null);
     form?.addEventListener("reset", reset);
@@ -82,7 +87,7 @@ export function ColorPicker({
         </div>
         <RefusalMessage id={`${id}-error`} error={error} />
       </div>
-      <input type="hidden" name="color" value={color} />
+      <input ref={sent} type="hidden" name="color" value={color} />
     </div>
   );
 }

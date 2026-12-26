@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { newMaker } from "./support/account";
+import { addToInventory, openVariant } from "./support/inventory";
 
 /** The toast saying `text`, announced politely. */
 const toast = (page: Page, text: string) =>
@@ -47,16 +48,12 @@ test("saving and removing a material each say so, one toast at a time", async ({
   page,
 }) => {
   await newMaker(page);
-  await page.goto("/inventory/items/new");
-  await page.getByRole("link", { name: "Buttons" }).click();
-  await page.getByRole("main").getByLabel("Name").fill("Wooden buttons");
-  await page.getByLabel("Pick a colour").fill("#6fd3a0");
-  await page.getByRole("button", { name: "Add material" }).click();
-  await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
+  await addToInventory(page, { category: "Buttons", name: "Wooden buttons" });
   await expect(toast(page, "Tucked away.")).toBeVisible();
   await expect(toast(page, "Tucked away.")).toBeHidden({ timeout: 6_000 });
 
   // Saved where it is, without leaving the page.
+  await openVariant(page, "Wooden buttons");
   const variantUrl = page.url();
   await page.getByRole("button", { name: "Edit material" }).click();
   const material = page.getByRole("dialog", { name: "Edit material" });
@@ -111,18 +108,13 @@ test("toasts show where a browser can't watch cookies change", async ({
     delete (window as { cookieStore?: unknown }).cookieStore;
   });
   await newMaker(page);
-  await page.goto("/inventory/items/new");
-  await page.getByRole("link", { name: "Buttons" }).click();
-  await page.getByRole("main").getByLabel("Name").fill("Wooden buttons");
-  await page.getByLabel("Pick a colour").fill("#6fd3a0");
-  await page.getByRole("button", { name: "Add material" }).click();
-
   // On arrival after the redirect,
-  await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
+  await addToInventory(page, { category: "Buttons", name: "Wooden buttons" });
   await expect(toast(page, "Tucked away.")).toBeVisible();
   await expect(toast(page, "Tucked away.")).toBeHidden({ timeout: 6_000 });
 
   // and as a save without one comes back.
+  await openVariant(page, "Wooden buttons");
   await page.getByRole("button", { name: "Edit material" }).click();
   await page
     .getByRole("dialog", { name: "Edit material" })

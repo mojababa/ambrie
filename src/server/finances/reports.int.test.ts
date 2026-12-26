@@ -6,10 +6,10 @@ import {
   createWorkspace,
   test as base,
 } from "@tests/integration/fixtures";
+import { createItem } from "@tests/integration/inventory";
 import type { WorkspaceContext } from "@/server/context";
 import type { StorageContext } from "@/server/files/files";
 import { createCategory } from "@/server/inventory/categories";
-import { createItem } from "@/server/inventory/items";
 import {
   recordAdjustment,
   recordOtherExpense,

@@ -450,9 +450,10 @@
   }
   /* Keyboard focus, on every interactive element: components don't style
      their own. Text inputs show it however they are focused, and a file
-     button shows its hidden input's. */
+     button or a radio chip shows its hidden input's. */
   :focus-visible,
-  [data-slot="file-button"]:has(:focus-visible) {
+  [data-slot="file-button"]:has(:focus-visible),
+  [data-slot="radio-chip"]:has(:focus-visible) {
     @apply outline-2 outline-offset-2;
   }
   /* The calendar button inside a date input. Chromium matches no focus

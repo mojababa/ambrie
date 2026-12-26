@@ -7,6 +7,16 @@ import { quantityDigits } from "./units";
 // Numbers as users type them in forms, in their language.
 
 /**
+ * The number typed in `input`, with a decimal point or comma (Serbian writes
+ * 2,5). Undefined when it isn't a plain decimal number.
+ */
+export function parseDecimal(input: string): number | undefined {
+  const text = input.trim().replace(",", ".");
+  if (!/^-?\d+(\.\d+)?$/.test(text)) return undefined;
+  return Number(text);
+}
+
+/**
  * The amount typed in `input`, in minor units of a currency whose minor unit
  * takes `digits` decimals. Undefined unless it is a plain amount of 0 or
  * more, exact to the minor unit.

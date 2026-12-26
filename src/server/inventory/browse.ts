@@ -12,7 +12,7 @@ import {
 } from "drizzle-orm";
 
 import { categories, categoryFields, items, variants } from "@/db/schema";
-import { fromDecimal } from "@/lib/typed-numbers";
+import { fromDecimal, parseDecimal } from "@/lib/typed-numbers";
 import type { WorkspaceContext } from "@/server/context";
 import {
   reservationsOf,
@@ -23,7 +23,7 @@ import { containing } from "@/server/search";
 
 import { getCategory, type Category, type CategoryField } from "./categories";
 import { variantWithStock, type Item, type Variant } from "./items";
-import { isId, parseDecimal } from "./values";
+import { isId } from "./values";
 
 export type BrowseFilter = {
   /** Part of an item's name, a variant's name or a field value. */
@@ -39,7 +39,7 @@ export type BrowseFilter = {
    * of only what isn't.
    */
   archived?: boolean;
-  /** Show only variants running low (see ./low-stock.ts). */
+  /** Show only variants running low (see src/lib/low-stock.ts). */
   lowStock?: boolean;
 };
 

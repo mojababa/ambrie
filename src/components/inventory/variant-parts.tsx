@@ -12,12 +12,22 @@ import { LowStockBadge } from "./low-stock-badge";
 
 // What a variant's card, row and tile have in common.
 
+/** What a variant goes by: its name, or its item's without variations. */
+export function VariantName({
+  variant: { name, item },
+}: {
+  variant: BrowsedVariant;
+}) {
+  const t = useTranslations("Inventory");
+  return item.hasVariations ? name || t("unnamed") : item.name;
+}
+
 /**
  * A variant's name, or its item's when it has no variations, leading to its
  * page. The link covers the nearest positioned element around it.
  */
 export function VariantLink({
-  variant: { id, name, item },
+  variant,
   itemNameId,
   className,
 }: {
@@ -26,19 +36,18 @@ export function VariantLink({
   itemNameId: string;
   className?: string;
 }) {
-  const t = useTranslations("Inventory");
   const nameId = useId();
   return (
     <Link
-      href={`/inventory/variants/${id}`}
+      href={`/inventory/variants/${variant.id}`}
       // The names of one yarn's colours say little on their own.
       aria-labelledby={
-        item.hasVariations ? `${nameId} ${itemNameId}` : undefined
+        variant.item.hasVariations ? `${nameId} ${itemNameId}` : undefined
       }
       className={cn(itemLinkStyle, "after:absolute after:inset-0", className)}
     >
       <span id={nameId}>
-        {item.hasVariations ? name || t("unnamed") : item.name}
+        <VariantName variant={variant} />
       </span>
     </Link>
   );

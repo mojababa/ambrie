@@ -1,26 +1,26 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { newMaker } from "./support/account";
-
-async function addItem(
-  page: Page,
-  item: { category: string; name: string; color: string },
-) {
-  await page.goto("/inventory/items/new");
-  await page.getByRole("link", { name: item.category }).click();
-  await page.getByLabel("Name").fill(item.name);
-  await page.getByLabel("Colour", { exact: true }).fill(item.color);
-  await page.getByLabel("Pick a colour").fill("#6fd3a0");
-  await page.getByRole("button", { name: "Add material" }).click();
-  await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
-}
+import { addToInventory } from "./support/inventory";
 
 /** A maker with two yarns, in Mint and Rust, and a button in Oak. */
 async function makerWithStash(page: Page) {
   await newMaker(page);
-  await addItem(page, { category: "Yarn", name: "Cotton DK", color: "Mint" });
-  await addItem(page, { category: "Yarn", name: "Soft merino", color: "Rust" });
-  await addItem(page, { category: "Buttons", name: "Round", color: "Oak" });
+  await addToInventory(page, {
+    category: "Yarn",
+    name: "Cotton DK",
+    fields: { Colour: "Mint" },
+  });
+  await addToInventory(page, {
+    category: "Yarn",
+    name: "Soft merino",
+    fields: { Colour: "Rust" },
+  });
+  await addToInventory(page, {
+    category: "Buttons",
+    name: "Round",
+    fields: { Colour: "Oak" },
+  });
 }
 
 /** The inventory lists just the materials with these names, and says so. */
