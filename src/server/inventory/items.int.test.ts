@@ -1,10 +1,11 @@
 import { describe, expect } from "vitest";
 
 import { createWorkspace, test } from "@tests/integration/fixtures";
+import { createItem } from "@tests/integration/inventory";
 import type { WorkspaceContext } from "@/server/context";
 
 import { createCategory, getCategory } from "./categories";
-import { createItem, getItem, updateItem } from "./items";
+import { getItem, updateItem } from "./items";
 
 async function yarnCategory(ctx: WorkspaceContext) {
   const created = await createCategory(ctx, {
@@ -19,158 +20,6 @@ async function yarnCategory(ctx: WorkspaceContext) {
   const [brand, weight] = category!.fields;
   return { id: created.value.id, brand, weight };
 }
-
-describe("createItem", () => {
-  test("adds an item with one default variant holding its colour and field values", async ({
-    ctx,
-  }) => {
-    const yarn = await yarnCategory(ctx);
-
-    const result = await createItem(ctx, {
-      categoryId: yarn.id,
-      name: " Cotton Gold ",
-      unit: "skein",
-      gramsPerSkein: "100",
-      metersPerSkein: "330,5",
-      color: "#3E6B5A",
-      fieldValues: { [yarn.brand.id]: " Alize ", [yarn.weight.id]: "" },
-    });
-
-    if (!result.ok) throw new Error(result.error);
-    expect(await getItem(ctx, result.value.id)).toEqual({
-      id: result.value.id,
-      name: "Cotton Gold",
-      unit: "skein",
-      gramsPerSkein: 100,
-      metersPerSkein: 330.5,
-      archived: false,
-      category: expect.objectContaining({ id: yarn.id, name: "Yarn" }),
-      variants: [
-        {
-          id: expect.any(String),
-          name: "",
-          color: "#3e6b5a",
-          fieldValues: { [yarn.brand.id]: "Alize" },
-          notes: "",
-          archived: false,
-          onHand: 0,
-          reserved: 0,
-          available: 0,
-          averageUnitCost: null,
-          lowStockThreshold: null,
-          effectiveThreshold: null,
-          lowStock: false,
-        },
-      ],
-    });
-  });
-
-  test("keeps grams and meters per skein only for items counted in skeins", async ({
-    ctx,
-  }) => {
-    const yarn = await yarnCategory(ctx);
-
-    const result = await createItem(ctx, {
-      categoryId: yarn.id,
-      name: "Bulk acrylic",
-      color: "#ffffff",
-      unit: "gram",
-      gramsPerSkein: "100",
-      metersPerSkein: "200",
-    });
-
-    if (!result.ok) throw new Error(result.error);
-    expect(await getItem(ctx, result.value.id)).toMatchObject({
-      unit: "gram",
-      gramsPerSkein: null,
-      metersPerSkein: null,
-    });
-  });
-
-  test("stores number fields as numbers, accepting a decimal comma", async ({
-    ctx,
-  }) => {
-    const yarn = await yarnCategory(ctx);
-
-    const result = await createItem(ctx, {
-      categoryId: yarn.id,
-      name: "Baby wool",
-      color: "#ffffff",
-      unit: "skein",
-      fieldValues: { [yarn.weight.id]: "2,5" },
-    });
-
-    if (!result.ok) throw new Error(result.error);
-    const item = await getItem(ctx, result.value.id);
-    expect(item!.variants[0].fieldValues).toEqual({ [yarn.weight.id]: "2.5" });
-  });
-
-  test.for([
-    [{ name: "  " }, { fieldErrors: { name: "name-required" } }],
-    [{ unit: "bucket" }, { error: "invalid-unit" }],
-    [
-      { gramsPerSkein: "-5" },
-      { fieldErrors: { gramsPerSkein: "invalid-grams-per-skein" } },
-    ],
-    [
-      { metersPerSkein: "lots" },
-      { fieldErrors: { metersPerSkein: "invalid-meters-per-skein" } },
-    ],
-    [{ color: "" }, { fieldErrors: { color: "color-required" } }],
-    [{ color: "Juniper" }, { fieldErrors: { color: "invalid-color" } }],
-    [{ color: "#3e6b5" }, { fieldErrors: { color: "invalid-color" } }],
-    [{ color: "#3e6b5a;top:0" }, { fieldErrors: { color: "invalid-color" } }],
-  ] as const)("refuses %o with %o", async ([override, refusal], { ctx }) => {
-    const yarn = await yarnCategory(ctx);
-
-    const result = await createItem(ctx, {
-      categoryId: yarn.id,
-      name: "Cotton Gold",
-      unit: "skein",
-      color: "#3e6b5a",
-      ...override,
-    });
-
-    expect(result).toEqual({ ok: false, ...refusal });
-  });
-
-  test("refuses every wrong input at once, keyed by input", async ({ ctx }) => {
-    const yarn = await yarnCategory(ctx);
-
-    const result = await createItem(ctx, {
-      categoryId: yarn.id,
-      name: " ",
-      unit: "skein",
-      gramsPerSkein: "fifty",
-      metersPerSkein: "330",
-      color: " ",
-      fieldValues: { [yarn.brand.id]: "Alize", [yarn.weight.id]: "heavy" },
-    });
-
-    expect(result).toEqual({
-      ok: false,
-      fieldErrors: {
-        name: "name-required",
-        gramsPerSkein: "invalid-grams-per-skein",
-        color: "color-required",
-        [`field.${yarn.weight.id}`]: "invalid-number",
-      },
-    });
-  });
-
-  test("refuses another workspace's category", async ({ ctx }) => {
-    const theirs = await yarnCategory(await createWorkspace());
-
-    const result = await createItem(ctx, {
-      categoryId: theirs.id,
-      name: "Cotton Gold",
-      color: "#ffffff",
-      unit: "skein",
-    });
-
-    expect(result).toEqual({ ok: false, error: "category-not-found" });
-  });
-});
 
 describe("updateItem", () => {
   test("changes its name, unit and skein size", async ({ ctx }) => {

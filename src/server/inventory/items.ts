@@ -1,10 +1,10 @@
 import { and, asc, eq } from "drizzle-orm";
 
 import { categories, items, variants } from "@/db/schema";
-import { fromDecimal } from "@/lib/typed-numbers";
+import { lowStockOf, type LowStock, type Thresholds } from "@/lib/low-stock";
+import { fromDecimal, parseDecimal } from "@/lib/typed-numbers";
 import { isItemUnit, type ItemUnit } from "@/lib/units";
 import type { WorkspaceContext, WorkspaceScope } from "@/server/context";
-import { refreshLowStock } from "@/server/notifications/notifications";
 import { stockOf, type Stock } from "@/server/ledger/stock";
 import {
   err,
@@ -16,13 +16,7 @@ import {
 
 import { getCategory, type Category } from "./categories";
 import { deleteUnlessInHistory } from "@/server/history";
-import { lowStockOf, type LowStock, type Thresholds } from "./low-stock";
-import {
-  isId,
-  normalizeColor,
-  normalizeFieldValues,
-  parseDecimal,
-} from "./values";
+import { isId } from "./values";
 
 export type Variant = {
   id: string;
@@ -50,7 +44,7 @@ export type Item = {
   variants: Variant[];
 };
 
-type ItemDetails = {
+export type ItemDetails = {
   name: string;
   unit: string;
   /** Kept only for items counted in skeins; blank for none. */
@@ -59,7 +53,7 @@ type ItemDetails = {
 };
 
 /** Refusals of the inputs an item's details are typed into. */
-type ItemInputError =
+export type ItemInputError =
   "name-required" | "invalid-grams-per-skein" | "invalid-meters-per-skein";
 
 /**
@@ -67,7 +61,7 @@ type ItemInputError =
  * input, undefined. A unit that isn't one (only a hand-made form sends
  * one) is refused for the whole form.
  */
-function validateItemDetails(input: ItemDetails): {
+export function validateItemDetails(input: ItemDetails): {
   details?: {
     name: string;
     unit: ItemUnit;
@@ -104,74 +98,6 @@ function skeinSize(unit: ItemUnit, input = ""): string | null | false {
   const size = parseDecimal(input);
   if (size === undefined || size <= 0 || size >= 1e8) return false;
   return String(size);
-}
-
-/**
- * Adds an item to a category, with the default variant every item starts
- * with holding `color` and `fieldValues`. Items without variations keep just
- * that one.
- */
-export async function createItem(
-  ctx: WorkspaceContext,
-  input: ItemDetails & {
-    categoryId: string;
-    color: string;
-    fieldValues?: Record<string, string>;
-  },
-): Promise<
-  Result<
-    { id: string; variantId: string },
-    "invalid-unit" | "category-not-found" | "category-archived",
-    ItemInputError | "color-required" | "invalid-color" | "invalid-number"
-  >
-> {
-  const { details, ...detailsRefused } = validateItemDetails(input);
-  const category = isId(input.categoryId)
-    ? await getCategory(ctx, input.categoryId)
-    : undefined;
-  const categoryError = !category
-    ? "category-not-found"
-    : category.archived
-      ? "category-archived"
-      : undefined;
-  const fieldValues = normalizeFieldValues(
-    category?.fields ?? [],
-    input.fieldValues,
-  );
-  const color = normalizeColor(input.color);
-  const refused = refuseFields(
-    {
-      ...detailsRefused.fieldErrors,
-      ...color.fieldErrors,
-      ...fieldValues.fieldErrors,
-    },
-    detailsRefused.error ?? categoryError,
-  );
-  if (refused) return refused;
-
-  const created = await ctx.db.transaction(async (tx) => {
-    const [item] = await tx
-      .insert(items)
-      .values({
-        workspaceId: ctx.workspaceId,
-        categoryId: category!.id,
-        ...details!,
-      })
-      .returning({ id: items.id });
-    const [variant] = await tx
-      .insert(variants)
-      .values({
-        workspaceId: ctx.workspaceId,
-        itemId: item.id,
-        color: color.normalized,
-        fieldValues: fieldValues.normalized,
-      })
-      .returning({ id: variants.id });
-    return { id: item.id, variantId: variant.id };
-  });
-  // It starts out of stock, which may already be low.
-  await refreshLowStock(ctx, [created.variantId]);
-  return ok(created);
 }
 
 /** Changes an item's name, unit and skein size. Its category stays. */

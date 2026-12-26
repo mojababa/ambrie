@@ -4,38 +4,45 @@ import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
-import { ItemForm } from "@/components/inventory/item-form";
+import { AddForm } from "@/components/inventory/add-form";
 import { BackLink } from "@/components/ui/back-link";
-import { buttonVariants } from "@/components/ui/button";
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
 import { linkStyle } from "@/components/ui/styles";
+import { getWorkspace } from "@/server/accounts/workspaces";
+import { materialsToAddTo } from "@/server/inventory/adding";
 import { fieldValueOptions } from "@/server/inventory/browse";
 import { listCategories } from "@/server/inventory/categories";
 import { requireWorkspaceContext } from "@/server/session";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Inventory.item");
-  return { title: t("newTitle") };
+  const t = await getTranslations("Inventory");
+  return { title: t("add") };
 }
 
-/** Adding an item: first its category (`?category=`), then its details. */
-export default function NewItemPage({
+/**
+ * Adding to the inventory, in one form. It can start with a category
+ * (`?category=`) or, for another variant of it, with a material (`?item=`).
+ */
+export default function AddToInventoryPage({
   searchParams,
 }: PageProps<"/[locale]/inventory/items/new">) {
-  const t = useTranslations("Inventory.item");
+  const t = useTranslations("Inventory");
   return (
-    <main className="flex max-w-xl flex-col gap-space-6">
-      <BackLink href="/inventory">{t("backToInventory")}</BackLink>
-      <h1 className="text-title-lg">{t("newTitle")}</h1>
+    <main className="flex max-w-5xl flex-col gap-space-6">
+      <BackLink href="/inventory">{t("item.backToInventory")}</BackLink>
+      <header className="flex flex-col gap-space-1">
+        <h1 className="text-title-lg">{t("add")}</h1>
+        <p className="text-ink-muted">{t("adding.intro")}</p>
+      </header>
       <Suspense fallback={<Loader />}>
-        <NewItem searchParams={searchParams} />
+        <AddToInventory searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function NewItem({
+async function AddToInventory({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -46,51 +53,36 @@ async function NewItem({
     searchParams,
   ]);
   const categories = await listCategories(ctx);
-  const category = categories.find(({ id }) => id === params.category);
-
-  if (!category) {
+  if (!categories.length) {
     return (
-      <section className="flex flex-col gap-space-3">
-        <h2 className="text-title-md">{t("item.chooseCategory")}</h2>
-        {categories.length ? (
-          <ul className="flex flex-wrap gap-space-2">
-            {categories.map(({ id, name }) => (
-              <li key={id}>
-                <Link
-                  href={`/inventory/items/new?category=${id}`}
-                  className={buttonVariants({ variant: "outline", size: "lg" })}
-                >
-                  {name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyStateInline>
-            {t("item.noCategories")}{" "}
-            <Link href="/inventory/categories/new" className={linkStyle}>
-              {t("categoryPage.new")}
-            </Link>
-          </EmptyStateInline>
-        )}
-      </section>
+      <EmptyStateInline>
+        {t("item.noCategories")}{" "}
+        <Link href="/inventory/categories/new" className={linkStyle}>
+          {t("categoryPage.new")}
+        </Link>
+      </EmptyStateInline>
     );
   }
 
+  const [materials, { currency }, ...suggestions] = await Promise.all([
+    materialsToAddTo(ctx),
+    getWorkspace(ctx),
+    ...categories.map(({ id }) => fieldValueOptions(ctx, id)),
+  ]);
+  const addTo = materials.find(({ id }) => id === params.item);
+  const categoryId =
+    addTo?.categoryId ??
+    categories.find(({ id }) => id === params.category)?.id;
   return (
-    <section className="flex flex-col gap-space-5">
-      <p className="text-ink-muted">
-        {t("category")}: {category.name} ·{" "}
-        <Link href="/inventory/items/new" className={linkStyle}>
-          {t("item.changeCategory")}
-        </Link>
-      </p>
-      <ItemForm
-        mode="create"
-        categoryId={category.id}
-        fields={category.fields}
-        suggestions={await fieldValueOptions(ctx, category.id)}
-      />
-    </section>
+    <AddForm
+      // Opened for another material, it starts over.
+      key={`${addTo?.id} ${categoryId}`}
+      categories={categories}
+      materials={materials}
+      suggestions={Object.assign({}, ...suggestions)}
+      currency={currency}
+      categoryId={categoryId}
+      addTo={addTo}
+    />
   );
 }

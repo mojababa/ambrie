@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { newMaker } from "./support/account";
+import { addToInventory, openVariant } from "./support/inventory";
 
 // So that a test can hold back the page's scripts: the worker would serve
 // them from its cache.
@@ -11,13 +12,8 @@ async function addYarn(
   page: Page,
   yarn: { name: string; fibre: string; color: string },
 ) {
-  await page.goto("/inventory/items/new");
-  await page.getByRole("link", { name: "Yarn" }).click();
-  await page.getByLabel("Name").fill(yarn.name);
-  await page.getByLabel("Fibre").fill(yarn.fibre);
-  await page.getByLabel("Pick a colour").fill(yarn.color);
-  await page.getByRole("button", { name: "Add material" }).click();
-  await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
+  const { name, fibre, color } = yarn;
+  await addToInventory(page, { name, color, fields: { Fibre: fibre } });
 }
 
 const viewSwitch = (page: Page) => page.getByRole("group", { name: "View as" });
@@ -147,7 +143,11 @@ test("the view is kept on the device, from the first frame", async ({
 test("Swatches tags what's running low", async ({ page }) => {
   await newMaker(page);
   await addYarn(page, { name: "Snow", fibre: "Wool", color: "#ffffff" });
-  await page.getByLabel("Alert when what's available drops to").fill("2");
+  await openVariant(page, "Snow");
+  await page
+    .getByRole("main")
+    .getByLabel("Alert when what's available drops to")
+    .fill("2");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Running low")).toBeVisible();
   await page.goto("/inventory");

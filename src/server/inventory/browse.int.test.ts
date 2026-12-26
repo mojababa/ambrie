@@ -1,7 +1,10 @@
+import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 
 import { createTestFileStore } from "@tests/integration/file-store";
 import { createWorkspace, test } from "@tests/integration/fixtures";
+import { addVariant, createItem } from "@tests/integration/inventory";
+import { variants } from "@/db/schema";
 import type { WorkspaceContext } from "@/server/context";
 import { recordPurchase } from "@/server/ledger/transactions";
 import { addExtraMaterial } from "@/server/projects/materials";
@@ -20,10 +23,9 @@ import {
   fieldValueCounts,
   fieldValueOptions,
 } from "./browse";
-import { archiveItem, createItem, updateItem } from "./items";
+import { archiveItem, updateItem } from "./items";
 import { seedStarterCategories } from "./starter-categories";
 import {
-  addVariant,
   archiveVariant,
   deleteVariant,
   setLowStockThreshold,
@@ -465,6 +467,11 @@ describe("browseInventory", () => {
       color: "#f6eedd",
     });
     if (!cream.ok) throw new Error(cream.error);
+    // As materials are from when adding a second variant asked only its name.
+    await ctx.db
+      .update(variants)
+      .set({ name: "" })
+      .where(eq(variants.id, ids.woolVariantId));
     await setLowStockThreshold(ctx, { id: cream.value.id, threshold: "0" });
     const bought = await recordPurchase(ctx, {
       variantId: cream.value.id,

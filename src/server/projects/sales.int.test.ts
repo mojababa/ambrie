@@ -2,13 +2,13 @@ import { describe, expect } from "vitest";
 
 import { createTestFileStore } from "@tests/integration/file-store";
 import { createWorkspace, test as base } from "@tests/integration/fixtures";
+import { addVariant, createItem } from "@tests/integration/inventory";
 
 import { today } from "@/lib/dates";
 import type { StorageContext } from "@/server/files/files";
 import { listTransactions } from "@/server/finances/transactions";
 import { createCategory } from "@/server/inventory/categories";
-import { createItem } from "@/server/inventory/items";
-import { addVariant, getVariant } from "@/server/inventory/variants";
+import { getVariant } from "@/server/inventory/variants";
 import { recordPurchase } from "@/server/ledger/transactions";
 import { createOffer, getOffer } from "@/server/offers/offers";
 

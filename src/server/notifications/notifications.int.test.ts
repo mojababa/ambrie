@@ -9,12 +9,13 @@ import {
   test as workspaceTest,
   testDb,
 } from "@tests/integration/fixtures";
+import { addVariant, createItem } from "@tests/integration/inventory";
 import { testDatabaseUrl } from "@tests/integration/test-database-url";
 import type { MemberContext } from "@/server/accounts/workspace-context";
 import type { WorkspaceContext } from "@/server/context";
 import { createCategory, updateCategory } from "@/server/inventory/categories";
-import { archiveItem, createItem, restoreItem } from "@/server/inventory/items";
-import { addVariant, setLowStockThreshold } from "@/server/inventory/variants";
+import { archiveItem, restoreItem } from "@/server/inventory/items";
+import { setLowStockThreshold } from "@/server/inventory/variants";
 import {
   deleteTransaction,
   recordAdjustment,

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { newMaker } from "./support/account";
 import { figure } from "./support/figure";
+import { addToInventory, openVariant } from "./support/inventory";
 
 test("a low-stock notification names the material and the project it's for", async ({
   page,
@@ -12,13 +13,8 @@ test("a low-stock notification names the material and the project it's for", asy
   await expect(main).toContainText("All quiet here.");
 
   // A yarn with 5 skeins on hand, alerting at 9: it may run low.
-  await page.goto("/inventory/items/new");
-  await page.getByRole("link", { name: "Yarn" }).click();
-  await page.getByLabel("Name").fill("Juniper");
-  await page.getByLabel("Counted in").selectOption({ label: "Skeins" });
-  await page.getByLabel("Pick a colour").fill("#6fd3a0");
-  await page.getByRole("button", { name: "Add material" }).click();
-  await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
+  await addToInventory(page, { name: "Juniper", unit: "Skeins" });
+  await openVariant(page, "Juniper");
   await page.getByRole("button", { name: "Restock" }).click();
   const restock = page.getByRole("dialog");
   await restock.getByLabel(/Quantity/).fill("5");

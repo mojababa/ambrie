@@ -5,6 +5,7 @@ import {
   recordHistory,
   test,
 } from "@tests/integration/fixtures";
+import { addVariant, createItem } from "@tests/integration/inventory";
 import type { WorkspaceContext } from "@/server/context";
 
 import {
@@ -17,14 +18,12 @@ import {
 } from "./categories";
 import {
   archiveItem,
-  createItem,
   deleteItem,
   firstVariant,
   getItem,
   restoreItem,
 } from "./items";
 import {
-  addVariant,
   archiveVariant,
   deleteVariant,
   restoreVariant,
@@ -335,19 +334,6 @@ describe("items", () => {
     expect(firstVariant({ variants: none }).name).toBe("Red");
   });
 
-  test("an archived one takes no new variants", async ({ ctx }) => {
-    const yarn = await yarnWithTwoColours(ctx);
-    await archiveItem(ctx, yarn.itemId);
-
-    const result = await addVariant(ctx, {
-      itemId: yarn.itemId,
-      name: "Pink",
-      color: "#ef9fc0",
-    });
-
-    expect(result).toEqual({ ok: false, error: "item-archived" });
-  });
-
   test("another workspace's can't be deleted", async ({ ctx }) => {
     const other = await createWorkspace();
     const theirs = await yarnWithTwoColours(other);
@@ -420,35 +406,6 @@ describe("categories", () => {
     expect(await getCategory(ctx, yarn.categoryId)).toMatchObject({
       archived: false,
     });
-  });
-
-  test("an archived one takes no new items", async ({ ctx }) => {
-    const yarn = await yarnWithTwoColours(ctx);
-    await archiveCategory(ctx, yarn.categoryId);
-
-    const result = await createItem(ctx, {
-      categoryId: yarn.categoryId,
-      name: "Baby wool",
-      color: "#ffffff",
-      unit: "skein",
-    });
-
-    expect(result).toEqual({ ok: false, error: "category-archived" });
-  });
-
-  test("an archived one takes no new variants for its items", async ({
-    ctx,
-  }) => {
-    const yarn = await yarnWithTwoColours(ctx);
-    await archiveCategory(ctx, yarn.categoryId);
-
-    const result = await addVariant(ctx, {
-      itemId: yarn.itemId,
-      name: "Pink",
-      color: "#ef9fc0",
-    });
-
-    expect(result).toEqual({ ok: false, error: "category-archived" });
   });
 
   test("another workspace's can't be deleted or archived", async ({ ctx }) => {

@@ -6,12 +6,13 @@ import {
   createWorkspace,
   test as base,
 } from "@tests/integration/fixtures";
+import { createItem } from "@tests/integration/inventory";
 
 import type { ProjectStatus } from "@/lib/projects";
 import type { MemberContext } from "@/server/accounts/workspace-context";
 import type { StorageContext } from "@/server/files/files";
 import { archiveCategory, createCategory } from "@/server/inventory/categories";
-import { archiveItem, createItem } from "@/server/inventory/items";
+import { archiveItem } from "@/server/inventory/items";
 import { recordCount } from "@/server/ledger/transactions";
 import { markAllNotificationsRead } from "@/server/notifications/notifications";
 import { addPart, addRow } from "@/server/patterns/instructions";

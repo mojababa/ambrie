@@ -1,3 +1,4 @@
+import { parseDecimal } from "@/lib/typed-numbers";
 import type { FieldErrors } from "@/server/result";
 
 import type { CategoryField } from "./categories";
@@ -8,16 +9,6 @@ const uuidPattern =
 /** Whether `value` can be a record id (ids reach services from URLs). */
 export function isId(value: string): boolean {
   return uuidPattern.test(value);
-}
-
-/**
- * The number typed in `input`, with a decimal point or comma (Serbian writes
- * 2,5). Undefined when it isn't a plain decimal number.
- */
-export function parseDecimal(input: string): number | undefined {
-  const text = input.trim().replace(",", ".");
-  if (!/^-?\d+(\.\d+)?$/.test(text)) return undefined;
-  return Number(text);
 }
 
 /** A variant's colour as stored, `#rrggbb` in lower case, or its refusal. */

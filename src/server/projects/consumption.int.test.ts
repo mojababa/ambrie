@@ -6,16 +6,12 @@ import {
   createWorkspace,
   test as base,
 } from "@tests/integration/fixtures";
+import { addVariant, createItem } from "@tests/integration/inventory";
 
 import type { StorageContext } from "@/server/files/files";
 import { listTransactions } from "@/server/finances/transactions";
 import { createCategory } from "@/server/inventory/categories";
-import { createItem } from "@/server/inventory/items";
-import {
-  addVariant,
-  getVariant,
-  setLowStockThreshold,
-} from "@/server/inventory/variants";
+import { getVariant, setLowStockThreshold } from "@/server/inventory/variants";
 import { listNotifications } from "@/server/notifications/notifications";
 import {
   deleteTransaction,

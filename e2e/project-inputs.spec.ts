@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { signUp, verifyEmail } from "./support/account";
 import { newEmailAddress } from "./support/mailbox";
+import { addToInventory, openVariant } from "./support/inventory";
 
 // On a phone (see playwright.config.ts): finishing a project marks every
 // used quantity it refuses where it was typed, and each says what it is in
@@ -9,13 +10,8 @@ import { newEmailAddress } from "./support/mailbox";
 
 /** Adds a yarn item counted in `unit`, with its one unnamed variant. */
 async function addYarn(page: Page, name: string, unit: string) {
-  await page.goto("/inventory/items/new");
-  await page.getByRole("link", { name: "Yarn" }).click();
-  await page.getByLabel("Name").fill(name);
-  await page.getByLabel("Counted in").selectOption({ label: unit });
-  await page.getByLabel("Pick a colour").fill("#6fd3a0");
-  await page.getByRole("button", { name: "Add material" }).click();
-  await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
+  await addToInventory(page, { name, unit });
+  await openVariant(page, name);
 }
 
 test("finishing marks every wrong used quantity, and moves once fixed", async ({

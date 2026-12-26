@@ -12,6 +12,7 @@ import {
   OnHand,
   SkeinTotals,
   VariantLink,
+  VariantName,
   VariantStatus,
   VariantSubtitle,
 } from "./variant-parts";
@@ -20,24 +21,31 @@ import { VariantPicture } from "./variant-picture";
 /**
  * A variant in the inventory's grid: its picture, names, details, how much
  * of it there is and whether that is spoken for. The whole card opens its
- * page, through the one link on its name.
+ * page, through the one link on its name. As a `preview` of one not saved
+ * yet it has no page to open, and isn't in a list.
  */
 export function VariantCard({
   variant,
   fields,
+  preview = false,
 }: {
   variant: BrowsedVariant;
   /** Its category's. */
   fields: CategoryField[];
+  preview?: boolean;
 }) {
   const { item, category, onHand, color } = variant;
   const itemNameId = useId();
+  const Card = preview ? "div" : "li";
+  const Name = preview ? "p" : "h2";
 
   return (
-    <li
+    <Card
       className={cn(
         cardStyle,
-        "relative flex min-w-0 flex-col overflow-hidden transition-colors duration-motion-fast ease-settle hover:border-border-strong",
+        "relative flex min-w-0 flex-col overflow-hidden",
+        !preview &&
+          "transition-colors duration-motion-fast ease-settle hover:border-border-strong",
       )}
     >
       <VariantPicture
@@ -48,9 +56,13 @@ export function VariantCard({
       <div className="flex flex-1 flex-col gap-space-3 p-space-4">
         <div className="flex flex-col gap-0.5">
           <div className="flex items-baseline justify-between gap-space-2">
-            <h2 className="min-w-0 text-title-sm">
-              <VariantLink variant={variant} itemNameId={itemNameId} />
-            </h2>
+            <Name className="min-w-0 font-heading text-title-sm break-words">
+              {preview ? (
+                <VariantName variant={variant} />
+              ) : (
+                <VariantLink variant={variant} itemNameId={itemNameId} />
+              )}
+            </Name>
             {/* The design system's own spacing, tighter than an eyebrow's. */}
             <span className="max-w-1/2 text-right text-eyebrow tracking-[0.8px] break-words text-ink-muted uppercase">
               {category.name}
@@ -72,7 +84,7 @@ export function VariantCard({
           <VariantStatus variant={variant} />
         </div>
       </div>
-    </li>
+    </Card>
   );
 }
 

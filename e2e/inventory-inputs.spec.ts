@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { signUp, verifyEmail } from "./support/account";
+import { openVariant } from "./support/inventory";
 import { newEmailAddress } from "./support/mailbox";
 
 // On a phone (see playwright.config.ts): a refused inventory form marks
@@ -21,29 +22,45 @@ test("a refused material marks every wrong input, and takes them once fixed", as
 }) => {
   await signedUp(page);
   await page.goto("/inventory/items/new");
-  await page.getByRole("link", { name: "Buttons" }).click();
   const main = page.getByRole("main");
-  const name = main.getByLabel("Name");
+  const category = main.getByRole("radiogroup", { name: "Category" });
+  const buttons = main.getByRole("radio", { name: "Buttons" });
+  const name = main.getByLabel("Material name");
+  const quantity = main.getByLabel(/^Quantity/);
+  const price = main.getByLabel(/^Total price paid/);
+
+  const color = main.getByLabel("Colour", { exact: true });
+  const picker = main.getByLabel("Pick a colour");
+
+  // No colour is picked for the maker.
+  await expect(picker).toHaveAccessibleDescription("No colour picked yet");
+
+  // Without a category, it's the first of what's missing.
+  await main.getByRole("button", { name: "Add to inventory" }).click();
+  await expect(category).toHaveAttribute("aria-invalid", "true");
+  await expect(category).toHaveAccessibleDescription(
+    "Choose a category so your material has somewhere to go.",
+  );
+  await expect(category.getByRole("radio").first()).toBeFocused();
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await expect(main.getByLabel("Size in mm")).toHaveCount(0);
+  await buttons.check();
   const grams = main.getByLabel("Grams per skein");
   const meters = main.getByLabel("Metres per skein");
   const size = main.getByLabel("Size in mm");
-  const color = main.getByLabel("Colour", { exact: true });
-  const picker = main.getByLabel("Pick a colour");
 
   // Number inputs show they take a number, in the user's own format.
   await expect(size).toHaveAttribute("placeholder", "3.5");
   await expect(size).toHaveAttribute("inputmode", "decimal");
   await expect(main.getByText("123", { exact: true })).toBeVisible();
 
-  // No colour is picked for the maker.
-  await expect(picker).toHaveAccessibleDescription("No colour picked yet");
-
   await name.fill("Wooden buttons");
   await grams.fill("fifty");
   await meters.fill("120");
   await size.fill("big");
   await color.fill("Oak");
-  await page.getByRole("button", { name: "Add material" }).click();
+  await price.fill("900");
+  await page.getByRole("button", { name: "Add to inventory" }).click();
 
   // Every wrong input is marked, each with its message under it, and focus
   // is on the first one to fix.
@@ -58,22 +75,28 @@ test("a refused material marks every wrong input, and takes them once fixed", as
   );
   await expect(size).toHaveAttribute("aria-invalid", "true");
   await expect(size).toHaveAccessibleDescription("Add a number, like 3.5.");
-  for (const right of [name, meters, color]) {
+  await expect(quantity).toHaveAccessibleDescription(
+    /^Add how much you got for that price, or clear the price\./,
+  );
+  for (const right of [category, name, meters, color, price]) {
     await expect(right).not.toHaveAttribute("aria-invalid");
   }
   // Nothing is reported for the whole form.
   await expect(main.getByRole("alert")).toHaveCount(0);
   // And every value is still there.
+  await expect(buttons).toBeChecked();
   await expect(name).toHaveValue("Wooden buttons");
   await expect(grams).toHaveValue("fifty");
   await expect(meters).toHaveValue("120");
   await expect(size).toHaveValue("big");
   await expect(color).toHaveValue("Oak");
+  await expect(price).toHaveValue("900");
 
-  // Fixing two leaves just the other marked, and keeps the colour picked.
+  // Fixing the rest leaves just one marked, and keeps the colour picked.
   await picker.fill("#8a5a3c");
   await grams.fill("50");
-  await page.getByRole("button", { name: "Add material" }).click();
+  await quantity.fill("3");
+  await page.getByRole("button", { name: "Add to inventory" }).click();
   await expect(size).toBeFocused();
   await expect(grams).not.toHaveAttribute("aria-invalid");
   await expect(picker).not.toHaveAttribute("aria-invalid");
@@ -81,45 +104,48 @@ test("a refused material marks every wrong input, and takes them once fixed", as
   await expect(size).toHaveAttribute("aria-invalid", "true");
 
   await size.fill("12.5");
-  await page.getByRole("button", { name: "Add material" }).click();
-  await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
+  await page.getByRole("button", { name: "Add to inventory" }).click();
+  await expect(page).toHaveURL("/inventory");
+  await openVariant(page, "Wooden buttons");
   await expect(
     page.getByRole("heading", { level: 1, name: "Wooden buttons" }),
   ).toBeVisible();
 
   // Its details have the colour, and a new variant starts without one, also
   // after another was added.
+  const variantUrl = page.url();
   await region(page, "Details").getByRole("button", { name: "Edit" }).click();
   const editing = page.getByRole("dialog", { name: "Edit variant" });
   await expect(editing.getByLabel("Pick a colour")).toHaveValue("#8a5a3c");
   await editing.getByRole("button", { name: "Cancel" }).click();
   await expect(editing).toBeHidden();
-  const add = main.getByRole("button", { name: "Add a variant" });
+  const add = main.getByRole("link", { name: "Add a variant" });
   await add.click();
-  const adding = page.getByRole("dialog", { name: "Add a variant" });
-  const newColor = adding.getByLabel("Pick a colour");
-  await expect(newColor).toHaveAccessibleDescription("No colour picked yet");
-  await adding.getByLabel("Variant name").fill("Pale");
-  await newColor.fill("#ffffff");
-  await expect(newColor).toHaveAccessibleDescription("");
-  await adding.getByRole("button", { name: "Add a variant" }).click();
-  await expect(adding).toBeHidden();
+  await expect(name).toHaveValue("Wooden buttons");
+  await expect(picker).toHaveAccessibleDescription("No colour picked yet");
+  await main.getByLabel("Variant name").fill("Pale");
+  await main.getByLabel("Name for the variant you have").fill("Oak");
+  await picker.fill("#ffffff");
+  await expect(picker).toHaveAccessibleDescription("");
+  await main.getByRole("button", { name: "Add to inventory" }).click();
+  await expect(page).toHaveURL("/inventory");
+  await page.goto(variantUrl);
   await expect(main.getByRole("link", { name: "Pale" })).toBeVisible();
   await add.click();
-  await expect(newColor).toHaveAccessibleDescription("No colour picked yet");
+  await expect(name).toHaveValue("Wooden buttons");
+  await expect(main.getByLabel("Variant name")).toHaveValue("");
+  await expect(picker).toHaveAccessibleDescription("No colour picked yet");
 });
 
 test.describe("while the page's scripts are on their way", () => {
   // The service worker would answer for them from its cache.
   test.use({ serviceWorkers: "block" });
 
-  test("a colour picked before the page is interactive is kept", async ({
+  test("what's chosen before the page is interactive is kept", async ({
     page,
   }) => {
     await signedUp(page);
     await page.goto("/inventory/items/new");
-    await page.getByRole("link", { name: "Buttons" }).click();
-    await expect(page).toHaveURL(/category=/);
 
     let arrive = () => {};
     const picked = new Promise<void>((resolve) => (arrive = resolve));
@@ -128,13 +154,22 @@ test.describe("while the page's scripts are on their way", () => {
       await route.continue();
     });
     await page.reload({ waitUntil: "commit" });
-    const picker = page.getByRole("main").getByLabel("Pick a colour");
+    const main = page.getByRole("main");
+    const picker = main.getByLabel("Pick a colour");
     await picker.fill("#8a5a3c");
+    await main.getByRole("radio", { name: "Buttons" }).check();
+    await main.getByLabel("Material name").fill("Wooden buttons");
     await expect(picker).toHaveAccessibleDescription("No colour picked yet");
     arrive();
 
     await expect(picker).toHaveAccessibleDescription("");
     await expect(picker).toHaveValue("#8a5a3c");
+    // The rest of the form follows them.
+    await expect(main.getByRole("radio", { name: "Buttons" })).toBeChecked();
+    await expect(main.getByLabel("Size in mm")).toBeVisible();
+    await expect(
+      main.getByRole("complementary", { name: "How it will look" }),
+    ).toContainText("Wooden buttons");
   });
 });
 
@@ -150,8 +185,8 @@ test("in Serbian, number inputs show and take a decimal comma", async ({
 
   // Categories keep the names they were made with: in English here.
   await page.goto("/inventory/items/new");
-  await page.getByRole("link", { name: "Buttons" }).click();
   const main = page.getByRole("main");
+  await main.getByRole("radio", { name: "Buttons" }).check();
   const size = main.getByLabel("Size in mm");
   await expect(size).toHaveAttribute("placeholder", "3,5");
   await expect(main.getByLabel("Metara po klupku")).toHaveAttribute(
@@ -159,16 +194,19 @@ test("in Serbian, number inputs show and take a decimal comma", async ({
     "137,5",
   );
 
-  await main.getByLabel("Naziv").fill("Drvena dugmad");
+  await main.getByLabel("Naziv materijala").fill("Drvena dugmad");
   await main.getByLabel("Izaberi boju").fill("#8a5a3c");
   await size.fill("veliko");
-  await page.getByRole("button", { name: "Dodaj materijal" }).click();
+  await page.getByRole("button", { name: "Dodaj u zalihe" }).click();
   await expect(size).toHaveAttribute("aria-invalid", "true");
   await expect(size).toHaveAccessibleDescription("Unesi broj, npr. 3,5.");
 
   await size.fill("2,5");
-  await page.getByRole("button", { name: "Dodaj materijal" }).click();
-  await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
+  await main.getByLabel(/^Količina/).fill("1,5");
+  await page.getByRole("button", { name: "Dodaj u zalihe" }).click();
+  await expect(page).toHaveURL("/inventory");
+  await openVariant(page, "Drvena dugmad");
+  await expect(main).toContainText("1,5 klupaka");
   // Read as 2.5: shown the Serbian way, and edited from what was saved.
   const details = region(page, "Detalji");
   await expect(details).toContainText("2,5");

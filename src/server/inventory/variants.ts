@@ -26,87 +26,18 @@ import { tidyNotes } from "@/server/notes";
 import { parseThreshold } from "./low-stock";
 import { isId, normalizeColor, normalizeFieldValues } from "./values";
 
-/** One of the workspace's items, with what its variants are checked against. */
-async function findItem(ctx: WorkspaceContext, itemId: string) {
-  if (!isId(itemId)) return undefined;
+/** The category fields of one of the workspace's items. */
+async function fieldsOfItem(ctx: WorkspaceContext, itemId: string) {
   const [item] = await ctx.db
-    .select({
-      id: items.id,
-      categoryId: items.categoryId,
-      archivedAt: items.archivedAt,
-    })
+    .select({ categoryId: items.categoryId })
     .from(items)
     .where(and(eq(items.id, itemId), eq(items.workspaceId, ctx.workspaceId)));
-  if (!item) return undefined;
-  const category = await getCategory(ctx, item.categoryId);
-  return {
-    ...item,
-    fields: category!.fields,
-    categoryArchived: category!.archived,
-  };
+  return (await getCategory(ctx, item.categoryId))!.fields;
 }
 
 /** Refusals of a variant's inputs: its name, colour and field values. */
 type VariantInputError =
   "name-required" | "color-required" | "invalid-color" | "invalid-number";
-
-/**
- * Adds a variant to an item, e.g. another colour of a yarn. Added variants
- * need a name to tell them apart.
- */
-export async function addVariant(
-  ctx: WorkspaceContext,
-  input: {
-    itemId: string;
-    name: string;
-    color: string;
-    fieldValues?: Record<string, string>;
-  },
-): Promise<
-  Result<
-    { id: string },
-    "item-not-found" | "item-archived" | "category-archived",
-    VariantInputError
-  >
-> {
-  const name = input.name.trim();
-  const item = await findItem(ctx, input.itemId);
-  const fieldValues = normalizeFieldValues(
-    item?.fields ?? [],
-    input.fieldValues,
-  );
-  const color = normalizeColor(input.color);
-  const fieldErrors: FieldErrors<VariantInputError> = {
-    ...color.fieldErrors,
-    ...fieldValues.fieldErrors,
-  };
-  if (!name) fieldErrors.name = "name-required";
-  const refused = refuseFields(
-    fieldErrors,
-    !item
-      ? "item-not-found"
-      : item.archivedAt
-        ? "item-archived"
-        : item.categoryArchived
-          ? "category-archived"
-          : undefined,
-  );
-  if (refused) return refused;
-
-  const [variant] = await ctx.db
-    .insert(variants)
-    .values({
-      workspaceId: ctx.workspaceId,
-      itemId: item!.id,
-      name,
-      color: color.normalized,
-      fieldValues: fieldValues.normalized,
-    })
-    .returning({ id: variants.id });
-  // It starts out of stock, which may already be low.
-  await refreshLowStock(ctx, [variant.id]);
-  return ok({ id: variant.id });
-}
 
 /**
  * Changes a variant's name, colour, field values and notes. The only variant
@@ -125,8 +56,8 @@ export async function updateVariant(
 ): Promise<Result<undefined, "not-found", VariantInputError>> {
   const variant = await findVariant(ctx, input.id);
   if (!variant) return err("not-found");
-  const item = await findItem(ctx, variant.itemId);
-  const fieldValues = normalizeFieldValues(item!.fields, input.fieldValues);
+  const fields = await fieldsOfItem(ctx, variant.itemId);
+  const fieldValues = normalizeFieldValues(fields, input.fieldValues);
   const color = normalizeColor(input.color);
   const fieldErrors: FieldErrors<VariantInputError> = {
     ...color.fieldErrors,

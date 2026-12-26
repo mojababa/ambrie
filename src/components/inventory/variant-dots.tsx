@@ -1,28 +1,29 @@
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
 
+import { dashedStyle } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 
 import { Swatch } from "./swatch";
 
 /** One of the row's dots, with its name under it. */
-export const dotStyle =
+const dotStyle =
   "flex min-h-control w-18 flex-col items-center gap-space-2 rounded-md p-space-1 text-center text-caption break-words text-ink-muted transition-colors duration-motion-fast ease-settle hover:text-ink";
 
 /**
  * An item's active variants as a row of colour dots, each named and leading
  * to its page, with the one looked at (`currentId`) marked. It ends with
- * `add`, the way to add another.
+ * the way to add another, for an item that takes one (`addTo`, its id).
  */
 export function VariantDots({
   variants,
   currentId,
-  add,
+  addTo,
 }: {
   variants: { id: string; label: string; color: string }[];
   currentId: string;
-  add?: ReactNode;
+  addTo?: string;
 }) {
   const t = useTranslations("Inventory.variants");
   return (
@@ -46,7 +47,24 @@ export function VariantDots({
             </Link>
           </li>
         ))}
-        {add && <li>{add}</li>}
+        {addTo && (
+          <li>
+            <Link
+              href={`/inventory/items/new?item=${addTo}`}
+              className={dotStyle}
+            >
+              <span
+                className={cn(
+                  dashedStyle,
+                  "flex size-9 items-center justify-center rounded-pill",
+                )}
+              >
+                <Plus aria-hidden className="size-4.5" />
+              </span>
+              {t("add")}
+            </Link>
+          </li>
+        )}
       </ul>
     </nav>
   );

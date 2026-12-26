@@ -18,17 +18,17 @@ import {
   projects,
   variants,
 } from "@/db/schema";
+import { lowStockOf } from "@/lib/low-stock";
 import { fromDecimal } from "@/lib/typed-numbers";
 import type { ItemUnit } from "@/lib/units";
 import type { MemberContext } from "@/server/accounts/workspace-context";
 import type { WorkspaceContext } from "@/server/context";
-import { lowStockOf } from "@/server/inventory/low-stock";
 import { isId } from "@/server/inventory/values";
 import { reservationsOf, stockOf } from "@/server/ledger/stock";
 import { err, ok, type Result } from "@/server/result";
 
 // In-app notifications. A low-stock notification is open while its variant
-// runs low (see ../inventory/low-stock.ts): there is at most one open per
+// runs low (see src/lib/low-stock.ts): there is at most one open per
 // variant, and it resolves itself once the variant no longer runs low. A
 // due-soon notification is open while a client order is coming due (see
 // ./due-soon.ts). Only open ones are listed, and low-stock ones only while

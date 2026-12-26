@@ -6,10 +6,10 @@ import {
   createWorkspace,
   test as base,
 } from "@tests/integration/fixtures";
+import { createItem } from "@tests/integration/inventory";
 
 import type { MemberContext } from "@/server/accounts/workspace-context";
 import { createCategory } from "@/server/inventory/categories";
-import { createItem } from "@/server/inventory/items";
 import { updateVariant } from "@/server/inventory/variants";
 import { addPart, addRow } from "@/server/patterns/instructions";
 import { createPattern } from "@/server/patterns/patterns";

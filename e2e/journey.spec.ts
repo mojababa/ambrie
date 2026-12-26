@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { signUp, verifyEmail } from "./support/account";
 import { figure } from "./support/figure";
 import { newEmailAddress } from "./support/mailbox";
+import { openVariant } from "./support/inventory";
 
 const region = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
@@ -44,19 +45,20 @@ test("maker stocks yarn, makes a pattern, sells it and sees the profit", async (
   // 900, so 300 a skein.
   await openSection(page, "Inventory");
   await main.getByRole("link", { name: "Add to inventory" }).click();
-  await page.getByRole("link", { name: "Yarn" }).click();
-  await main.getByLabel("Name").fill("Cotton DK");
+  await main.getByRole("radio", { name: "Yarn" }).check();
+  await main.getByLabel("Material name").fill("Cotton DK");
+  await main.getByLabel("Variant name").fill("Moss");
   await main.getByLabel("Counted in").selectOption({ label: "Skeins" });
   await main.getByLabel("Grams per skein").fill("50");
   await page.getByLabel("Pick a colour").fill("#6fd3a0");
-  await page.getByRole("button", { name: "Add material" }).click();
-  await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
-  await main.getByRole("button", { name: "Add a variant" }).click();
-  const addVariant = page.getByRole("dialog", { name: "Add a variant" });
-  await addVariant.getByLabel("Variant name").fill("Mint");
-  await addVariant.getByLabel("Pick a colour").fill("#a9dfc4");
-  await addVariant.getByRole("button", { name: "Add a variant" }).click();
-  await main.getByRole("link", { name: "Mint" }).click();
+  await main.getByRole("button", { name: "Add to inventory" }).click();
+  await openVariant(page, "Moss Cotton DK");
+  await main.getByRole("link", { name: "Add a variant" }).click();
+  await expect(main.getByLabel("Material name")).toHaveValue("Cotton DK");
+  await main.getByLabel("Variant name").fill("Mint");
+  await main.getByLabel("Pick a colour").fill("#a9dfc4");
+  await main.getByRole("button", { name: "Add to inventory" }).click();
+  await openVariant(page, "Mint Cotton DK");
   await expect(
     main.getByRole("heading", { level: 1, name: "Cotton DK - Mint" }),
   ).toBeVisible();

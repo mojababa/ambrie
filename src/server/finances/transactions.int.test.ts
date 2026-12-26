@@ -1,10 +1,9 @@
 import { describe, expect } from "vitest";
 
 import { createWorkspace, test } from "@tests/integration/fixtures";
+import { addVariant, createItem } from "@tests/integration/inventory";
 import type { WorkspaceContext } from "@/server/context";
 import { createCategory, listCategories } from "@/server/inventory/categories";
-import { createItem } from "@/server/inventory/items";
-import { addVariant } from "@/server/inventory/variants";
 import {
   recordAdjustment,
   recordOtherExpense,
