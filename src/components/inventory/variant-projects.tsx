@@ -14,17 +14,15 @@ import { useFormatAmount, type AmountMeasure } from "./use-format-amount";
 export function VariantProjects({
   projects,
   measure,
-  className,
 }: {
   projects: ReservingProject[];
   /** The variant's item's. */
   measure: AmountMeasure;
-  className?: string;
 }) {
   const t = useTranslations();
   const formatAmount = useFormatAmount();
   return (
-    <Panel title={t("Inventory.projects.title")} className={className}>
+    <Panel title={t("Inventory.projects.title")}>
       <p className="text-small text-ink-muted">
         {t("Inventory.projects.hint")}
       </p>

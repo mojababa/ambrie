@@ -24,7 +24,12 @@ function SearchField({
         className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-ink-muted"
       />
       <span className="sr-only">{label}</span>
-      <Input type="search" className="rounded-pill pr-4 pl-10.5" {...props} />
+      <Input
+        type="search"
+        // A phone may have no room for the whole placeholder.
+        className="rounded-pill pr-4 pl-10.5 text-ellipsis"
+        {...props}
+      />
     </label>
   );
 }

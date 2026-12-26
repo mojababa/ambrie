@@ -1,6 +1,8 @@
 import { ChevronRight } from "lucide-react";
 import { useId } from "react";
 
+import { columnRowStyle } from "@/components/ui/styles";
+import { cn } from "@/lib/utils";
 import type { BrowsedVariant } from "@/server/inventory/browse";
 import type { CategoryField } from "@/server/inventory/categories";
 
@@ -29,9 +31,12 @@ export function VariantRow({
 }) {
   const itemNameId = useId();
   return (
-    // The line on its right parts the two columns. The list cuts off the
-    // lines at its own edges, where they'd double its border.
-    <li className="@container relative -mb-px flex min-h-15 min-w-0 items-center gap-space-4 border-b px-space-4 py-2.5 shadow-[1px_0_0_var(--border)] transition-colors duration-motion-fast ease-settle hover:bg-surface-inner">
+    <li
+      className={cn(
+        columnRowStyle,
+        "@container relative flex min-h-15 min-w-0 items-center gap-space-4 px-space-4 py-2.5 transition-colors duration-motion-fast ease-settle hover:bg-surface-inner",
+      )}
+    >
       <Swatch color={variant.color} className="size-7 rounded-pill" />
       {/* Side by side in any column of the list, which are at least 600px. */}
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-space-4 gap-y-1 text-small @lg:flex-nowrap">

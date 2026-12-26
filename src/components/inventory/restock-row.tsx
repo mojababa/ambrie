@@ -11,6 +11,7 @@ import {
 } from "@/components/forms/inputs";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { columnRowStyle } from "@/components/ui/styles";
 import type { Currency } from "@/lib/currencies";
 import { hasAmount, stepAmount } from "@/lib/restock";
 import { cn } from "@/lib/utils";
@@ -74,9 +75,8 @@ export const RestockRow = memo(function RestockRow({
     <li
       hidden={hidden}
       className={cn(
-        // The line on its right parts the two columns. The list cuts off the
-        // lines at its own edges.
-        "@container -mb-px flex min-w-0 flex-wrap items-center gap-x-space-4 gap-y-space-3 border-b px-space-4 py-space-3 shadow-[1px_0_0_var(--border)] transition-colors duration-motion-fast ease-settle",
+        columnRowStyle,
+        "@container flex min-w-0 flex-wrap items-center gap-x-space-4 gap-y-space-3 px-space-4 py-space-3 transition-colors duration-motion-fast ease-settle",
         // Focused, an input isn't left under the bar with Save.
         "[&_:is(input,button)]:scroll-mb-28",
         added && "bg-pink-tint",

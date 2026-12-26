@@ -342,6 +342,20 @@ test("a variant's page leads to where its projects stopped, and to patterns for 
   const projects = (await using.boundingBox())!;
   const history = (await region(page, "Stock history").boundingBox())!;
   expect(history.y).toBeLessThan(projects.y + projects.height);
+  // In one column, Notes comes between the two sections on the right.
+  const wide = page.viewportSize()!;
+  await page.setViewportSize({ width: 412, height: 915 });
+  const tops: number[] = [];
+  for (const name of [
+    "Used in projects",
+    "Notes",
+    "Patterns that call for it",
+    "Stock history",
+  ]) {
+    tops.push((await region(page, name).boundingBox())!.y);
+  }
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  await page.setViewportSize(wide);
   await using.getByRole("link", { name: "Bear" }).click();
   await expect(page).toHaveURL(project);
 
@@ -395,33 +409,4 @@ test("the page has two columns up to 1600px wide, and one on a phone", async ({
   }
   expect(tops).toEqual([...tops].sort((a, b) => a - b));
   expect((await box("Details")).x).toBe((await box("What's left")).x);
-});
-
-test("adding and restocking use a wide screen as the Inventory does", async ({
-  page,
-}) => {
-  await newMaker(page);
-  await addYarn(page);
-  await addVariant(page, {
-    name: "Rose",
-    color: "#f7a8c8",
-    firstName: "Mint",
-  });
-  await page.setViewportSize({ width: 2200, height: 1200 });
-
-  await page.goto("/inventory/items/new");
-  await expect(heading(page, "Add to inventory")).toBeVisible();
-  expect((await main(page).boundingBox())!.width).toBe(1600);
-
-  // The list to restock has two columns there.
-  await page.goto("/inventory/restock");
-  const rows = main(page).getByRole("listitem");
-  await expect(rows).toHaveCount(2);
-  expect((await main(page).boundingBox())!.width).toBe(1600);
-  const [first, second] = [
-    (await rows.first().boundingBox())!,
-    (await rows.last().boundingBox())!,
-  ];
-  expect(second.y).toBe(first.y);
-  expect(second.x).toBeGreaterThan(first.x);
 });

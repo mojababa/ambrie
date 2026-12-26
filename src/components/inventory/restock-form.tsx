@@ -206,6 +206,8 @@ function Restock({
               <ul
                 className={cn(
                   cardStyle,
+                  // Two columns once each has room for a row side by side
+                  // (`@2xl` in `RestockRow`).
                   "grid grid-cols-[repeat(auto-fill,minmax(min(100%,680px),1fr))] overflow-hidden",
                 )}
               >
