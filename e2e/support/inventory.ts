@@ -12,6 +12,8 @@ export type Added = {
   fields?: Record<string, string>;
   unit?: string;
   gramsPerSkein?: string;
+  /** What it runs low at. */
+  alert?: string;
 };
 
 /**
@@ -44,6 +46,11 @@ export async function addToInventory(page: Page, added: Added) {
   }
   if (added.gramsPerSkein) {
     await main.getByLabel("Grams per skein").fill(added.gramsPerSkein);
+  }
+  if (added.alert) {
+    await main
+      .getByLabel("Alert when what's available drops to")
+      .fill(added.alert);
   }
   await main.getByRole("button", { name: "Add to inventory" }).click();
   await expect(page).toHaveURL("/inventory");

@@ -30,19 +30,24 @@ import { cn } from "@/lib/utils";
 import type { FieldValueCount } from "@/server/inventory/browse";
 import type { Category, CategoryField } from "@/server/inventory/categories";
 
+import { LowStockBanner } from "./low-stock-banner";
+import type { LowStockNames } from "./variant-name";
+
 /** How long typing pauses before the results follow it. */
 const typingPause = 250;
 
 /**
- * The inventory's search, its Filter button with the panel it opens, and the
- * filters that are on, with a way out when nothing matches. The address holds them all, and changes with each
- * tick and as the maker types; the page then shows what matches.
+ * What's running low, the inventory's search, its Filter button with the
+ * panel it opens, and the filters that are on, with a way out when nothing
+ * matches. The address holds them all, and changes with each tick and as the
+ * maker types; the page then shows what matches.
  */
 export function InventoryFilters({
   current,
   categories,
   counts,
   shownCount,
+  low,
 }: {
   /** What the address asks for. */
   current: InventorySearch;
@@ -52,6 +57,8 @@ export function InventoryFilters({
   counts: Record<string, FieldValueCount[]>;
   /** How many variants match. */
   shownCount: number;
+  /** What's running low in the whole inventory. */
+  low: LowStockNames;
 }) {
   const t = useTranslations("Inventory");
   const format = useFormatter();
@@ -186,6 +193,17 @@ export function InventoryFilters({
 
   return (
     <>
+      {low.names.length > 0 && (
+        <LowStockBanner
+          low={low}
+          filterOn={filters.lowStock}
+          // The search and other filters could hide what it names, or some
+          // of everything.
+          onToggle={() =>
+            goTo({ ...noFilters, q: "", lowStock: !filters.lowStock })
+          }
+        />
+      )}
       <div className="flex flex-col gap-space-3">
         <div className="flex items-center gap-space-3">
           <form
