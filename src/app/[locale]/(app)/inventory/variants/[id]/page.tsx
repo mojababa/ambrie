@@ -11,6 +11,7 @@ import { Panel } from "@/components/inventory/panel";
 import { Swatch } from "@/components/inventory/swatch";
 import { EditVariantDialog } from "@/components/inventory/variant-dialogs";
 import { VariantDots } from "@/components/inventory/variant-dots";
+import { VariantPicture } from "@/components/inventory/variant-picture";
 import { VariantPatterns } from "@/components/inventory/variant-patterns";
 import { VariantProjects } from "@/components/inventory/variant-projects";
 import { StockHistory, WhatsLeft } from "@/components/inventory/variant-stock";
@@ -87,11 +88,28 @@ async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
       {/* In the order a phone shows it. In two columns, What's left stands
           beside the picture and Details: the picture takes what height they
           leave, so no gap opens under them. */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-space-5 lg:grid-cols-[minmax(0,3fr)_minmax(280px,2fr)] lg:grid-rows-[minmax(240px,1fr)_auto_auto_auto_auto] lg:gap-x-space-8">
-        <Swatch
-          color={variant.color}
-          className="h-40 w-full rounded-card-lg lg:h-auto lg:self-stretch"
-        />
+      <div
+        className={cn(
+          "grid grid-cols-[minmax(0,1fr)] gap-space-5 lg:grid-cols-[minmax(0,3fr)_minmax(280px,2fr)] lg:gap-x-space-8",
+          variant.photoId
+            ? "lg:grid-rows-[minmax(400px,1fr)_auto_auto_auto_auto]"
+            : "lg:grid-rows-[minmax(240px,1fr)_auto_auto_auto_auto]",
+        )}
+      >
+        {variant.photoId ? (
+          <VariantPicture
+            photo={variant.photoId}
+            name={variantTitle(item, variant, t("unnamed"))}
+            color={variant.color}
+            placeholder={item.category.placeholder}
+            className="w-full rounded-card-lg border lg:aspect-auto lg:self-stretch"
+          />
+        ) : (
+          <Swatch
+            color={variant.color}
+            className="h-40 w-full rounded-card-lg lg:h-auto lg:self-stretch"
+          />
+        )}
         <WhatsLeft
           variant={variant}
           unit={item.unit}
@@ -172,9 +190,7 @@ function VariantHeader({ item, variant }: { item: Item; variant: Variant }) {
       <div className="flex flex-col gap-space-1">
         <div className="flex items-start gap-space-2">
           <h1 className="min-w-0 text-title-lg break-words">
-            {simple
-              ? item.name
-              : `${item.name} - ${variant.name || t("unnamed")}`}
+            {variantTitle(item, variant, t("unnamed"))}
           </h1>
           <ItemDialog
             item={{
@@ -237,6 +253,13 @@ function VariantLifecycle({ item, variant }: { item: Item; variant: Variant }) {
       withItem={last}
     />
   );
+}
+
+/** "Cotton DK - Mint", or just the item's name without variations. */
+function variantTitle(item: Item, variant: Variant, unnamed: string) {
+  return isSimple(item)
+    ? item.name
+    : `${item.name} - ${variant.name || unnamed}`;
 }
 
 /** Whether the item has no variations: just its one, unnamed variant. */

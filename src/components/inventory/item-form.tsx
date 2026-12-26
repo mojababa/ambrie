@@ -9,17 +9,14 @@ import {
 } from "@/app/[locale]/(app)/inventory/actions";
 import { useSentValues } from "@/components/app/use-sent-values";
 import { LabeledInput } from "@/components/forms/inputs";
-import {
-  inputMessages,
-  useFocusOnRefusedInput,
-} from "@/components/forms/refused-inputs";
+import { useFocusOnRefusedInput } from "@/components/forms/refused-inputs";
 import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { isItemUnit, type ItemUnit } from "@/lib/units";
 import type { Item } from "@/server/inventory/items";
 
-import { InventoryFormError } from "./form-status";
+import { InventoryFormError, useInputMessages } from "./form-status";
 import { SkeinSizeInputs, UnitSelect } from "./measure-inputs";
 
 const initialState: FormState = { error: null };
@@ -50,10 +47,7 @@ export function ItemForm({
   );
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);
-  const errors = inputMessages(
-    state.fieldErrors,
-    useTranslations("Inventory.errors"),
-  );
+  const errors = useInputMessages(state);
   const sentUnit = sent.value("unit");
   const [unit, setUnit] = useState<ItemUnit>(
     isItemUnit(sentUnit) ? sentUnit : item.unit,

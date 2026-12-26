@@ -3,6 +3,8 @@ import { addToInventory, type AddInput } from "@/server/inventory/adding";
 import { getItem } from "@/server/inventory/items";
 import { ok, type Result } from "@/server/result";
 
+import { fileStore } from "./fixtures";
+
 // Something in the inventory, for tests about something else to use. Both go
 // through `addToInventory`, which has tests of its own.
 
@@ -13,7 +15,7 @@ export async function createItem(
   ctx: WorkspaceContext,
   input: AddInput,
 ): Promise<AddedOr<{ id: string; variantId: string }>> {
-  const added = await addToInventory(ctx, input);
+  const added = await addToInventory({ ...ctx, files: fileStore }, input);
   if (!added.ok) return added;
   const { itemId, variantId } = added.value;
   return ok({ id: itemId, variantId });
@@ -32,15 +34,18 @@ export async function addVariant(
 ): Promise<AddedOr<{ id: string }>> {
   const item = await getItem(ctx, input.itemId);
   if (!item) throw new Error("No such item");
-  const added = await addToInventory(ctx, {
-    categoryId: item.category.id,
-    itemId: item.id,
-    name: item.name,
-    unit: item.unit,
-    variantName: input.name,
-    existingVariantName: "First",
-    color: input.color,
-    fieldValues: input.fieldValues,
-  });
+  const added = await addToInventory(
+    { ...ctx, files: fileStore },
+    {
+      categoryId: item.category.id,
+      itemId: item.id,
+      name: item.name,
+      unit: item.unit,
+      variantName: input.name,
+      existingVariantName: "First",
+      color: input.color,
+      fieldValues: input.fieldValues,
+    },
+  );
   return added.ok ? ok({ id: added.value.variantId }) : added;
 }

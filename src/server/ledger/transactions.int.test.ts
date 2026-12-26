@@ -2,7 +2,7 @@ import { describe, expect } from "vitest";
 
 import { createWorkspace, test } from "@tests/integration/fixtures";
 import { createItem } from "@tests/integration/inventory";
-import type { WorkspaceContext } from "@/server/context";
+import type { StorageContext } from "@/server/files/files";
 import { createCategory } from "@/server/inventory/categories";
 import { archiveItem, deleteItem, getItem } from "@/server/inventory/items";
 
@@ -16,7 +16,7 @@ import {
 } from "./transactions";
 
 /** A yarn counted in skeins, without variations: its only variant's id. */
-async function yarn(ctx: WorkspaceContext) {
+async function yarn(ctx: StorageContext) {
   const category = await createCategory(ctx, { name: "Yarn", fields: [] });
   if (!category.ok) throw new Error(category.error);
   const item = await createItem(ctx, {
@@ -30,7 +30,7 @@ async function yarn(ctx: WorkspaceContext) {
 }
 
 /** The variant's stock as the item page shows it. */
-async function stock(ctx: WorkspaceContext, yarnIds: { itemId: string }) {
+async function stock(ctx: StorageContext, yarnIds: { itemId: string }) {
   const item = await getItem(ctx, yarnIds.itemId);
   const [variant] = item!.variants;
   return { onHand: variant.onHand, averageUnitCost: variant.averageUnitCost };
@@ -38,7 +38,7 @@ async function stock(ctx: WorkspaceContext, yarnIds: { itemId: string }) {
 
 /** Records a purchase dated 2 November 2026 that must go through. */
 async function purchase(
-  ctx: WorkspaceContext,
+  ctx: StorageContext,
   variantId: string,
   quantity: string,
   totalPrice: string,

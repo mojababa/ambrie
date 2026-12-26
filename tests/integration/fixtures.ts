@@ -7,11 +7,19 @@ import { createDb, type Db } from "@/db/client";
 import { users, workspaceMembers, workspaces } from "@/db/schema";
 import type { MemberContext } from "@/server/accounts/workspace-context";
 import type { WorkspaceContext } from "@/server/context";
+import type { StorageContext } from "@/server/files/files";
 import { createAuth } from "@/server/auth/auth";
 import type { Email } from "@/server/email/mailer";
 import type { FileStore } from "@/server/files/store";
 
+import { createTestFileStore } from "./file-store";
 import { testDatabaseUrl } from "./test-database-url";
+
+/**
+ * The object storage of every workspace `createWorkspace` makes. `putFile`
+ * uploads to a URL it handed out, as the browser does.
+ */
+export const { store: fileStore, put: putFile } = createTestFileStore();
 
 let db: Db | undefined;
 const createdWorkspaceIds: string[] = [];
@@ -51,13 +59,13 @@ afterAll(async () => {
  */
 export async function createWorkspace(
   overrides: Partial<typeof workspaces.$inferInsert> = {},
-): Promise<WorkspaceContext> {
+): Promise<StorageContext> {
   const [workspace] = await testDb()
     .insert(workspaces)
     .values({ name: "Test workspace", currency: "EUR", ...overrides })
     .returning({ id: workspaces.id });
   createdWorkspaceIds.push(workspace.id);
-  return { db: testDb(), workspaceId: workspace.id };
+  return { db: testDb(), workspaceId: workspace.id, files: fileStore };
 }
 
 /**
@@ -65,7 +73,9 @@ export async function createWorkspace(
  * function receives on their behalf. The user is deleted when the test file
  * finishes.
  */
-export async function addMember(ctx: WorkspaceContext): Promise<MemberContext> {
+export async function addMember<C extends WorkspaceContext>(
+  ctx: C,
+): Promise<C & MemberContext> {
   const [user] = await ctx.db
     .insert(users)
     .values({ name: "Maker", email: uniqueEmail(), emailVerified: true })
@@ -165,7 +175,7 @@ export async function signUpVerified(
  * Integration `test` with a `ctx` fixture: every test gets its own workspace,
  * so tests are isolated from each other without resetting the database.
  */
-export const test = base.extend<{ ctx: WorkspaceContext }>({
+export const test = base.extend<{ ctx: StorageContext }>({
   ctx: async ({}, provide) => {
     await provide(await createWorkspace());
   },

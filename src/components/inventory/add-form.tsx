@@ -17,10 +17,7 @@ import {
 } from "@/app/[locale]/(app)/inventory/actions";
 import { useSentValues } from "@/components/app/use-sent-values";
 import { LabeledInput, moneyHints } from "@/components/forms/inputs";
-import {
-  inputMessages,
-  useFocusOnRefusedInput,
-} from "@/components/forms/refused-inputs";
+import { useFocusOnRefusedInput } from "@/components/forms/refused-inputs";
 import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -40,10 +37,11 @@ import type { Category } from "@/server/inventory/categories";
 import { AddPreview } from "./add-preview";
 import { ColorPicker } from "./color-picker";
 import { FieldInputs, sentFieldValues } from "./field-inputs";
-import { InventoryFormError } from "./form-status";
+import { InventoryFormError, useInputMessages } from "./form-status";
 import { useThresholdDefault } from "./low-stock-threshold";
 import { SkeinSizeInputs, UnitSelect } from "./measure-inputs";
 import { Panel } from "./panel";
+import { PhotoField, withPhoto, type PhotoChoice } from "./photo-field";
 
 const initialState: FormState = { error: null };
 
@@ -71,17 +69,16 @@ export function AddForm({
 }) {
   const t = useTranslations("Inventory");
   const locale = useLocale();
+  // Here, not in its field: a refused form renders afresh.
+  const [photo, setPhoto] = useState<PhotoChoice>();
   const [state, action, pending] = useSaveAction(
-    addToInventoryAction,
+    withPhoto(addToInventoryAction, photo),
     initialState,
     "save-failed",
   );
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);
-  const errors = inputMessages(
-    state.fieldErrors,
-    useTranslations("Inventory.errors"),
-  );
+  const errors = useInputMessages(state);
   const dateRef = useRef<HTMLInputElement>(null);
   const datalistId = useId();
   const notesId = useId();
@@ -127,6 +124,7 @@ export function AddForm({
         category={category}
         item={item}
         unit={unit}
+        photo={photo ?? undefined}
         className="lg:sticky lg:top-space-6 lg:order-last"
       />
       <form
@@ -221,6 +219,11 @@ export function AddForm({
                 <ColorPicker
                   defaultValue={start("color")}
                   error={errors.color}
+                />
+                <PhotoField
+                  choice={photo}
+                  onChoose={setPhoto}
+                  error={errors.photo}
                 />
                 {category && (
                   <StartingWith key={category.id} values={typed}>

@@ -2,7 +2,7 @@ import { describe, expect } from "vitest";
 
 import { createWorkspace, test } from "@tests/integration/fixtures";
 import { addVariant, createItem } from "@tests/integration/inventory";
-import type { WorkspaceContext } from "@/server/context";
+import type { StorageContext } from "@/server/files/files";
 import { recordPurchase } from "@/server/ledger/transactions";
 
 import { createCategory, getCategory, updateCategory } from "./categories";
@@ -13,7 +13,7 @@ import { getVariant, updateVariant } from "./variants";
  * A yarn item without variations, in a category with Brand, Color and Hook
  * (mm), a number.
  */
-async function cottonGold(ctx: WorkspaceContext) {
+async function cottonGold(ctx: StorageContext) {
   const created = await createCategory(ctx, {
     name: "Yarn",
     fields: [
@@ -204,6 +204,7 @@ describe("getVariant", () => {
       id: blue.value.id,
       name: "Blue",
       color: "#4a7fc6",
+      photoId: null,
       fieldValues: {},
       notes: "",
       archived: false,

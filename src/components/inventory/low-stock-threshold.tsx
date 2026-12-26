@@ -9,10 +9,7 @@ import {
 } from "@/app/[locale]/(app)/inventory/actions";
 import { useSentValues } from "@/components/app/use-sent-values";
 import { NumberInput } from "@/components/forms/inputs";
-import {
-  inputMessages,
-  useFocusOnRefusedInput,
-} from "@/components/forms/refused-inputs";
+import { useFocusOnRefusedInput } from "@/components/forms/refused-inputs";
 import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -20,7 +17,11 @@ import { editableNumber } from "@/lib/money";
 import { quantityDigits, type ItemUnit } from "@/lib/units";
 import type { Variant } from "@/server/inventory/items";
 
-import { InventoryFormError, SavedNotice } from "./form-status";
+import {
+  InventoryFormError,
+  SavedNotice,
+  useInputMessages,
+} from "./form-status";
 
 const initialState: FormState = { error: null };
 
@@ -68,10 +69,7 @@ export function LowStockThreshold({
   );
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);
-  const errors = inputMessages(
-    state.fieldErrors,
-    useTranslations("Inventory.errors"),
-  );
+  const errors = useInputMessages(state);
   const inputId = useId();
   const hintId = useId();
   const inherited = useThresholdDefault(categoryDefault, unit);

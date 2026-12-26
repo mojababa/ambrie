@@ -5,7 +5,7 @@ import { createTestFileStore } from "@tests/integration/file-store";
 import { createWorkspace, test } from "@tests/integration/fixtures";
 import { addVariant, createItem } from "@tests/integration/inventory";
 import { variants } from "@/db/schema";
-import type { WorkspaceContext } from "@/server/context";
+import type { StorageContext } from "@/server/files/files";
 import { recordPurchase } from "@/server/ledger/transactions";
 import { addExtraMaterial } from "@/server/projects/materials";
 import { createProject, moveProject } from "@/server/projects/projects";
@@ -38,7 +38,7 @@ const { store } = createTestFileStore();
  * Yarn (Color): Cotton Gold in Red and Blue, Baby Wool in Red.
  * Hooks (Size): a 3.5 mm hook without variations.
  */
-async function stash(ctx: WorkspaceContext) {
+async function stash(ctx: StorageContext) {
   const yarnCategory = await createCategory(ctx, {
     name: "Yarn",
     fields: [{ name: "Color", kind: "text" }],
@@ -102,7 +102,7 @@ async function stash(ctx: WorkspaceContext) {
 
 /** What a browse shows, as "Item: variant" lines. */
 async function shown(
-  ctx: WorkspaceContext,
+  ctx: StorageContext,
   filter: Parameters<typeof browseInventory>[1] = {},
 ) {
   const browsed = await browseInventory(ctx, filter);
@@ -111,7 +111,7 @@ async function shown(
 
 /** Starts a project using `quantity` of the variant, which reserves it. */
 async function reserveFor(
-  ctx: WorkspaceContext,
+  ctx: StorageContext,
   name: string,
   use: { variantId: string; quantity: string },
 ) {
@@ -184,6 +184,7 @@ describe("browseInventory", () => {
       id: ids.cherryId,
       name: "Cherry",
       color: "#c8323c",
+      photoId: null,
       fieldValues: { [ids.color.id]: "Red" },
       notes: "",
       archived: false,

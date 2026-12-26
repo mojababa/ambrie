@@ -11,6 +11,7 @@ import { Swatch } from "./swatch";
 import {
   OnHand,
   SkeinTotals,
+  useFullName,
   VariantLink,
   VariantName,
   VariantStatus,
@@ -28,14 +29,18 @@ export function VariantCard({
   variant,
   fields,
   preview = false,
+  pickedPhoto,
 }: {
   variant: BrowsedVariant;
   /** Its category's. */
   fields: CategoryField[];
   preview?: boolean;
+  /** For a preview: the photo picked for it, if any. */
+  pickedPhoto?: File;
 }) {
   const { item, category, onHand, color } = variant;
   const itemNameId = useId();
+  const fullName = useFullName(variant);
   const Card = preview ? "div" : "li";
   const Name = preview ? "p" : "h2";
 
@@ -49,6 +54,8 @@ export function VariantCard({
       )}
     >
       <VariantPicture
+        photo={pickedPhoto ?? variant.photoId}
+        name={fullName}
         color={color}
         placeholder={category.placeholder}
         className="border-b"

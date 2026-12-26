@@ -5,7 +5,7 @@ import { createTestFileStore } from "@tests/integration/file-store";
 import { createWorkspace, test } from "@tests/integration/fixtures";
 import { addVariant, createItem } from "@tests/integration/inventory";
 import { workspaces } from "@/db/schema";
-import type { WorkspaceContext } from "@/server/context";
+import type { StorageContext } from "@/server/files/files";
 import {
   archiveCategory,
   createCategory,
@@ -32,7 +32,7 @@ import { archivePattern, createPattern, deletePattern } from "./patterns";
 
 const { store } = createTestFileStore();
 
-async function newPattern(ctx: WorkspaceContext, name = "Sleepy bunny") {
+async function newPattern(ctx: StorageContext, name = "Sleepy bunny") {
   const created = await createPattern(ctx, {
     name,
     difficulty: "",
@@ -45,7 +45,7 @@ async function newPattern(ctx: WorkspaceContext, name = "Sleepy bunny") {
 }
 
 /** A Yarn category with Cotton DK in Cream and Rose, and Safety eyes. */
-async function supplies(ctx: WorkspaceContext) {
+async function supplies(ctx: StorageContext) {
   const yarn = await createCategory(ctx, { name: "Yarn", fields: [] });
   const eyes = await createCategory(ctx, { name: "Safety eyes", fields: [] });
   if (!yarn.ok || !eyes.ok) throw new Error("No categories");
@@ -94,7 +94,7 @@ const slot = (patternId: string, details: Partial<SlotDetails>) => ({
 
 /** Adds a slot taking 100 g of the category, returning its id. */
 async function newSlot(
-  ctx: WorkspaceContext,
+  ctx: StorageContext,
   patternId: string,
   label: string,
   categoryId: string,
@@ -107,7 +107,7 @@ async function newSlot(
   return added.value.id;
 }
 
-const labels = async (ctx: WorkspaceContext, patternId: string) =>
+const labels = async (ctx: StorageContext, patternId: string) =>
   (await getMaterialSlots(ctx, patternId)).map((slot) => slot.label);
 
 describe("material slots", () => {
@@ -631,7 +631,7 @@ describe("the patterns that suggest a variant's material", () => {
    * suggesting Cotton DK in that variant, or in none in particular ("").
    */
   async function suggesting(
-    ctx: WorkspaceContext,
+    ctx: StorageContext,
     s: Awaited<ReturnType<typeof supplies>>,
     name: string,
     suggestions: string[],

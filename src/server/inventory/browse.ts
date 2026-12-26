@@ -11,7 +11,13 @@ import {
   type SQL,
 } from "drizzle-orm";
 
-import { categories, categoryFields, items, variants } from "@/db/schema";
+import {
+  categories,
+  categoryFields,
+  items,
+  variantPhotos,
+  variants,
+} from "@/db/schema";
 import { fromDecimal, parseDecimal } from "@/lib/typed-numbers";
 import type { WorkspaceContext } from "@/server/context";
 import {
@@ -95,6 +101,7 @@ export async function browseInventory(
         id: variants.id,
         name: variants.name,
         color: variants.color,
+        photoId: variantPhotos.fileId,
         fieldValues: variants.fieldValues,
         notes: variants.notes,
         lowStockThreshold: variants.lowStockThreshold,
@@ -104,6 +111,7 @@ export async function browseInventory(
     .from(variants)
     .innerJoin(items, eq(items.id, variants.itemId))
     .innerJoin(categories, eq(categories.id, items.categoryId))
+    .leftJoin(variantPhotos, eq(variantPhotos.variantId, variants.id))
     .where(and(eq(variants.workspaceId, ctx.workspaceId), ...conditions))
     .orderBy(
       asc(sql`lower(${items.name})`),
@@ -123,6 +131,7 @@ export async function browseInventory(
         id: variant.id,
         name: variant.name,
         color: variant.color,
+        photoId: variant.photoId,
         fieldValues: variant.fieldValues,
         notes: variant.notes,
         archived: variant.archivedAt !== null,

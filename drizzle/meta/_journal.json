@@ -204,6 +204,13 @@
       "when": 1798287676313,
       "tag": "0028_category_placeholders",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1798308592809,
+      "tag": "0029_variant_photos",
+      "breakpoints": true
     }
   ]
 }
