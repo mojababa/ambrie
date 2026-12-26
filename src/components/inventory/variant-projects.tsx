@@ -2,10 +2,10 @@ import { useTranslations } from "next-intl";
 
 import { ContinueTo } from "@/components/projects/continue-to";
 import { EmptyStateInline } from "@/components/ui/empty-state";
-import type { ItemUnit } from "@/lib/units";
 import type { ReservingProject } from "@/server/projects/materials";
 
 import { Panel, PanelRow, panelRowStyle } from "./panel";
+import { useAmount, type AmountMeasure } from "./use-amount";
 
 /**
  * The projects using a variant, each with how much it reserves, and the way
@@ -13,14 +13,16 @@ import { Panel, PanelRow, panelRowStyle } from "./panel";
  */
 export function VariantProjects({
   projects,
-  unit,
+  measure,
   className,
 }: {
   projects: ReservingProject[];
-  unit: ItemUnit;
+  /** The variant's item's. */
+  measure: AmountMeasure;
   className?: string;
 }) {
   const t = useTranslations();
+  const amount = useAmount();
   return (
     <Panel title={t("Inventory.projects.title")} className={className}>
       <p className="text-small text-ink-muted">
@@ -39,9 +41,7 @@ export function VariantProjects({
                   name={project.projectName}
                   details={t("Inventory.projects.entry", {
                     status: t(`Projects.statuses.${project.status}`),
-                    quantity: t(`Inventory.units.${unit}`, {
-                      count: project.quantity,
-                    }),
+                    quantity: amount(project.quantity, measure),
                   })}
                 />
               </ContinueTo>

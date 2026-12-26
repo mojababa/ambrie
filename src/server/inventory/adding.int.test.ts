@@ -402,6 +402,91 @@ describe("the starting amount", () => {
   );
 
   test.for([
+    ["of a new material", { quantity: "1", quantityGrams: "64" }, 1.64],
+    ["without a full skein", { quantity: "", quantityGrams: "25" }, 0.25],
+    ["over a skein", { quantity: "1", quantityGrams: "250" }, 3.5],
+    ["of none", { quantity: "", quantityGrams: "0" }, 0],
+  ] as const)(
+    "takes full skeins and grams, %s",
+    async ([, typed, onHand], { ctx }) => {
+      const started = await startingWith(ctx, {
+        gramsPerSkein: "100",
+        ...typed,
+      });
+
+      expect(started.onHand).toBe(onHand);
+    },
+  );
+
+  test("counts grams by the skein size of a material the maker has", async ({
+    ctx,
+  }) => {
+    const category = await yarnCategory(ctx);
+    const { itemId } = await add(
+      ctx,
+      yarn(category.id, { variantName: "Mint", gramsPerSkein: "50" }),
+    );
+
+    await add(
+      ctx,
+      yarn(category.id, {
+        itemId,
+        variantName: "Rose",
+        // The material's own applies.
+        gramsPerSkein: "100",
+        quantity: "1",
+        quantityGrams: "25",
+        totalPrice: "3",
+      }),
+    );
+
+    const rose = (await getItem(ctx, itemId))!.variants[1];
+    expect(rose).toMatchObject({ onHand: 1.5, averageUnitCost: 200 });
+  });
+
+  test("takes grams as they are when something else is refused", async ({
+    ctx,
+  }) => {
+    const category = await yarnCategory(ctx);
+
+    expect(
+      await addToInventory(
+        ctx,
+        yarn(category.id, {
+          name: "",
+          gramsPerSkein: "100",
+          quantityGrams: "64",
+          totalPrice: "3",
+        }),
+      ),
+    ).toEqual({ ok: false, fieldErrors: { name: "name-required" } });
+  });
+
+  test("refuses wrong grams, and any without grams per skein", async ({
+    ctx,
+  }) => {
+    const category = await yarnCategory(ctx);
+    const typed = { quantity: "1", quantityGrams: "-5", totalPrice: "3" };
+
+    expect(
+      await addToInventory(
+        ctx,
+        yarn(category.id, { ...typed, gramsPerSkein: "100" }),
+      ),
+    ).toEqual({
+      ok: false,
+      fieldErrors: { quantityGrams: "invalid-skein-grams" },
+    });
+    expect(
+      await addToInventory(
+        ctx,
+        yarn(category.id, { ...typed, quantityGrams: "5" }),
+      ),
+    ).toEqual({ ok: false, error: "skein-size-unknown" });
+    expect(await listed(ctx)).toEqual([]);
+  });
+
+  test.for([
     [{ quantity: "-2" }, { quantity: "invalid-starting-quantity" }],
     [{ quantity: "some" }, { quantity: "invalid-starting-quantity" }],
     [{ quantity: "1.2345" }, { quantity: "invalid-starting-quantity" }],

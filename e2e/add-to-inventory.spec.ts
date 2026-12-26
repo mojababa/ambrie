@@ -45,8 +45,12 @@ test("maker adds what they have in one form, seeing its card first", async ({
   await yarn.check();
   await expect(field(page, "Fibre")).toHaveValue("Cotton");
 
+  await expect(field(page, "Part skein (grams)")).toHaveCount(0);
+  await field(page, "Quantity (skeins)").fill("2");
+  // What a skein weighs is what grams of a part one are counted by.
   await field(page, "Grams per skein").fill("50");
-  await field(page, /^Quantity/).fill("2.5");
+  await expect(field(page, "Quantity (full skeins)")).toHaveValue("2");
+  await field(page, "Part skein (grams)").fill("25");
   await field(page, /^Total price paid/).fill("900");
   await field(page, "Alert when what's available drops to").fill("3");
   for (const shown of [
@@ -54,7 +58,7 @@ test("maker adds what they have in one form, seeing its card first", async ({
     "Cotton DK",
     "Yarn",
     "Cotton",
-    "2.5 skeins",
+    "2 skeins + 25 g",
     "125 g",
     "Running low",
   ]) {
@@ -66,7 +70,7 @@ test("maker adds what they have in one form, seeing its card first", async ({
   await expect(page).toHaveURL("/inventory");
   await expect(page.getByText("Tucked away.")).toBeVisible();
   await expect(main(page).getByRole("listitem").first()).toContainText(
-    "2.5 skeins",
+    "2 skeins + 25 g",
   );
   await expect(
     page.getByRole("link", { name: "1 unread notification" }).first(),
@@ -85,10 +89,10 @@ test("maker adds what they have in one form, seeing its card first", async ({
   await expect(page).toHaveURL("/inventory");
 
   await openVariant(page, "Mint Cotton DK");
-  await expect(figure(page, "On hand")).toContainText("2.5 skeins");
+  await expect(figure(page, "On hand")).toContainText("2 skeins + 25 g");
   await expect(
     main(page).getByRole("region", { name: "Stock history" }),
-  ).toContainText("Purchase");
+  ).toContainText("Purchase +2 skeins + 25 g");
 });
 
 test("a material the maker has gets another variant", async ({ page }) => {

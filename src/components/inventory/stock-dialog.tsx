@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { startTransition, useId, useState } from "react";
 
 import {
@@ -27,12 +27,19 @@ import type { StockType } from "@/lib/transaction-types";
 
 import { FormDialog } from "./form-dialog";
 import { InventoryFormError, useInputMessages } from "./form-status";
+import { AmountInputs } from "./measure-inputs";
+import { useAmount } from "./use-amount";
 
 const initialState: FormState = { error: null };
 
 /** What the dialog records or edits. */
 export type StockDialogTarget =
-  | { record: StockType; variantId: string; onHand: number }
+  | {
+      record: StockType;
+      variantId: string;
+      onHand: number;
+      gramsPerSkein: number | null;
+    }
   | { edit: EditableTransaction };
 
 /**
@@ -131,7 +138,7 @@ function StockForm({
   onDone: () => void;
 }) {
   const t = useTranslations("Inventory");
-  const locale = useLocale();
+  const amount = useAmount();
   const editing = "edit" in target ? target.edit : undefined;
   const [state, action, pending] = useSaveAction(
     async (previous: FormState, form: FormData) => {
@@ -147,14 +154,11 @@ function StockForm({
   const formRef = useFocusOnRefusedInput(state);
   const errors = useInputMessages(state);
   const ids = {
-    quantity: useId(),
-    onHand: useId(),
     price: useId(),
     priceHint: useId(),
     date: useId(),
     note: useId(),
   };
-  const unitName = t(`unitNames.${unit}`).toLocaleLowerCase(locale);
   // An adjustment stores the difference, so editing one changes that.
   const directions: Direction[] = editing
     ? ["add", "remove"]
@@ -165,6 +169,14 @@ function StockForm({
   const counting = type === "adjustment" && direction === "count";
   // A count is the new total, not a change: sent as such.
   const quantityName = counting ? "counted" : "quantity";
+  const recorded = "record" in target ? target : undefined;
+  // Skeins are bought whole, and an entry is edited as it was stored: in
+  // grams, saving its note could round its amount.
+  const inputMeasure = {
+    unit,
+    gramsPerSkein:
+      recorded && type === "adjustment" ? recorded.gramsPerSkein : null,
+  };
 
   return (
     <>
@@ -212,29 +224,28 @@ function StockForm({
           </fieldset>
         )}
 
-        <div className="flex flex-col gap-space-2">
-          <Label htmlFor={ids.quantity}>
-            {counting
+        <AmountInputs
+          label={(unitName) =>
+            counting
               ? t("stock.counted", { unit: unitName })
-              : t(copy[type].quantity, { unit: unitName })}
-          </Label>
-          <NumberInput
-            id={ids.quantity}
-            name={quantityName}
-            marker={t(`unitMarkers.${unit}`)}
-            required
-            defaultValue={editing?.quantity}
-            error={errors[quantityName]}
-            aria-describedby={counting ? ids.onHand : undefined}
-          />
-          {counting && "record" in target && (
-            <p id={ids.onHand} className="text-caption text-ink-muted">
-              {t("onHand", {
-                quantity: t(`units.${unit}`, { count: target.onHand }),
-              })}
-            </p>
-          )}
-        </div>
+              : t(copy[type].quantity, { unit: unitName })
+          }
+          name={quantityName}
+          measure={inputMeasure}
+          start={editing?.quantity}
+          hint={
+            counting && recorded
+              ? t("onHand", {
+                  quantity: amount(recorded.onHand, {
+                    unit,
+                    gramsPerSkein: recorded.gramsPerSkein,
+                  }),
+                })
+              : undefined
+          }
+          required
+          errors={errors}
+        />
 
         {type === "purchase" && (
           <div className="flex flex-col gap-space-2">

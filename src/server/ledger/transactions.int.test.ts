@@ -15,8 +15,11 @@ import {
   updateTransaction,
 } from "./transactions";
 
-/** A yarn counted in skeins, without variations: its only variant's id. */
-async function yarn(ctx: StorageContext) {
+/**
+ * A yarn counted in skeins, without variations: its only variant's id. What
+ * a skein weighs isn't known unless given.
+ */
+async function yarn(ctx: StorageContext, gramsPerSkein?: string) {
   const category = await createCategory(ctx, { name: "Yarn", fields: [] });
   if (!category.ok) throw new Error(category.error);
   const item = await createItem(ctx, {
@@ -24,6 +27,7 @@ async function yarn(ctx: StorageContext) {
     name: "Cotton Gold",
     color: "#ffffff",
     unit: "skein",
+    gramsPerSkein,
   });
   if (!item.ok) throw new Error(item.error);
   return { itemId: item.value.id, variantId: item.value.variantId };
@@ -784,6 +788,192 @@ describe("recordCount", () => {
 
     expect(result).toEqual({ ok: false, error: "variant-not-found" });
     expect((await stock(theirWorkspace, theirs)).onHand).toBe(2);
+  });
+});
+
+describe("part skeins in grams", () => {
+  const date = "2026-11-20";
+
+  test("a count takes full skeins and the grams of a part one", async ({
+    ctx,
+  }) => {
+    const ids = await yarn(ctx, "100");
+    await purchase(ctx, ids.variantId, "3", "9.00");
+
+    const result = await recordCount(ctx, {
+      variantId: ids.variantId,
+      counted: "1",
+      countedGrams: "64",
+      date,
+    });
+
+    expect(result.ok).toBe(true);
+    expect((await stock(ctx, ids)).onHand).toBe(1.64);
+    const [latest] = await listVariantTransactions(ctx, ids.variantId);
+    expect(latest.quantity).toBe(-1.36);
+  });
+
+  test.for([
+    ["only grams", { counted: "", countedGrams: "25" }, 0.5],
+    ["more grams than one skein", { counted: "1", countedGrams: "125" }, 3.5],
+    ["only skeins", { counted: "2", countedGrams: "" }, 2],
+    ["part grams", { counted: "0", countedGrams: "12,5" }, 0.25],
+  ] as const)("a count may be %s", async ([, typed, onHand], { ctx }) => {
+    const ids = await yarn(ctx, "50");
+
+    await recordCount(ctx, { variantId: ids.variantId, ...typed, date });
+
+    expect((await stock(ctx, ids)).onHand).toBe(onHand);
+  });
+
+  test("counting what is shown records no rounding difference", async ({
+    ctx,
+  }) => {
+    const ids = await yarn(ctx, "50");
+    // 66.65 g: shown as 1 skein + 17 g, which are 1.34 skeins.
+    await purchase(ctx, ids.variantId, "1.333", "4.00");
+
+    const result = await recordCount(ctx, {
+      variantId: ids.variantId,
+      counted: "1",
+      countedGrams: "17",
+      date,
+    });
+
+    expect(result).toEqual({ ok: false, error: "count-unchanged" });
+    expect((await stock(ctx, ids)).onHand).toBe(1.333);
+    expect(await listVariantTransactions(ctx, ids.variantId)).toHaveLength(1);
+  });
+
+  test("without grams per skein, a small difference is one", async ({
+    ctx,
+  }) => {
+    const ids = await yarn(ctx);
+    await purchase(ctx, ids.variantId, "1.999", "4.00");
+
+    await recordCount(ctx, { variantId: ids.variantId, counted: "2", date });
+
+    expect((await stock(ctx, ids)).onHand).toBe(2);
+  });
+
+  test("a count of none clears the little that's left", async ({ ctx }) => {
+    const ids = await yarn(ctx, "50");
+    await purchase(ctx, ids.variantId, "0.004", "4.00");
+
+    await recordCount(ctx, { variantId: ids.variantId, counted: "0", date });
+
+    expect((await stock(ctx, ids)).onHand).toBe(0);
+  });
+
+  test("an adjustment adds or removes skeins and grams", async ({ ctx }) => {
+    const ids = await yarn(ctx, "50");
+    await recordAdjustment(ctx, {
+      variantId: ids.variantId,
+      quantity: "3",
+      quantityGrams: "10",
+      date,
+    });
+    expect((await stock(ctx, ids)).onHand).toBe(3.2);
+
+    await recordAdjustment(ctx, {
+      variantId: ids.variantId,
+      quantity: "-1",
+      quantityGrams: "-25",
+      date,
+    });
+
+    expect((await stock(ctx, ids)).onHand).toBe(1.7);
+  });
+
+  test("wrong skeins, grams and date are refused at once", async ({ ctx }) => {
+    const { variantId } = await yarn(ctx, "50");
+
+    expect(
+      await recordCount(ctx, {
+        variantId,
+        counted: "some",
+        countedGrams: "-5",
+        date: "",
+      }),
+    ).toEqual({
+      ok: false,
+      fieldErrors: {
+        counted: "invalid-count",
+        countedGrams: "invalid-skein-grams",
+        date: "invalid-date",
+      },
+    });
+    expect(
+      await recordAdjustment(ctx, {
+        variantId,
+        quantity: "",
+        quantityGrams: "few",
+        date,
+      }),
+    ).toEqual({
+      ok: false,
+      fieldErrors: { quantityGrams: "invalid-skein-grams" },
+    });
+  });
+
+  test("nothing typed is refused, and so is changing nothing", async ({
+    ctx,
+  }) => {
+    const { variantId } = await yarn(ctx, "50");
+
+    expect(
+      await recordCount(ctx, {
+        variantId,
+        counted: "",
+        countedGrams: "",
+        date,
+      }),
+    ).toEqual({ ok: false, fieldErrors: { counted: "invalid-count" } });
+    expect(
+      await recordAdjustment(ctx, {
+        variantId,
+        quantity: "0",
+        quantityGrams: "0",
+        date,
+      }),
+    ).toEqual({ ok: false, fieldErrors: { quantity: "invalid-quantity" } });
+  });
+
+  test("an amount too large to store is refused", async ({ ctx }) => {
+    const { variantId } = await yarn(ctx, "50");
+
+    expect(
+      await recordCount(ctx, {
+        variantId,
+        counted: "99999999999",
+        countedGrams: "50",
+        date,
+      }),
+    ).toEqual({ ok: false, fieldErrors: { counted: "invalid-count" } });
+  });
+
+  test("grams are refused once the grams per skein are gone", async ({
+    ctx,
+  }) => {
+    const { variantId } = await yarn(ctx);
+
+    expect(
+      await recordCount(ctx, {
+        variantId,
+        counted: "1",
+        countedGrams: "20",
+        date,
+      }),
+    ).toEqual({ ok: false, error: "skein-size-unknown" });
+    expect(
+      await recordAdjustment(ctx, {
+        variantId,
+        quantity: "1",
+        quantityGrams: "20",
+        date,
+      }),
+    ).toEqual({ ok: false, error: "skein-size-unknown" });
+    expect(await listVariantTransactions(ctx, variantId)).toEqual([]);
   });
 });
 

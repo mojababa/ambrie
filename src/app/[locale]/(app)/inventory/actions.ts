@@ -232,6 +232,7 @@ export async function addToInventoryAction(
     gramsPerSkein: text(form, "gramsPerSkein"),
     metersPerSkein: text(form, "metersPerSkein"),
     quantity: text(form, "quantity"),
+    quantityGrams: text(form, "quantityGrams"),
     totalPrice: text(form, "totalPrice"),
     date: text(form, "date"),
     lowStockThreshold: text(form, "lowStockThreshold"),
@@ -351,24 +352,22 @@ export async function variantLifecycleAction(
  * The stock change the form enters, with numbers as typed in the user's
  * language. An adjustment picks a `direction` (add or remove) and enters
  * the amount without a sign: phone number pads often lack a minus. An
- * amount typed with a sign anyway is sent blank, so it is refused rather
- * than turned around. (Counting enters the new total: see
+ * amount typed with a sign anyway is given a second one, so it is refused
+ * rather than turned around. (Counting enters the new total: see
  * `recordStockAction`.)
  */
 async function stockChange(form: FormData) {
   const { locale } = await requireUser();
-  const typed = text(form, "quantity").trim();
   const direction = text(form, "direction");
-  const quantity =
-    direction !== "add" && direction !== "remove"
-      ? typed
-      : /^[+-]/.test(typed)
-        ? ""
-        : direction === "remove"
-          ? `-${typed}`
-          : typed;
+  const change = (name: string) => {
+    const typed = text(form, name).trim();
+    if (!typed || (direction !== "add" && direction !== "remove")) return typed;
+    const signed = /^[+-]/.test(typed);
+    return signed || direction === "remove" ? `-${typed}` : typed;
+  };
   return {
-    quantity,
+    quantity: change("quantity"),
+    quantityGrams: change("quantityGrams"),
     totalPrice: text(form, "totalPrice"),
     date: text(form, "date"),
     note: text(form, "note"),
@@ -389,7 +388,11 @@ export async function recordStockAction(
   const adjustment = text(form, "type") === "adjustment";
   const result =
     adjustment && text(form, "direction") === "count"
-      ? await recordCount(ctx, { ...input, counted: text(form, "counted") })
+      ? await recordCount(ctx, {
+          ...input,
+          counted: text(form, "counted"),
+          countedGrams: text(form, "countedGrams"),
+        })
       : adjustment
         ? await recordAdjustment(ctx, input)
         : await recordPurchase(ctx, input);

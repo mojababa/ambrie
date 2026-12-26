@@ -6,10 +6,12 @@ import { useId } from "react";
 import { supplyName } from "@/components/projects/supply-name";
 import { itemLinkStyle } from "@/components/ui/styles";
 import { skeinTotals } from "@/lib/materials";
+import { toSkeinParts } from "@/lib/skeins";
 import { cn } from "@/lib/utils";
 import type { BrowsedVariant } from "@/server/inventory/browse";
 
 import { LowStockBadge } from "./low-stock-badge";
+import { useAmount } from "./use-amount";
 
 // What a variant's card, row and tile have in common.
 
@@ -95,24 +97,32 @@ export function VariantSubtitle({
   );
 }
 
-/** How much is on hand: "2 skeins". */
+/** How much is on hand: "2 skeins", or "1 skein + 64 g". */
 export function OnHand({
   variant: { onHand, item },
 }: {
   variant: BrowsedVariant;
 }) {
-  const t = useTranslations("Inventory");
-  return t(`units.${item.unit}`, { count: onHand });
+  const amount = useAmount();
+  return amount(onHand, item);
 }
 
-/** What's on hand of a skein's grams and metres, when they are known. */
+/**
+ * What's on hand of a skein's grams and metres, when they are known. Less
+ * than a skein is already written in grams, which aren't repeated.
+ */
 export function SkeinTotals({
   variant: { onHand, item },
 }: {
   variant: BrowsedVariant;
 }) {
   const t = useTranslations("Inventory");
-  const { grams, meters } = skeinTotals(onHand, item);
+  const { grams: total, meters } = skeinTotals(onHand, item);
+  const parts =
+    item.gramsPerSkein === null
+      ? null
+      : toSkeinParts(onHand, item.gramsPerSkein);
+  const grams = parts?.grams && !parts.skeins ? null : total;
   if (grams === null && meters === null) return null;
   return (
     <span className="text-caption font-normal text-ink-muted">

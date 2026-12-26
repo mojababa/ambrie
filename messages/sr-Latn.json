@@ -428,6 +428,9 @@
       "meters": "oko {meters, number} m",
       "both": "{grams, number} g · oko {meters, number} m"
     },
+    "skeinParts": "{skeins, plural, one {# klupko} few {# klupka} other {# klupaka}} + {grams, number} g",
+    "fullSkeins": "cela klupka",
+    "partSkein": "Načeto klupko (grami)",
     "unitNames": {
       "piece": "Komadi",
       "skein": "Klupka",
@@ -585,6 +588,8 @@
       "category-required": "Izaberi kategoriju, da materijal ima svoje mesto.",
       "variant-name-required": "Unesi naziv po kom ćeš razlikovati ovu varijantu od drugih.",
       "invalid-starting-quantity": "Unesi količinu od 0 ili više, sa najviše 3 decimale, npr. 1500 ili 2,5, ili ostavi prazno.",
+      "invalid-skein-grams": "Unesi težinu načetog klupka u gramima, npr. 64, ili ostavi prazno.",
+      "skein-size-unknown": "Za ovaj materijal više nije upisano koliko grama ima klupko, pa osveži stranicu i unesi jednu količinu.",
       "price-without-quantity": "Unesi koliko je kupljeno za tu cenu ili obriši cenu.",
       "nothing-to-restock": "Prvo unesi koliko je nečega kupljeno.",
       "variant-unavailable": "Ovoga više nema u zalihama, pa obriši količinu da sačuvaš ostalo.",

@@ -96,7 +96,7 @@ export function validateItemDetails(input: ItemDetails): {
 }
 
 /** The stored size, null for none, or false when `input` isn't a valid one. */
-function skeinSize(unit: ItemUnit, input = ""): string | null | false {
+export function skeinSize(unit: string, input = ""): string | null | false {
   if (unit !== "skein" || !input.trim()) return null;
   const size = parseDecimal(input);
   if (size === undefined || size <= 0 || size >= 1e8) return false;
