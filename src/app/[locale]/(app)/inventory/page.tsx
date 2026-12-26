@@ -100,7 +100,7 @@ async function Inventory({
     ({ id }) => asked.fieldValues[id],
   );
   const noCounts: Record<string, FieldValueCount[]> = {};
-  const [variants, narrowedFrom, counts] = await Promise.all([
+  const [variants, wholeInventory, counts] = await Promise.all([
     browseInventory(ctx, {
       search: asked.q,
       categoryId: asked.category || undefined,
@@ -110,6 +110,7 @@ async function Inventory({
       archived: asked.archived,
       lowStock: asked.lowStock,
     }),
+    // For the low stock banner, unless it's what is shown already.
     isNarrowed(asked) ? browseInventory(ctx) : undefined,
     fieldsOf.has(asked.category)
       ? fieldValueCounts(ctx, asked.category, { archived: asked.archived })
@@ -137,7 +138,7 @@ async function Inventory({
         }))}
         counts={counts}
         shownCount={variants.length}
-        low={lowStockNames(narrowedFrom ?? variants, t("unnamed"))}
+        low={lowStockNames(wholeInventory ?? variants, t("unnamed"))}
       />
       <div className="flex flex-col gap-space-3">
         <div className="flex flex-wrap items-center justify-between gap-x-space-3">

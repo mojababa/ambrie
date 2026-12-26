@@ -196,7 +196,7 @@ export function InventoryFilters({
       {low.names.length > 0 && (
         <LowStockBanner
           low={low}
-          shownAlone={filters.lowStock}
+          filterOn={filters.lowStock}
           // The search and other filters could hide what it names, or some
           // of everything.
           onToggle={() =>

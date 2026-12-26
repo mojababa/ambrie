@@ -677,7 +677,7 @@
     "lowStock": "Pri kraju",
     "lowBanner": {
       "text": "{count, plural, =1 {Pri kraju je {names}.} other {Pri kraju su {names}.}}",
-      "more": "još {count}",
+      "more": "još {count, number}",
       "show": "Prikaži samo to"
     },
     "reservedFor": "Rezervisano za {project}{more, plural, =0 {} other { i još #}}",

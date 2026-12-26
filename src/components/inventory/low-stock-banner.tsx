@@ -13,14 +13,14 @@ import type { LowStockNames } from "./variant-name";
  */
 export function LowStockBanner({
   low: { names, more },
-  shownAlone,
+  filterOn,
   onToggle,
 }: {
   /** At least one. */
   low: LowStockNames;
-  /** Whether the inventory shows only what's running low. */
-  shownAlone: boolean;
-  /** Shows only that, or everything again. */
+  /** Whether the Running low filter is on. */
+  filterOn: boolean;
+  /** Turns it on to show only that, or off to show everything again. */
   onToggle: () => void;
 }) {
   const t = useTranslations("Inventory");
@@ -44,7 +44,7 @@ export function LowStockBanner({
             onClick={onToggle}
             className="text-ink underline underline-offset-4"
           >
-            {shownAlone ? t("restock.showAll") : t("lowBanner.show", { count })}
+            {filterOn ? t("restock.showAll") : t("lowBanner.show", { count })}
           </Button>
           <Link
             href="/inventory/restock?low=1"

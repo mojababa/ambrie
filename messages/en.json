@@ -677,7 +677,7 @@
     "lowStock": "Running low",
     "lowBanner": {
       "text": "{count, plural, =1 {{names} is running low.} other {{names} are running low.}}",
-      "more": "{count} more",
+      "more": "{count, number} more",
       "show": "{count, plural, =1 {Show it} other {Show them}}"
     },
     "reservedFor": "Reserved for {project}{more, plural, =0 {} other { and # more}}",
