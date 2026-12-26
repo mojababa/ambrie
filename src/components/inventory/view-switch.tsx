@@ -4,7 +4,11 @@ import { LayoutGrid, List, Palette, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useLayoutEffect, useSyncExternalStore } from "react";
 
-import { inventoryViews, type InventoryView } from "@/lib/inventory-view";
+import {
+  inventoryViews,
+  toInventoryView,
+  type InventoryView,
+} from "@/lib/inventory-view";
 import { cn } from "@/lib/utils";
 
 import { applyViewPreference, viewPreference } from "./view-preference";
@@ -31,7 +35,7 @@ export function ViewSwitch() {
   const view = useSyncExternalStore(
     viewPreference.subscribe,
     viewPreference.stored,
-    () => "cards",
+    () => toInventoryView(null),
   );
   // For a choice made here or in another tab. In development it also puts
   // back what React's remount takes off <html>.

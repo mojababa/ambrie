@@ -21,6 +21,15 @@ function useShownFields({ fields, values }: FieldValuesProps) {
     }));
 }
 
+/** Before a value that doesn't stand alone, a number; else only read out. */
+function FieldName({ field }: { field: CategoryField }) {
+  return (
+    <dt className={field.kind === "text" ? "sr-only" : "inline"}>
+      {field.name}{" "}
+    </dt>
+  );
+}
+
 /**
  * A variant's details as small labels, on a card: "Alize", "Size in mm 3.5".
  * The field names of texts are for assistive technology only.
@@ -35,9 +44,7 @@ export function FieldLabels(props: FieldValuesProps) {
           key={field.id}
           className="max-w-full rounded-pill bg-surface-track px-2.5 py-[3px] text-caption font-medium break-words"
         >
-          <dt className={field.kind === "text" ? "sr-only" : "inline"}>
-            {field.name}{" "}
-          </dt>
+          <FieldName field={field} />
           <dd className="inline">{field.value}</dd>
         </div>
       ))}
@@ -56,9 +63,7 @@ export function FieldLine(props: FieldValuesProps) {
     <dl className="break-words">
       {shown.map((field, index) => (
         <div key={field.id} className="inline">
-          <dt className={field.kind === "text" ? "sr-only" : "inline"}>
-            {field.name}{" "}
-          </dt>
+          <FieldName field={field} />
           <dd className="inline">
             {field.value}
             {index < shown.length - 1 && <span aria-hidden> · </span>}

@@ -173,7 +173,7 @@ async function Inventory({
                 />
               ))}
             </ul>
-            <ul className="hidden grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-x-3.5 gap-y-space-4 view-swatches:grid">
+            <ul className="hidden grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-space-4 view-swatches:grid">
               {variants.map((variant) => (
                 <VariantTile key={variant.id} variant={variant} />
               ))}
