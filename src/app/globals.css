@@ -456,6 +456,10 @@
   [data-slot="radio-chip"]:has(:focus-visible) {
     @apply outline-2 outline-offset-2;
   }
+  /* On an ink ground, pink would be hard to see. */
+  [data-slot="ink-bar"] :focus-visible {
+    @apply outline-ink-inverse;
+  }
   /* The calendar button inside a date input. Chromium matches no focus
      selector on it, but draws its own outline there when it has keyboard
      focus: this only gives that one our look. */

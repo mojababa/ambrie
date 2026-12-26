@@ -55,6 +55,12 @@ export default function InventoryPage({
             {t("Inventory.add")}
           </Link>
           <Link
+            href="/inventory/restock"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            {t("Inventory.stock.restock")}
+          </Link>
+          <Link
             href="/inventory/categories"
             className={cn(
               linkStyle,

@@ -576,7 +576,9 @@
       "category-required": "Izaberi kategoriju, da materijal ima svoje mesto.",
       "variant-name-required": "Unesi naziv po kom ćeš razlikovati ovu varijantu od drugih.",
       "invalid-starting-quantity": "Unesi količinu od 0 ili više, sa najviše 3 decimale, npr. 1500 ili 2,5, ili ostavi prazno.",
-      "price-without-quantity": "Unesi koliko je kupljeno za tu cenu ili obriši cenu."
+      "price-without-quantity": "Unesi koliko je kupljeno za tu cenu ili obriši cenu.",
+      "nothing-to-restock": "Prvo unesi koliko je nečega kupljeno.",
+      "variant-unavailable": "Ovoga više nema u zalihama, pa obriši količinu da sačuvaš ostalo."
     },
     "perUnit": {
       "piece": "{cost} po komadu",
@@ -634,6 +636,25 @@
       "onHand": "Na stanju",
       "reserved": "Rezervisano",
       "available": "Dostupno"
+    },
+    "restock": {
+      "title": "Dopuna zaliha",
+      "intro": "Stiže nešto iz kupovine? Unesi koliko je čega kupljeno. Cena nije obavezna, a 0 znači da je bilo besplatno.",
+      "addNew": "Kupljeno je nešto novo? <link>Dodaj ga u zalihe</link>.",
+      "date": "Datum kupovine",
+      "onlyLow": "Prikaži šta je pri kraju",
+      "showAll": "Prikaži sve",
+      "noneLow": "Ništa nije pri kraju.",
+      "noMatch": "Ništa se ne poklapa.",
+      "forVariant": "{label}: {variant}",
+      "more": "Jedno više: {variant}",
+      "fewer": "Jedno manje: {variant}",
+      "summary": {
+        "none": "Još ništa nije dodato",
+        "skeins": "Dodaješ {skeins, plural, one {# klupko} few {# klupka} other {# klupaka}}",
+        "others": "Dodaješ {others, plural, one {# materijal} few {# materijala} other {# materijala}}",
+        "both": "Dodaješ {skeins, plural, one {# klupko} few {# klupka} other {# klupaka}} i još {others, plural, one {# drugi materijal} few {# druga materijala} other {# drugih materijala}}"
+      }
     },
     "lowStock": "Pri kraju",
     "reservedFor": "Rezervisano za {project}{more, plural, =0 {} other { i još #}}",

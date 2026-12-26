@@ -1,6 +1,5 @@
-import { and, desc, eq, lte, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, lte, notInArray, sql } from "drizzle-orm";
 
-import type { Executor } from "@/db/client";
 import {
   categories,
   items,
@@ -11,6 +10,7 @@ import {
 import type { Locale } from "@/i18n/config";
 import { minorUnitDigits } from "@/lib/currencies";
 import { isCalendarDate, today } from "@/lib/dates";
+import { hasAmount } from "@/lib/restock";
 import {
   isFromProject,
   isOther,
@@ -67,6 +67,80 @@ export function recordPurchase(
   input: StockChangeInput & { variantId: string; totalPrice: string },
 ): Promise<Result<{ id: string }, VariantError, StockChangeError>> {
   return recordStockChange(ctx, "purchase", input);
+}
+
+/** One variant of a restock, with its numbers as typed. */
+type PurchaseRow = {
+  variantId: string;
+  quantity: string;
+  /** Blank for no price. */
+  totalPrice: string;
+};
+
+/**
+ * Records everything bought on one day: a purchase for each of `rows` that
+ * has a quantity (blank or 0 is none), or, when anything is refused, nothing.
+ * Every wrong input is refused at once: `date`, and each row's keyed by its
+ * variant, `quantity.<variantId>` and `totalPrice.<variantId>`. A variant
+ * that takes no new stock, archived or gone, is refused as its quantity.
+ */
+export async function recordPurchases(
+  ctx: WorkspaceContext,
+  input: Pick<StockChangeInput, "date" | "typedIn"> & { rows: PurchaseRow[] },
+): Promise<
+  Result<
+    undefined,
+    "nothing-to-restock",
+    StockChangeError | "variant-unavailable"
+  >
+> {
+  const { typedIn } = input;
+  const rows = input.rows.filter((row) => hasAmount(row.quantity, typedIn));
+  const { currency } = await getWorkspace(ctx);
+  const digits = minorUnitDigits(currency);
+  const fieldErrors: FieldErrors<StockChangeError | "variant-unavailable"> = {};
+  const purchases = rows.map(({ variantId, ...row }) => {
+    const { values, fieldErrors: wrong } = checkStockChange(
+      "purchase",
+      { ...row, typedIn },
+      digits,
+    );
+    for (const [name, error] of Object.entries(wrong)) {
+      fieldErrors[`${name}.${variantId}`] = error;
+    }
+    return { variantId, ...values };
+  });
+  const dated = validateDated(input);
+  if (!dated) fieldErrors.date = "invalid-date";
+
+  const variantIds = [...new Set(rows.map(({ variantId }) => variantId))];
+  const result = await ctx.db.transaction(async (tx) => {
+    const found = await lockVariants(
+      { db: tx, workspaceId: ctx.workspaceId },
+      variantIds,
+    );
+    for (const id of variantIds) {
+      if (found.get(id)?.archived !== false) {
+        fieldErrors[`quantity.${id}`] = "variant-unavailable";
+      }
+    }
+    const refused = refuseFields(
+      fieldErrors,
+      rows.length ? undefined : "nothing-to-restock",
+    );
+    if (refused) return refused;
+    await tx.insert(transactions).values(
+      purchases.map((purchase) => ({
+        workspaceId: ctx.workspaceId,
+        type: "purchase" as const,
+        ...purchase,
+        ...dated!,
+      })),
+    );
+    return ok();
+  });
+  if (result.ok) await refreshLowStock(ctx, variantIds);
+  return result;
 }
 
 /**
@@ -464,7 +538,34 @@ async function validateStockChange(
     StockChangeError
   >
 > {
-  const fieldErrors: FieldErrors<StockChangeError> = {};
+  const { currency } = await getWorkspace(ctx);
+  const { values, fieldErrors: wrong } = checkStockChange(
+    type,
+    input,
+    minorUnitDigits(currency),
+  );
+  const fieldErrors: FieldErrors<StockChangeError> = { ...wrong };
+  const dated = validateDated(input);
+  if (!dated) fieldErrors.date = "invalid-date";
+  const refused = refuseFields(fieldErrors);
+  if (refused) return refused;
+  return ok({ ...values, ...dated! });
+}
+
+/**
+ * The quantity and price of a stock change of `type`, read, with why each
+ * wrong one is refused: the values are only good without any. Prices take
+ * `digits` decimals.
+ */
+function checkStockChange(
+  type: StockType,
+  input: Pick<StockChangeInput, "quantity" | "totalPrice" | "typedIn">,
+  digits: number,
+): {
+  values: { quantity: string; amount: number | null };
+  fieldErrors: FieldErrors<"invalid-quantity" | "invalid-price">;
+} {
+  const fieldErrors: FieldErrors<"invalid-quantity" | "invalid-price"> = {};
   const quantity = parseQuantity(input.quantity, input.typedIn);
   // A purchase adds stock; an adjustment changes it either way.
   const valid =
@@ -474,16 +575,11 @@ async function validateStockChange(
   let amount: number | null = null;
   // Left out, unlike blank, it is refused: an edit mustn't clear it unasked.
   if (type === "purchase" && input.totalPrice?.trim() !== "") {
-    const paid = await parsePrice(ctx, input.totalPrice ?? "", input.typedIn);
+    const paid = parseMoney(input.totalPrice ?? "", digits, input.typedIn);
     if (paid === undefined) fieldErrors.totalPrice = "invalid-price";
     else amount = paid;
   }
-
-  const dated = validateDated(input);
-  if (!dated) fieldErrors.date = "invalid-date";
-  const refused = refuseFields(fieldErrors);
-  if (refused) return refused;
-  return ok({ quantity: quantity!, amount, ...dated! });
+  return { values: { quantity: quantity!, amount }, fieldErrors };
 }
 
 /**
@@ -558,17 +654,32 @@ export async function listVariantTransactions(
 }
 
 /**
- * One of the workspace's variants that takes new transactions: neither it,
- * its item nor its category is archived (as `takesNewStock` shows it).
- * Their rows stay locked against archiving and deleting until the scope's
- * transaction ends, so the transaction recorded next can't miss either.
+ * One of the workspace's variants that takes new transactions, locked as
+ * `lockVariants` does.
  */
 async function findActiveVariant(
-  ctx: { db: Executor; workspaceId: string },
+  scope: WorkspaceScope,
   id: string,
 ): Promise<Result<{ id: string }, VariantError>> {
-  if (!isId(id)) return err("variant-not-found");
-  const [variant] = await ctx.db
+  const variant = (await lockVariants(scope, [id])).get(id);
+  if (!variant) return err("variant-not-found");
+  return variant.archived ? err("variant-archived") : ok({ id });
+}
+
+/**
+ * Those of `ids` that are the workspace's variants, by id. One is archived,
+ * and takes no new transactions, when it, its item or its category is (as
+ * `takesNewStock` shows it). Their rows stay locked against archiving and
+ * deleting until the scope's transaction ends, so the transactions recorded
+ * next can't miss either.
+ */
+async function lockVariants(
+  scope: WorkspaceScope,
+  ids: string[],
+): Promise<Map<string, { archived: boolean }>> {
+  const known = ids.filter(isId);
+  if (!known.length) return new Map();
+  const rows = await scope.db
     .select({
       id: variants.id,
       archivedAt: variants.archivedAt,
@@ -578,17 +689,24 @@ async function findActiveVariant(
     .from(variants)
     .innerJoin(items, eq(items.id, variants.itemId))
     .innerJoin(categories, eq(categories.id, items.categoryId))
-    .where(theVariant(ctx, id))
+    .where(
+      and(
+        inArray(variants.id, known),
+        eq(variants.workspaceId, scope.workspaceId),
+      ),
+    )
+    .orderBy(asc(variants.id))
     .for("share");
-  if (!variant) return err("variant-not-found");
-  if (
-    variant.archivedAt ||
-    variant.itemArchivedAt ||
-    variant.categoryArchivedAt
-  ) {
-    return err("variant-archived");
-  }
-  return ok({ id: variant.id });
+  return new Map(
+    rows.map((row) => [
+      row.id,
+      {
+        archived: Boolean(
+          row.archivedAt || row.itemArchivedAt || row.categoryArchivedAt,
+        ),
+      },
+    ]),
+  );
 }
 
 /** The condition picking one of the workspace's variants. */

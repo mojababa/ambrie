@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 
+import { today } from "@/lib/dates";
+
 // The device's clock and time zone, for what shows times as the user lives
 // them. Neither is known while the server renders, so both are null until
 // the page is hydrated: show nothing time-bound before then.
@@ -44,6 +46,15 @@ export function useNow(): number | null {
 }
 
 const never = () => () => {};
+
+/** The device's day, as `YYYY-MM-DD`. */
+export function useToday(): string | null {
+  return useSyncExternalStore(
+    never,
+    () => today(),
+    () => null,
+  );
+}
 
 /** The device's time zone, e.g. `Europe/Belgrade`. */
 export function useTimeZone(): string | null {
