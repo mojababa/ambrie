@@ -7,23 +7,36 @@ test("on a phone, what will be added stays in view above the tab bar", async ({
   page,
 }) => {
   await newMaker(page);
-  for (const name of ["Aran", "Baby wool", "Chunky", "Cotton DK"]) {
+  const main = page.getByRole("main");
+  const save = main.getByRole("button", { name: "Save", exact: true });
+  /** How far Save ends above the tab bar. */
+  const clearance = async () => {
+    const tabBar = (await page
+      .getByRole("navigation", { name: "Main" })
+      .boundingBox())!;
+    const { y, height } = (await save.boundingBox())!;
+    return tabBar.y - (y + height);
+  };
+
+  // Also when the list is too short to scroll.
+  await addToInventory(page, { name: "Aran", unit: "Skeins" });
+  await page.goto("/inventory/restock");
+  await expect(save).toBeInViewport();
+  expect(await clearance()).toBeGreaterThan(0);
+  expect(await clearance()).toBeLessThan(48);
+
+  for (const name of ["Baby wool", "Chunky", "Cotton DK"]) {
     await addToInventory(page, { name, unit: "Skeins" });
   }
   await page.goto("/inventory/restock");
-  const main = page.getByRole("main");
   await main
     .getByRole("button", { name: "One more: Aran", exact: true })
     .click();
 
-  const tabBar = (await page
-    .getByRole("navigation", { name: "Main" })
-    .boundingBox())!;
-  const save = main.getByRole("button", { name: "Save", exact: true });
   await expect(main.getByText("1 skein to add")).toBeInViewport();
   await expect(save).toBeInViewport();
-  const box = (await save.boundingBox())!;
-  expect(box.y + box.height).toBeLessThanOrEqual(tabBar.y);
+  expect(await clearance()).toBeGreaterThan(0);
+  expect(await clearance()).toBeLessThan(48);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -34,6 +47,7 @@ test("on a phone, what will be added stays in view above the tab bar", async ({
   const last = main.getByRole("textbox", { name: /^Quantity .*: Cotton DK$/ });
   await last.focus();
   await last.fill("2.5");
+  const box = (await save.boundingBox())!;
   const lastBox = (await last.boundingBox())!;
   expect(lastBox.y + lastBox.height).toBeLessThan(box.y);
   await save.click();

@@ -15,9 +15,9 @@ export function hasAmount(typed: string, typedIn?: Locale): boolean {
   return typed.trim() !== "" && Number(parseQuantity(typed, typedIn)) !== 0;
 }
 
-/** The amount typed, or 0 for none, for less, and for what isn't one. */
+/** The amount typed, or 0 for what isn't one. */
 function amountOf(typed: string, locale: Locale): number {
-  return Math.max(0, Number(parseQuantity(typed, locale) ?? 0));
+  return Number(parseQuantity(typed, locale) ?? 0);
 }
 
 /** Exact to the counted decimals, so 0.1 + 0.2 isn't 0.30000000000000004. */
@@ -26,10 +26,13 @@ function rounded(quantity: number): number {
   return Math.round(quantity * scale) / scale;
 }
 
-/** What's typed after one more (or fewer) of it: blank instead of 0. */
+/**
+ * What's typed after one more (or fewer) of it: blank instead of 0. What
+ * can't be read as an amount stays, to be refused rather than lost.
+ */
 export function stepAmount(typed: string, by: 1 | -1, locale: Locale): string {
-  const parsed = Number(parseQuantity(typed, locale) ?? 0);
-  const stepped = rounded(parsed + by);
+  if (typed.trim() && parseQuantity(typed, locale) === undefined) return typed;
+  const stepped = rounded(amountOf(typed, locale) + by);
   return stepped > 0
     ? editableNumber(stepped, locale, { max: quantityDigits })
     : "";
@@ -73,7 +76,7 @@ export function sumUp(
   let skeins = 0;
   const others = new Set<string>();
   for (const { itemId, unit, quantity } of rows) {
-    const amount = amountOf(quantity, locale);
+    const amount = Math.max(0, amountOf(quantity, locale));
     if (unit === "skein") skeins += amount;
     else if (amount > 0) others.add(itemId);
   }

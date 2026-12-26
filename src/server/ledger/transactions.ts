@@ -70,8 +70,11 @@ export function recordPurchase(
 }
 
 /** One variant of a restock, with its numbers as typed. */
-type PurchaseRow = Pick<StockChangeInput, "quantity" | "totalPrice"> & {
+type PurchaseRow = {
   variantId: string;
+  quantity: string;
+  /** Blank for no price. */
+  totalPrice: string;
 };
 
 /**
@@ -96,18 +99,16 @@ export async function recordPurchases(
   const { currency } = await getWorkspace(ctx);
   const digits = minorUnitDigits(currency);
   const fieldErrors: FieldErrors<StockChangeError | "variant-unavailable"> = {};
-  const purchases = rows.map(({ variantId, quantity, totalPrice }) => {
-    const bought = parseQuantity(quantity, typedIn);
-    if (!bought || Number(bought) < 0) {
-      fieldErrors[`quantity.${variantId}`] = "invalid-quantity";
+  const purchases = rows.map(({ variantId, ...row }) => {
+    const { values, fieldErrors: wrong } = checkStockChange(
+      "purchase",
+      { ...row, typedIn },
+      digits,
+    );
+    for (const [name, error] of Object.entries(wrong)) {
+      fieldErrors[`${name}.${variantId}`] = error;
     }
-    const paid = totalPrice?.trim()
-      ? parseMoney(totalPrice, digits, typedIn)
-      : null;
-    if (paid === undefined) {
-      fieldErrors[`totalPrice.${variantId}`] = "invalid-price";
-    }
-    return { variantId, quantity: bought!, amount: paid! };
+    return { variantId, ...values };
   });
   const dated = validateDated(input);
   if (!dated) fieldErrors.date = "invalid-date";
@@ -537,7 +538,34 @@ async function validateStockChange(
     StockChangeError
   >
 > {
-  const fieldErrors: FieldErrors<StockChangeError> = {};
+  const { currency } = await getWorkspace(ctx);
+  const { values, fieldErrors: wrong } = checkStockChange(
+    type,
+    input,
+    minorUnitDigits(currency),
+  );
+  const fieldErrors: FieldErrors<StockChangeError> = { ...wrong };
+  const dated = validateDated(input);
+  if (!dated) fieldErrors.date = "invalid-date";
+  const refused = refuseFields(fieldErrors);
+  if (refused) return refused;
+  return ok({ ...values, ...dated! });
+}
+
+/**
+ * The quantity and price of a stock change of `type`, read, with why each
+ * wrong one is refused: the values are only good without any. Prices take
+ * `digits` decimals.
+ */
+function checkStockChange(
+  type: StockType,
+  input: Pick<StockChangeInput, "quantity" | "totalPrice" | "typedIn">,
+  digits: number,
+): {
+  values: { quantity: string; amount: number | null };
+  fieldErrors: FieldErrors<"invalid-quantity" | "invalid-price">;
+} {
+  const fieldErrors: FieldErrors<"invalid-quantity" | "invalid-price"> = {};
   const quantity = parseQuantity(input.quantity, input.typedIn);
   // A purchase adds stock; an adjustment changes it either way.
   const valid =
@@ -547,16 +575,11 @@ async function validateStockChange(
   let amount: number | null = null;
   // Left out, unlike blank, it is refused: an edit mustn't clear it unasked.
   if (type === "purchase" && input.totalPrice?.trim() !== "") {
-    const paid = await parsePrice(ctx, input.totalPrice ?? "", input.typedIn);
+    const paid = parseMoney(input.totalPrice ?? "", digits, input.typedIn);
     if (paid === undefined) fieldErrors.totalPrice = "invalid-price";
     else amount = paid;
   }
-
-  const dated = validateDated(input);
-  if (!dated) fieldErrors.date = "invalid-date";
-  const refused = refuseFields(fieldErrors);
-  if (refused) return refused;
-  return ok({ quantity: quantity!, amount, ...dated! });
+  return { values: { quantity: quantity!, amount }, fieldErrors };
 }
 
 /**

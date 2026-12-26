@@ -28,7 +28,7 @@ export default function RestockPage({
 }: PageProps<"/[locale]/inventory/restock">) {
   const t = useTranslations("Inventory");
   return (
-    <main className="flex flex-col gap-space-6">
+    <main className="flex flex-col gap-space-6 max-md:flex-1">
       <BackLink href="/inventory">{t("item.backToInventory")}</BackLink>
       <header className="flex flex-col gap-space-1">
         <h1 className="text-title-lg">{t("restock.title")}</h1>

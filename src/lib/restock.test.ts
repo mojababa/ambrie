@@ -23,7 +23,9 @@ describe("stepAmount", () => {
     ["2.5", 1, "3.5"],
     ["0.1", 1, "1.1"],
     ["-3", 1, ""],
-    ["a few", 1, "1"],
+    ["a few", 1, "a few"],
+    ["1,500", 1, "1,500"],
+    ["1,500", -1, "1,500"],
     ["999", 1, "1000"],
   ] as const)("%j by %i is %j", (typed, by, stepped) => {
     expect(stepAmount(typed, by, "en")).toBe(stepped);

@@ -112,7 +112,7 @@ export const RestockRow = memo(function RestockRow({
       <div className="flex w-full flex-col gap-space-3 sm:w-64">
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-space-2">
-            {steps(item.unit) && (
+            {countedOneByOne(item.unit) && (
               <Button
                 variant="outline"
                 size="icon"
@@ -143,7 +143,7 @@ export const RestockRow = memo(function RestockRow({
               aria-describedby={quantityError && `${id}-quantity-error`}
               className="min-w-0 flex-1"
             />
-            {steps(item.unit) && (
+            {countedOneByOne(item.unit) && (
               <Button
                 variant="outline"
                 size="icon"
@@ -182,5 +182,5 @@ export const RestockRow = memo(function RestockRow({
 });
 
 /** Whether it's bought one by one: 500 grams would take 500 taps. */
-const steps = (unit: BrowsedVariant["item"]["unit"]) =>
+const countedOneByOne = (unit: BrowsedVariant["item"]["unit"]) =>
   unit === "skein" || unit === "piece";

@@ -113,7 +113,8 @@ function Restock({
   const [search, setSearch] = useState("");
   const [onlyLow, setOnlyLow] = useState(startLow);
 
-  // Set once it's sent or cancelled, until it's refused.
+  // Set once it's sent or cancelled, until it's refused. Left before the
+  // answer comes, it's most likely saved: amounts kept could be saved twice.
   const done = useRef(false);
   useEffect(() => {
     done.current = false;
@@ -152,7 +153,7 @@ function Restock({
   );
 
   return (
-    <div className="flex flex-col gap-space-5">
+    <div className="flex flex-col gap-space-5 max-md:flex-1">
       <div className="flex flex-col gap-space-3">
         <form
           role="search"
@@ -183,7 +184,7 @@ function Restock({
         ref={formRef}
         action={action}
         onSubmit={() => (done.current = true)}
-        className="flex flex-col gap-space-6"
+        className="flex flex-col gap-space-6 max-md:flex-1"
       >
         <LabeledInput
           label={t("restock.date")}
@@ -233,10 +234,13 @@ function Restock({
           )}
         </div>
         {/* In reach however long the list is: on a phone above the tab bar
-            (`min-h-14` and padding). */}
-        <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 flex flex-col gap-space-2 md:bottom-space-6">
+            (`min-h-14` and padding), also when the list is short. */}
+        <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 mt-auto flex flex-col gap-space-2 md:bottom-space-6">
           <InventoryFormError code={state.error} />
-          <div className="flex flex-wrap items-center gap-x-space-4 gap-y-space-2 rounded-card-lg bg-ink px-space-5 py-space-3 text-ink-inverse shadow-toast [&_:focus-visible]:outline-ink-inverse">
+          <div
+            data-slot="ink-bar"
+            className="flex flex-wrap items-center gap-x-space-4 gap-y-space-2 rounded-card-lg bg-ink px-space-5 py-space-3 text-ink-inverse shadow-toast"
+          >
             <p role="status" className="min-w-0 flex-[1_1_200px] font-medium">
               {!skeins && !others
                 ? t("restock.summary.none")
