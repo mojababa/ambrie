@@ -10,7 +10,7 @@ import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
 import { linkStyle } from "@/components/ui/styles";
 import { getWorkspace } from "@/server/accounts/workspaces";
-import { materialsToAddTo } from "@/server/inventory/adding";
+import { itemsToAddTo } from "@/server/inventory/adding";
 import { fieldValueOptions } from "@/server/inventory/browse";
 import { listCategories } from "@/server/inventory/categories";
 import { requireWorkspaceContext } from "@/server/session";
@@ -21,8 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Adding to the inventory, in one form. It can start with a category
- * (`?category=`) or, for another variant of it, with a material (`?item=`).
+ * Adding to the inventory, in one form. It can start with a material, to
+ * add another variant of it (`?item=`).
  */
 export default function AddToInventoryPage({
   searchParams,
@@ -64,25 +64,21 @@ async function AddToInventory({
     );
   }
 
-  const [materials, { currency }, ...suggestions] = await Promise.all([
-    materialsToAddTo(ctx),
+  const [items, { currency }, ...suggestions] = await Promise.all([
+    itemsToAddTo(ctx),
     getWorkspace(ctx),
     ...categories.map(({ id }) => fieldValueOptions(ctx, id)),
   ]);
-  const addTo = materials.find(({ id }) => id === params.item);
-  const categoryId =
-    addTo?.categoryId ??
-    categories.find(({ id }) => id === params.category)?.id;
   return (
     <AddForm
-      // Opened for another material, it starts over.
-      key={`${addTo?.id} ${categoryId}`}
+      // Opened for another material, it starts over; not when the one it was
+      // opened for is archived meanwhile, and the form says so.
+      key={String(params.item)}
       categories={categories}
-      materials={materials}
+      items={items}
       suggestions={Object.assign({}, ...suggestions)}
       currency={currency}
-      categoryId={categoryId}
-      addTo={addTo}
+      addTo={items.find(({ id }) => id === params.item)}
     />
   );
 }

@@ -14,16 +14,16 @@ const dotStyle =
 /**
  * An item's active variants as a row of colour dots, each named and leading
  * to its page, with the one looked at (`currentId`) marked. It ends with
- * the way to add another, for an item that takes one (`addTo`, its id).
+ * the way to add another, for an item that takes one (`addToItemId`).
  */
 export function VariantDots({
   variants,
   currentId,
-  addTo,
+  addToItemId,
 }: {
   variants: { id: string; label: string; color: string }[];
   currentId: string;
-  addTo?: string;
+  addToItemId?: string;
 }) {
   const t = useTranslations("Inventory.variants");
   return (
@@ -47,10 +47,10 @@ export function VariantDots({
             </Link>
           </li>
         ))}
-        {addTo && (
+        {addToItemId && (
           <li>
             <Link
-              href={`/inventory/items/new?item=${addTo}`}
+              href={`/inventory/items/new?item=${addToItemId}`}
               className={dotStyle}
             >
               <span

@@ -3,6 +3,7 @@ import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { categories, items, variants } from "@/db/schema";
 import { sameName, variantToName } from "@/lib/materials";
 import { fromDecimal } from "@/lib/typed-numbers";
+import { normalizeColor, normalizeFieldValues } from "@/lib/variant-values";
 import type { WorkspaceContext, WorkspaceScope } from "@/server/context";
 import {
   recordStartingStock,
@@ -28,7 +29,7 @@ import {
   type Variant,
 } from "./items";
 import { parseThreshold } from "./low-stock";
-import { isId, normalizeColor, normalizeFieldValues } from "./values";
+import { isId } from "./values";
 
 /** What the maker enters to add something to the inventory. */
 export type AddInput = ItemDetails &
@@ -250,7 +251,7 @@ async function findItem(
 }
 
 /** An item the maker has, as adding another variant to it starts from it. */
-export type MaterialToAddTo = Pick<
+export type ItemToAddTo = Pick<
   Item,
   "id" | "name" | "unit" | "gramsPerSkein" | "metersPerSkein"
 > & {
@@ -263,9 +264,9 @@ export type MaterialToAddTo = Pick<
  * What `addToInventory` can add a variant to: the active items of active
  * categories, by name, and the oldest first of those with the same one.
  */
-export async function materialsToAddTo(
+export async function itemsToAddTo(
   ctx: WorkspaceContext,
-): Promise<MaterialToAddTo[]> {
+): Promise<ItemToAddTo[]> {
   const rows = await ctx.db
     .select({
       item: {
@@ -296,19 +297,19 @@ export async function materialsToAddTo(
       asc(variants.createdAt),
       asc(variants.id),
     );
-  const materials = new Map<string, MaterialToAddTo>();
+  const byId = new Map<string, ItemToAddTo>();
   for (const { item, variant } of rows) {
-    const known = materials.get(item.id);
+    const known = byId.get(item.id);
     if (known) {
       known.variants.push(variant);
       continue;
     }
-    materials.set(item.id, {
+    byId.set(item.id, {
       ...item,
       gramsPerSkein: fromDecimal(item.gramsPerSkein),
       metersPerSkein: fromDecimal(item.metersPerSkein),
       variants: [variant],
     });
   }
-  return [...materials.values()];
+  return [...byId.values()];
 }

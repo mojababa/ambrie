@@ -452,6 +452,7 @@
       "duplicate": "{material} već ima varijantu {variant}. Ako je to ista, <link>dopuni nju</link>.",
       "existingName": "Naziv za varijantu koju imaš",
       "existingNameHint": "{material} za sada ima jednu varijantu, bez naziva. Daj naziv obema da ih razlikuješ.",
+      "sameNames": "Obe imaju isti naziv. Promeni jedan da ih razlikuješ.",
       "measureHint": "Isto kao za {material} u tvojim zalihama.",
       "quantityHint": "Ostavi prazno ako ga još nemaš.",
       "adding": "Dodavanje…"

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { cardStyle } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 
-/** One section of a variant's page, as a card, with its `action` beside its title. */
+/** One section of a variant's page or of the form for adding, as a card, with its `action` beside its title. */
 export function Panel({
   title,
   action,

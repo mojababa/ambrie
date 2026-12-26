@@ -25,7 +25,7 @@ import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Notice } from "@/components/ui/notice";
-import { RadioChips } from "@/components/ui/radio-chips";
+import { RadioChips } from "@/components/forms/radio-chips";
 import { linkStyle } from "@/components/ui/styles";
 import { Textarea } from "@/components/ui/textarea";
 import type { Currency } from "@/lib/currencies";
@@ -34,13 +34,14 @@ import { sameName, variantToName } from "@/lib/materials";
 import { editableNumber } from "@/lib/money";
 import { sentValues, type SentValues } from "@/lib/sent-values";
 import { isItemUnit, quantityDigits, type ItemUnit } from "@/lib/units";
-import type { MaterialToAddTo } from "@/server/inventory/adding";
+import type { ItemToAddTo } from "@/server/inventory/adding";
 import type { Category } from "@/server/inventory/categories";
 
 import { AddPreview } from "./add-preview";
 import { ColorPicker } from "./color-picker";
 import { FieldInputs, sentFieldValues } from "./field-inputs";
 import { InventoryFormError } from "./form-status";
+import { useThresholdDefault } from "./low-stock-threshold";
 import { SkeinSizeInputs, UnitSelect } from "./measure-inputs";
 import { Panel } from "./panel";
 
@@ -53,23 +54,20 @@ const initialState: FormState = { error: null };
  */
 export function AddForm({
   categories,
-  materials,
+  items,
   suggestions,
   currency,
-  categoryId,
   addTo,
 }: {
   /** The active ones: at least one. */
   categories: Category[];
-  /** The active materials in them. */
-  materials: MaterialToAddTo[];
+  /** The active items in them. */
+  items: ItemToAddTo[];
   /** Field values already in use, by field id. */
   suggestions: Record<string, string[]>;
   currency: Currency;
-  /** The category it starts with, if any. */
-  categoryId?: string;
-  /** The material it was opened to add a variant to, if any. */
-  addTo?: MaterialToAddTo;
+  /** The item it was opened to add a variant to, if any. */
+  addTo?: ItemToAddTo;
 }) {
   const t = useTranslations("Inventory");
   const locale = useLocale();
@@ -89,28 +87,33 @@ export function AddForm({
   const notesId = useId();
 
   const { typed, onChange } = useTyped(formRef, () => {
-    const start: SentValues = {};
-    if (categoryId) start.categoryId = [categoryId];
-    if (addTo) start.name = [addTo.name];
-    return sent.values ?? start;
+    if (sent.values) return sent.values;
+    return addTo ? { categoryId: [addTo.categoryId], name: [addTo.name] } : {};
   });
   const value = (name: string) => typed[name]?.[0] ?? "";
 
   const category = categories.find(({ id }) => id === value("categoryId"));
-  const known = materials.filter((each) => each.categoryId === category?.id);
+  const known = items.filter((each) => each.categoryId === category?.id);
   const named = known.filter(({ name }) => sameName(name, value("name")));
   // Of several with the name, the one asked for, or else the oldest.
-  const material = named.find(({ id }) => id === addTo?.id) ?? named[0];
-  const toName = material && variantToName(material.variants);
+  const item = named.find(({ id }) => id === addTo?.id) ?? named[0];
+  const toName = item && variantToName(item.variants);
   const variantName = value("variantName").trim();
   const duplicate = variantName
-    ? material?.variants.find(({ name }) => sameName(name, variantName))
+    ? item?.variants.find(({ name }) => sameName(name, variantName))
     : undefined;
+  const sameNames =
+    toName &&
+    variantName &&
+    sameName(value("existingVariantName"), variantName);
   const typedUnit = value("unit");
   const unit: ItemUnit =
-    material?.unit ?? (isItemUnit(typedUnit) ? typedUnit : "skein");
+    item?.unit ?? (isItemUnit(typedUnit) ? typedUnit : "skein");
   const unitName = t(`unitNames.${unit}`).toLocaleLowerCase(locale);
-  const defaultThreshold = category?.defaultLowStockThreshold ?? null;
+  const threshold = useThresholdDefault(
+    category?.defaultLowStockThreshold ?? null,
+    unit,
+  );
   const shown = (number: number | null) =>
     number === null
       ? ""
@@ -122,7 +125,7 @@ export function AddForm({
         value={value}
         fieldValues={sentFieldValues(typed)}
         category={category}
-        material={material}
+        item={item}
         unit={unit}
         className="lg:sticky lg:top-space-6 lg:order-last"
       />
@@ -139,7 +142,7 @@ export function AddForm({
           {(start) => (
             <>
               <input type="hidden" name="date" ref={dateRef} />
-              <input type="hidden" name="itemId" value={material?.id ?? ""} />
+              <input type="hidden" name="itemId" value={item?.id ?? ""} />
               <Panel title={t("adding.what")} className="gap-space-5">
                 <RadioChips
                   label={t("category")}
@@ -156,7 +159,7 @@ export function AddForm({
                   name="name"
                   placeholder={t("item.namePlaceholder")}
                   defaultValue={start("name")}
-                  hint={material && t("adding.known")}
+                  hint={item && t("adding.known")}
                   error={errors.name}
                   list={known.length ? datalistId : undefined}
                   autoComplete="off"
@@ -173,14 +176,14 @@ export function AddForm({
                     name="variantName"
                     placeholder={t("variants.namePlaceholder")}
                     defaultValue={start("variantName")}
-                    hint={material ? undefined : t("adding.variantNameHint")}
+                    hint={item ? undefined : t("adding.variantNameHint")}
                     error={errors.variantName}
-                    aria-required={material ? true : undefined}
+                    aria-required={item ? true : undefined}
                   />
-                  {material && duplicate && (
+                  {item && duplicate && (
                     <Notice tone="low">
                       {t.rich("adding.duplicate", {
-                        material: material.name,
+                        material: item.name,
                         variant: duplicate.name,
                         link: (chunks) => (
                           <Link
@@ -195,20 +198,25 @@ export function AddForm({
                   )}
                 </div>
                 {toName && (
-                  <StartingWith key={toName.id} values={typed}>
-                    {(start) => (
-                      <LabeledInput
-                        label={t("adding.existingName")}
-                        name="existingVariantName"
-                        defaultValue={start("existingVariantName")}
-                        hint={t("adding.existingNameHint", {
-                          material: material.name,
-                        })}
-                        error={errors.existingVariantName}
-                        aria-required
-                      />
+                  <div key={toName.id} className="flex flex-col gap-space-3">
+                    <StartingWith values={typed}>
+                      {(nameStart) => (
+                        <LabeledInput
+                          label={t("adding.existingName")}
+                          name="existingVariantName"
+                          defaultValue={nameStart("existingVariantName")}
+                          hint={t("adding.existingNameHint", {
+                            material: item.name,
+                          })}
+                          error={errors.existingVariantName}
+                          aria-required
+                        />
+                      )}
+                    </StartingWith>
+                    {sameNames && (
+                      <Notice tone="low">{t("adding.sameNames")}</Notice>
                     )}
-                  </StartingWith>
+                  </div>
                 )}
                 <ColorPicker
                   defaultValue={start("color")}
@@ -226,35 +234,35 @@ export function AddForm({
                     )}
                   </StartingWith>
                 )}
-                {material ? (
+                {item ? (
                   <div className="flex flex-col gap-space-4">
                     <UnitSelect key="known" value={unit} disabled />
                     {unit === "skein" && (
                       <SkeinSizeInputs
-                        key={material.id}
-                        grams={shown(material.gramsPerSkein)}
-                        meters={shown(material.metersPerSkein)}
+                        key={item.id}
+                        grams={shown(item.gramsPerSkein)}
+                        meters={shown(item.metersPerSkein)}
                         disabled
                       />
                     )}
                     <p className="text-caption text-ink-muted">
-                      {t("adding.measureHint", { material: material.name })}
+                      {t("adding.measureHint", { material: item.name })}
                     </p>
                   </div>
                 ) : (
                   <StartingWith key="new" values={typed}>
-                    {(start) => (
+                    {(unitStart) => (
                       <>
                         <UnitSelect
                           name="unit"
-                          defaultValue={start("unit") || "skein"}
+                          defaultValue={unitStart("unit") || "skein"}
                         />
                         {unit === "skein" && (
                           <StartingWith values={typed}>
-                            {(start) => (
+                            {(sizeStart) => (
                               <SkeinSizeInputs
-                                grams={start("gramsPerSkein")}
-                                meters={start("metersPerSkein")}
+                                grams={sizeStart("gramsPerSkein")}
+                                meters={sizeStart("metersPerSkein")}
                                 errors={errors}
                               />
                             )}
@@ -287,21 +295,10 @@ export function AddForm({
                   name="lowStockThreshold"
                   number={{ marker: t(`unitMarkers.${unit}`) }}
                   defaultValue={start("lowStockThreshold")}
-                  // The default it falls back to when left blank, if any.
-                  {...(defaultThreshold !== null && {
-                    placeholder: shown(defaultThreshold),
+                  {...(threshold.placeholder && {
+                    placeholder: threshold.placeholder,
                   })}
-                  hint={
-                    !category
-                      ? undefined
-                      : defaultThreshold === null
-                        ? t("threshold.hintNoDefault")
-                        : t("threshold.hintInherited", {
-                            quantity: t(`units.${unit}`, {
-                              count: defaultThreshold,
-                            }),
-                          })
-                  }
+                  hint={category && threshold.hint}
                   error={errors.lowStockThreshold}
                 />
                 <div className="flex flex-col gap-space-2">

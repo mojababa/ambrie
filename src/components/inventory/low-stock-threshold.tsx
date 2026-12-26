@@ -25,6 +25,28 @@ import { InventoryFormError, SavedNotice } from "./form-status";
 const initialState: FormState = { error: null };
 
 /**
+ * What an input for a variant's threshold says of its category's default,
+ * which applies when it's left blank: as its placeholder, if there is one,
+ * and in its hint.
+ */
+export function useThresholdDefault(
+  categoryDefault: number | null,
+  unit: ItemUnit,
+) {
+  const t = useTranslations("Inventory");
+  const locale = useLocale();
+  if (categoryDefault === null) return { hint: t("threshold.hintNoDefault") };
+  return {
+    placeholder: editableNumber(categoryDefault, locale, {
+      max: quantityDigits,
+    }),
+    hint: t("threshold.hintInherited", {
+      quantity: t(`units.${unit}`, { count: categoryDefault }),
+    }),
+  };
+}
+
+/**
  * Sets when a variant's low-stock alert goes off: its own threshold, or
  * blank for its category's default.
  */
@@ -52,7 +74,7 @@ export function LowStockThreshold({
   );
   const inputId = useId();
   const hintId = useId();
-  const quantity = (count: number) => t(`units.${unit}`, { count });
+  const inherited = useThresholdDefault(categoryDefault, unit);
 
   return (
     <form
@@ -77,11 +99,8 @@ export function LowStockThreshold({
                   max: quantityDigits,
                 }))
           }
-          // The default it falls back to when left blank, if any.
-          {...(categoryDefault !== null && {
-            placeholder: editableNumber(categoryDefault, locale, {
-              max: quantityDigits,
-            }),
+          {...(inherited.placeholder && {
+            placeholder: inherited.placeholder,
           })}
           aria-describedby={hintId}
           className="max-w-xs min-w-40 flex-1"
@@ -94,13 +113,11 @@ export function LowStockThreshold({
         {variant.effectiveThreshold === null
           ? t("threshold.none")
           : t("threshold.current", {
-              quantity: quantity(variant.effectiveThreshold),
+              quantity: t(`units.${unit}`, {
+                count: variant.effectiveThreshold,
+              }),
             })}{" "}
-        {categoryDefault === null
-          ? t("threshold.hintNoDefault")
-          : t("threshold.hintInherited", {
-              quantity: quantity(categoryDefault),
-            })}
+        {inherited.hint}
       </p>
       <InventoryFormError code={state.error} />
       <SavedNotice saved={state.saved} />

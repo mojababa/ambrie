@@ -2,6 +2,7 @@ import { and, count, eq, isNull, ne } from "drizzle-orm";
 
 import { items, variants } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
+import { normalizeColor, normalizeFieldValues } from "@/lib/variant-values";
 import type { WorkspaceContext, WorkspaceScope } from "@/server/context";
 import { refreshLowStock } from "@/server/notifications/notifications";
 import {
@@ -24,7 +25,7 @@ import {
 import { deleteUnlessInHistory } from "@/server/history";
 import { tidyNotes } from "@/server/notes";
 import { parseThreshold } from "./low-stock";
-import { isId, normalizeColor, normalizeFieldValues } from "./values";
+import { isId } from "./values";
 
 /** The category fields of one of the workspace's items. */
 async function fieldsOfItem(ctx: WorkspaceContext, itemId: string) {

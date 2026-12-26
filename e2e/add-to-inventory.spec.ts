@@ -82,6 +82,7 @@ test("maker adds what they have in one form, seeing its card first", async ({
   await expect(main(page).getByRole("radio", { checked: true })).toHaveCount(0);
   await expect(preview(page)).toContainText("Your material");
   await main(page).getByRole("link", { name: "Cancel" }).click();
+  await expect(page).toHaveURL("/inventory");
 
   await openVariant(page, "Mint Cotton DK");
   await expect(figure(page, "On hand")).toContainText("2.5 skeins");
@@ -131,7 +132,12 @@ test("a material the maker has gets another variant", async ({ page }) => {
   const existing = field(page, "Name for the variant you have");
   await expect(existing).toHaveAccessibleDescription(new RegExp(`^${unnamed}`));
   await field(page, "Variant name").fill("Rose");
+  await existing.fill("rose");
+  await expect(main(page).getByRole("status")).toHaveText(
+    "Both have the same name. Change one to tell them apart.",
+  );
   await existing.fill("Mint");
+  await expect(main(page).getByRole("status")).toHaveCount(0);
   await submit(page).click();
   await expect(page).toHaveURL("/inventory");
   for (const name of ["Mint Cotton DK", "Rose Cotton DK"]) {
@@ -160,6 +166,35 @@ test("a material the maker has gets another variant", async ({ page }) => {
   await submit(page).click();
   await expect(page).toHaveURL("/inventory");
   await expect(main(page)).toContainText("3 variants");
+});
+
+test("what's typed is kept when the material was archived meanwhile", async ({
+  page,
+}) => {
+  await newMaker(page);
+  await addToInventory(page, { name: "Cotton DK", variantName: "Mint" });
+  await openVariant(page, "Mint Cotton DK");
+  const variantUrl = page.url();
+  await main(page).getByRole("link", { name: "Add a variant" }).click();
+  await field(page, "Variant name").fill("Rose");
+  await field(page, "Pick a colour").fill("#f7a8c8");
+
+  const other = await page.context().newPage();
+  other.on("dialog", (dialog) => dialog.accept());
+  await other.goto(variantUrl);
+  await main(other)
+    .getByRole("button", { name: "Archive", exact: true })
+    .click();
+  await expect(main(other)).toContainText("This material is archived.");
+  await other.close();
+
+  await submit(page).click();
+  await expect(main(page).getByRole("alert")).toHaveText(
+    "This material is archived, so restore it before you add variants.",
+  );
+  await expect(field(page, "Material name")).toHaveValue("Cotton DK");
+  await expect(field(page, "Variant name")).toHaveValue("Rose");
+  await expect(field(page, "Pick a colour")).toHaveValue("#f7a8c8");
 });
 
 test("the preview is beside the form, and above it on a phone", async ({

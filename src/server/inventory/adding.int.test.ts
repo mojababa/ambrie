@@ -5,7 +5,7 @@ import type { WorkspaceContext } from "@/server/context";
 import { listVariantTransactions } from "@/server/ledger/transactions";
 import { listNotifications } from "@/server/notifications/notifications";
 
-import { addToInventory, materialsToAddTo, type AddInput } from "./adding";
+import { addToInventory, itemsToAddTo, type AddInput } from "./adding";
 import { browseInventory } from "./browse";
 import { archiveCategory, createCategory, getCategory } from "./categories";
 import { archiveItem, deleteItem, getItem, updateItem } from "./items";
@@ -619,7 +619,7 @@ describe("a new material", () => {
   });
 });
 
-describe("materialsToAddTo", () => {
+describe("itemsToAddTo", () => {
   test("lists active materials of active categories, with their variants", async ({
     ctx,
   }) => {
@@ -642,7 +642,7 @@ describe("materialsToAddTo", () => {
     const other = await createWorkspace();
     await add(other, yarn((await yarnCategory(other)).id));
 
-    expect(await materialsToAddTo(ctx)).toEqual([
+    expect(await itemsToAddTo(ctx)).toEqual([
       {
         id: mint.itemId,
         categoryId: category.id,

@@ -51,6 +51,9 @@ export async function addToInventory(page: Page, added: Added) {
 
 /** Opens the page of the variant the inventory lists as `name`. */
 export async function openVariant(page: Page, name: string) {
-  await page.getByRole("main").getByRole("link", { name, exact: true }).click();
+  const link = page.getByRole("main").getByRole("link", { name, exact: true });
+  // Coming back within the app, the list shows twice as it's replaced.
+  await expect(link).toHaveCount(1);
+  await link.click();
   await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
 }

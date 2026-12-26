@@ -167,9 +167,14 @@ test.describe("while the page's scripts are on their way", () => {
     // The rest of the form follows them.
     await expect(main.getByRole("radio", { name: "Buttons" })).toBeChecked();
     await expect(main.getByLabel("Size in mm")).toBeVisible();
-    await expect(
-      main.getByRole("complementary", { name: "How it will look" }),
-    ).toContainText("Wooden buttons");
+    const preview = main.getByRole("complementary", {
+      name: "How it will look",
+    });
+    await expect(preview).toContainText("Wooden buttons");
+    await expect(preview.locator("[data-slot=swatch]").first()).toHaveCSS(
+      "background-color",
+      "rgb(138, 90, 60)",
+    );
   });
 });
 

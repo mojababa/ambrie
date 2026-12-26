@@ -1,15 +1,15 @@
 import { useId } from "react";
 
-import { RefusalMessage } from "@/components/forms/inputs";
+import { chipStyle } from "@/components/ui/filter-chips";
 import { cn } from "@/lib/utils";
 
-import { chipStyle } from "./filter-chips";
+import { RefusalMessage } from "./inputs";
 
 /**
  * A single choice in a form, as pills: radio buttons sent as `name`. None is
  * chosen without a `defaultValue`.
  */
-function RadioChips({
+export function RadioChips({
   label,
   name,
   defaultValue,
@@ -60,5 +60,3 @@ function RadioChips({
     </fieldset>
   );
 }
-
-export { RadioChips };

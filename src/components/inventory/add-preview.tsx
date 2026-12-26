@@ -6,13 +6,10 @@ import { lowStockOf } from "@/lib/low-stock";
 import { parseDecimal, parseQuantity } from "@/lib/typed-numbers";
 import type { ItemUnit } from "@/lib/units";
 import { cn } from "@/lib/utils";
-import type { MaterialToAddTo } from "@/server/inventory/adding";
+import { normalizeColor, normalizeFieldValues } from "@/lib/variant-values";
+import type { ItemToAddTo } from "@/server/inventory/adding";
 import type { BrowsedVariant } from "@/server/inventory/browse";
 import type { Category } from "@/server/inventory/categories";
-import {
-  normalizeColor,
-  normalizeFieldValues,
-} from "@/server/inventory/values";
 
 import { VariantCard } from "./variant-card";
 
@@ -24,7 +21,7 @@ export function AddPreview({
   value,
   fieldValues,
   category,
-  material,
+  item,
   unit,
   className,
 }: {
@@ -35,7 +32,7 @@ export function AddPreview({
   /** The one chosen, if any. */
   category?: Category;
   /** The one the maker has that it's a variant of, if any. */
-  material?: MaterialToAddTo;
+  item?: ItemToAddTo;
   unit: ItemUnit;
   className?: string;
 }) {
@@ -72,15 +69,13 @@ export function AddPreview({
     }),
     item: {
       id: "",
-      name: material?.name ?? (value("name").trim() || t("previewName")),
+      name: item?.name ?? (value("name").trim() || t("previewName")),
       unit,
-      gramsPerSkein: material ? material.gramsPerSkein : size("gramsPerSkein"),
-      metersPerSkein: material
-        ? material.metersPerSkein
-        : size("metersPerSkein"),
+      gramsPerSkein: item ? item.gramsPerSkein : size("gramsPerSkein"),
+      metersPerSkein: item ? item.metersPerSkein : size("metersPerSkein"),
       archived: false,
-      // Another variant of a material always has a name.
-      hasVariations: Boolean(name || material),
+      // Another variant of a item always has a name.
+      hasVariations: Boolean(name || item),
     },
     category: {
       id: category?.id ?? "",

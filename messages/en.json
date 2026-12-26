@@ -452,6 +452,7 @@
       "duplicate": "{material} already has a variant named {variant}. If it's the same one, <link>restock it instead</link>.",
       "existingName": "Name for the variant you have",
       "existingNameHint": "{material} has one variant so far, without a name. Name both to tell them apart.",
+      "sameNames": "Both have the same name. Change one to tell them apart.",
       "measureHint": "Same as the {material} you already have.",
       "quantityHint": "Leave blank if you have none yet.",
       "adding": "Adding…"

@@ -206,7 +206,9 @@ function VariantHeader({ item, variant }: { item: Item; variant: Variant }) {
           }))}
         currentId={variant.id}
         // Neither an archived item nor category takes new variants.
-        addTo={item.archived || item.category.archived ? undefined : item.id}
+        addToItemId={
+          item.archived || item.category.archived ? undefined : item.id
+        }
       />
     </header>
   );
