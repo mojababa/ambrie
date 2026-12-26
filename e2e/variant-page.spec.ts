@@ -1,0 +1,168 @@
+import { expect, type Page, test } from "@playwright/test";
+
+import { newMaker } from "./support/account";
+
+const main = (page: Page) => page.getByRole("main");
+const heading = (page: Page, name: string) =>
+  main(page).getByRole("heading", { level: 1, name, exact: true });
+const region = (page: Page, name: string) =>
+  main(page).getByRole("region", { name, exact: true });
+const dots = (page: Page) =>
+  main(page).getByRole("navigation", { name: "Variants" });
+
+/** Presses the button `name` and accepts what it asks, which it returns. */
+async function confirming(page: Page, name: string) {
+  const asked = page.waitForEvent("dialog");
+  // The click only ends once the question is answered.
+  const click = main(page).getByRole("button", { name, exact: true }).click();
+  const dialog = await asked;
+  const question = dialog.message();
+  await dialog.accept();
+  await click;
+  return question;
+}
+
+/** Adds the yarn Cotton DK, 50 g a skein, and lands on its only variant. */
+async function addYarn(page: Page) {
+  await page.goto("/inventory/items/new");
+  await page.getByRole("link", { name: "Yarn" }).click();
+  await page.getByLabel("Name").fill("Cotton DK");
+  await page.getByLabel("Counted in").selectOption({ label: "Skeins" });
+  await page.getByLabel("Grams per skein").fill("50");
+  await page.getByLabel("Pick a colour").fill("#6fd3a0");
+  await page.getByRole("button", { name: "Add material" }).click();
+  await expect(heading(page, "Cotton DK")).toBeVisible();
+}
+
+/** Adds a variant from the end of the row of dots. */
+async function addVariant(page: Page, name: string, color: string) {
+  await main(page).getByRole("button", { name: "Add a variant" }).click();
+  const add = page.getByRole("dialog", { name: "Add a variant" });
+  const itemId = await add.locator('input[name="itemId"]').inputValue();
+  await add.getByLabel("Variant name").fill(name);
+  await add.getByLabel("Pick a colour").fill(color);
+  await add.getByRole("button", { name: "Add a variant" }).click();
+  await expect(add).toBeHidden();
+  await expect(dots(page).getByRole("link", { name })).toBeVisible();
+  return itemId;
+}
+
+test("a maker edits a variant and its material, and moves between its colours", async ({
+  page,
+}) => {
+  await newMaker(page);
+  await addYarn(page);
+  const mintUrl = page.url();
+  await expect(main(page)).toContainText("Yarn · 50 g per skein");
+  await expect(dots(page).getByRole("link")).toHaveCount(1);
+
+  // Its own name, colour and notes, without leaving the page.
+  await region(page, "Details").getByRole("button", { name: "Edit" }).click();
+  const editing = page.getByRole("dialog", { name: "Edit variant" });
+  await editing.getByLabel("Variant name").fill("Mint");
+  await editing
+    .getByLabel("Notes")
+    .fill("From the shop in Novi Sad.\nWash at 30.");
+  await editing.getByRole("button", { name: "Save" }).click();
+  await expect(editing).toBeHidden();
+  await expect(heading(page, "Cotton DK - Mint")).toBeVisible();
+  await expect(region(page, "Notes")).toContainText("Wash at 30.");
+
+  // Another colour joins the row; the one looked at stays marked.
+  await addVariant(page, "Rose", "#f7a8c8");
+  await expect(page).toHaveURL(mintUrl);
+  const mint = dots(page).getByRole("link", { name: "Mint" });
+  const rose = dots(page).getByRole("link", { name: "Rose" });
+  await expect(mint).toHaveAttribute("aria-current", "page");
+  await rose.click();
+  await expect(heading(page, "Cotton DK - Rose")).toBeVisible();
+  await expect(rose).toHaveAttribute("aria-current", "page");
+  await expect(mint).not.toHaveAttribute("aria-current");
+  await expect(region(page, "Notes")).toContainText("No notes yet.");
+
+  // The pen edits the material both belong to, and says so.
+  await main(page).getByRole("button", { name: "Edit material" }).click();
+  const material = page.getByRole("dialog", { name: "Edit material" });
+  await expect(material).toContainText("This applies to all 2 variants");
+  await material.getByLabel("Name", { exact: true }).fill("Cotton Light");
+  await material.getByLabel("Metres per skein").fill("105");
+  await material.getByRole("button", { name: "Save" }).click();
+  await expect(material).toBeHidden();
+  await expect(heading(page, "Cotton Light - Rose")).toBeVisible();
+  await expect(main(page)).toContainText("50 g and 105 m per skein");
+  await mint.click();
+  await expect(heading(page, "Cotton Light - Mint")).toBeVisible();
+});
+
+test("the last active variant takes its material along, and says so first", async ({
+  page,
+}) => {
+  await newMaker(page);
+  await addYarn(page);
+  const firstUrl = page.url();
+  const itemId = await addVariant(page, "Rose", "#f7a8c8");
+
+  // The material's old address leads to its first active variant.
+  await page.goto(`/inventory/items/${itemId}`);
+  await expect(page).toHaveURL(firstUrl);
+  await main(page)
+    .getByRole("button", { name: "Archive", exact: true })
+    .click();
+  await expect(main(page)).toContainText("This variant is archived.");
+  await page.goto(`/inventory/items/${itemId}`);
+  await expect(heading(page, "Cotton DK - Rose")).toBeVisible();
+  await expect(dots(page).getByRole("link")).toHaveCount(1);
+
+  // Rose is the last active one.
+  expect(await confirming(page, "Archive")).toContain(
+    "the whole material is archived",
+  );
+  await expect(main(page)).toContainText("This material is archived.");
+  await main(page).getByRole("button", { name: "Restore" }).click();
+  await expect(main(page).getByRole("status")).toHaveCount(0);
+
+  // The pen archives the whole material too.
+  await main(page).getByRole("button", { name: "Edit material" }).click();
+  await page
+    .getByRole("button", { name: "Archive the whole material" })
+    .click();
+  await expect(main(page)).toContainText("This material is archived.");
+  await main(page).getByRole("button", { name: "Restore" }).click();
+  await expect(main(page).getByRole("status")).toHaveCount(0);
+
+  expect(await confirming(page, "Delete")).toContain(
+    "the whole material is deleted, with its 1 archived variant",
+  );
+  await expect(page).toHaveURL("/inventory");
+  await page.goto(firstUrl);
+  await expect(heading(page, "Cotton DK")).toHaveCount(0);
+  await expect(main(page).getByRole("button")).toHaveCount(0);
+});
+
+test("the page has two columns up to 1600px wide, and one on a phone", async ({
+  page,
+}) => {
+  await newMaker(page);
+  await addYarn(page);
+  const box = async (name: string) => (await region(page, name).boundingBox())!;
+
+  await page.setViewportSize({ width: 2200, height: 1200 });
+  expect((await main(page).boundingBox())!.width).toBe(1600);
+  expect((await box("What's left")).x).toBeGreaterThan(
+    (await box("Details")).x + (await box("Details")).width,
+  );
+
+  await page.setViewportSize({ width: 412, height: 915 });
+  const tops: number[] = [];
+  for (const name of [
+    "What's left",
+    "Details",
+    "Reserved for",
+    "Notes",
+    "Stock history",
+  ]) {
+    tops.push((await box(name)).y);
+  }
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  expect((await box("Details")).x).toBe((await box("What's left")).x);
+});

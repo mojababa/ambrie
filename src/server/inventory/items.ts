@@ -3,7 +3,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { categories, items, variants } from "@/db/schema";
 import { fromDecimal } from "@/lib/typed-numbers";
 import { isItemUnit, type ItemUnit } from "@/lib/units";
-import type { WorkspaceContext } from "@/server/context";
+import type { WorkspaceContext, WorkspaceScope } from "@/server/context";
 import { refreshLowStock } from "@/server/notifications/notifications";
 import { stockOf, type Stock } from "@/server/ledger/stock";
 import {
@@ -32,6 +32,8 @@ export type Variant = {
   color: string;
   /** By field id; blank values are left out. */
   fieldValues: Record<string, string>;
+  /** Free text; empty for none. */
+  notes: string;
   archived: boolean;
 } & Stock &
   LowStock;
@@ -221,6 +223,7 @@ export async function getItem(
         name: variants.name,
         color: variants.color,
         fieldValues: variants.fieldValues,
+        notes: variants.notes,
         lowStockThreshold: variants.lowStockThreshold,
         archivedAt: variants.archivedAt,
       })
@@ -258,6 +261,11 @@ export async function getItem(
   };
 }
 
+/** The variant an item opens on: its first active one, else its first. */
+export function firstVariant(item: Item): Variant {
+  return item.variants.find((variant) => !variant.archived) ?? item.variants[0];
+}
+
 /**
  * Whether the variant takes new stock: neither it, its item nor its category
  * is archived. Recording a transaction checks the same.
@@ -268,7 +276,7 @@ export function takesNewStock(item: Item, variant: Variant): boolean {
 
 /** A variant as read, with its stock and whether it runs low. */
 export function variantWithStock(
-  variant: Pick<Variant, "id" | "name" | "color" | "fieldValues" | "archived">,
+  variant: Omit<Variant, keyof Stock | keyof LowStock>,
   stock: Stock,
   thresholds: Thresholds,
 ): Variant {
@@ -279,17 +287,17 @@ export function variantWithStock(
  * Hides the item with its variants, keeping them for history. Archived items
  * take no new variants.
  */
-export function archiveItem(ctx: WorkspaceContext, id: string) {
+export function archiveItem(ctx: WorkspaceScope, id: string) {
   return setItemArchived(ctx, id, new Date());
 }
 
 /** Brings an archived item back. */
-export function restoreItem(ctx: WorkspaceContext, id: string) {
+export function restoreItem(ctx: WorkspaceScope, id: string) {
   return setItemArchived(ctx, id, null);
 }
 
 async function setItemArchived(
-  ctx: WorkspaceContext,
+  ctx: WorkspaceScope,
   id: string,
   archivedAt: Date | null,
 ): Promise<Result<undefined, "not-found">> {
@@ -307,14 +315,21 @@ async function setItemArchived(
  * them: archive it instead.
  */
 export function deleteItem(ctx: WorkspaceContext, id: string) {
-  return deleteUnlessInHistory(
-    async (): Promise<Result<undefined, "not-found">> => {
-      if (!isId(id)) return err("not-found");
-      const [deleted] = await ctx.db
-        .delete(items)
-        .where(and(eq(items.id, id), eq(items.workspaceId, ctx.workspaceId)))
-        .returning({ id: items.id });
-      return deleted ? ok() : err("not-found");
-    },
-  );
+  return deleteUnlessInHistory(() => removeItem(ctx, id));
+}
+
+/**
+ * Deletes the item with its variants, for `deleteUnlessInHistory` to run:
+ * throws when history refers to any of them.
+ */
+export async function removeItem(
+  ctx: WorkspaceScope,
+  id: string,
+): Promise<Result<undefined, "not-found">> {
+  if (!isId(id)) return err("not-found");
+  const [deleted] = await ctx.db
+    .delete(items)
+    .where(and(eq(items.id, id), eq(items.workspaceId, ctx.workspaceId)))
+    .returning({ id: items.id });
+  return deleted ? ok() : err("not-found");
 }

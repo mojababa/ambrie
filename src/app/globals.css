@@ -467,6 +467,10 @@
   html {
     @apply font-sans;
   }
+  /* A page in the app, unless it sets a maximum of its own. */
+  [data-slot="app-content"] > * {
+    max-width: var(--content-max);
+  }
   h1,
   h2,
   h3,

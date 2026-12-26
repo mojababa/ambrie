@@ -190,6 +190,13 @@
       "when": 1798284237273,
       "tag": "0026_purchases_without_price",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798286019094,
+      "tag": "0027_variant_notes",
+      "breakpoints": true
     }
   ]
 }

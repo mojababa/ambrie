@@ -16,14 +16,15 @@ import {
 } from "@/components/forms/refused-inputs";
 import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
+import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { Label, Legend } from "@/components/ui/label";
 import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import { inputGridStyle } from "@/components/ui/styles";
-import { useToastAfter } from "@/components/ui/toast";
 import type { CategoryField } from "@/server/inventory/categories";
+import type { Item } from "@/server/inventory/items";
 import { isItemUnit, itemUnits, type ItemUnit } from "@/lib/units";
 
 import { ColorPicker } from "./color-picker";
@@ -31,6 +32,12 @@ import { FieldInputs, sentFieldValues } from "./field-inputs";
 import { InventoryFormError } from "./form-status";
 
 const initialState: FormState = { error: null };
+
+/** An item as its edit form starts from it. */
+export type EditableItem = Pick<
+  Item,
+  "id" | "name" | "unit" | "gramsPerSkein" | "metersPerSkein"
+>;
 
 type ItemFormProps =
   | {
@@ -41,25 +48,26 @@ type ItemFormProps =
       suggestions: Record<string, string[]>;
     }
   | {
+      /** Editing one, in a dialog. */
       mode: "edit";
-      item: {
-        id: string;
-        name: string;
-        unit: ItemUnit;
-        gramsPerSkein: number | null;
-        metersPerSkein: number | null;
-      };
+      item: EditableItem;
+      onSaved: () => void;
     };
 
 /** An item's name, unit and skein size; when adding one, also its details. */
 export function ItemForm(props: ItemFormProps) {
   const t = useTranslations("Inventory");
   const [state, action, pending] = useSaveAction(
-    props.mode === "create" ? createItemAction : updateItemAction,
+    props.mode === "create"
+      ? createItemAction
+      : async (previous: FormState, form: FormData) => {
+          const next = await updateItemAction(previous, form);
+          if (next.saved) props.onSaved();
+          return next;
+        },
     initialState,
     "save-failed",
   );
-  useToastAfter(state);
   const item = props.mode === "edit" ? props.item : undefined;
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);
@@ -158,22 +166,22 @@ export function ItemForm(props: ItemFormProps) {
         </fieldset>
       )}
       <InventoryFormError code={state.error} />
-      <div>
-        <Button
-          type="submit"
-          // Editing, it sits among the item's other actions.
-          variant={props.mode === "create" ? "default" : "outline"}
-          disabled={pending}
-        >
-          {props.mode === "create"
-            ? pending
-              ? t("item.creating")
-              : t("item.create")
-            : pending
-              ? t("item.saving")
-              : t("item.save")}
-        </Button>
-      </div>
+      {props.mode === "create" ? (
+        <div>
+          <Button type="submit" disabled={pending}>
+            {pending ? t("item.creating") : t("item.create")}
+          </Button>
+        </div>
+      ) : (
+        <DialogFooter>
+          <Button type="submit" disabled={pending}>
+            {pending ? t("item.saving") : t("item.save")}
+          </Button>
+          <DialogClose render={<Button type="button" variant="outline" />}>
+            {t("stock.cancel")}
+          </DialogClose>
+        </DialogFooter>
+      )}
     </form>
   );
 }

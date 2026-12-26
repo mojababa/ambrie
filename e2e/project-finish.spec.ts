@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signUp, verifyEmail } from "./support/account";
+import { figure } from "./support/figure";
 import { newEmailAddress } from "./support/mailbox";
 
 test("maker finishes a project with what it used, then reopens it", async ({
@@ -17,14 +18,14 @@ test("maker finishes a project with what it used, then reopens it", async ({
   await page.getByLabel("Counted in").selectOption({ label: "Skeins" });
   await page.getByLabel("Pick a colour").fill("#6fd3a0");
   await page.getByRole("button", { name: "Add material" }).click();
-  await expect(page).toHaveURL(/\/inventory\/items\/[0-9a-f-]{36}$/);
+  await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
   const item = page.url();
   await page.getByRole("button", { name: "Restock" }).click();
   const restock = page.getByRole("dialog");
   await restock.getByLabel(/Quantity/).fill("3");
   await restock.getByLabel(/Total price paid/).fill("900");
   await restock.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("On hand: 3 skeins").first()).toBeVisible();
+  await expect(figure(page, "On hand")).toHaveText("3 skeins");
 
   // A hat taking 2 skeins of it, in progress.
   await page.goto("/projects/new");
@@ -59,9 +60,8 @@ test("maker finishes a project with what it used, then reopens it", async ({
     0,
   );
   await page.goto(item);
-  await expect(
-    page.getByText("On hand: 1.5 skeins · Reserved: 0 skeins").first(),
-  ).toBeVisible();
+  await expect(figure(page, "On hand")).toHaveText("1.5 skeins");
+  await expect(figure(page, "Reserved")).toHaveText("0 skeins");
   await expect(page.getByRole("link", { name: "Used for Hat" })).toBeVisible();
 
   // Reopening warns first, then puts it back as it was.

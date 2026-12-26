@@ -28,7 +28,8 @@ export function MaterialCard({
   fields: CategoryField[];
 }) {
   const t = useTranslations("Inventory");
-  const [only] = item.variants;
+  // The first of those listed: a material has no page of its own.
+  const [first] = item.variants;
   // An item without variations shows its details as its own.
   const simple = !item.hasVariations;
 
@@ -38,12 +39,12 @@ export function MaterialCard({
     >
       {/* 72px is the design system's own; it has no token. */}
       {simple && (
-        <Swatch color={only.color} className="h-[72px] w-full rounded-lg" />
+        <Swatch color={first.color} className="h-[72px] w-full rounded-lg" />
       )}
       <div className="flex flex-col gap-0.5">
         <div className="flex items-baseline justify-between gap-space-2">
           <Link
-            href={`/inventory/items/${item.id}`}
+            href={`/inventory/variants/${first.id}`}
             className={cn(itemLinkStyle, "min-w-0 font-heading text-title-sm")}
           >
             {item.name}
@@ -53,13 +54,11 @@ export function MaterialCard({
             {item.category.name}
           </span>
         </div>
-        {simple && (
-          <FieldValues compact fields={fields} values={only.fieldValues} />
-        )}
+        {simple && <FieldValues fields={fields} values={first.fieldValues} />}
         {(item.archived || item.category.archived) && <Archived />}
       </div>
       {simple ? (
-        <Quantity variant={only} unit={item.unit} />
+        <Quantity variant={first} unit={item.unit} />
       ) : (
         <ul className="flex flex-col divide-y border-t">
           {item.variants.map((variant) => (
@@ -69,15 +68,14 @@ export function MaterialCard({
             >
               <span className="flex items-center gap-space-2 font-medium">
                 <Swatch color={variant.color} />
-                <span className="min-w-0 break-words">
+                <Link
+                  href={`/inventory/variants/${variant.id}`}
+                  className={cn(itemLinkStyle, "min-w-0")}
+                >
                   {variant.name || t("unnamed")}
-                </span>
+                </Link>
               </span>
-              <FieldValues
-                compact
-                fields={fields}
-                values={variant.fieldValues}
-              />
+              <FieldValues fields={fields} values={variant.fieldValues} />
               {variant.archived && <Archived />}
               <Quantity variant={variant} unit={item.unit} />
             </li>

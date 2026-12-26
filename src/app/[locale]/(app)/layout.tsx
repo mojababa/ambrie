@@ -20,7 +20,8 @@ import { Toaster } from "@/components/ui/toast";
 // don't re-render on client-side navigation, so pages check the session too.
 //
 // Mobile first: a top bar and a bottom tab bar on phones; from `md` up, the
-// design system's sidebar beside a main column of at most `content-max`.
+// design system's sidebar beside a main column of at most `content-max`, unless
+// a page sets another maximum.
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-1 flex-col md:flex-row">
@@ -54,7 +55,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </header>
 
       <div className="flex min-w-0 flex-1 flex-col px-space-4 pt-space-6 pb-24 md:px-[clamp(var(--space-5),4vw,var(--space-14))] md:pt-space-10 md:pb-space-10">
-        <div className="flex w-full max-w-content-max flex-1 flex-col">
+        {/* globals.css limits what's in it to `content-max`. */}
+        <div data-slot="app-content" className="flex w-full flex-1 flex-col">
           <Suspense fallback={<Loader />}>
             <SessionGate>{children}</SessionGate>
           </Suspense>

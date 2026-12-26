@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { newMaker } from "./support/account";
+import { figure } from "./support/figure";
 
 test("a low-stock notification names the material and the project it's for", async ({
   page,
@@ -17,13 +18,13 @@ test("a low-stock notification names the material and the project it's for", asy
   await page.getByLabel("Counted in").selectOption({ label: "Skeins" });
   await page.getByLabel("Pick a colour").fill("#6fd3a0");
   await page.getByRole("button", { name: "Add material" }).click();
-  await expect(page).toHaveURL(/\/inventory\/items\/[0-9a-f-]{36}$/);
+  await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
   await page.getByRole("button", { name: "Restock" }).click();
   const restock = page.getByRole("dialog");
   await restock.getByLabel(/Quantity/).fill("5");
   await restock.getByLabel(/Total price paid/).fill("900");
   await restock.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("On hand: 5 skeins").first()).toBeVisible();
+  await expect(figure(page, "On hand")).toHaveText("5 skeins");
   const alert = main.locator("form").filter({ hasText: "Alert when" });
   await alert.getByLabel(/Alert when/).fill("9");
   await alert.getByRole("button", { name: "Save" }).click();

@@ -32,7 +32,7 @@ test("maker lists what a pattern calls for", async ({ page }) => {
   await page.getByLabel("Counted in").selectOption({ label: "Grams" });
   await page.getByLabel("Pick a colour").fill("#6fd3a0");
   await page.getByRole("button", { name: "Add material" }).click();
-  await expect(page).toHaveURL(/\/inventory\/items\//);
+  await expect(page).toHaveURL(/\/inventory\/variants\/[0-9a-f-]{36}$/);
 
   await page.goto("/patterns/new");
   await page.getByLabel("Name").fill("Sleepy bunny");
