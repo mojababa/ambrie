@@ -216,7 +216,8 @@
       "workspace": "Nalaziš se u radnom prostoru {workspace}. Valuta je {currency}, na primer {example}."
     },
     "inventory": {
-      "title": "Zalihe"
+      "title": "Zalihe",
+      "intro": "Pređa, heklice i pribor, od klupka do ostataka."
     },
     "patterns": {
       "title": "Šeme"
@@ -387,8 +388,9 @@
     }
   },
   "Inventory": {
-    "newItem": "Novi materijal",
+    "add": "Dodaj u zalihe",
     "categories": "Pogledaj kategorije",
+    "variantCount": "{count, plural, one {# varijanta} few {# varijante} other {# varijanti}}",
     "search": "Pretraga",
     "searchPlaceholder": "Pretraži po nazivu",
     "category": "Kategorija",
@@ -396,17 +398,20 @@
     "showArchived": "Prikaži samo arhivirano",
     "filter": "Filtriraj",
     "clearFilters": "Poništi filtere",
-    "noArchived": "Ništa nije arhivirano.",
     "archived": "Arhivirano",
     "unnamed": "Bez naziva",
     "onHand": "Na stanju: {quantity}",
-    "reserved": "Rezervisano: {quantity}",
     "available": "Dostupno: {quantity}",
     "units": {
       "piece": "{count, plural, one {# komad} few {# komada} other {# komada}}",
       "skein": "{count, plural, one {# klupko} few {# klupka} other {# klupaka}}",
       "gram": "{count, plural, one {# gram} few {# grama} other {# grama}}",
       "meter": "{count, plural, one {# metar} few {# metra} other {# metara}}"
+    },
+    "skeinTotals": {
+      "grams": "{grams, number} g",
+      "meters": "oko {meters, number} m",
+      "both": "{grams, number} g · oko {meters, number} m"
     },
     "unitNames": {
       "piece": "Komadi",
@@ -602,8 +607,10 @@
       "available": "Dostupno"
     },
     "lowStock": "Pri kraju",
+    "reservedFor": "Rezervisano za {project}{more, plural, =0 {} other { i još #}}",
+    "noneLeft": "Ništa nije ostalo",
+    "freeToUse": "Slobodno za korišćenje",
     "lowStockOnly": "Prikaži samo ono što je pri kraju",
-    "noLowStock": "Ništa nije pri kraju.",
     "threshold": {
       "title": "Upozorenje o niskom stanju",
       "label": "Upozori kad dostupna količina padne na",

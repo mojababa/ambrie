@@ -2,7 +2,11 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect } from "vitest";
 
 import { workspaceMembers } from "@/db/schema";
-import { listCategories } from "@/server/inventory/categories";
+import {
+  getCategory,
+  listCategories,
+  updateCategory,
+} from "@/server/inventory/categories";
 
 import { createTestAuth, test, testDb } from "@tests/integration/fixtures";
 import {
@@ -71,6 +75,40 @@ describe("setUpPersonalWorkspace", () => {
       "Boja",
     ]);
   });
+
+  test.for([
+    { locale: "en", yarn: "Yarn", hooks: "Hooks" },
+    { locale: "sr-Latn", yarn: "Pređa", hooks: "Heklice" },
+  ] as const)(
+    "gives the starter yarn and hooks their placeholders ($locale), kept when renamed",
+    async ({ locale, yarn, hooks }) => {
+      const user = await newGoogleUser();
+      await setUpPersonalWorkspace(testDb(), {
+        ownerId: user.id,
+        name: "Ana's ambrie",
+        currency: "EUR",
+        locale,
+      });
+      const ctx = (await workspaceContextForUser(testDb(), user.id))!;
+
+      const starters = await listCategories(ctx);
+      expect(
+        starters
+          .filter(({ placeholder }) => placeholder !== null)
+          .map(({ name, placeholder }) => ({ name, placeholder })),
+      ).toEqual([
+        { name: hooks, placeholder: "hook" },
+        { name: yarn, placeholder: "yarn" },
+      ]);
+
+      const { id, fields } = starters.find(({ name }) => name === yarn)!;
+      await updateCategory(ctx, { id, name: "Thread", fields });
+      expect(await getCategory(ctx, id)).toMatchObject({
+        name: "Thread",
+        placeholder: "yarn",
+      });
+    },
+  );
 
   test("refuses an unsupported currency and creates nothing", async () => {
     const user = await newGoogleUser();

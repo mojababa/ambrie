@@ -139,6 +139,60 @@ test("the last active variant takes its material along, and says so first", asyn
   await expect(main(page).getByRole("button")).toHaveCount(0);
 });
 
+test("the inventory has a card per variant, each opening its page", async ({
+  page,
+}) => {
+  await newMaker(page);
+  await addYarn(page);
+  const mintUrl = page.url();
+
+  // Its only variant is unnamed: the card is the material's.
+  await page.goto("/inventory");
+  await expect(main(page)).toContainText("1 variant");
+  await expect(
+    main(page).getByRole("link", { name: "Cotton DK", exact: true }),
+  ).toBeVisible();
+
+  await page.goto(mintUrl);
+  await region(page, "Details").getByRole("button", { name: "Edit" }).click();
+  const editing = page.getByRole("dialog", { name: "Edit variant" });
+  await editing.getByLabel("Variant name").fill("Mint");
+  await editing.getByRole("button", { name: "Save" }).click();
+  await expect(editing).toBeHidden();
+  await addVariant(page, "Rose", "#f7a8c8");
+  await region(page, "What's left")
+    .getByRole("button", { name: "Restock" })
+    .click();
+  const restock = page.getByRole("dialog", { name: "Restock" });
+  await restock.getByLabel(/Quantity/).fill("2.5");
+  await restock.getByRole("button", { name: "Save" }).click();
+  await expect(restock).toBeHidden();
+
+  await page.goto("/inventory");
+  await expect(main(page)).toContainText("2 variants");
+  const mint = main(page).getByRole("listitem").filter({ hasText: "Mint" });
+  const rose = main(page).getByRole("listitem").filter({ hasText: "Rose" });
+  await expect(mint).toContainText("2.5 skeins");
+  await expect(mint).toContainText("125 g");
+  await expect(mint).toContainText("Free to use");
+  await expect(rose).toContainText("None left");
+
+  // The one link is named after both, and the whole card follows it.
+  await expect(mint.getByRole("link")).toHaveCount(1);
+  await expect(
+    mint
+      .getByRole("heading", { name: "Mint Cotton DK", exact: true })
+      .getByRole("link", { name: "Mint Cotton DK", exact: true }),
+  ).toBeVisible();
+  await mint.click();
+  await expect(page).toHaveURL(mintUrl);
+
+  await page.setViewportSize({ width: 2200, height: 1200 });
+  await page.goto("/inventory");
+  await expect(mint).toBeVisible();
+  expect((await main(page).boundingBox())!.width).toBe(1600);
+});
+
 test("the page has two columns up to 1600px wide, and one on a phone", async ({
   page,
 }) => {

@@ -103,10 +103,10 @@ test.describe("on a desktop", () => {
 
   test("the main column stops at 1080px", async ({ page }) => {
     await signUpAndVerify(page);
-    // Inventory's page sets no width of its own.
-    await mainNav(page).getByRole("link", { name: "Inventory" }).click();
+    // Patterns' page sets no width of its own.
+    await mainNav(page).getByRole("link", { name: "Patterns" }).click();
     await expect(
-      page.getByRole("heading", { level: 1, name: "Inventory" }),
+      page.getByRole("heading", { level: 1, name: "Patterns" }),
     ).toBeVisible();
 
     // 232px sidebar, then the 56px most a side's padding grows to.

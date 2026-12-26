@@ -216,7 +216,8 @@
       "workspace": "You're in {workspace}. Amounts are shown in {currency}, like {example}."
     },
     "inventory": {
-      "title": "Inventory"
+      "title": "Inventory",
+      "intro": "Yarn, hooks and notions, from skeins to scraps."
     },
     "patterns": {
       "title": "Patterns"
@@ -387,8 +388,9 @@
     }
   },
   "Inventory": {
-    "newItem": "New material",
+    "add": "Add to inventory",
     "categories": "See categories",
+    "variantCount": "{count, plural, one {# variant} other {# variants}}",
     "search": "Search",
     "searchPlaceholder": "Search by name",
     "category": "Category",
@@ -396,17 +398,20 @@
     "showArchived": "Show archived only",
     "filter": "Filter",
     "clearFilters": "Clear filters",
-    "noArchived": "Nothing is archived.",
     "archived": "Archived",
     "unnamed": "Unnamed",
     "onHand": "On hand: {quantity}",
-    "reserved": "Reserved: {quantity}",
     "available": "Available: {quantity}",
     "units": {
       "piece": "{count, plural, one {# piece} other {# pieces}}",
       "skein": "{count, plural, one {# skein} other {# skeins}}",
       "gram": "{count, plural, one {# gram} other {# grams}}",
       "meter": "{count, plural, one {# metre} other {# metres}}"
+    },
+    "skeinTotals": {
+      "grams": "{grams, number} g",
+      "meters": "about {meters, number} m",
+      "both": "{grams, number} g · about {meters, number} m"
     },
     "unitNames": {
       "piece": "Pieces",
@@ -602,8 +607,10 @@
       "available": "Available"
     },
     "lowStock": "Running low",
+    "reservedFor": "Reserved for {project}{more, plural, =0 {} other { and # more}}",
+    "noneLeft": "None left",
+    "freeToUse": "Free to use",
     "lowStockOnly": "Show running low only",
-    "noLowStock": "Nothing is running low.",
     "threshold": {
       "title": "Low-stock alert",
       "label": "Alert when what's available drops to",

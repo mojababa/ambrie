@@ -197,6 +197,13 @@
       "when": 1798286019094,
       "tag": "0027_variant_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1798287676313,
+      "tag": "0028_category_placeholders",
+      "breakpoints": true
     }
   ]
 }

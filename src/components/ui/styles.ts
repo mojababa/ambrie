@@ -25,6 +25,12 @@ export const photoFrameStyle = (arch: boolean) =>
     ? "aspect-4/5 rounded-t-[50%_40%] rounded-b-card border"
     : "aspect-4/3 rounded-card-sm border";
 
+/**
+ * The maximum of the Inventory's pages, wider than the app's other ones: the
+ * design's own, without a token.
+ */
+export const inventoryWidthStyle = "max-w-[1600px]";
+
 /** A form's short inputs, side by side as far as they fit. */
 export const inputGridStyle =
   "grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-space-4";
