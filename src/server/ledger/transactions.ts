@@ -18,7 +18,14 @@ import {
   type OtherType,
   type StockType,
 } from "@/lib/transaction-types";
-import { maxQuantity, parseMoney, parseQuantity } from "@/lib/typed-numbers";
+import { looksTheSame } from "@/lib/skeins";
+import {
+  fromDecimal,
+  maxQuantity,
+  parseAmount,
+  parseMoney,
+  parseQuantity,
+} from "@/lib/typed-numbers";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import type { WorkspaceContext, WorkspaceScope } from "@/server/context";
 import { isId } from "@/server/inventory/values";
@@ -62,11 +69,27 @@ type StockChangeError = "invalid-quantity" | "invalid-price" | "invalid-date";
 type VariantError = "variant-not-found" | "variant-archived";
 
 /** Records stock bought for a variant: raises On hand by `quantity`. */
-export function recordPurchase(
+export async function recordPurchase(
   ctx: WorkspaceContext,
   input: StockChangeInput & { variantId: string; totalPrice: string },
 ): Promise<Result<{ id: string }, VariantError, StockChangeError>> {
-  return recordStockChange(ctx, "purchase", input);
+  const change = await validateStockChange(ctx, "purchase", input);
+  if (!change.ok) return change;
+
+  const result = await ctx.db.transaction(async (tx) => {
+    const scope = { db: tx, workspaceId: ctx.workspaceId };
+    const variant = await findActiveVariant(scope, input.variantId);
+    if (!variant.ok) return variant;
+    return ok(
+      await insertStockChange(scope, {
+        type: "purchase",
+        variantId: variant.value.id,
+        ...change.value,
+      }),
+    );
+  });
+  if (result.ok) await refreshLowStock(ctx, [input.variantId]);
+  return result;
 }
 
 /** One variant of a restock, with its numbers as typed. */
@@ -147,40 +170,85 @@ export async function recordPurchases(
  * Records a correction of a variant's count, e.g. after counting the stash:
  * changes On hand by `quantity` (negative for less), with no money involved.
  */
-export function recordAdjustment(
+export async function recordAdjustment(
   ctx: WorkspaceContext,
-  input: Omit<StockChangeInput, "totalPrice"> & { variantId: string },
-): Promise<Result<{ id: string }, VariantError, StockChangeError>> {
-  return recordStockChange(ctx, "adjustment", input);
+  input: Omit<StockChangeInput, "totalPrice"> & {
+    variantId: string;
+    /**
+     * With known grams per skein: the grams of a part one, on top of
+     * `quantity` and with the same sign.
+     */
+    quantityGrams?: string;
+  },
+): Promise<
+  Result<
+    { id: string },
+    VariantError | "skein-size-unknown",
+    "invalid-quantity" | "invalid-skein-grams" | "invalid-date"
+  >
+> {
+  const dated = validateDated(input);
+  const result = await ctx.db.transaction(async (tx) => {
+    const scope = { db: tx, workspaceId: ctx.workspaceId };
+    const variant = await findActiveVariant(scope, input.variantId);
+    if (!variant.ok) return variant;
+    const change = parseAmount(
+      { quantity: input.quantity, grams: input.quantityGrams },
+      {
+        gramsPerSkein: variant.value.gramsPerSkein,
+        signed: true,
+        typedIn: input.typedIn,
+      },
+    );
+    const fieldErrors: FieldErrors<
+      "invalid-quantity" | "invalid-skein-grams" | "invalid-date"
+    > = {};
+    if (change.wrongQuantity || Number(change.quantity) === 0) {
+      fieldErrors.quantity = "invalid-quantity";
+    }
+    if (change.wrongGrams) fieldErrors.quantityGrams = "invalid-skein-grams";
+    if (!dated) fieldErrors.date = "invalid-date";
+    const refused = refuseFields(
+      fieldErrors,
+      change.unknownSkeinSize ? "skein-size-unknown" : undefined,
+    );
+    if (refused) return refused;
+    return ok(
+      await insertStockChange(scope, {
+        type: "adjustment",
+        variantId: variant.value.id,
+        quantity: change.quantity!,
+        ...dated!,
+      }),
+    );
+  });
+  if (result.ok) await refreshLowStock(ctx, [input.variantId]);
+  return result;
 }
 
 /**
  * Records what was counted of a variant, e.g. after counting the stash: an
  * adjustment by the difference from On hand, so On hand becomes `counted`.
- * Refused when nothing would change. Wrong inputs are keyed `counted` and
- * `date`.
+ * Refused when nothing would change, also when what was counted is On hand as
+ * it is shown, in full skeins and grams: the rest is only rounding. Wrong
+ * inputs are keyed `counted`, `countedGrams` and `date`.
  */
 export async function recordCount(
   ctx: WorkspaceContext,
   input: Omit<StockChangeInput, "quantity" | "totalPrice"> & {
     variantId: string;
     counted: string;
+    /** With known grams per skein: the grams of a part one. */
+    countedGrams?: string;
   },
 ): Promise<
   Result<
     { id: string },
-    VariantError | "count-unchanged",
-    "invalid-count" | "invalid-date"
+    VariantError | "count-unchanged" | "skein-size-unknown",
+    "invalid-count" | "invalid-skein-grams" | "invalid-date"
   >
 > {
-  const fieldErrors: FieldErrors<"invalid-count" | "invalid-date"> = {};
-  const counted = parseQuantity(input.counted, input.typedIn);
-  if (!counted || Number(counted) < 0) fieldErrors.counted = "invalid-count";
   const dated = validateDated(input);
-  if (!dated) fieldErrors.date = "invalid-date";
-  const refused = refuseFields(fieldErrors);
-  if (refused) return refused;
-
   const result = await ctx.db.transaction(async (tx) => {
     const scope = { db: tx, workspaceId: ctx.workspaceId };
     // Counts of the same variant take turns, so a form sent twice records
@@ -194,11 +262,30 @@ export async function recordCount(
     }
     const variant = await findActiveVariant(scope, input.variantId);
     if (!variant.ok) return variant;
+    const { gramsPerSkein } = variant.value;
+    const counted = parseAmount(
+      { quantity: input.counted, grams: input.countedGrams },
+      { gramsPerSkein, typedIn: input.typedIn },
+    );
+    const fieldErrors: FieldErrors<
+      "invalid-count" | "invalid-skein-grams" | "invalid-date"
+    > = {};
+    if (counted.wrongQuantity) fieldErrors.counted = "invalid-count";
+    if (counted.wrongGrams) fieldErrors.countedGrams = "invalid-skein-grams";
+    if (!dated) fieldErrors.date = "invalid-date";
+    const refused = refuseFields(
+      fieldErrors,
+      counted.unknownSkeinSize ? "skein-size-unknown" : undefined,
+    );
+    if (refused) return refused;
+
     // Against what was on hand on the count's date, so a purchase dated
     // after it stays on top. In numeric, so it is exact to the decimal.
-    const [{ difference }] = await tx
+    const onHand = sql<string>`coalesce(sum(${transactions.quantity}), 0)`;
+    const [stock] = await tx
       .select({
-        difference: sql<string>`${counted}::numeric - coalesce(sum(${transactions.quantity}), 0)`,
+        onHand,
+        difference: sql<string>`${counted.quantity!}::numeric - ${onHand}`,
       })
       .from(transactions)
       .where(
@@ -208,22 +295,29 @@ export async function recordCount(
           lte(transactions.date, dated!.date),
         ),
       );
-    if (Number(difference) === 0) return err("count-unchanged");
-    if (Math.abs(Number(difference)) >= maxQuantity) {
+    const difference = Number(stock.difference);
+    if (
+      difference === 0 ||
+      (gramsPerSkein !== null &&
+        looksTheSame(
+          Number(counted.quantity),
+          Number(stock.onHand),
+          gramsPerSkein,
+        ))
+    ) {
+      return err("count-unchanged");
+    }
+    if (Math.abs(difference) >= maxQuantity) {
       return refuseFields({ counted: "invalid-count" })!;
     }
-
-    const [transaction] = await tx
-      .insert(transactions)
-      .values({
-        workspaceId: ctx.workspaceId,
+    return ok(
+      await insertStockChange(scope, {
         type: "adjustment",
         variantId: variant.value.id,
-        quantity: difference,
+        quantity: stock.difference,
         ...dated!,
-      })
-      .returning({ id: transactions.id });
-    return ok({ id: transaction.id });
+      }),
+    );
   });
   if (result.ok) await refreshLowStock(ctx, [input.variantId]);
   return result;
@@ -233,6 +327,8 @@ export async function recordCount(
 export type StartingStockInput = {
   /** Blank or 0 for none. */
   quantity?: string;
+  /** With known grams per skein: the grams of a part one, on top of it. */
+  quantityGrams?: string;
   /** What was paid for it if it was just bought; blank for no price. */
   totalPrice?: string;
   /**
@@ -255,36 +351,52 @@ type StartingStock = {
  * The starting stock entered, checked, for `recordStartingStock`. With a
  * price it was bought: a purchase, where 0 counts as a price. Without one
  * nothing was: an adjustment (docs/adr/0004). A price needs a quantity.
+ * `gramsPerSkein` is the material's, null when not known.
  */
 export async function validateStartingStock(
-  ctx: WorkspaceContext,
+  scope: WorkspaceScope,
   input: StartingStockInput,
+  gramsPerSkein: number | null,
 ): Promise<
   Result<
     StartingStock,
-    "invalid-date",
-    "invalid-starting-quantity" | "price-without-quantity" | "invalid-price"
+    "invalid-date" | "skein-size-unknown",
+    | "invalid-starting-quantity"
+    | "invalid-skein-grams"
+    | "price-without-quantity"
+    | "invalid-price"
   >
 > {
   const fieldErrors: FieldErrors<
-    "invalid-starting-quantity" | "price-without-quantity" | "invalid-price"
+    | "invalid-starting-quantity"
+    | "invalid-skein-grams"
+    | "price-without-quantity"
+    | "invalid-price"
   > = {};
-  const quantity = parseQuantity(input.quantity?.trim() || "0", input.typedIn);
+  const { quantity, ...wrong } = parseAmount(
+    { quantity: input.quantity?.trim() || "0", grams: input.quantityGrams },
+    { gramsPerSkein, typedIn: input.typedIn },
+  );
   const priced = Boolean(input.totalPrice?.trim());
-  if (!quantity || Number(quantity) < 0) {
+  if (wrong.wrongQuantity) {
     fieldErrors.quantity = "invalid-starting-quantity";
   } else if (priced && Number(quantity) === 0) {
     fieldErrors.quantity = "price-without-quantity";
   }
+  if (wrong.wrongGrams) fieldErrors.quantityGrams = "invalid-skein-grams";
   const amount = priced
-    ? await parsePrice(ctx, input.totalPrice!, input.typedIn)
+    ? await parsePrice(scope, input.totalPrice!, input.typedIn)
     : null;
   if (amount === undefined) fieldErrors.totalPrice = "invalid-price";
   // No input of the form: only a hand-made one sends a wrong date.
   const date = input.date?.trim() || today();
   const refused = refuseFields(
     fieldErrors,
-    isCalendarDate(date) ? undefined : "invalid-date",
+    !isCalendarDate(date)
+      ? "invalid-date"
+      : wrong.unknownSkeinSize
+        ? "skein-size-unknown"
+        : undefined,
   );
   if (refused) return refused;
   if (Number(quantity) === 0) return ok(null);
@@ -313,11 +425,11 @@ export async function recordStartingStock(
 
 /** The price typed, in minor units of the workspace currency. */
 async function parsePrice(
-  ctx: WorkspaceContext,
+  scope: WorkspaceScope,
   price: string,
   typedIn?: Locale,
 ): Promise<number | undefined> {
-  const { currency } = await getWorkspace(ctx);
+  const { currency } = await getWorkspace(scope);
   return parseMoney(price, minorUnitDigits(currency), typedIn);
 }
 
@@ -392,31 +504,23 @@ async function validateOther(
   return ok({ amount: amount!, ...dated! });
 }
 
-async function recordStockChange(
-  ctx: WorkspaceContext,
-  type: StockType,
-  input: StockChangeInput & { variantId: string },
-): Promise<Result<{ id: string }, VariantError, StockChangeError>> {
-  const change = await validateStockChange(ctx, type, input);
-  if (!change.ok) return change;
-
-  const result = await ctx.db.transaction(async (tx) => {
-    const scope = { db: tx, workspaceId: ctx.workspaceId };
-    const variant = await findActiveVariant(scope, input.variantId);
-    if (!variant.ok) return variant;
-    const [transaction] = await tx
-      .insert(transactions)
-      .values({
-        workspaceId: ctx.workspaceId,
-        type,
-        variantId: variant.value.id,
-        ...change.value,
-      })
-      .returning({ id: transactions.id });
-    return ok({ id: transaction.id });
-  });
-  if (result.ok) await refreshLowStock(ctx, [input.variantId]);
-  return result;
+/** Records a checked change to the stock of a variant that takes it. */
+async function insertStockChange(
+  scope: WorkspaceScope,
+  change: {
+    type: StockType;
+    variantId: string;
+    quantity: string;
+    amount?: number | null;
+    date: string;
+    note: string | null;
+  },
+): Promise<{ id: string }> {
+  const [transaction] = await scope.db
+    .insert(transactions)
+    .values({ workspaceId: scope.workspaceId, ...change })
+    .returning({ id: transactions.id });
+  return transaction;
 }
 
 /** A correction of a transaction: the fields its type takes. */
@@ -655,15 +759,16 @@ export async function listVariantTransactions(
 
 /**
  * One of the workspace's variants that takes new transactions, locked as
- * `lockVariants` does.
+ * `lockVariants` does, with its item's grams per skein, if known.
  */
 async function findActiveVariant(
   scope: WorkspaceScope,
   id: string,
-): Promise<Result<{ id: string }, VariantError>> {
+): Promise<Result<{ id: string; gramsPerSkein: number | null }, VariantError>> {
   const variant = (await lockVariants(scope, [id])).get(id);
   if (!variant) return err("variant-not-found");
-  return variant.archived ? err("variant-archived") : ok({ id });
+  if (variant.archived) return err("variant-archived");
+  return ok({ id, gramsPerSkein: variant.gramsPerSkein });
 }
 
 /**
@@ -676,7 +781,7 @@ async function findActiveVariant(
 async function lockVariants(
   scope: WorkspaceScope,
   ids: string[],
-): Promise<Map<string, { archived: boolean }>> {
+): Promise<Map<string, { archived: boolean; gramsPerSkein: number | null }>> {
   const known = ids.filter(isId);
   if (!known.length) return new Map();
   const rows = await scope.db
@@ -685,6 +790,7 @@ async function lockVariants(
       archivedAt: variants.archivedAt,
       itemArchivedAt: items.archivedAt,
       categoryArchivedAt: categories.archivedAt,
+      gramsPerSkein: items.gramsPerSkein,
     })
     .from(variants)
     .innerJoin(items, eq(items.id, variants.itemId))
@@ -704,6 +810,7 @@ async function lockVariants(
         archived: Boolean(
           row.archivedAt || row.itemArchivedAt || row.categoryArchivedAt,
         ),
+        gramsPerSkein: fromDecimal(row.gramsPerSkein),
       },
     ]),
   );

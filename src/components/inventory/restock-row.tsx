@@ -19,6 +19,7 @@ import type { CategoryField } from "@/server/inventory/categories";
 
 import { FieldLine } from "./field-values";
 import { LowStockBadge } from "./low-stock-badge";
+import { useFormatAmount } from "./use-format-amount";
 import { useFullName, VariantName } from "./variant-parts";
 import { VariantPicture } from "./variant-picture";
 
@@ -62,6 +63,7 @@ export const RestockRow = memo(function RestockRow({
   const locale = useLocale();
   const id = useId();
   const { item } = variant;
+  const formatAmount = useFormatAmount();
   const name = useFullName(variant);
   const added = hasAmount(quantity, locale);
   const priceLabel = t("stock.totalPrice", { currency });
@@ -100,11 +102,7 @@ export const RestockRow = memo(function RestockRow({
           </p>
           {item.hasVariations && <p className="break-words">{item.name}</p>}
           <FieldLine fields={fields} values={variant.fieldValues} />
-          <p>
-            {t("onHand", {
-              quantity: t(`units.${item.unit}`, { count: variant.onHand }),
-            })}
-          </p>
+          <p>{t("onHand", { quantity: formatAmount(variant.onHand, item) })}</p>
         </div>
       </div>
       <div className="flex w-full flex-col gap-space-3 sm:w-64">

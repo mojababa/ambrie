@@ -197,7 +197,7 @@ test("the inventory has a card per variant, each opening its page", async ({
   await expect(main(page)).toContainText("2 variants");
   const mint = main(page).getByRole("listitem").filter({ hasText: "Mint" });
   const rose = main(page).getByRole("listitem").filter({ hasText: "Rose" });
-  await expect(mint).toContainText("2.5 skeins");
+  await expect(mint).toContainText("2 skeins + 25 g");
   await expect(mint).toContainText("125 g");
   await expect(mint).toContainText("Free to use");
   await expect(rose).toContainText("None left");
@@ -216,6 +216,54 @@ test("the inventory has a card per variant, each opening its page", async ({
   await page.goto("/inventory");
   await expect(mint).toBeVisible();
   expect((await main(page).boundingBox())!.width).toBe(1600);
+});
+
+test("a part skein is counted in grams, and shown that way", async ({
+  page,
+}) => {
+  await newMaker(page);
+  await addYarn(page);
+  const whatsLeft = region(page, "What's left");
+  const correct = page.getByRole("dialog", { name: "Correct count" });
+  const open = () =>
+    whatsLeft.getByRole("button", { name: "Correct count" }).click();
+  const save = correct.getByRole("button", { name: "Save" });
+
+  // Nothing typed is refused, though either input will do.
+  await open();
+  await save.click();
+  await expect(correct.getByLabel("Counted (full skeins)")).toBeFocused();
+  await expect(correct).toContainText("Add how much you counted");
+  await correct.getByLabel("Counted (full skeins)").fill("1");
+  await correct.getByLabel("Part skein (grams)").fill("32");
+  await save.click();
+  await expect(correct).toBeHidden();
+  await expect(whatsLeft.getByText("1 skein + 32 g").first()).toBeVisible();
+
+  // Taking some off: what's left is less than a skein.
+  await open();
+  await expect(correct).toContainText("On hand: 1 skein + 32 g");
+  await correct.getByLabel("Remove").check();
+  await correct.getByLabel("Difference (full skeins)").fill("1");
+  await correct.getByLabel("Part skein (grams)").fill("10");
+  await save.click();
+  await expect(correct).toBeHidden();
+  await expect(whatsLeft.getByText("22 g").first()).toBeVisible();
+  await expect(region(page, "Stock history")).toContainText("−1.2 skeins");
+
+  // An entry is edited as it's stored.
+  await region(page, "Stock history")
+    .getByRole("button", { name: "Edit" })
+    .first()
+    .click();
+  const editing = page.getByRole("dialog", { name: "Edit adjustment" });
+  await expect(editing.getByLabel("Difference (skeins)")).toHaveValue("1.2");
+  await editing.getByRole("button", { name: "Cancel" }).click();
+
+  // Restock shows it so too, but skeins are bought whole.
+  await page.goto("/inventory/restock");
+  await expect(main(page).getByText("On hand: 22 g")).toBeVisible();
+  await expect(main(page).getByLabel("Part skein (grams)")).toHaveCount(0);
 });
 
 test("a variant's page leads to where its projects stopped, and to patterns for it", async ({

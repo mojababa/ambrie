@@ -2,6 +2,7 @@ import { useId } from "react";
 
 import { cardStyle } from "@/components/ui/styles";
 import { skeinDots } from "@/lib/materials";
+import { fromSkeinParts, toSkeinParts } from "@/lib/skeins";
 import { cn } from "@/lib/utils";
 import type { BrowsedVariant } from "@/server/inventory/browse";
 import type { CategoryField } from "@/server/inventory/categories";
@@ -85,7 +86,12 @@ export function VariantCard({
             </span>
             <SkeinTotals variant={variant} />
           </div>
-          {item.unit === "skein" && <SkeinDots skeins={onHand} color={color} />}
+          {item.unit === "skein" && (
+            <SkeinDots
+              skeins={roundedAsWritten(onHand, item.gramsPerSkein)}
+              color={color}
+            />
+          )}
         </div>
         <div className="mt-auto border-t pt-space-3 text-small">
           <VariantStatus variant={variant} />
@@ -93,6 +99,15 @@ export function VariantCard({
       </div>
     </Card>
   );
+}
+
+/** `skeins` rounded as the amount is written, for the dots to agree with it. */
+function roundedAsWritten(
+  skeins: number,
+  gramsPerSkein: number | null,
+): number {
+  const parts = toSkeinParts(skeins, gramsPerSkein);
+  return parts && gramsPerSkein ? fromSkeinParts(parts, gramsPerSkein) : skeins;
 }
 
 /** More dots than fit in a row on the widest card. */

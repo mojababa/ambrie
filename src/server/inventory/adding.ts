@@ -23,6 +23,7 @@ import {
 
 import { getCategory } from "./categories";
 import {
+  skeinSize,
   validateItemDetails,
   type Item,
   type ItemDetails,
@@ -66,6 +67,7 @@ type AddInputError =
   | "invalid-number"
   | "invalid-threshold"
   | "invalid-starting-quantity"
+  | "invalid-skein-grams"
   | "price-without-quantity"
   | "invalid-price";
 
@@ -83,6 +85,7 @@ export async function addToInventory(
     { itemId: string; variantId: string },
     | "invalid-unit"
     | "invalid-date"
+    | "skein-size-unknown"
     | "category-not-found"
     | "category-archived"
     | "item-not-found"
@@ -94,10 +97,7 @@ export async function addToInventory(
   const existingName = input.existingVariantName?.trim() ?? "";
   const color = normalizeColor(input.color);
   const threshold = parseThreshold(input.lowStockThreshold, input.typedIn);
-  const [stock, photo] = await Promise.all([
-    validateStartingStock(ctx, input),
-    checkPhoto(ctx, input.photo),
-  ]);
+  const photo = await checkPhoto(ctx, input.photo);
 
   const added = await ctx.db.transaction(async (tx) => {
     const scope = { ...ctx, db: tx };
@@ -119,6 +119,16 @@ export async function addToInventory(
       category?.fields ?? [],
       input.fieldValues,
     );
+    const checked = item ? undefined : validateItemDetails(input);
+    // A new item's too when its other details are refused.
+    const gramsPerSkein = item
+      ? item.gramsPerSkein
+      : skeinSize(input.unit, input.gramsPerSkein) || null;
+    const stock = await validateStartingStock(
+      scope,
+      input,
+      fromDecimal(gramsPerSkein),
+    );
     const fieldErrors: FieldErrors<AddInputError> = {
       ...color.fieldErrors,
       ...fieldValues.fieldErrors,
@@ -128,7 +138,6 @@ export async function addToInventory(
     if (!chosen) fieldErrors.categoryId = "category-required";
     if (!photo.ok) fieldErrors.photo = photo.error;
     if (!threshold.ok) fieldErrors.lowStockThreshold = threshold.error;
-    const checked = item ? undefined : validateItemDetails(input);
     Object.assign(fieldErrors, checked?.fieldErrors);
     if (item && !variantName) fieldErrors.variantName = "variant-name-required";
     if (item?.unnamedVariantId && !existingName) {
@@ -218,7 +227,8 @@ async function findItem(
   { itemId, name }: Pick<AddInput, "itemId" | "name">,
 ): Promise<
   Result<
-    { id: string; unnamedVariantId?: string } | undefined,
+    | { id: string; gramsPerSkein: string | null; unnamedVariantId?: string }
+    | undefined,
     "item-not-found" | "item-archived"
   >
 > {
@@ -243,7 +253,11 @@ async function findItem(
   if (!match) return ok(undefined);
 
   const [item] = await scope.db
-    .select({ id: items.id, archivedAt: items.archivedAt })
+    .select({
+      id: items.id,
+      gramsPerSkein: items.gramsPerSkein,
+      archivedAt: items.archivedAt,
+    })
     .from(items)
     .where(
       and(eq(items.id, match.id), eq(items.workspaceId, scope.workspaceId)),
@@ -261,7 +275,11 @@ async function findItem(
         isNull(variants.archivedAt),
       ),
     );
-  return ok({ id: item.id, unnamedVariantId: variantToName(active)?.id });
+  return ok({
+    id: item.id,
+    gramsPerSkein: item.gramsPerSkein,
+    unnamedVariantId: variantToName(active)?.id,
+  });
 }
 
 /** An item the maker has, as adding another variant to it starts from it. */

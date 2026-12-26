@@ -14,7 +14,7 @@ import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { editableNumber } from "@/lib/money";
-import { quantityDigits, type ItemUnit } from "@/lib/units";
+import { quantityDigits } from "@/lib/units";
 import type { Variant } from "@/server/inventory/items";
 
 import {
@@ -22,6 +22,7 @@ import {
   SavedNotice,
   useInputMessages,
 } from "./form-status";
+import { useFormatAmount, type AmountMeasure } from "./use-format-amount";
 
 const initialState: FormState = { error: null };
 
@@ -32,9 +33,10 @@ const initialState: FormState = { error: null };
  */
 export function useThresholdDefault(
   categoryDefault: number | null,
-  unit: ItemUnit,
+  measure: AmountMeasure,
 ) {
   const t = useTranslations("Inventory");
+  const formatAmount = useFormatAmount();
   const locale = useLocale();
   if (categoryDefault === null) return { hint: t("threshold.hintNoDefault") };
   return {
@@ -42,7 +44,7 @@ export function useThresholdDefault(
       max: quantityDigits,
     }),
     hint: t("threshold.hintInherited", {
-      quantity: t(`units.${unit}`, { count: categoryDefault }),
+      quantity: formatAmount(categoryDefault, measure),
     }),
   };
 }
@@ -53,11 +55,12 @@ export function useThresholdDefault(
  */
 export function LowStockThreshold({
   variant,
-  unit,
+  measure,
   categoryDefault,
 }: {
   variant: Variant;
-  unit: ItemUnit;
+  /** Its item's. */
+  measure: AmountMeasure;
   categoryDefault: number | null;
 }) {
   const t = useTranslations("Inventory");
@@ -72,7 +75,8 @@ export function LowStockThreshold({
   const errors = useInputMessages(state);
   const inputId = useId();
   const hintId = useId();
-  const inherited = useThresholdDefault(categoryDefault, unit);
+  const formatAmount = useFormatAmount();
+  const inherited = useThresholdDefault(categoryDefault, measure);
 
   return (
     <form
@@ -87,7 +91,7 @@ export function LowStockThreshold({
         <NumberInput
           id={inputId}
           name="threshold"
-          marker={t(`unitMarkers.${unit}`)}
+          marker={t(`unitMarkers.${measure.unit}`)}
           error={errors.threshold}
           defaultValue={
             sent.value("threshold") ??
@@ -111,9 +115,7 @@ export function LowStockThreshold({
         {variant.effectiveThreshold === null
           ? t("threshold.none")
           : t("threshold.current", {
-              quantity: t(`units.${unit}`, {
-                count: variant.effectiveThreshold,
-              }),
+              quantity: formatAmount(variant.effectiveThreshold, measure),
             })}{" "}
         {inherited.hint}
       </p>

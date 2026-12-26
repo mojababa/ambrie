@@ -2,6 +2,7 @@ import type { Locale } from "@/i18n/config";
 
 import { hoursDigits } from "./patterns";
 import { markupDigits } from "./pricing";
+import { fromSkeinParts } from "./skeins";
 import { quantityDigits } from "./units";
 
 // Numbers as users type them in forms, in their language.
@@ -141,6 +142,47 @@ function thousandsSeparator(locale: Locale): string | undefined {
 
 /** Quantities are stored below this, with `quantityDigits` decimals. */
 export const maxQuantity = 1e11;
+
+/**
+ * An amount typed as one number, or of skeins of `gramsPerSkein` also as
+ * full skeins (`quantity`) and `grams` of a part one, either of which may be
+ * blank. Its `quantity` is as stored, and undefined when something is wrong:
+ * one of the two, or grams without known grams per skein. Negative
+ * numbers are wrong unless it is `signed`.
+ */
+export function parseAmount(
+  typed: { quantity?: string; grams?: string },
+  {
+    gramsPerSkein,
+    signed = false,
+    typedIn,
+  }: { gramsPerSkein: number | null; signed?: boolean; typedIn?: Locale },
+): {
+  quantity?: string;
+  wrongQuantity?: boolean;
+  wrongGrams?: boolean;
+  unknownSkeinSize?: boolean;
+} {
+  const read = (text: string) => {
+    const number = parseQuantity(text, typedIn);
+    return signed || Number(number) >= 0 ? number : undefined;
+  };
+  const typedGrams = typed.grams?.trim();
+  const quantity = read(typed.quantity?.trim() || (typedGrams ? "0" : ""));
+  const wrongQuantity = quantity === undefined;
+  if (!typedGrams) return { quantity, wrongQuantity };
+
+  const grams = read(typedGrams);
+  const wrongGrams = grams === undefined;
+  if (wrongQuantity || wrongGrams) return { wrongQuantity, wrongGrams };
+  if (gramsPerSkein === null) return { unknownSkeinSize: true };
+  const total = fromSkeinParts(
+    { skeins: Number(quantity), grams: Number(grams) },
+    gramsPerSkein,
+  );
+  if (Math.abs(total) >= maxQuantity) return { wrongQuantity: true };
+  return { quantity: total.toFixed(quantityDigits) };
+}
 
 /** A stored decimal (numeric columns read as text) as a number. */
 export function fromDecimal(decimal: string | null): number | null {

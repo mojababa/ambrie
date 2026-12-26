@@ -116,7 +116,7 @@ async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
         )}
         <WhatsLeft
           variant={variant}
-          unit={item.unit}
+          measure={item}
           currency={workspace.currency}
           categoryDefault={item.category.defaultLowStockThreshold}
           active={takesNewStock(item, variant)}
@@ -141,7 +141,7 @@ async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
         </Panel>
         <VariantProjects
           projects={projects}
-          unit={item.unit}
+          measure={item}
           className={cn(
             "lg:col-start-2 lg:row-start-3 lg:self-start",
             !patterns.length && "lg:row-span-3",
@@ -163,7 +163,7 @@ async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
         )}
         <StockHistory
           history={history}
-          unit={item.unit}
+          measure={item}
           currency={workspace.currency}
           className="lg:col-start-1"
         />

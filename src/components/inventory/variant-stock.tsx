@@ -9,7 +9,7 @@ import { startOfDay } from "@/lib/dates";
 import { minorUnitDigits, type Currency } from "@/lib/currencies";
 import { editableNumber, fromMinorUnits, moneyFormat } from "@/lib/money";
 import { isFromProject, type StockType } from "@/lib/transaction-types";
-import { quantityDigits, type ItemUnit } from "@/lib/units";
+import { quantityDigits } from "@/lib/units";
 import type { Variant } from "@/server/inventory/items";
 import type { Transaction } from "@/server/ledger/transactions";
 
@@ -17,6 +17,7 @@ import { LowStockBadge } from "./low-stock-badge";
 import { LowStockThreshold } from "./low-stock-threshold";
 import { Panel } from "./panel";
 import { StockDialog, type EditableTransaction } from "./stock-dialog";
+import { useFormatAmount, type AmountMeasure } from "./use-format-amount";
 
 /**
  * What's left of a variant: On hand, Reserved, Available and average cost,
@@ -25,14 +26,15 @@ import { StockDialog, type EditableTransaction } from "./stock-dialog";
  */
 export function WhatsLeft({
   variant,
-  unit,
+  measure,
   currency,
   categoryDefault,
   active,
   className,
 }: {
   variant: Variant;
-  unit: ItemUnit;
+  /** Its item's. */
+  measure: AmountMeasure;
   currency: Currency;
   /** The low-stock threshold of its category's variants by default. */
   categoryDefault: number | null;
@@ -41,9 +43,15 @@ export function WhatsLeft({
 }) {
   const t = useTranslations("Inventory");
   const format = useFormatter();
-  const quantity = (count: number) => t(`units.${unit}`, { count });
+  const formatAmount = useFormatAmount();
+  const quantity = (count: number) => formatAmount(count, measure);
+  const { unit, gramsPerSkein } = measure;
   const cost = variant.averageUnitCost;
-  const record = { variantId: variant.id, onHand: variant.onHand };
+  const record = {
+    variantId: variant.id,
+    onHand: variant.onHand,
+    gramsPerSkein,
+  };
 
   return (
     <Panel title={t("stock.title")} className={className}>
@@ -95,7 +103,7 @@ export function WhatsLeft({
             <h3 className="text-label">{t("threshold.title")}</h3>
             <LowStockThreshold
               variant={variant}
-              unit={unit}
+              measure={measure}
               categoryDefault={categoryDefault}
             />
           </div>
@@ -120,12 +128,13 @@ function Figure({ term, children }: { term: string; children: ReactNode }) {
 /** A variant's stock history, with the entries that can be edited. */
 export function StockHistory({
   history,
-  unit,
+  measure,
   currency,
   className,
 }: {
   history: Transaction[];
-  unit: ItemUnit;
+  /** The variant's item's. */
+  measure: AmountMeasure;
   currency: Currency;
   className?: string;
 }) {
@@ -139,7 +148,7 @@ export function StockHistory({
             <HistoryEntry
               key={transaction.id}
               transaction={transaction}
-              unit={unit}
+              measure={measure}
               currency={currency}
               editable={
                 // A project changes what it recorded, by moving.
@@ -163,18 +172,19 @@ export function StockHistory({
 
 function HistoryEntry({
   transaction,
-  unit,
+  measure,
   currency,
   editable,
 }: {
   transaction: Transaction;
-  unit: ItemUnit;
+  measure: AmountMeasure;
   currency: Currency;
   /** Null for one a project recorded, which isn't edited here. */
   editable: EditableTransaction | null;
 }) {
   const t = useTranslations("Inventory");
   const format = useFormatter();
+  const formatAmount = useFormatAmount();
   const { quantity, amount } = transaction;
   return (
     <li className="flex flex-wrap items-start justify-between gap-space-2 py-space-3 last:pb-0">
@@ -183,9 +193,12 @@ function HistoryEntry({
           <span className="font-medium">
             {t(`stock.types.${transaction.type}`)}
           </span>{" "}
-          {t(quantity < 0 ? "stock.removed" : "stock.added", {
-            quantity: t(`units.${unit}`, { count: Math.abs(quantity) }),
-          })}
+          {quantity < 0
+            ? t("stock.removed", {
+                // "−1 skein + 14 g" would read as adding the grams.
+                quantity: t(`units.${measure.unit}`, { count: -quantity }),
+              })
+            : t("stock.added", { quantity: formatAmount(quantity, measure) })}
           {amount !== null && (
             <>
               {" · "}
@@ -227,7 +240,7 @@ function HistoryEntry({
       {editable && (
         <StockDialog
           target={{ edit: editable }}
-          unit={unit}
+          unit={measure.unit}
           currency={currency}
           label={t("stock.edit")}
           variant="text"

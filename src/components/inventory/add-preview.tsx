@@ -3,8 +3,8 @@ import { useId } from "react";
 
 import type { Locale } from "@/i18n/config";
 import { lowStockOf } from "@/lib/low-stock";
-import { parseDecimal, parseQuantity } from "@/lib/typed-numbers";
-import type { ItemUnit } from "@/lib/units";
+import type { ItemMeasure } from "@/lib/materials";
+import { fromDecimal, parseAmount } from "@/lib/typed-numbers";
 import { cn } from "@/lib/utils";
 import { normalizeColor, normalizeFieldValues } from "@/lib/variant-values";
 import type { ItemToAddTo } from "@/server/inventory/adding";
@@ -22,7 +22,7 @@ export function AddPreview({
   fieldValues,
   category,
   item,
-  unit,
+  measure,
   photo,
   className,
 }: {
@@ -34,7 +34,8 @@ export function AddPreview({
   category?: Category;
   /** The one the maker has that it's a variant of, if any. */
   item?: ItemToAddTo;
-  unit: ItemUnit;
+  /** The item's, or the one typed for a new one. */
+  measure: ItemMeasure;
   /** The one picked, if any. */
   photo?: File;
   className?: string;
@@ -43,15 +44,18 @@ export function AddPreview({
   const locale = useLocale() as Locale;
   const titleId = useId();
 
-  const quantity = (name: string) => {
-    const typed = Number(parseQuantity(value(name), locale) ?? NaN);
-    return typed >= 0 ? typed : null;
-  };
-  const size = (name: string) => {
-    const typed = parseDecimal(value(name)) ?? 0;
-    return typed > 0 ? typed : null;
-  };
-  const onHand = quantity("quantity") ?? 0;
+  const { gramsPerSkein } = measure;
+  const amount = (quantity: string, grams?: string) =>
+    fromDecimal(
+      parseAmount({ quantity, grams }, { gramsPerSkein, typedIn: locale })
+        .quantity ?? null,
+    );
+  const onHand =
+    amount(
+      value("quantity"),
+      // Typed grams are kept while their input is gone.
+      gramsPerSkein === null ? undefined : value("quantityGrams"),
+    ) ?? 0;
   const { normalized: color, fieldErrors } = normalizeColor(value("color"));
   const name = value("variantName").trim();
   const variant: BrowsedVariant = {
@@ -68,15 +72,15 @@ export function AddPreview({
     available: onHand,
     averageUnitCost: null,
     ...lowStockOf(onHand, {
-      own: quantity("lowStockThreshold"),
+      own: amount(value("lowStockThreshold")),
       categoryDefault: category?.defaultLowStockThreshold ?? null,
     }),
     item: {
       id: "",
       name: item?.name ?? (value("name").trim() || t("previewName")),
-      unit,
-      gramsPerSkein: item ? item.gramsPerSkein : size("gramsPerSkein"),
-      metersPerSkein: item ? item.metersPerSkein : size("metersPerSkein"),
+      unit: measure.unit,
+      gramsPerSkein,
+      metersPerSkein: measure.metersPerSkein,
       archived: false,
       // Another variant of a item always has a name.
       hasVariations: Boolean(name || item),

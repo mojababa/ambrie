@@ -1,5 +1,5 @@
-import { useTranslations } from "next-intl";
-import { useId } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useId, useState } from "react";
 
 import { LabeledInput } from "@/components/forms/inputs";
 import { Label } from "@/components/ui/label";
@@ -9,6 +9,8 @@ import {
 } from "@/components/ui/native-select";
 import { inputGridStyle } from "@/components/ui/styles";
 import { itemUnits } from "@/lib/units";
+
+import type { AmountMeasure } from "./use-format-amount";
 
 /** What a material is counted in. */
 export function UnitSelect(
@@ -86,5 +88,88 @@ export function SkeinSizeInputs({
         </p>
       )}
     </div>
+  );
+}
+
+/**
+ * How much of a material, sent as `name`: one number or, with
+ * known grams per skein, full skeins and the grams of a part one, sent as
+ * `<name>Grams`.
+ */
+export function AmountInputs({
+  label,
+  name,
+  measure: { unit, gramsPerSkein },
+  start,
+  startGrams,
+  hint,
+  required,
+  errors,
+}: {
+  /** The label of an amount counted in `unit`, e.g. "Quantity (skeins)". */
+  label: (unit: string) => string;
+  name: string;
+  measure: AmountMeasure;
+  /** What each starts with; blank for none. */
+  start?: string;
+  startGrams?: string;
+  hint?: string;
+  /** Of the two inputs, either will do: the server asks for one. */
+  required?: boolean;
+  /** The messages of the form's refused inputs. */
+  errors: Partial<Record<string, string>>;
+}) {
+  const t = useTranslations("Inventory");
+  const locale = useLocale();
+  const inParts = unit === "skein" && gramsPerSkein !== null;
+  return (
+    <div className={inParts ? inputGridStyle : undefined}>
+      <LabeledInput
+        label={label(
+          inParts
+            ? t("fullSkeins")
+            : t(`unitNames.${unit}`).toLocaleLowerCase(locale),
+        )}
+        name={name}
+        number={{
+          marker: t(`unitMarkers.${unit}`),
+          ...(inParts && { example: 1, exampleDigits: 0 }),
+        }}
+        defaultValue={start}
+        hint={hint}
+        required={required && !inParts}
+        error={errors[name]}
+      />
+      {inParts && (
+        <PartSkeinInput
+          name={`${name}Grams`}
+          start={startGrams}
+          error={errors[`${name}Grams`]}
+        />
+      )}
+    </div>
+  );
+}
+
+/** The grams of a part skein. It comes and goes: `start` is as it comes. */
+function PartSkeinInput({
+  name,
+  start,
+  error,
+}: {
+  name: string;
+  start?: string;
+  error?: string;
+}) {
+  const t = useTranslations("Inventory");
+  const [initial] = useState(start);
+  return (
+    <LabeledInput
+      label={t("partSkein")}
+      name={name}
+      number={{ marker: t("unitMarkers.gram"), example: 64, exampleDigits: 0 }}
+      defaultValue={initial}
+      error={error}
+    />
   );
 }

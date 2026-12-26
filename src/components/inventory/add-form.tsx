@@ -27,10 +27,11 @@ import { linkStyle } from "@/components/ui/styles";
 import { Textarea } from "@/components/ui/textarea";
 import type { Currency } from "@/lib/currencies";
 import { today } from "@/lib/dates";
-import { sameName, variantToName } from "@/lib/materials";
+import { sameName, variantToName, type ItemMeasure } from "@/lib/materials";
 import { editableNumber } from "@/lib/money";
 import { sentValues, type SentValues } from "@/lib/sent-values";
-import { isItemUnit, quantityDigits, type ItemUnit } from "@/lib/units";
+import { parseDecimal } from "@/lib/typed-numbers";
+import { isItemUnit, quantityDigits } from "@/lib/units";
 import type { ItemToAddTo } from "@/server/inventory/adding";
 import type { Category } from "@/server/inventory/categories";
 
@@ -39,7 +40,7 @@ import { ColorPicker } from "./color-picker";
 import { FieldInputs, sentFieldValues } from "./field-inputs";
 import { InventoryFormError, useInputMessages } from "./form-status";
 import { useThresholdDefault } from "./low-stock-threshold";
-import { SkeinSizeInputs, UnitSelect } from "./measure-inputs";
+import { AmountInputs, SkeinSizeInputs, UnitSelect } from "./measure-inputs";
 import { Panel } from "./panel";
 import { PhotoField, withPhoto, type PhotoChoice } from "./photo-field";
 
@@ -104,12 +105,21 @@ export function AddForm({
     variantName &&
     sameName(value("existingVariantName"), variantName);
   const typedUnit = value("unit");
-  const unit: ItemUnit =
-    item?.unit ?? (isItemUnit(typedUnit) ? typedUnit : "skein");
-  const unitName = t(`unitNames.${unit}`).toLocaleLowerCase(locale);
+  const size = (name: string) => {
+    const typedSize = parseDecimal(value(name)) ?? 0;
+    return typedSize > 0 ? typedSize : null;
+  };
+  const newUnit = isItemUnit(typedUnit) ? typedUnit : "skein";
+  const measure: ItemMeasure = item ?? {
+    unit: newUnit,
+    // What was typed stays when another unit is chosen.
+    gramsPerSkein: newUnit === "skein" ? size("gramsPerSkein") : null,
+    metersPerSkein: newUnit === "skein" ? size("metersPerSkein") : null,
+  };
+  const { unit } = measure;
   const threshold = useThresholdDefault(
     category?.defaultLowStockThreshold ?? null,
-    unit,
+    measure,
   );
   const shown = (number: number | null) =>
     number === null
@@ -123,7 +133,7 @@ export function AddForm({
         fieldValues={sentFieldValues(typed)}
         category={category}
         item={item}
-        unit={unit}
+        measure={measure}
         photo={photo ?? undefined}
         className="lg:sticky lg:top-space-6 lg:order-last"
       />
@@ -277,13 +287,14 @@ export function AddForm({
                 )}
               </Panel>
               <Panel title={t("adding.howMuch")} className="gap-space-5">
-                <LabeledInput
-                  label={t("stock.quantity", { unit: unitName })}
+                <AmountInputs
+                  label={(unitName) => t("stock.quantity", { unit: unitName })}
                   name="quantity"
-                  number={{ marker: t(`unitMarkers.${unit}`) }}
-                  defaultValue={start("quantity")}
+                  measure={measure}
+                  start={start("quantity")}
+                  startGrams={value("quantityGrams")}
                   hint={t("adding.quantityHint")}
-                  error={errors.quantity}
+                  errors={errors}
                 />
                 <LabeledInput
                   label={t("stock.totalPrice", { currency })}

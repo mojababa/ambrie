@@ -428,6 +428,9 @@
       "meters": "about {meters, number} m",
       "both": "{grams, number} g · about {meters, number} m"
     },
+    "skeinParts": "{skeins, plural, one {# skein} other {# skeins}} + {grams, number} g",
+    "fullSkeins": "full skeins",
+    "partSkein": "Part skein (grams)",
     "unitNames": {
       "piece": "Pieces",
       "skein": "Skeins",
@@ -585,6 +588,8 @@
       "category-required": "Choose a category so your material has somewhere to go.",
       "variant-name-required": "Give this variant a name so you can tell it from the others.",
       "invalid-starting-quantity": "Add an amount of 0 or more, with up to 3 decimals, like 1500 or 2.5, or leave it blank.",
+      "invalid-skein-grams": "Add the part skein's weight in grams, like 64, or leave it blank.",
+      "skein-size-unknown": "This material's grams per skein are no longer here, so reload the page and add one amount.",
       "price-without-quantity": "Add how much you got for that price, or clear the price.",
       "nothing-to-restock": "Add how much you bought of something first.",
       "variant-unavailable": "This is no longer in your inventory, so clear its amount to save the rest.",

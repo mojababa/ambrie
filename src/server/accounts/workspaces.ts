@@ -4,7 +4,7 @@ import { offers, projects, transactions, workspaces } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
 import { isCurrency, minorUnitDigits } from "@/lib/currencies";
 import { parseMoney, parsePercent } from "@/lib/typed-numbers";
-import type { WorkspaceContext } from "@/server/context";
+import type { WorkspaceContext, WorkspaceScope } from "@/server/context";
 import {
   err,
   ok,
@@ -17,7 +17,7 @@ import {
 const hasTransactions = (workspaceId: string) =>
   sql<boolean>`exists (select 1 from ${transactions} where ${transactions.workspaceId} = ${workspaceId})`;
 
-export async function getWorkspace(ctx: WorkspaceContext) {
+export async function getWorkspace(ctx: WorkspaceScope) {
   const [workspace] = await ctx.db
     .select({
       id: workspaces.id,
