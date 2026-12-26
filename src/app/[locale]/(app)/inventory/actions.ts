@@ -25,6 +25,7 @@ import {
   recordAdjustment,
   recordCount,
   recordPurchase,
+  recordPurchases,
   updateTransaction,
 } from "@/server/ledger/transactions";
 import type { FieldErrors, Result } from "@/server/result";
@@ -357,6 +358,37 @@ export async function recordStockAction(
   if (!result.ok) return refused(result, form);
   refresh();
   return { error: null, saved: true };
+}
+
+/**
+ * Records everything bought on one `date`: how much of each variant, sent as
+ * `quantity.<variantId>`, and what it cost, as `totalPrice.<variantId>`.
+ */
+export async function restockAction(
+  _previous: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const ctx = await requireWorkspaceContext();
+  const { locale } = await requireUser();
+  const result = await recordPurchases(ctx, {
+    date: text(form, "date"),
+    typedIn: locale,
+    rows: [...form.keys()]
+      .filter((name) => name.startsWith("quantity."))
+      .map((name) => name.slice("quantity.".length))
+      .map((variantId) => ({
+        variantId,
+        quantity: text(form, `quantity.${variantId}`),
+        totalPrice: text(form, `totalPrice.${variantId}`),
+      })),
+  });
+  // Refused, the page stays as it is: a variant archived meanwhile keeps its
+  // row, to say so.
+  if (!result.ok) return refused(result, form);
+  // Low-stock alerts may be resolved: the bell too.
+  refresh();
+  await leaveToast("saved");
+  redirect("/inventory");
 }
 
 export async function updateTransactionAction(

@@ -576,7 +576,9 @@
       "category-required": "Choose a category so your material has somewhere to go.",
       "variant-name-required": "Give this variant a name so you can tell it from the others.",
       "invalid-starting-quantity": "Add an amount of 0 or more, with up to 3 decimals, like 1500 or 2.5, or leave it blank.",
-      "price-without-quantity": "Add how much you got for that price, or clear the price."
+      "price-without-quantity": "Add how much you got for that price, or clear the price.",
+      "nothing-to-restock": "Add how much you bought of something first.",
+      "variant-unavailable": "This is no longer in your inventory, so clear its amount to save the rest."
     },
     "perUnit": {
       "piece": "{cost} per piece",
@@ -634,6 +636,25 @@
       "onHand": "On hand",
       "reserved": "Reserved",
       "available": "Available"
+    },
+    "restock": {
+      "title": "Restock",
+      "intro": "Back from the shop? Add how much you bought of each. Prices are optional, and 0 means it was free.",
+      "addNew": "Bought something new? <link>Add it to your inventory</link>.",
+      "date": "Date bought",
+      "onlyLow": "Show what's running low",
+      "showAll": "Show everything",
+      "noneLow": "Nothing is running low.",
+      "noMatch": "Nothing matches that.",
+      "forVariant": "{label}: {variant}",
+      "more": "One more: {variant}",
+      "fewer": "One fewer: {variant}",
+      "summary": {
+        "none": "Nothing added yet",
+        "skeins": "{skeins, plural, one {# skein} other {# skeins}} to add",
+        "others": "{others, plural, one {# material} other {# materials}} to add",
+        "both": "{skeins, plural, one {# skein} other {# skeins}} and {others, plural, one {# other material} other {# other materials}} to add"
+      }
     },
     "lowStock": "Running low",
     "reservedFor": "Reserved for {project}{more, plural, =0 {} other { and # more}}",
