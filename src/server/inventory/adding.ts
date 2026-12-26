@@ -180,6 +180,7 @@ export async function addToInventory(
         lowStockThreshold: threshold.ok ? threshold.value : null,
       })
       .returning({ id: variants.id });
+    // Its first: there is none to clean up after.
     if (file.value) await setPhoto(scope, variant.id, file.value);
     if (stock.ok) await recordStartingStock(scope, variant.id, stock.value);
     return ok({ itemId, variantId: variant.id });

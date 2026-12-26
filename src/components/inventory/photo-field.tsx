@@ -18,8 +18,6 @@ import {
   uploadFile,
   type BrowserUploadError,
 } from "@/components/app/file-uploads";
-import { PickedImage } from "@/components/app/picked-image";
-import { StoredImage } from "@/components/app/stored-image";
 import { RefusalMessage } from "@/components/forms/inputs";
 import { Button } from "@/components/ui/button";
 import { FileButton } from "@/components/ui/file-button";
@@ -28,6 +26,8 @@ import { acceptedTypes, fileLimits } from "@/lib/files";
 import { inputsRefusal } from "@/lib/sent-values";
 import { variantPhotoKinds } from "@/lib/variant-values";
 import type { Upload } from "@/server/files/files";
+
+import { VariantPhoto } from "./variant-photo";
 
 /**
  * What a form does about the variant's photo: a file picked to be it, null
@@ -50,8 +50,9 @@ const uploads = new WeakMap<File, Upload>();
  * what was typed.
  */
 export function withPhoto(action: SaveAction, photo: PhotoChoice): SaveAction {
-  // As `useSaveAction` does, for a form sent before the page is interactive:
-  // no photo can be picked by then.
+  // As `useSaveAction` does, for a form sent before the page is interactive.
+  // It goes without its photo, whose input has no name: the app's functions
+  // never take a file's bytes.
   if (typeof window === "undefined") return action;
   return async (previous, form) => {
     if (photo === null) form.set("removePhoto", "1");
@@ -109,14 +110,26 @@ export function PhotoField({
   const picker = useRef<HTMLInputElement>(null);
   // What was picked last, if the app doesn't take it.
   const [refusal, setRefusal] = useState<BrowserUploadError | null>(null);
-  const message = refusal ? tErrors(refusal, fileLimits) : error;
+  // Whether `error` is about a photo no longer chosen. A form refused again
+  // renders this field afresh.
+  const [changed, setChanged] = useState(false);
+  const message = refusal
+    ? tErrors(refusal, fileLimits)
+    : changed
+      ? undefined
+      : error;
   const stored = choice === undefined ? photoId : null;
   const shown = choice ?? stored;
+
+  function choose(next: PhotoChoice) {
+    setChanged(true);
+    onChoose(next);
+  }
 
   function pick([file]: File[]) {
     const refused = fileRefusal(file, variantPhotoKinds);
     setRefusal(refused);
-    if (!refused) onChoose(file);
+    if (!refused) choose(file);
   }
 
   // Picked before the page was interactive, when nothing was listening.
@@ -151,19 +164,11 @@ export function PhotoField({
       <Legend className="mb-space-2">{t("label")}</Legend>
       {shown && (
         <div className="aspect-4/3 w-40 overflow-hidden rounded-card-sm border">
-          {typeof shown === "string" ? (
-            <StoredImage
-              fileId={shown}
-              alt={t("current")}
-              className="size-full object-cover"
-            />
-          ) : (
-            <PickedImage
-              file={shown}
-              alt={shown.name}
-              className="size-full object-cover"
-            />
-          )}
+          <VariantPhoto
+            photo={shown}
+            alt={choice ? choice.name : t("current")}
+            className="size-full object-cover"
+          />
         </div>
       )}
       <div className="flex flex-wrap gap-space-3">
@@ -190,7 +195,7 @@ export function PhotoField({
             variant="destructive"
             onClick={() => {
               setRefusal(null);
-              onChoose(photoId ? null : undefined);
+              choose(photoId ? null : undefined);
               // This button goes, and would take the focus with it.
               picker.current?.focus();
             }}
@@ -200,10 +205,19 @@ export function PhotoField({
           </Button>
         )}
       </div>
-      <p id={`${id}-limits`} className="text-caption text-ink-muted">
-        {t("limits", fileLimits)}
-      </p>
-      <RefusalMessage id={`${id}-error`} error={message} />
+      <div>
+        <p id={`${id}-limits`} className="text-caption text-ink-muted">
+          {t("limits", fileLimits)}
+        </p>
+        {/* Read out as a photo is picked, with no form sent. */}
+        <div aria-live="polite">
+          <RefusalMessage
+            id={`${id}-error`}
+            error={message}
+            className="mt-1.5"
+          />
+        </div>
+      </div>
     </fieldset>
   );
 }

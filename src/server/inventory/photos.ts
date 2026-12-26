@@ -75,20 +75,9 @@ export async function setPhoto(
   variantId: string,
   fileId: string | null,
 ): Promise<CleanUp> {
-  const [had] = await ctx.db
-    .select({ fileId: variantPhotos.fileId })
-    .from(variantPhotos)
-    .where(eq(variantPhotos.variantId, variantId));
-  if (fileId) {
-    await ctx.db
-      .insert(variantPhotos)
-      .values({ variantId, fileId })
-      .onConflictDoUpdate({
-        target: variantPhotos.variantId,
-        set: { fileId, updatedAt: new Date() },
-      });
-  }
-  return deleteFiles(ctx, workspaceFiles(ctx), had ? [had.fileId] : []);
+  const cleanUp = await deletePhotos(ctx, eq(variants.id, variantId));
+  if (fileId) await ctx.db.insert(variantPhotos).values({ variantId, fileId });
+  return cleanUp;
 }
 
 /**
@@ -113,8 +102,8 @@ export function deleteWithPhotos<E extends string>(
 
 /**
  * Deletes the photos of the workspace's variants meeting `condition` (on
- * `variants` and `items`), in the transaction `ctx.db`, which deletes the
- * variants next. The caller has locked their items, so none gets a photo
+ * `variants` and `items`), in the transaction `ctx.db`, which changes or
+ * deletes the variants next. The caller has locked their items, so none gets a photo
  * meanwhile, and runs the returned clean-up once it has committed.
  */
 export async function deletePhotos(

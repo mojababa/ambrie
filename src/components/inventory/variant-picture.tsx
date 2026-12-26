@@ -1,12 +1,11 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { PickedImage } from "@/components/app/picked-image";
-import { StoredImage } from "@/components/app/stored-image";
 import type { Placeholder } from "@/lib/placeholders";
 import { cn } from "@/lib/utils";
 
 import { Swatch } from "./swatch";
+import { VariantPhoto } from "./variant-photo";
 
 /**
  * A variant's picture area: its photo, cropped to fill it, or else its
@@ -33,11 +32,6 @@ export function VariantPicture({
 }) {
   const t = useTranslations("Inventory.photo");
   if (photo) {
-    const image = {
-      alt: t("alt", { name }),
-      // Out of the flow: a large photo never stretches its area.
-      className: "absolute inset-0 size-full object-cover",
-    };
     return (
       <div
         data-slot="variant-picture"
@@ -46,11 +40,13 @@ export function VariantPicture({
           className,
         )}
       >
-        {typeof photo === "string" ? (
-          <StoredImage fileId={photo} loading="lazy" {...image} />
-        ) : (
-          <PickedImage file={photo} {...image} />
-        )}
+        <VariantPhoto
+          photo={photo}
+          alt={t("alt", { name })}
+          loading="lazy"
+          // Out of the flow: a large photo never stretches its area.
+          className="absolute inset-0 size-full object-cover"
+        />
       </div>
     );
   }

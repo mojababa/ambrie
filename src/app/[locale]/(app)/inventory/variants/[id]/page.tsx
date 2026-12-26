@@ -15,6 +15,7 @@ import { VariantPicture } from "@/components/inventory/variant-picture";
 import { VariantPatterns } from "@/components/inventory/variant-patterns";
 import { VariantProjects } from "@/components/inventory/variant-projects";
 import { StockHistory, WhatsLeft } from "@/components/inventory/variant-stock";
+import { supplyName } from "@/components/projects/supply-name";
 import { BackLink } from "@/components/ui/back-link";
 import { Loader } from "@/components/ui/loader";
 import { Notice } from "@/components/ui/notice";
@@ -99,7 +100,10 @@ async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
         {variant.photoId ? (
           <VariantPicture
             photo={variant.photoId}
-            name={variantTitle(item, variant, t("unnamed"))}
+            name={supplyName({
+              itemName: item.name,
+              name: isSimple(item) ? "" : variant.name || t("unnamed"),
+            })}
             color={variant.color}
             placeholder={item.category.placeholder}
             className="w-full rounded-card-lg border lg:aspect-auto lg:self-stretch"
@@ -190,7 +194,9 @@ function VariantHeader({ item, variant }: { item: Item; variant: Variant }) {
       <div className="flex flex-col gap-space-1">
         <div className="flex items-start gap-space-2">
           <h1 className="min-w-0 text-title-lg break-words">
-            {variantTitle(item, variant, t("unnamed"))}
+            {simple
+              ? item.name
+              : `${item.name} - ${variant.name || t("unnamed")}`}
           </h1>
           <ItemDialog
             item={{
@@ -253,13 +259,6 @@ function VariantLifecycle({ item, variant }: { item: Item; variant: Variant }) {
       withItem={last}
     />
   );
-}
-
-/** "Cotton DK - Mint", or just the item's name without variations. */
-function variantTitle(item: Item, variant: Variant, unnamed: string) {
-  return isSimple(item)
-    ? item.name
-    : `${item.name} - ${variant.name || unnamed}`;
 }
 
 /** Whether the item has no variations: just its one, unnamed variant. */

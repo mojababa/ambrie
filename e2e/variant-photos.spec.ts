@@ -100,7 +100,7 @@ test("maker adds, replaces and removes the photo on the variant's page", async (
     color: "#6fd3a0",
   });
   await openVariant(page, "Mint Cotton DK");
-  const large = photos(main(page), "Photo of Cotton DK - Mint");
+  const large = photos(main(page), "Photo of Cotton DK – Mint");
   const dialog = page.getByRole("dialog");
   const edit = async () => {
     await main(page).getByRole("button", { name: "Edit", exact: true }).click();
