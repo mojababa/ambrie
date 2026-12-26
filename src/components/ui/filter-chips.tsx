@@ -3,6 +3,10 @@
 import { useId, useState } from "react";
 import { flushSync } from "react-dom";
 
+/** A filter in a pill, filled in while it's pressed. */
+const chipStyle =
+  "min-h-control cursor-pointer rounded-pill border border-border-strong bg-surface-card px-space-4 text-body font-medium text-ink transition-[color,background-color,border-color,scale] duration-motion-fast ease-settle hover:bg-surface-track aria-pressed:border-lavender aria-pressed:bg-lavender aria-pressed:text-on-accent motion-safe:active:scale-press-scale";
+
 /**
  * A single-choice filter of the form around it, submitted as `name`.
  * Choosing a chip sends the form at once, with whatever else is in it.
@@ -53,7 +57,7 @@ function FilterChips({
               );
               event.currentTarget.form?.requestSubmit();
             }}
-            className="min-h-control cursor-pointer rounded-pill border border-border-strong bg-surface-card px-space-4 text-body font-medium text-ink transition-[color,background-color,border-color,scale] duration-motion-fast ease-settle hover:bg-surface-track aria-pressed:border-lavender aria-pressed:bg-lavender aria-pressed:text-on-accent motion-safe:active:scale-press-scale"
+            className={chipStyle}
           >
             {option.label}
           </button>
@@ -63,4 +67,4 @@ function FilterChips({
   );
 }
 
-export { FilterChips };
+export { chipStyle, FilterChips };

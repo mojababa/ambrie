@@ -26,11 +26,14 @@ import { variantWithStock, type Item, type Variant } from "./items";
 import { isId, parseDecimal } from "./values";
 
 export type BrowseFilter = {
-  /** Part of an item or variant name. */
+  /** Part of an item's name, a variant's name or a field value. */
   search?: string;
   categoryId?: string;
-  /** Wanted values by field id, e.g. Color: red. Blank ones are ignored. */
-  fieldValues?: Record<string, string>;
+  /**
+   * Wanted values by field id, e.g. Color: red or blue. A variant has to have
+   * one of each field's. Blank ones are ignored.
+   */
+  fieldValues?: Record<string, string[]>;
   /**
    * Show only what's archived (a variant, or its item or category) instead
    * of only what isn't.
@@ -153,30 +156,39 @@ export async function browseInventory(
     : browsed;
 }
 
+/** That a variant, its item or its category is archived, or that none is. */
+function isArchived(archived: boolean): SQL {
+  return archived
+    ? or(
+        isNotNull(variants.archivedAt),
+        isNotNull(items.archivedAt),
+        isNotNull(categories.archivedAt),
+      )!
+    : and(
+        isNull(variants.archivedAt),
+        isNull(items.archivedAt),
+        isNull(categories.archivedAt),
+      )!;
+}
+
 /** The query conditions for `filter`, or undefined when nothing can match. */
 async function filterConditions(
   ctx: WorkspaceContext,
   filter: BrowseFilter,
 ): Promise<SQL[] | undefined> {
-  const conditions: SQL[] = [
-    filter.archived
-      ? or(
-          isNotNull(variants.archivedAt),
-          isNotNull(items.archivedAt),
-          isNotNull(categories.archivedAt),
-        )!
-      : and(
-          isNull(variants.archivedAt),
-          isNull(items.archivedAt),
-          isNull(categories.archivedAt),
-        )!,
-  ];
+  const conditions: SQL[] = [isArchived(filter.archived ?? false)];
 
   const search = filter.search?.trim();
   if (search) {
     const pattern = containing(search);
+    // Numbers are stored with a decimal point; Serbian writes 3,5.
+    const numberPattern = containing(search.replace(",", "."));
     conditions.push(
-      or(ilike(items.name, pattern), ilike(variants.name, pattern))!,
+      or(
+        ilike(items.name, pattern),
+        ilike(variants.name, pattern),
+        sql`exists (select 1 from ${categoryFields} where ${categoryFields.categoryId} = ${items.categoryId} and ${variants.fieldValues} ->> ${categoryFields.id}::text ilike case ${categoryFields.kind} when 'number' then ${numberPattern} else ${pattern} end)`,
+      )!,
     );
   }
 
@@ -186,8 +198,11 @@ async function filterConditions(
   }
 
   const wanted = Object.entries(filter.fieldValues ?? {})
-    .map(([fieldId, value]) => [fieldId, value.trim()] as const)
-    .filter(([, value]) => value);
+    .map(
+      ([fieldId, values]) =>
+        [fieldId, values.map((value) => value.trim()).filter(Boolean)] as const,
+    )
+    .filter(([, values]) => values.length);
   if (wanted.length) {
     const fieldIds = wanted.map(([fieldId]) => fieldId);
     if (!fieldIds.every(isId)) return undefined;
@@ -202,64 +217,102 @@ async function filterConditions(
         ),
       );
     const kinds = new Map(fields.map((field) => [field.id, field.kind]));
-    for (const [fieldId, value] of wanted) {
+    for (const [fieldId, values] of wanted) {
       const kind = kinds.get(fieldId);
       if (!kind) return undefined;
-      const stored = variantFieldValue(fieldId);
-      if (kind === "number") {
+      const stored = sql`${variants.fieldValues} ->> ${fieldId}`;
+      const matches = values.flatMap((value) => {
+        if (kind !== "number") return sql`lower(${stored}) = lower(${value})`;
         const number = parseDecimal(value);
-        if (number === undefined) return undefined;
-        conditions.push(sql`${stored} = ${String(number)}`);
-      } else {
-        conditions.push(sql`lower(${stored}) = lower(${value})`);
-      }
+        return number === undefined ? [] : sql`${stored} = ${String(number)}`;
+      });
+      if (!matches.length) return undefined;
+      conditions.push(or(...matches)!);
     }
   }
   return conditions;
 }
 
-function variantFieldValue(fieldId: string): SQL {
-  return sql`${variants.fieldValues} ->> ${fieldId}`;
+/** A field value in use, and how many variants have it. */
+export type FieldValueCount = { value: string; count: number };
+
+/**
+ * What a category's field filters offer: the values its variants have, by
+ * field id, with how many have each. Like `browseInventory`, among those
+ * not archived, or only those archived.
+ */
+export async function fieldValueCounts(
+  ctx: WorkspaceContext,
+  categoryId: string,
+  { archived = false }: Pick<BrowseFilter, "archived"> = {},
+): Promise<Record<string, FieldValueCount[]>> {
+  return valuesInUse(ctx, categoryId, isArchived(archived));
 }
 
 /**
- * The values in use for each of a category's fields, among variants that
- * aren't archived: what its field filters offer. Sorted, each once (ignoring
- * case).
+ * The values to suggest for each of a category's fields, by field id: those
+ * in use among variants that aren't archived, even when the category is.
  */
 export async function fieldValueOptions(
   ctx: WorkspaceContext,
   categoryId: string,
 ): Promise<Record<string, string[]>> {
+  const inUse = await valuesInUse(
+    ctx,
+    categoryId,
+    and(isNull(items.archivedAt), isNull(variants.archivedAt))!,
+  );
+  return Object.fromEntries(
+    Object.entries(inUse).map(([fieldId, values]) => [
+      fieldId,
+      values.map(({ value }) => value),
+    ]),
+  );
+}
+
+/**
+ * The values of each of a category's fields among its variants meeting
+ * `condition`. Sorted, each once (ignoring case, as first written); fields
+ * without any are left out.
+ */
+async function valuesInUse(
+  ctx: WorkspaceContext,
+  categoryId: string,
+  condition: SQL,
+): Promise<Record<string, FieldValueCount[]>> {
   const category = await getCategory(ctx, categoryId);
   if (!category) return {};
   const rows = await ctx.db
     .select({ fieldValues: variants.fieldValues })
     .from(variants)
     .innerJoin(items, eq(items.id, variants.itemId))
+    .innerJoin(categories, eq(categories.id, items.categoryId))
     .where(
       and(
         eq(items.workspaceId, ctx.workspaceId),
         eq(items.categoryId, category.id),
-        isNull(items.archivedAt),
-        isNull(variants.archivedAt),
+        condition,
       ),
-    );
+    )
+    .orderBy(asc(variants.createdAt), asc(variants.id));
 
-  const options: Record<string, string[]> = {};
+  const inUse: Record<string, FieldValueCount[]> = {};
   for (const field of category.fields) {
-    const byKey = new Map<string, string>();
+    const byKey = new Map<string, FieldValueCount>();
     for (const { fieldValues } of rows) {
       const value = fieldValues[field.id];
-      if (value && !byKey.has(value.toLowerCase())) {
-        byKey.set(value.toLowerCase(), value);
-      }
+      if (!value) continue;
+      const same = byKey.get(value.toLowerCase());
+      if (same) same.count += 1;
+      else byKey.set(value.toLowerCase(), { value, count: 1 });
     }
     if (byKey.size) {
-      options[field.id] = [...byKey.values()].sort((a, b) =>
-        field.kind === "number" ? Number(a) - Number(b) : a.localeCompare(b),
+      inUse[field.id] = [...byKey.values()].sort((a, b) =>
+        field.kind === "number"
+          ? Number(a.value) - Number(b.value)
+          : a.value.localeCompare(b.value),
       );
     }
   }
-  return options;
+  return inUse;
 }

@@ -4,18 +4,27 @@ import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
-import {
-  InventoryFilters,
-  type InventorySearchParams,
-} from "@/components/inventory/inventory-filters";
+import { InventoryFilters } from "@/components/inventory/inventory-filters";
 import { VariantCard } from "@/components/inventory/variant-card";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
 import { inventoryWidthStyle, linkStyle } from "@/components/ui/styles";
+import {
+  parseInventorySearch,
+  type InventorySearch,
+} from "@/lib/inventory-search";
 import { cn } from "@/lib/utils";
-import { browseInventory, fieldValueOptions } from "@/server/inventory/browse";
-import { listCategories } from "@/server/inventory/categories";
+import {
+  browseInventory,
+  fieldValueCounts,
+  type FieldValueCount,
+} from "@/server/inventory/browse";
+import {
+  listCategories,
+  type CategoryField,
+} from "@/server/inventory/categories";
+import { parseDecimal } from "@/server/inventory/values";
 import { requireWorkspaceContext } from "@/server/session";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,24 +33,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 type SearchParams = Record<string, string | string[] | undefined>;
-
-function parseSearchParams(params: SearchParams): InventorySearchParams {
-  const one = (value: SearchParams[string]) =>
-    (Array.isArray(value) ? value[0] : value) ?? "";
-  const fieldValues: Record<string, string> = {};
-  for (const [name, value] of Object.entries(params)) {
-    if (name.startsWith("f.") && one(value)) {
-      fieldValues[name.slice(2)] = one(value);
-    }
-  }
-  return {
-    q: one(params.q),
-    category: one(params.category),
-    fieldValues,
-    archived: one(params.archived) === "1",
-    lowStock: one(params.low) === "1",
-  };
-}
 
 export default function InventoryPage({
   searchParams,
@@ -85,64 +76,117 @@ async function Inventory({
     getTranslations("Inventory"),
     requireWorkspaceContext(),
   ]);
-  const current = parseSearchParams(await searchParams);
+  const asked = parseInventorySearch(await searchParams);
   const [active, archived] = await Promise.all([
     listCategories(ctx),
     listCategories(ctx, { archived: true }),
   ]);
-  const categories = new Map(
-    [...active, ...archived].map((category) => [category.id, category]),
+  const categories = [...active, ...archived];
+  const fieldsOf = new Map(categories.map(({ id, fields }) => [id, fields]));
+  // Only the chosen category's field filters apply.
+  const wantedFields = (fieldsOf.get(asked.category) ?? []).filter(
+    ({ id }) => asked.fieldValues[id],
   );
-  const selected = categories.get(current.category);
-  // Only the chosen category's field filters apply: the form may still send
-  // those of the category picked before.
-  const fieldValues = Object.fromEntries(
-    (selected?.fields ?? []).flatMap((field) =>
-      current.fieldValues[field.id]
-        ? [[field.id, current.fieldValues[field.id]]]
-        : [],
-    ),
-  );
-  const [variants, options] = await Promise.all([
+  const noCounts: Record<string, FieldValueCount[]> = {};
+  const [variants, counts] = await Promise.all([
     browseInventory(ctx, {
-      search: current.q,
-      categoryId: current.category || undefined,
-      fieldValues,
-      archived: current.archived,
-      lowStock: current.lowStock,
+      search: asked.q,
+      categoryId: asked.category || undefined,
+      fieldValues: Object.fromEntries(
+        wantedFields.map(({ id }) => [id, asked.fieldValues[id]]),
+      ),
+      archived: asked.archived,
+      lowStock: asked.lowStock,
     }),
-    selected ? fieldValueOptions(ctx, selected.id) : {},
+    fieldsOf.has(asked.category)
+      ? fieldValueCounts(ctx, asked.category, { archived: asked.archived })
+      : noCounts,
   ]);
+  const current: InventorySearch = {
+    ...asked,
+    fieldValues: Object.fromEntries(
+      wantedFields.map((field) => [
+        field.id,
+        asOffered(field, asked.fieldValues[field.id], counts[field.id]),
+      ]),
+    ),
+  };
   const filtered =
-    current.q || current.category || current.archived || current.lowStock;
+    current.category !== "" || current.archived || current.lowStock;
 
   return (
     <>
       <InventoryFilters
-        current={{ ...current, fieldValues }}
-        // The archived view can also narrow to an archived category.
-        categories={current.archived ? [...active, ...archived] : active}
-        fields={selected?.fields ?? []}
-        options={options}
+        current={current}
+        categories={categories.map(({ id, name, archived, fields }) => ({
+          id,
+          name,
+          archived,
+          fields,
+        }))}
+        counts={counts}
+        shownCount={variants.length}
       />
-      {variants.length ? (
-        <div className="flex flex-col gap-space-3">
-          <p className="text-small text-ink-muted">
-            {t("variantCount", { count: variants.length })}
-          </p>
+      <div className="flex flex-col gap-space-3">
+        {/* Announced as the results change. `aria-live`, though the role
+            implies it, keeps it so behind the filters' sheet on a phone. */}
+        <p
+          role="status"
+          aria-live="polite"
+          className={cn(
+            "text-small text-ink-muted",
+            !variants.length && "sr-only",
+          )}
+        >
+          {t("variantCount", { count: variants.length })}
+        </p>
+        {variants.length ? (
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-space-4">
             {variants.map((variant) => (
               <VariantCard
                 key={variant.id}
                 variant={variant}
-                fields={categories.get(variant.category.id)!.fields}
+                fields={fieldsOf.get(variant.category.id)!}
               />
             ))}
           </ul>
-        </div>
-      ) : (
-        <EmptyState kind={filtered ? "search" : "materials"} />
-      )}
+        ) : filtered || current.q ? (
+          <EmptyState kind="search">
+            <Link
+              href="/inventory"
+              className={buttonVariants({ variant: "text" })}
+            >
+              {!current.q
+                ? t("clearFilters")
+                : filtered
+                  ? t("clearSearchAndFilters")
+                  : t("clearSearch")}
+            </Link>
+          </EmptyState>
+        ) : (
+          <EmptyState kind="materials" />
+        )}
+      </div>
     </>
   );
+}
+
+/**
+ * The values an address asks for, each once and written as the filters offer
+ * it: an address may have it in another case, or a number with a comma.
+ */
+function asOffered(
+  field: CategoryField,
+  values: string[],
+  offered: FieldValueCount[] = [],
+): string[] {
+  const key = (value: string) =>
+    field.kind === "number"
+      ? String(parseDecimal(value) ?? value)
+      : value.trim().toLowerCase();
+  const byKey = new Map(values.map((value) => [key(value), value.trim()]));
+  for (const { value } of offered) {
+    if (byKey.has(key(value))) byKey.set(key(value), value);
+  }
+  return [...byKey.values()];
 }
