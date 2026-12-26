@@ -164,7 +164,7 @@ export async function recordConsumption(
     await ctx.db.insert(transactions).values(
       consumed.map((material) => {
         const quantity = quantities.get(material.id)!;
-        // Without a purchase, the stock cost nothing to come by.
+        // Without a priced purchase its cost isn't known: counted as none.
         const unitCost = stock(material.supply.id).averageUnitCost ?? 0;
         return {
           workspaceId: ctx.workspaceId,

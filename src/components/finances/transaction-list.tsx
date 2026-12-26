@@ -106,6 +106,11 @@ function TransactionEntry({
             })}
           </span>
         )}
+        {transaction.type === "purchase" && amount === null && (
+          <span className="text-small text-ink-muted">
+            {t("Inventory.stock.noPrice")}
+          </span>
+        )}
         <EditTransaction transaction={transaction} currency={currency} />
       </div>
     </li>

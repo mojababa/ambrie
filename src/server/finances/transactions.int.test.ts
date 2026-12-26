@@ -89,6 +89,28 @@ describe("listTransactions", () => {
     });
   });
 
+  test("tells a purchase without a price from a free one", async ({ ctx }) => {
+    const variantId = await yarn(ctx, { category: "Yarn", item: "Cotton" });
+    const bought = { variantId, quantity: "2" };
+    await recordPurchase(ctx, {
+      ...bought,
+      totalPrice: "",
+      date: "2026-11-02",
+    });
+    await recordPurchase(ctx, {
+      ...bought,
+      totalPrice: "0",
+      date: "2026-11-01",
+    });
+
+    const listed = await listTransactions(ctx);
+
+    // `==` holds for -0, which `toBe` tells from 0.
+    expect(listed.map(({ type }) => type)).toEqual(["purchase", "purchase"]);
+    expect(listed[0].amount).toBeNull();
+    expect(listed[1].amount === 0).toBe(true);
+  });
+
   test("lists only the workspace's own", async ({ ctx }) => {
     await expense(await createWorkspace(), "2026-11-03", "2.00");
 
@@ -299,6 +321,28 @@ describe("exportTransactionsCsv", () => {
       "2026-11-10,Adjustment,Yarn,Cotton,,-0.5,skeins,,,",
       "2026-11-03,Other expense,,,,,,-1234.50,EUR,Shipping",
       "2026-11-01,Purchase,Yarn,Cotton,,2.5,skeins,-9.60,EUR,Market stall",
+    ]);
+  });
+
+  test("leaves the amount of a purchase without a price blank, unlike a free one's", async ({
+    ctx,
+  }) => {
+    const cotton = await yarn(ctx, { category: "Yarn", item: "Cotton" });
+    const bought = { variantId: cotton, quantity: "2" };
+    await recordPurchase(ctx, {
+      ...bought,
+      totalPrice: "",
+      date: "2026-11-02",
+    });
+    await recordPurchase(ctx, {
+      ...bought,
+      totalPrice: "0",
+      date: "2026-11-01",
+    });
+
+    expect((await csvLines(ctx)).slice(1)).toEqual([
+      "2026-11-02,Purchase,Yarn,Cotton,,2,skeins,,,",
+      "2026-11-01,Purchase,Yarn,Cotton,,2,skeins,0.00,EUR,",
     ]);
   });
 

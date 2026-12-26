@@ -36,7 +36,7 @@ export type UnpricedReason =
   | "no-suggestion"
   /** Its quantity's unit doesn't convert to the item's. */
   | "units-differ"
-  /** What it is priced by was never bought. */
+  /** What it is priced by was never bought, or only without a price. */
   | "never-bought";
 
 /** One of the pattern's material slots, priced. */

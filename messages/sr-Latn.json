@@ -515,7 +515,7 @@
       "last-variant": "Materijal mora da ima bar jednu varijantu, pa umesto nje arhiviraj ili obriši ceo materijal.",
       "invalid-quantity": "Unesi količinu veću od 0, sa najviše 3 decimale, npr. 1500 ili 2,5.",
       "invalid-count": "Unesi prebrojanu količinu, sa najviše 3 decimale, npr. 1500 ili 2,5.",
-      "invalid-price": "Unesi cenu kao običan broj, npr. 1500.",
+      "invalid-price": "Unesi cenu kao običan broj, npr. 1500, ili ostavi prazno.",
       "invalid-date": "Izaberi datum.",
       "variant-not-found": "Te varijante više nema, pa osveži stranicu.",
       "variant-archived": "Ovo je arhivirano, pa ga vrati iz arhive pre nego što promeniš stanje.",
@@ -534,7 +534,7 @@
     "stock": {
       "title": "Stanje",
       "averageCost": "Prosečna cena: {cost}",
-      "noCost": "Prosečna cena: poznata posle prve nabavke",
+      "noCost": "Prosečna cena: poznata posle prve nabavke sa cenom",
       "stockAndHistory": "Pogledaj stanje i istoriju",
       "restock": "Dopuni",
       "restockIntro": "Upiši šta je kupljeno. Dodaje se na stanje, a prosečna cena se ponovo računa.",
@@ -548,7 +548,9 @@
       "quantity": "Količina ({unit})",
       "change": "Razlika ({unit})",
       "counted": "Prebrojano ({unit})",
-      "totalPrice": "Ukupno plaćeno ({currency})",
+      "totalPrice": "Ukupno plaćeno ({currency}, nije obavezno)",
+      "totalPriceHint": "Bez cene ne ulazi u prosečnu cenu. Unesi 0 ako je bilo besplatno.",
+      "noPrice": "Bez cene",
       "date": "Datum",
       "note": "Beleška",
       "notePlaceholder": "Nije obavezno, npr. gde je kupljeno",
@@ -1157,11 +1159,11 @@
       "slot": "{quantity}: {item}",
       "itemVariant": "{item} · {variant}",
       "typical": "{item} (prosek njegovih varijanti)",
-      "unboughtVariant": "Varijanta {variant} još nije kupljena, pa se računa prosek svih varijanti tog materijala.",
+      "unboughtVariant": "Varijanta {variant} još nema nabavku sa cenom, pa se računa prosek svih varijanti tog materijala.",
       "unpriced": {
         "no-suggestion": "Ne računa se: šema ne predlaže konkretan materijal.",
         "units-differ": "Ne računa se: količina ne može da se pretvori u jedinicu predloženog materijala.",
-        "never-bought": "Ne računa se: još nije kupljen, pa nema cene."
+        "never-bought": "Ne računa se: još nema nabavku sa cenom, pa se ne zna koliko košta."
       }
     },
     "photos": {

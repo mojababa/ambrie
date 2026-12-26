@@ -188,6 +188,12 @@ function HistoryEntry({
               )}
             </>
           )}
+          {transaction.type === "purchase" && amount === null && (
+            <span className="text-ink-muted">
+              {" · "}
+              {t("stock.noPrice")}
+            </span>
+          )}
         </span>
         <span className="text-caption text-ink-muted">
           {format.dateTime(startOfDay(transaction.date), {

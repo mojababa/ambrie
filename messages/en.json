@@ -515,7 +515,7 @@
       "last-variant": "A material keeps at least one variant, so archive or delete the material instead.",
       "invalid-quantity": "Add an amount above 0, with up to 3 decimals, like 1500 or 2.5.",
       "invalid-count": "Add how much you counted, with up to 3 decimals, like 1500 or 2.5.",
-      "invalid-price": "Add the price as a plain number, like 1500.",
+      "invalid-price": "Add the price as a plain number, like 1500, or leave it blank.",
       "invalid-date": "Choose a date.",
       "variant-not-found": "That variant is no longer here, so reload the page.",
       "variant-archived": "This is archived, so restore it before you change its stock.",
@@ -534,7 +534,7 @@
     "stock": {
       "title": "Stock",
       "averageCost": "Average cost: {cost}",
-      "noCost": "Average cost: known after your first restock",
+      "noCost": "Average cost: known after your first restock with a price",
       "stockAndHistory": "See stock and history",
       "restock": "Restock",
       "restockIntro": "Add what you bought to your stash. The average cost is recalculated.",
@@ -548,7 +548,9 @@
       "quantity": "Quantity ({unit})",
       "change": "Difference ({unit})",
       "counted": "Counted ({unit})",
-      "totalPrice": "Total price paid ({currency})",
+      "totalPrice": "Total price paid ({currency}, optional)",
+      "totalPriceHint": "Without a price, it isn't counted in the average cost. Enter 0 if it was free.",
+      "noPrice": "No price",
       "date": "Date",
       "note": "Note",
       "notePlaceholder": "Optional, e.g. where you bought it",
@@ -1157,11 +1159,11 @@
       "slot": "{quantity} of {item}",
       "itemVariant": "{item} · {variant}",
       "typical": "{item} (average of its variants)",
-      "unboughtVariant": "You haven't bought {variant} yet, so this uses the average across the material's variants.",
+      "unboughtVariant": "You haven't bought {variant} with a price yet, so this uses the average across the material's variants.",
       "unpriced": {
         "no-suggestion": "Not counted: the pattern suggests no material for it.",
         "units-differ": "Not counted: its amount doesn't convert to the suggested material's unit.",
-        "never-bought": "Not counted: you haven't bought it yet, so there's no cost to go by."
+        "never-bought": "Not counted: you haven't bought it with a price yet, so there's no cost to go by."
       }
     },
     "photos": {

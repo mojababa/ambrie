@@ -23,8 +23,9 @@ export type Stock = {
   available: number;
   /**
    * What one unit cost on average, in minor units of the workspace currency
-   * (may have a fraction): all purchases' total price over their total
-   * quantity. Null before the first purchase.
+   * (may have a fraction): the priced purchases' total price over the
+   * quantity of those same purchases (docs/adr/0004). Null before the first
+   * purchase with a price.
    */
   averageUnitCost: number | null;
 };
@@ -36,12 +37,12 @@ const noStock: Stock = {
   averageUnitCost: null,
 };
 
-const isPurchase = sql`${transactions.type} = 'purchase'`;
+const isPricedPurchase = sql`${transactions.type} = 'purchase' and ${transactions.amount} is not null`;
 
-/** All purchases' total price over their total quantity, per group. */
+/** The priced purchases' total price over their total quantity, per group. */
 const averageCost = sql<string | null>`
-  sum(${transactions.amount}) filter (where ${isPurchase})
-  / nullif(sum(${transactions.quantity}) filter (where ${isPurchase}), 0)`;
+  sum(${transactions.amount}) filter (where ${isPricedPurchase})
+  / nullif(sum(${transactions.quantity}) filter (where ${isPricedPurchase}), 0)`;
 
 /**
  * Looks up the stock of `variantIds`, derived from their transactions and
@@ -92,9 +93,9 @@ export async function stockOf(
 
 /**
  * What one unit of each of `itemIds` cost on average, across all its
- * variants' purchases, as `Stock.averageUnitCost` is for one variant: the
- * typical cost of the item, whichever variant is used. Items not bought
- * yet are left out.
+ * variants' priced purchases, as `Stock.averageUnitCost` is for one
+ * variant: the typical cost of the item, whichever variant is used. Items
+ * without a priced purchase are left out.
  */
 export async function averageCostOfItems(
   ctx: WorkspaceScope,

@@ -290,7 +290,11 @@ export const transactions = pgTable(
     variantId: uuid().references(() => variants.id),
     /** The change to On hand, in the item's unit: negative for less stock. */
     quantity: numeric({ precision: 14, scale: 3 }),
-    /** Money paid or received, in minor units of the workspace currency. */
+    /**
+     * Money paid or received, in minor units of the workspace currency.
+     * Null for a purchase without a price, which isn't one that was free
+     * (docs/adr/0004).
+     */
     amount: bigint({ mode: "number" }),
     /** When it happened, as the user dates it. */
     date: date({ mode: "string" }).notNull(),
@@ -321,9 +325,11 @@ export const transactions = pgTable(
     index().on(table.variantId),
     index().on(table.projectId),
     index().on(table.offerId),
+    // Says that the amount may be missing: a comparison with null alone
+    // would let it through unsaid.
     check(
       "ledger_transactions_purchase_check",
-      sql`${table.type} <> 'purchase' or (${table.variantId} is not null and ${table.quantity} > 0 and ${table.amount} >= 0)`,
+      sql`${table.type} <> 'purchase' or (${table.variantId} is not null and ${table.quantity} > 0 and (${table.amount} is null or ${table.amount} >= 0))`,
     ),
     check(
       "ledger_transactions_adjustment_check",

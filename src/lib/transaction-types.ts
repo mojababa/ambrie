@@ -1,6 +1,6 @@
 /** The changes to a variant's stock. */
 export const stockTypes = [
-  /** Stock bought: raises On hand and records what was paid. */
+  /** Stock bought: raises On hand and records what was paid, if known. */
   "purchase",
   /** A correction of the count, up or down, with no money involved. */
   "adjustment",

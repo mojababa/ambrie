@@ -165,6 +165,35 @@ describe("getFinanceReport totals", () => {
     });
   });
 
+  test("adds nothing for purchases without a price, or free ones", async ({
+    ctx,
+  }) => {
+    const variantId = await yarn(ctx);
+    const period = { from: "2026-11-01", to: "2026-11-30" };
+    await buy(ctx, variantId, "2026-11-02", "", "6");
+    await buy(ctx, variantId, "2026-11-03", "0", "2");
+
+    expect((await getFinanceReport(ctx, period)).totals).toMatchObject({
+      materialPurchases: 0,
+      expenses: 0,
+      profit: 0,
+    });
+
+    await buy(ctx, variantId, "2026-11-04", "12.40");
+
+    const { totals, months } = await getFinanceReport(ctx, period);
+    expect(totals).toMatchObject({
+      materialPurchases: 1240,
+      expenses: 1240,
+      profit: -1240,
+    });
+    expect(months.at(-1)).toEqual({
+      month: "2026-11",
+      income: 0,
+      expenses: 1240,
+    });
+  });
+
   test("counts the period's first and last days, and no day outside it", async ({
     ctx,
   }) => {

@@ -75,7 +75,7 @@ export type EditableTransaction = {
   /** Without a sign, as typed in the locale; `removed` says which way. */
   quantity: string;
   removed: boolean;
-  /** For a purchase, as typed in the locale. */
+  /** For a purchase with a price, as typed in the locale. */
   totalPrice: string | null;
   date: string;
   note: string;
@@ -176,6 +176,7 @@ function StockForm({
     quantity: useId(),
     onHand: useId(),
     price: useId(),
+    priceHint: useId(),
     date: useId(),
     note: useId(),
   };
@@ -270,10 +271,13 @@ function StockForm({
               id={ids.price}
               name="totalPrice"
               {...moneyHints(currency)}
-              required
               defaultValue={editing?.totalPrice ?? undefined}
               error={errors.totalPrice}
+              aria-describedby={ids.priceHint}
             />
+            <p id={ids.priceHint} className="text-caption text-ink-muted">
+              {t("stock.totalPriceHint")}
+            </p>
           </div>
         )}
 

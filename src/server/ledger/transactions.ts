@@ -35,7 +35,11 @@ import {
 type StockChangeInput = {
   /** The change to On hand: bought for a purchase, signed for an adjustment. */
   quantity: string;
-  /** For a purchase: what was paid for all of it, in the workspace currency. */
+  /**
+   * For a purchase: what was paid for all of it, in the workspace currency.
+   * Blank for no price, which leaves the purchase out of the average cost;
+   * 0 means it was free (docs/adr/0004).
+   */
   totalPrice?: string;
   /** As `YYYY-MM-DD`. */
   date: string;
@@ -254,7 +258,7 @@ type TransactionEdit = Pick<StockChangeInput, "date" | "note" | "typedIn"> & {
   id: string;
   /** For a purchase or an adjustment. */
   quantity?: string;
-  /** For a purchase. */
+  /** For a purchase; blank for no price, clearing the one it had. */
   totalPrice?: string;
   /** For an other expense or income. */
   amount?: string;
@@ -376,10 +380,10 @@ async function validateStockChange(
   if (!quantity || !valid) fieldErrors.quantity = "invalid-quantity";
 
   let amount: number | null = null;
-  if (type === "purchase") {
+  if (type === "purchase" && input.totalPrice?.trim()) {
     const { currency } = await getWorkspace(ctx);
     const paid = parseMoney(
-      input.totalPrice ?? "",
+      input.totalPrice,
       minorUnitDigits(currency),
       input.typedIn,
     );
@@ -415,7 +419,8 @@ export type Transaction = {
   quantity: number;
   /**
    * What was paid (a purchase) or what the stock used cost (a
-   * consumption), in minor units of the workspace currency; null for none.
+   * consumption), in minor units of the workspace currency. Null for an
+   * adjustment, and for a purchase without a price.
    */
   amount: number | null;
   /** As `YYYY-MM-DD`. */
