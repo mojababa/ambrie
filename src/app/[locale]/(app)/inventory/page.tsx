@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { InventoryFilters } from "@/components/inventory/inventory-filters";
 import { VariantCard } from "@/components/inventory/variant-card";
+import { lowStockNames } from "@/components/inventory/variant-name";
 import { VariantRow } from "@/components/inventory/variant-row";
 import { VariantTile } from "@/components/inventory/variant-tile";
 import { ViewSwitch } from "@/components/inventory/view-switch";
@@ -99,7 +100,7 @@ async function Inventory({
     ({ id }) => asked.fieldValues[id],
   );
   const noCounts: Record<string, FieldValueCount[]> = {};
-  const [variants, counts] = await Promise.all([
+  const [variants, narrowedFrom, counts] = await Promise.all([
     browseInventory(ctx, {
       search: asked.q,
       categoryId: asked.category || undefined,
@@ -109,6 +110,7 @@ async function Inventory({
       archived: asked.archived,
       lowStock: asked.lowStock,
     }),
+    isNarrowed(asked) ? browseInventory(ctx) : undefined,
     fieldsOf.has(asked.category)
       ? fieldValueCounts(ctx, asked.category, { archived: asked.archived })
       : noCounts,
@@ -135,6 +137,7 @@ async function Inventory({
         }))}
         counts={counts}
         shownCount={variants.length}
+        low={lowStockNames(narrowedFrom ?? variants, t("unnamed"))}
       />
       <div className="flex flex-col gap-space-3">
         <div className="flex flex-wrap items-center justify-between gap-x-space-3">

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 
-import { supplyName } from "@/components/projects/supply-name";
 import { itemLinkStyle } from "@/components/ui/styles";
 import { skeinTotals } from "@/lib/materials";
 import { toSkeinParts } from "@/lib/skeins";
@@ -12,32 +11,20 @@ import type { BrowsedVariant } from "@/server/inventory/browse";
 
 import { LowStockBadge } from "./low-stock-badge";
 import { useFormatAmount } from "./use-format-amount";
+import { fullName, shortName, type NamedVariant } from "./variant-name";
 
 // What a variant's card, row and tile have in common.
 
 /** What a variant goes by: its name, or its item's without variations. */
-export function VariantName({
-  variant: { name, item },
-}: {
-  variant: BrowsedVariant;
-}) {
+export function VariantName({ variant }: { variant: BrowsedVariant }) {
   const t = useTranslations("Inventory");
-  return item.hasVariations ? name || t("unnamed") : item.name;
+  return shortName(variant, t("unnamed"));
 }
 
 /** What a variant goes by where its item isn't named beside it. */
-export function useFullName({
-  name,
-  item,
-}: {
-  name: string;
-  item: Pick<BrowsedVariant["item"], "name" | "hasVariations">;
-}) {
+export function useFullName(variant: NamedVariant) {
   const t = useTranslations("Inventory");
-  return supplyName({
-    itemName: item.name,
-    name: item.hasVariations ? name || t("unnamed") : "",
-  });
+  return fullName(variant, t("unnamed"));
 }
 
 /**
