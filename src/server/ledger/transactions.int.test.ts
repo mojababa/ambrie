@@ -4,7 +4,8 @@ import { createWorkspace, test } from "@tests/integration/fixtures";
 import { createItem } from "@tests/integration/inventory";
 import type { StorageContext } from "@/server/files/files";
 import { createCategory } from "@/server/inventory/categories";
-import { archiveItem, deleteItem, getItem } from "@/server/inventory/items";
+import { archiveItem, getItem } from "@/server/inventory/items";
+import { archiveVariant, deleteVariant } from "@/server/inventory/variants";
 
 import {
   deleteTransaction,
@@ -577,11 +578,12 @@ describe("a variant with transactions", () => {
     const ids = await yarn(ctx);
     await purchase(ctx, ids.variantId, "1", "3.00");
 
-    expect(await deleteItem(ctx, ids.itemId)).toEqual({
+    const withItem = { withItem: true };
+    expect(await deleteVariant(ctx, ids.variantId, withItem)).toEqual({
       ok: false,
       error: "in-history",
     });
-    expect(await archiveItem(ctx, ids.itemId)).toEqual({
+    expect(await archiveVariant(ctx, ids.variantId, withItem)).toEqual({
       ok: true,
       value: undefined,
     });
@@ -592,10 +594,12 @@ describe("a variant with transactions", () => {
     const id = await purchase(ctx, ids.variantId, "1", "3.00");
     await deleteTransaction(ctx, id);
 
-    expect(await deleteItem(ctx, ids.itemId)).toEqual({
-      ok: true,
-      value: undefined,
-    });
+    expect(await deleteVariant(ctx, ids.variantId, { withItem: true })).toEqual(
+      {
+        ok: true,
+        value: undefined,
+      },
+    );
   });
 });
 

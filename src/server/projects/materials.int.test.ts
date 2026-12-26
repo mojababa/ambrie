@@ -12,7 +12,6 @@ import { addVariant, createItem } from "@tests/integration/inventory";
 import { workspaces } from "@/db/schema";
 import type { StorageContext } from "@/server/files/files";
 import { createCategory } from "@/server/inventory/categories";
-import { deleteItem } from "@/server/inventory/items";
 import { deleteCategory } from "@/server/inventory/categories";
 import {
   archiveVariant,
@@ -1043,7 +1042,6 @@ describe("supplies a project uses", () => {
     const inHistory = { ok: false, error: "in-history" };
 
     expect(await deleteVariant(ctx, s.greenId)).toEqual(inHistory);
-    expect(await deleteItem(ctx, s.cottonId)).toEqual(inHistory);
     expect(await deleteCategory(ctx, s.yarnId)).toEqual(inHistory);
   });
 

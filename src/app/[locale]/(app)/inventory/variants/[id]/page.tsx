@@ -8,7 +8,6 @@ import { FieldFacts } from "@/components/inventory/field-values";
 import { ItemDialog } from "@/components/inventory/item-dialog";
 import { LifecycleButtons } from "@/components/inventory/lifecycle-buttons";
 import { Panel } from "@/components/inventory/panel";
-import { Swatch } from "@/components/inventory/swatch";
 import { EditVariantDialog } from "@/components/inventory/variant-dialogs";
 import { VariantDots } from "@/components/inventory/variant-dots";
 import { VariantPicture } from "@/components/inventory/variant-picture";
@@ -55,6 +54,10 @@ export default function VariantPage({
   );
 }
 
+/** One column on a phone, and two of cards on a wide screen. */
+const columnsStyle =
+  "grid grid-cols-[minmax(0,1fr)] gap-space-5 lg:grid-cols-[minmax(0,3fr)_minmax(280px,2fr)] lg:gap-x-space-8";
+
 /** Everything about one variant, and the way to its item's others. */
 async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
   const [t, ctx, { id }] = await Promise.all([
@@ -86,18 +89,13 @@ async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
         <Notice tone="calm">{t("item.categoryArchivedNotice")}</Notice>
       )}
 
-      {/* In the order a phone shows it. In two columns, What's left stands
+      <div className="flex flex-col gap-space-5">
+        {/* In the order a phone shows it. In two columns, What's left stands
           beside the picture and Details: the picture takes what height they
           leave, so no gap opens under them. */}
-      <div
-        className={cn(
-          "grid grid-cols-[minmax(0,1fr)] gap-space-5 lg:grid-cols-[minmax(0,3fr)_minmax(280px,2fr)] lg:gap-x-space-8",
-          variant.photoId
-            ? "lg:grid-rows-[minmax(400px,1fr)_auto_auto_auto_auto]"
-            : "lg:grid-rows-[minmax(240px,1fr)_auto_auto_auto_auto]",
-        )}
-      >
-        {variant.photoId ? (
+        <div
+          className={cn(columnsStyle, "lg:grid-rows-[minmax(320px,1fr)_auto]")}
+        >
           <VariantPicture
             photo={variant.photoId}
             name={supplyName({
@@ -108,68 +106,67 @@ async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
             placeholder={item.category.placeholder}
             className="w-full rounded-card-lg border lg:aspect-auto lg:self-stretch"
           />
-        ) : (
-          <Swatch
-            color={variant.color}
-            className="h-40 w-full rounded-card-lg lg:h-auto lg:self-stretch"
+          <WhatsLeft
+            variant={variant}
+            measure={item}
+            currency={workspace.currency}
+            categoryDefault={item.category.defaultLowStockThreshold}
+            active={takesNewStock(item, variant)}
+            className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
           />
-        )}
-        <WhatsLeft
-          variant={variant}
-          measure={item}
-          currency={workspace.currency}
-          categoryDefault={item.category.defaultLowStockThreshold}
-          active={takesNewStock(item, variant)}
-          className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
-        />
-        <Panel
-          title={t("item.details")}
-          action={
-            <EditVariantDialog
-              variant={variant}
+          <Panel
+            title={t("item.details")}
+            action={
+              <EditVariantDialog
+                variant={variant}
+                fields={item.category.fields}
+                suggestions={suggestions}
+              />
+            }
+            className="lg:col-start-1"
+          >
+            <FieldFacts
               fields={item.category.fields}
-              suggestions={suggestions}
+              values={variant.fieldValues}
+              empty={t("item.noDetails")}
             />
-          }
-          className="lg:col-start-1"
-        >
-          <FieldFacts
-            fields={item.category.fields}
-            values={variant.fieldValues}
-            empty={t("item.noDetails")}
+          </Panel>
+        </div>
+
+        {/* Two columns that run on their own: the last row takes what height
+          the right one has left. One column has Notes between the two on the
+          right, by `order`: nothing in it takes the focus out of order. */}
+        <div className={cn(columnsStyle, "lg:grid-rows-[auto_auto_1fr]")}>
+          <div className="contents lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:flex lg:flex-col lg:gap-space-5">
+            <VariantProjects projects={projects} measure={item} />
+            {patterns.length > 0 && (
+              <VariantPatterns
+                patterns={patterns}
+                variantId={variant.id}
+                className="max-lg:order-2"
+              />
+            )}
+          </div>
+          <Panel
+            title={t("variants.notes")}
+            className="max-lg:order-1 lg:col-start-1"
+          >
+            {variant.notes ? (
+              <p className="break-words whitespace-pre-wrap">{variant.notes}</p>
+            ) : (
+              <p className="text-ink-muted">{t("variants.noNotes")}</p>
+            )}
+          </Panel>
+          <StockHistory
+            history={history}
+            measure={item}
+            currency={workspace.currency}
+            className="max-lg:order-3 lg:col-start-1"
           />
-        </Panel>
-        <VariantProjects
-          projects={projects}
-          measure={item}
-          className={cn(
-            "lg:col-start-2 lg:row-start-3 lg:self-start",
-            !patterns.length && "lg:row-span-3",
-          )}
-        />
-        <Panel title={t("variants.notes")} className="lg:col-start-1">
-          {variant.notes ? (
-            <p className="break-words whitespace-pre-wrap">{variant.notes}</p>
-          ) : (
-            <p className="text-ink-muted">{t("variants.noNotes")}</p>
-          )}
-        </Panel>
-        {patterns.length > 0 && (
-          <VariantPatterns
-            patterns={patterns}
-            variantId={variant.id}
-            className="lg:col-start-2 lg:row-span-2 lg:row-start-4 lg:self-start"
-          />
-        )}
-        <StockHistory
-          history={history}
-          measure={item}
-          currency={workspace.currency}
-          className="lg:col-start-1"
-        />
-        <div className="flex flex-col gap-space-3 pt-space-3 lg:col-start-1">
-          <p className="text-small text-ink-muted">{t("lifecycle.hint")}</p>
-          <VariantLifecycle item={item} variant={variant} />
+          <div className="flex flex-col gap-space-3 pt-space-3 max-lg:order-4 lg:col-start-1">
+            <p className="text-small text-ink-muted">{t("lifecycle.hint")}</p>
+            <VariantLifecycle item={item} variant={variant} />
+          </div>
         </div>
       </div>
     </>

@@ -74,10 +74,11 @@ export const RestockRow = memo(function RestockRow({
     <li
       hidden={hidden}
       className={cn(
-        // The list cuts off the line at its own edge.
-        "-mb-px flex flex-wrap items-start gap-x-space-4 gap-y-space-3 border-b px-space-4 py-space-3 transition-colors duration-motion-fast ease-settle",
+        // The line on its right parts the two columns. The list cuts off the
+        // lines at its own edges.
+        "@container -mb-px flex min-w-0 flex-wrap items-center gap-x-space-4 gap-y-space-3 border-b px-space-4 py-space-3 shadow-[1px_0_0_var(--border)] transition-colors duration-motion-fast ease-settle",
         // Focused, an input isn't left under the bar with Save.
-        "[&_:is(input,button)]:scroll-mb-48",
+        "[&_:is(input,button)]:scroll-mb-28",
         added && "bg-pink-tint",
       )}
     >
@@ -93,16 +94,21 @@ export const RestockRow = memo(function RestockRow({
             added && "bg-surface-card",
           )}
         />
-        <div className="flex min-w-0 flex-col gap-0.5 text-small text-ink-secondary">
-          <p className="flex flex-wrap items-center gap-x-space-2 text-body font-semibold text-ink">
-            <span className="min-w-0 break-words">
-              <VariantName variant={variant} />
-            </span>
-            {variant.lowStock && <LowStockBadge />}
+        {/* What's on hand has a column of its own where there's room. */}
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-small text-ink-secondary @2xl:flex-row @2xl:items-center @2xl:gap-space-4">
+          <div className="flex min-w-0 flex-col gap-0.5 @2xl:flex-[4_1_0]">
+            <p className="flex flex-wrap items-center gap-x-space-2 text-body font-semibold text-ink">
+              <span className="min-w-0 break-words">
+                <VariantName variant={variant} />
+              </span>
+              {variant.lowStock && <LowStockBadge />}
+            </p>
+            {item.hasVariations && <p className="break-words">{item.name}</p>}
+            <FieldLine fields={fields} values={variant.fieldValues} />
+          </div>
+          <p className="min-w-0 @2xl:flex-[3_1_0]">
+            {t("onHand", { quantity: formatAmount(variant.onHand, item) })}
           </p>
-          {item.hasVariations && <p className="break-words">{item.name}</p>}
-          <FieldLine fields={fields} values={variant.fieldValues} />
-          <p>{t("onHand", { quantity: formatAmount(variant.onHand, item) })}</p>
         </div>
       </div>
       <div className="flex w-full flex-col gap-space-3 sm:w-64">

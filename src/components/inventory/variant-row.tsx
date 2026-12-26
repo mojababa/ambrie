@@ -5,10 +5,10 @@ import type { BrowsedVariant } from "@/server/inventory/browse";
 import type { CategoryField } from "@/server/inventory/categories";
 
 import { FieldLine } from "./field-values";
+import { SkeinTotals } from "./skein-amounts";
 import { Swatch } from "./swatch";
 import {
   OnHand,
-  SkeinTotals,
   VariantLink,
   VariantStatus,
   VariantSubtitle,
@@ -52,7 +52,7 @@ export function VariantRow({
         </div>
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-space-2 font-semibold @lg:flex-[2_1_0]">
           <OnHand variant={variant} />
-          <SkeinTotals variant={variant} />
+          <SkeinTotals skeins={variant.onHand} measure={variant.item} />
         </div>
         <div className="min-w-0 @lg:flex-[2_1_0]">
           <VariantStatus variant={variant} />

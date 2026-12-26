@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/native-select";
 import { inputGridStyle } from "@/components/ui/styles";
 import { itemUnits } from "@/lib/units";
+import { cn } from "@/lib/utils";
 
 import type { AmountMeasure } from "./use-format-amount";
 
@@ -105,6 +106,7 @@ export function AmountInputs({
   hint,
   required,
   errors,
+  className,
 }: {
   /** The label of an amount counted in `unit`, e.g. "Quantity (skeins)". */
   label: (unit: string) => string;
@@ -118,12 +120,14 @@ export function AmountInputs({
   required?: boolean;
   /** The messages of the form's refused inputs. */
   errors: Partial<Record<string, string>>;
+  /** Of the box around two inputs. */
+  className?: string;
 }) {
   const t = useTranslations("Inventory");
   const locale = useLocale();
   const inParts = unit === "skein" && gramsPerSkein !== null;
   return (
-    <div className={inParts ? inputGridStyle : undefined}>
+    <div className={inParts ? cn(inputGridStyle, className) : undefined}>
       <LabeledInput
         label={label(
           inParts

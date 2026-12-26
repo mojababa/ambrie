@@ -24,7 +24,7 @@ import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import { SearchField } from "@/components/ui/search-field";
-import { cardStyle } from "@/components/ui/styles";
+import { cardStyle, eyebrowStyle } from "@/components/ui/styles";
 import type { Currency } from "@/lib/currencies";
 import { matchesSearch, sumUp } from "@/lib/restock";
 import { sentValues, type SentValues } from "@/lib/sent-values";
@@ -200,10 +200,15 @@ function Restock({
               hidden={!variants.some((variant) => shown.has(variant.id))}
               className="flex flex-col gap-space-2"
             >
-              <h2 id={`${listId}-${id}`} className="text-title-sm">
+              <h2 id={`${listId}-${id}`} className={eyebrowStyle}>
                 {name}
               </h2>
-              <ul className={cn(cardStyle, "overflow-hidden")}>
+              <ul
+                className={cn(
+                  cardStyle,
+                  "grid grid-cols-[repeat(auto-fill,minmax(min(100%,680px),1fr))] overflow-hidden",
+                )}
+              >
                 {variants.map((variant) => (
                   <RestockRow
                     key={variant.id}
@@ -233,7 +238,7 @@ function Restock({
           <InventoryFormError code={state.error} />
           <div
             data-slot="ink-bar"
-            className="flex flex-wrap items-center gap-x-space-4 gap-y-space-2 rounded-card-lg bg-ink px-space-5 py-space-3 text-ink-inverse shadow-toast"
+            className="flex flex-wrap items-center gap-x-space-4 gap-y-space-2 rounded-card-lg bg-ink px-space-5 py-space-3 text-ink-inverse shadow-toast sm:rounded-pill"
           >
             <p role="status" className="min-w-0 flex-[1_1_200px] font-medium">
               {!skeins && !others

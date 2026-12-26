@@ -239,6 +239,7 @@ test("a part skein is counted in grams, and shown that way", async ({
   await save.click();
   await expect(correct).toBeHidden();
   await expect(whatsLeft.getByText("1 skein + 32 g").first()).toBeVisible();
+  await expect(whatsLeft.getByText("82 g", { exact: true })).toBeVisible();
 
   // Taking some off: what's left is less than a skein.
   await open();
@@ -337,6 +338,10 @@ test("a variant's page leads to where its projects stopped, and to patterns for 
   const using = region(page, "Used in projects");
   await page.goto(roseUrl);
   await expect(using.getByRole("link")).toContainText("In progress · 2 skeins");
+  // Beside a taller section, Notes takes only its own height.
+  const projects = (await using.boundingBox())!;
+  const history = (await region(page, "Stock history").boundingBox())!;
+  expect(history.y).toBeLessThan(projects.y + projects.height);
   await using.getByRole("link", { name: "Bear" }).click();
   await expect(page).toHaveURL(project);
 
@@ -390,4 +395,33 @@ test("the page has two columns up to 1600px wide, and one on a phone", async ({
   }
   expect(tops).toEqual([...tops].sort((a, b) => a - b));
   expect((await box("Details")).x).toBe((await box("What's left")).x);
+});
+
+test("adding and restocking use a wide screen as the Inventory does", async ({
+  page,
+}) => {
+  await newMaker(page);
+  await addYarn(page);
+  await addVariant(page, {
+    name: "Rose",
+    color: "#f7a8c8",
+    firstName: "Mint",
+  });
+  await page.setViewportSize({ width: 2200, height: 1200 });
+
+  await page.goto("/inventory/items/new");
+  await expect(heading(page, "Add to inventory")).toBeVisible();
+  expect((await main(page).boundingBox())!.width).toBe(1600);
+
+  // The list to restock has two columns there.
+  await page.goto("/inventory/restock");
+  const rows = main(page).getByRole("listitem");
+  await expect(rows).toHaveCount(2);
+  expect((await main(page).boundingBox())!.width).toBe(1600);
+  const [first, second] = [
+    (await rows.first().boundingBox())!,
+    (await rows.last().boundingBox())!,
+  ];
+  expect(second.y).toBe(first.y);
+  expect(second.x).toBeGreaterThan(first.x);
 });

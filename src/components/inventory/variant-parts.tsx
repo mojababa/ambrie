@@ -4,8 +4,6 @@ import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { itemLinkStyle } from "@/components/ui/styles";
-import { skeinTotals } from "@/lib/materials";
-import { toSkeinParts } from "@/lib/skeins";
 import { cn } from "@/lib/utils";
 import type { BrowsedVariant } from "@/server/inventory/browse";
 
@@ -92,31 +90,6 @@ export function OnHand({
 }) {
   const formatAmount = useFormatAmount();
   return formatAmount(onHand, item);
-}
-
-/**
- * What's on hand of a skein's grams and metres, when they are known. Less
- * than a skein is already written in grams, which aren't repeated.
- */
-export function SkeinTotals({
-  variant: { onHand, item },
-}: {
-  variant: BrowsedVariant;
-}) {
-  const t = useTranslations("Inventory");
-  const { grams: total, meters } = skeinTotals(onHand, item);
-  const parts = toSkeinParts(onHand, item.gramsPerSkein);
-  const grams = parts?.grams && !parts.skeins ? null : total;
-  if (grams === null && meters === null) return null;
-  return (
-    <span className="text-caption font-normal text-ink-muted">
-      {grams !== null && meters !== null
-        ? t("skeinTotals.both", { grams, meters })
-        : grams !== null
-          ? t("skeinTotals.grams", { grams })
-          : meters !== null && t("skeinTotals.meters", { meters })}
-    </span>
-  );
 }
 
 /** Whether the variant can be used: the first of these that applies. */

@@ -7,6 +7,7 @@ import { Notice } from "@/components/ui/notice";
 import { linkStyle } from "@/components/ui/styles";
 import { startOfDay } from "@/lib/dates";
 import { minorUnitDigits, type Currency } from "@/lib/currencies";
+import type { ItemMeasure } from "@/lib/materials";
 import { editableNumber, fromMinorUnits, moneyFormat } from "@/lib/money";
 import { isFromProject, type StockType } from "@/lib/transaction-types";
 import { quantityDigits } from "@/lib/units";
@@ -16,6 +17,7 @@ import type { Transaction } from "@/server/ledger/transactions";
 import { LowStockBadge } from "./low-stock-badge";
 import { LowStockThreshold } from "./low-stock-threshold";
 import { Panel } from "./panel";
+import { SkeinDots, SkeinTotals } from "./skein-amounts";
 import { StockDialog, type EditableTransaction } from "./stock-dialog";
 import { useFormatAmount, type AmountMeasure } from "./use-format-amount";
 
@@ -34,7 +36,7 @@ export function WhatsLeft({
 }: {
   variant: Variant;
   /** Its item's. */
-  measure: AmountMeasure;
+  measure: ItemMeasure;
   currency: Currency;
   /** The low-stock threshold of its category's variants by default. */
   categoryDefault: number | null;
@@ -63,6 +65,15 @@ export function WhatsLeft({
               {quantity(variant.onHand)}
             </span>
             {variant.lowStock && <LowStockBadge />}
+          </dd>
+          <dd className="flex flex-col gap-space-2 empty:hidden">
+            <SkeinTotals skeins={variant.onHand} measure={measure} />
+            <SkeinDots
+              skeins={variant.onHand}
+              measure={measure}
+              color={variant.color}
+              size="large"
+            />
           </dd>
         </div>
         <Figure term={t("stock.reserved")}>{quantity(variant.reserved)}</Figure>

@@ -16,13 +16,7 @@ import {
   listCategories,
   restoreCategory,
 } from "./categories";
-import {
-  archiveItem,
-  deleteItem,
-  firstVariant,
-  getItem,
-  restoreItem,
-} from "./items";
+import { archiveItem, firstVariant, getItem, restoreItem } from "./items";
 import {
   archiveVariant,
   deleteVariant,
@@ -275,39 +269,20 @@ describe("variants", () => {
 });
 
 describe("items", () => {
-  test("one no history refers to is deleted with its variants", async ({
+  test("one history refers to can't be deleted with its last variant, only archived", async ({
     ctx,
   }) => {
     const yarn = await yarnWithTwoColours(ctx);
+    await deleteVariant(ctx, yarn.blueId);
+    await recordHistory(ctx, { itemId: yarn.itemId });
 
-    const result = await deleteItem(ctx, yarn.itemId);
+    const deleted = await deleteVariant(ctx, yarn.redId, { withItem: true });
+    const archived = await archiveItem(ctx, yarn.itemId);
 
-    expect(result).toEqual({ ok: true, value: undefined });
-    expect(await getItem(ctx, yarn.itemId)).toBeUndefined();
+    expect(deleted).toEqual({ ok: false, error: "in-history" });
+    expect(archived).toEqual({ ok: true, value: undefined });
+    expect(await getItem(ctx, yarn.itemId)).toMatchObject({ archived: true });
   });
-
-  test.for([
-    ["the item", (yarn) => ({ itemId: yarn.itemId })],
-    ["one of its variants", (yarn) => ({ variantId: yarn.blueId })],
-  ] as const satisfies [
-    string,
-    (yarn: Awaited<ReturnType<typeof yarnWithTwoColours>>) => object,
-  ][])(
-    "one whose history refers to %s can't be deleted, only archived",
-    async ([, refersTo], { ctx }) => {
-      const yarn = await yarnWithTwoColours(ctx);
-      await recordHistory(ctx, refersTo(yarn));
-
-      const deleted = await deleteItem(ctx, yarn.itemId);
-      const archived = await archiveItem(ctx, yarn.itemId);
-
-      expect(deleted).toEqual({ ok: false, error: "in-history" });
-      expect(archived).toEqual({ ok: true, value: undefined });
-      expect(await getItem(ctx, yarn.itemId)).toMatchObject({
-        archived: true,
-      });
-    },
-  );
 
   test("an archived one can be restored", async ({ ctx }) => {
     const yarn = await yarnWithTwoColours(ctx);
@@ -332,16 +307,6 @@ describe("items", () => {
     const { variants } = (await getItem(ctx, yarn.itemId))!;
     const none = variants.map((each) => ({ ...each, archived: true }));
     expect(firstVariant({ variants: none }).name).toBe("Red");
-  });
-
-  test("another workspace's can't be deleted", async ({ ctx }) => {
-    const other = await createWorkspace();
-    const theirs = await yarnWithTwoColours(other);
-
-    const result = await deleteItem(ctx, theirs.itemId);
-
-    expect(result).toEqual({ ok: false, error: "not-found" });
-    expect(await getItem(other, theirs.itemId)).toBeDefined();
   });
 });
 

@@ -8,8 +8,8 @@ import { listNotifications } from "@/server/notifications/notifications";
 import { addToInventory, itemsToAddTo, type AddInput } from "./adding";
 import { browseInventory } from "./browse";
 import { archiveCategory, createCategory, getCategory } from "./categories";
-import { archiveItem, deleteItem, getItem, updateItem } from "./items";
-import { archiveVariant } from "./variants";
+import { archiveItem, getItem, updateItem } from "./items";
+import { archiveVariant, deleteVariant } from "./variants";
 
 /** A category with Brand, a text, and Hook (mm), a number. */
 async function yarnCategory(ctx: StorageContext) {
@@ -282,7 +282,7 @@ describe("adding to a material the maker has", () => {
     ctx,
   }) => {
     const category = await yarnCategory(ctx);
-    const { itemId } = await add(
+    const { itemId, variantId } = await add(
       ctx,
       yarn(category.id, { variantName: "Mint" }),
     );
@@ -293,7 +293,7 @@ describe("adding to a material the maker has", () => {
       ok: false,
       error: "item-archived",
     });
-    await deleteItem(ctx, itemId);
+    await deleteVariant(ctx, variantId, { withItem: true });
     expect(await addToInventory(ctx, rose)).toEqual({
       ok: false,
       error: "item-not-found",

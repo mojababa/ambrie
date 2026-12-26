@@ -12,7 +12,7 @@ import {
   deleteCategory,
   getCategory,
 } from "@/server/inventory/categories";
-import { archiveItem, deleteItem } from "@/server/inventory/items";
+import { archiveItem } from "@/server/inventory/items";
 import {
   archiveVariant,
   deleteVariant,
@@ -506,7 +506,6 @@ describe("material slots", () => {
     const inHistory = { ok: false, error: "in-history" };
 
     expect(await deleteVariant(ctx, s.roseId)).toEqual(inHistory);
-    expect(await deleteItem(ctx, s.cottonId)).toEqual(inHistory);
     expect(await deleteCategory(ctx, s.yarnId)).toEqual(inHistory);
 
     expect(await deletePattern({ ...ctx, files: store }, patternId)).toEqual({

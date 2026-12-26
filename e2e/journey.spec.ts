@@ -41,7 +41,7 @@ test("maker stocks yarn, makes a pattern, sells it and sees the profit", async (
   await verifyEmail(page, email);
   const main = page.getByRole("main");
 
-  // A yarn counted in 50 g skeins, in a Mint colourway: 3 skeins bought for
+  // A yarn counted in 50 g skeins, in Mint: 3 skeins bought for
   // 900, so 300 a skein.
   await openSection(page, "Inventory");
   await main.getByRole("link", { name: "Add to inventory" }).click();

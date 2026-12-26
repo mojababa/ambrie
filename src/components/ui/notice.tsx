@@ -1,4 +1,4 @@
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -18,16 +18,19 @@ const tones = {
  */
 function Notice({
   tone,
+  icon: Icon = CircleAlert,
   action,
   className,
   children,
   ...props
 }: Omit<React.ComponentProps<"div">, "role"> & {
   tone: keyof typeof tones;
+  /** Its icon, for a warning or an error about something in particular. */
+  icon?: LucideIcon;
   /** The one thing to do about it: a `NoticeAction`. */
   action?: ReactNode;
 }) {
-  const { box, icon } = tones[tone];
+  const { box, icon: iconColor } = tones[tone];
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
@@ -39,10 +42,10 @@ function Notice({
       )}
       {...props}
     >
-      {icon && (
-        <CircleAlert
+      {iconColor && (
+        <Icon
           aria-hidden
-          className={cn("mt-px size-4.5 shrink-0", icon)}
+          className={cn("mt-px size-4.5 shrink-0", iconColor)}
         />
       )}
       <div className="min-w-0 flex-1 break-words">{children}</div>
