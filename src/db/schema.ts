@@ -292,8 +292,8 @@ export const transactions = pgTable(
     quantity: numeric({ precision: 14, scale: 3 }),
     /**
      * Money paid or received, in minor units of the workspace currency.
-     * Null for a purchase without a price, which isn't one that was free
-     * (docs/adr/0004).
+     * Null for an adjustment, and for a purchase without a price, which
+     * isn't one that was free (docs/adr/0004).
      */
     amount: bigint({ mode: "number" }),
     /** When it happened, as the user dates it. */

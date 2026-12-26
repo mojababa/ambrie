@@ -380,10 +380,11 @@ async function validateStockChange(
   if (!quantity || !valid) fieldErrors.quantity = "invalid-quantity";
 
   let amount: number | null = null;
-  if (type === "purchase" && input.totalPrice?.trim()) {
+  // Left out, unlike blank, it is refused: an edit mustn't clear it unasked.
+  if (type === "purchase" && input.totalPrice?.trim() !== "") {
     const { currency } = await getWorkspace(ctx);
     const paid = parseMoney(
-      input.totalPrice,
+      input.totalPrice ?? "",
       minorUnitDigits(currency),
       input.typedIn,
     );

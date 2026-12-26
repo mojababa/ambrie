@@ -469,6 +469,25 @@ describe("updateTransaction", () => {
     expect(await stock(ctx, ids)).toEqual({ onHand: 5, averageUnitCost: 250 });
   });
 
+  test("refuses a purchase's edit that leaves the price out, rather than clear it", async ({
+    ctx,
+  }) => {
+    const ids = await yarn(ctx);
+    const id = await purchase(ctx, ids.variantId, "2", "5.00");
+
+    const result = await updateTransaction(ctx, {
+      id,
+      quantity: "2",
+      date: "2026-11-02",
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      fieldErrors: { totalPrice: "invalid-price" },
+    });
+    expect(await stock(ctx, ids)).toEqual({ onHand: 2, averageUnitCost: 250 });
+  });
+
   test("checks the new values as when recording", async ({ ctx }) => {
     const ids = await yarn(ctx);
     const id = await purchase(ctx, ids.variantId, "2", "5.00");

@@ -105,9 +105,9 @@ describe("listTransactions", () => {
 
     const listed = await listTransactions(ctx);
 
-    // `==` holds for -0, which `toBe` tells from 0.
     expect(listed.map(({ type }) => type)).toEqual(["purchase", "purchase"]);
     expect(listed[0].amount).toBeNull();
+    // Compared with `===`: money paid is negated, and `toBe` tells -0 from 0.
     expect(listed[1].amount === 0).toBe(true);
   });
 

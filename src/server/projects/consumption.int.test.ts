@@ -287,8 +287,10 @@ describe("confirming what was used", () => {
     ctx,
   }) => {
     const hat = await hatInProgress(ctx);
-    // Cream: 5 more without a price, still €3 a skein.
+    // Cream: 5 more without a price, still €3 a skein, then 5 free ones,
+    // which make it €1.50.
     await buy(ctx, hat.cream, "5", "");
+    await buy(ctx, hat.cream, "5", "0");
     // Green: its only purchase loses its price, so its cost isn't known.
     const [green] = await listVariantTransactions(ctx, hat.green);
     const edit = { id: green.id, quantity: "4", date: green.date };
@@ -301,10 +303,10 @@ describe("confirming what was used", () => {
     );
     const costs = {
       supplies: [
-        expect.objectContaining({ id: hat.cream, unitCost: 300, cost: 600 }),
+        expect.objectContaining({ id: hat.cream, unitCost: 150, cost: 300 }),
         expect.objectContaining({ id: hat.green, unitCost: 0, cost: 0 }),
       ],
-      total: 600,
+      total: 300,
     };
     expect(await getProjectConsumption(ctx, hat.id)).toEqual(costs);
 

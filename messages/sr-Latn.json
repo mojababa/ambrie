@@ -537,7 +537,7 @@
       "noCost": "Prosečna cena: poznata posle prve nabavke sa cenom",
       "stockAndHistory": "Pogledaj stanje i istoriju",
       "restock": "Dopuni",
-      "restockIntro": "Upiši šta je kupljeno. Dodaje se na stanje, a prosečna cena se ponovo računa.",
+      "restockIntro": "Upiši šta je kupljeno, pa se dodaje na stanje.",
       "adjust": "Ispravi stanje",
       "adjustIntro": "Posle brojanja zaliha unesi novo stanje, ili dodaj ili oduzmi količinu. Novac se ne beleži.",
       "directions": {

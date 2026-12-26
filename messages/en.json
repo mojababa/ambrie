@@ -537,7 +537,7 @@
       "noCost": "Average cost: known after your first restock with a price",
       "stockAndHistory": "See stock and history",
       "restock": "Restock",
-      "restockIntro": "Add what you bought to your stash. The average cost is recalculated.",
+      "restockIntro": "Add what you bought to your stash.",
       "adjust": "Correct count",
       "adjustIntro": "Counted your stash? Enter the new count, or add or remove an amount. No money is recorded.",
       "directions": {
