@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId } from "react";
+import { useId, useState } from "react";
 
 import {
   updateVariantAction,
@@ -9,10 +9,7 @@ import {
 } from "@/app/[locale]/(app)/inventory/actions";
 import { useSentValues } from "@/components/app/use-sent-values";
 import { CheckedInput } from "@/components/forms/inputs";
-import {
-  inputMessages,
-  useFocusOnRefusedInput,
-} from "@/components/forms/refused-inputs";
+import { useFocusOnRefusedInput } from "@/components/forms/refused-inputs";
 import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
@@ -23,17 +20,18 @@ import type { Variant } from "@/server/inventory/items";
 
 import { ColorPicker } from "./color-picker";
 import { FieldInputs, sentFieldValues } from "./field-inputs";
-import { InventoryFormError } from "./form-status";
+import { InventoryFormError, useInputMessages } from "./form-status";
+import { PhotoField, withPhoto, type PhotoChoice } from "./photo-field";
 
 const initialState: FormState = { error: null };
 
 /** A variant as its edit form starts from it. */
 export type EditableVariant = Pick<
   Variant,
-  "id" | "name" | "color" | "fieldValues" | "notes"
+  "id" | "name" | "color" | "photoId" | "fieldValues" | "notes"
 >;
 
-/** Edits a variant's name, colour, field values and notes, in a dialog. */
+/** Edits a variant's name, colour, photo, field values and notes, in a dialog. */
 export function VariantForm({
   variant,
   fields,
@@ -46,9 +44,11 @@ export function VariantForm({
   onSaved: () => void;
 }) {
   const t = useTranslations("Inventory");
+  // Here, not in its field: a refused form renders afresh.
+  const [photo, setPhoto] = useState<PhotoChoice>();
   const [state, action, pending] = useSaveAction(
     async (previous: FormState, form: FormData) => {
-      const next = await updateVariantAction(previous, form);
+      const next = await withPhoto(updateVariantAction, photo)(previous, form);
       if (next.saved) onSaved();
       return next;
     },
@@ -57,10 +57,7 @@ export function VariantForm({
   );
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);
-  const errors = inputMessages(
-    state.fieldErrors,
-    useTranslations("Inventory.errors"),
-  );
+  const errors = useInputMessages(state);
   const ids = { name: useId(), notes: useId() };
 
   return (
@@ -84,6 +81,12 @@ export function VariantForm({
       <ColorPicker
         defaultValue={sent.value("color") ?? variant.color}
         error={errors.color}
+      />
+      <PhotoField
+        photoId={variant.photoId}
+        choice={photo}
+        onChoose={setPhoto}
+        error={errors.photo}
       />
       <FieldInputs
         fields={fields}

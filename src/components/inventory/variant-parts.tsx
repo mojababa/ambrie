@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 
+import { supplyName } from "@/components/projects/supply-name";
 import { itemLinkStyle } from "@/components/ui/styles";
 import { skeinTotals } from "@/lib/materials";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,21 @@ export function VariantName({
 }) {
   const t = useTranslations("Inventory");
   return item.hasVariations ? name || t("unnamed") : item.name;
+}
+
+/** What a variant goes by where its item isn't named beside it. */
+export function useFullName({
+  name,
+  item,
+}: {
+  name: string;
+  item: Pick<BrowsedVariant["item"], "name" | "hasVariations">;
+}) {
+  const t = useTranslations("Inventory");
+  return supplyName({
+    itemName: item.name,
+    name: item.hasVariations ? name || t("unnamed") : "",
+  });
 }
 
 /**

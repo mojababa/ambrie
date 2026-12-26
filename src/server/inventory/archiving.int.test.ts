@@ -6,7 +6,7 @@ import {
   test,
 } from "@tests/integration/fixtures";
 import { addVariant, createItem } from "@tests/integration/inventory";
-import type { WorkspaceContext } from "@/server/context";
+import type { StorageContext } from "@/server/files/files";
 
 import {
   archiveCategory,
@@ -33,7 +33,7 @@ import {
 // Records that history refers to can only be archived; the rest can be
 // deleted. "History" is any transaction, reservation or pattern.
 
-async function yarnWithTwoColours(ctx: WorkspaceContext) {
+async function yarnWithTwoColours(ctx: StorageContext) {
   const category = await createCategory(ctx, { name: "Yarn", fields: [] });
   if (!category.ok) throw new Error(category.error);
   const item = await createItem(ctx, {
@@ -63,7 +63,7 @@ async function yarnWithTwoColours(ctx: WorkspaceContext) {
   };
 }
 
-async function variantNames(ctx: WorkspaceContext, itemId: string) {
+async function variantNames(ctx: StorageContext, itemId: string) {
   const item = await getItem(ctx, itemId);
   return item?.variants.map(({ name, archived }) => ({ name, archived }));
 }

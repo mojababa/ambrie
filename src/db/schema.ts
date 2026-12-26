@@ -374,8 +374,8 @@ export const transactions = pgTable(
 
 // ── Files ─────────────────────────────────────────────────────────────────────
 //
-// Uploaded files: a workspace's (pattern PDFs and images, later photos) or
-// one user's own (their avatar). The bytes live in object storage
+// Uploaded files: a workspace's (pattern PDFs and images, photos) or one
+// user's own (their avatar). The bytes live in object storage
 // (src/server/files); a row records a finished upload and who it belongs
 // to, which is who may download it.
 
@@ -423,6 +423,21 @@ export const userAvatars = pgTable("user_avatars", {
   fileId: uuid()
     .notNull()
     .unique("user_avatars_file_id_unique")
+    .references(() => files.id, { onDelete: "cascade" }),
+  ...timestamps,
+});
+
+/**
+ * A variant's photo: at most one. Replacing or removing it, or deleting the
+ * variant, deletes the file too.
+ */
+export const variantPhotos = pgTable("inventory_variant_photos", {
+  variantId: uuid()
+    .primaryKey()
+    .references(() => variants.id, { onDelete: "cascade" }),
+  fileId: uuid()
+    .notNull()
+    .unique("inventory_variant_photos_file_id_unique")
     .references(() => files.id, { onDelete: "cascade" }),
   ...timestamps,
 });

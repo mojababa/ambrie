@@ -1,10 +1,11 @@
 import { and, asc, eq } from "drizzle-orm";
 
-import { categories, items, variants } from "@/db/schema";
+import { categories, items, variantPhotos, variants } from "@/db/schema";
 import { lowStockOf, type LowStock, type Thresholds } from "@/lib/low-stock";
 import { fromDecimal, parseDecimal } from "@/lib/typed-numbers";
 import { isItemUnit, type ItemUnit } from "@/lib/units";
 import type { WorkspaceContext, WorkspaceScope } from "@/server/context";
+import type { StorageContext, TxStorage } from "@/server/files/files";
 import { stockOf, type Stock } from "@/server/ledger/stock";
 import {
   err,
@@ -15,7 +16,7 @@ import {
 } from "@/server/result";
 
 import { getCategory, type Category } from "./categories";
-import { deleteUnlessInHistory } from "@/server/history";
+import { deletePhotos, deleteWithPhotos, type CleanUp } from "./photos";
 import { isId } from "./values";
 
 export type Variant = {
@@ -24,6 +25,8 @@ export type Variant = {
   name: string;
   /** The shade it is shown in, as `#rrggbb`. */
   color: string;
+  /** Its photo's file id, or null when it has none. */
+  photoId: string | null;
   /** By field id; blank values are left out. */
   fieldValues: Record<string, string>;
   /** Free text; empty for none. */
@@ -148,12 +151,14 @@ export async function getItem(
         id: variants.id,
         name: variants.name,
         color: variants.color,
+        photoId: variantPhotos.fileId,
         fieldValues: variants.fieldValues,
         notes: variants.notes,
         lowStockThreshold: variants.lowStockThreshold,
         archivedAt: variants.archivedAt,
       })
       .from(variants)
+      .leftJoin(variantPhotos, eq(variantPhotos.variantId, variants.id))
       .where(
         and(
           eq(variants.workspaceId, ctx.workspaceId),
@@ -240,22 +245,30 @@ async function setItemArchived(
  * Deletes the item with its variants. Refused when history refers to any of
  * them: archive it instead.
  */
-export function deleteItem(ctx: WorkspaceContext, id: string) {
-  return deleteUnlessInHistory(() => removeItem(ctx, id));
+export function deleteItem(ctx: StorageContext, id: string) {
+  return deleteWithPhotos(ctx, (txCtx) => removeItem(txCtx, id));
 }
 
 /**
- * Deletes the item with its variants, for `deleteUnlessInHistory` to run:
- * throws when history refers to any of them.
+ * Deletes the item with its variants and their photos, for
+ * `deleteWithPhotos` to run: throws when history refers to any of them.
  */
 export async function removeItem(
-  ctx: WorkspaceScope,
+  ctx: TxStorage,
   id: string,
-): Promise<Result<undefined, "not-found">> {
+): Promise<Result<CleanUp, "not-found">> {
   if (!isId(id)) return err("not-found");
-  const [deleted] = await ctx.db
-    .delete(items)
-    .where(and(eq(items.id, id), eq(items.workspaceId, ctx.workspaceId)))
-    .returning({ id: items.id });
-  return deleted ? ok() : err("not-found");
+  const theItem = and(
+    eq(items.id, id),
+    eq(items.workspaceId, ctx.workspaceId),
+  )!;
+  const [item] = await ctx.db
+    .select({ id: items.id })
+    .from(items)
+    .where(theItem)
+    .for("update");
+  if (!item) return err("not-found");
+  const cleanUp = await deletePhotos(ctx, theItem);
+  await ctx.db.delete(items).where(theItem);
+  return ok(cleanUp);
 }

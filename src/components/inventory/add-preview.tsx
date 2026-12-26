@@ -23,6 +23,7 @@ export function AddPreview({
   category,
   item,
   unit,
+  photo,
   className,
 }: {
   /** What is typed in an input, by name; "" for nothing. */
@@ -34,6 +35,8 @@ export function AddPreview({
   /** The one the maker has that it's a variant of, if any. */
   item?: ItemToAddTo;
   unit: ItemUnit;
+  /** The one picked, if any. */
+  photo?: File;
   className?: string;
 }) {
   const t = useTranslations("Inventory.adding");
@@ -55,6 +58,7 @@ export function AddPreview({
     id: "",
     name,
     color: fieldErrors.color ? "var(--surface-track)" : color,
+    photoId: null,
     fieldValues: normalizeFieldValues(category?.fields ?? [], fieldValues)
       .normalized,
     notes: "",
@@ -99,6 +103,7 @@ export function AddPreview({
           variant={variant}
           fields={category?.fields ?? []}
           preview
+          pickedPhoto={photo}
         />
       </div>
     </aside>

@@ -9,14 +9,13 @@ import {
   workspaceFiles,
   type PreparedUpload,
   type StorageContext,
+  type TxStorage,
   type Upload,
   type UploadError,
   type UploadRequest,
 } from "@/server/files/files";
 import { isId } from "@/server/inventory/values";
 import { err, ok, type Result } from "@/server/result";
-
-import type { TxStorage } from "./snapshot";
 
 // A project's photos: the maker's own pictures of the piece, progress shots
 // and the finished piece, uploaded through the shared upload service. One

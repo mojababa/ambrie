@@ -17,6 +17,20 @@ export type BrowserUploadError =
   "unsupported-file-type" | "file-too-large" | "upload-failed";
 
 /**
+ * Why the app doesn't take `file` as one of `accept`, if so. Checked again
+ * on the server; this saves uploading what it will refuse.
+ */
+export function fileRefusal(
+  file: File,
+  accept: readonly FileKind[],
+): BrowserUploadError | null {
+  const kind = fileKindOf(file.type);
+  if (!kind || !accept.includes(kind)) return "unsupported-file-type";
+  if (file.size > fileKinds[kind].maxBytes) return "file-too-large";
+  return null;
+}
+
+/**
  * Uploads `file` as the shared upload service takes it (src/server/files):
  * `prepare` hands out where to send it, the browser sends it straight to
  * storage, and `record` attaches it to whatever it is for. Returns why it
@@ -30,10 +44,8 @@ export async function uploadFile<E extends string>(
     record: (upload: Upload) => Promise<{ error: E | null }>;
   },
 ): Promise<E | BrowserUploadError | null> {
-  // Checked again on the server; this saves uploading what it will refuse.
-  const kind = fileKindOf(file.type);
-  if (!kind || !accept.includes(kind)) return "unsupported-file-type";
-  if (file.size > fileKinds[kind].maxBytes) return "file-too-large";
+  const refused = fileRefusal(file, accept);
+  if (refused) return refused;
 
   const prepared = await steps.prepare({
     name: file.name,

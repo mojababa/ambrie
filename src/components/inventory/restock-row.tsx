@@ -9,7 +9,6 @@ import {
   NumberInput,
   RefusalMessage,
 } from "@/components/forms/inputs";
-import { supplyName } from "@/components/projects/supply-name";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import type { Currency } from "@/lib/currencies";
@@ -20,7 +19,7 @@ import type { CategoryField } from "@/server/inventory/categories";
 
 import { FieldLine } from "./field-values";
 import { LowStockBadge } from "./low-stock-badge";
-import { VariantName } from "./variant-parts";
+import { useFullName, VariantName } from "./variant-parts";
 import { VariantPicture } from "./variant-picture";
 
 /** What a variant's amount is sent under. */
@@ -63,10 +62,7 @@ export const RestockRow = memo(function RestockRow({
   const locale = useLocale();
   const id = useId();
   const { item } = variant;
-  const name = supplyName({
-    itemName: item.name,
-    name: item.hasVariations ? variant.name || t("unnamed") : "",
-  });
+  const name = useFullName(variant);
   const added = hasAmount(quantity, locale);
   const priceLabel = t("stock.totalPrice", { currency });
   const step = (by: 1 | -1) =>
@@ -85,6 +81,8 @@ export const RestockRow = memo(function RestockRow({
     >
       <div className="flex min-w-0 flex-[1_1_260px] items-center gap-space-4">
         <VariantPicture
+          photo={variant.photoId}
+          name={name}
           color={variant.color}
           placeholder={variant.category.placeholder}
           className={cn(

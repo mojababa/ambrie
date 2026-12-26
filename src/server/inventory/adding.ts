@@ -5,6 +5,7 @@ import { sameName, variantToName } from "@/lib/materials";
 import { fromDecimal } from "@/lib/typed-numbers";
 import { normalizeColor, normalizeFieldValues } from "@/lib/variant-values";
 import type { WorkspaceContext, WorkspaceScope } from "@/server/context";
+import type { StorageContext, Upload, UploadError } from "@/server/files/files";
 import {
   recordStartingStock,
   validateStartingStock,
@@ -29,6 +30,7 @@ import {
   type Variant,
 } from "./items";
 import { parseThreshold } from "./low-stock";
+import { checkPhoto, recordPhoto, setPhoto } from "./photos";
 import { isId } from "./values";
 
 /** What the maker enters to add something to the inventory. */
@@ -45,6 +47,8 @@ export type AddInput = ItemDetails &
     /** For the item's only variant, when that has no name yet. */
     existingVariantName?: string;
     color: string;
+    /** Uploaded to where `preparePhotoUpload` said; left out for none. */
+    photo?: Upload;
     fieldValues?: Record<string, string>;
     /** Blank to use the category's default. */
     lowStockThreshold?: string;
@@ -58,6 +62,7 @@ type AddInputError =
   | "variant-name-required"
   | "color-required"
   | "invalid-color"
+  | UploadError
   | "invalid-number"
   | "invalid-threshold"
   | "invalid-starting-quantity"
@@ -71,7 +76,7 @@ type AddInputError =
  * with every wrong input refused at once, nothing.
  */
 export async function addToInventory(
-  ctx: WorkspaceContext,
+  ctx: StorageContext,
   input: AddInput,
 ): Promise<
   Result<
@@ -89,10 +94,13 @@ export async function addToInventory(
   const existingName = input.existingVariantName?.trim() ?? "";
   const color = normalizeColor(input.color);
   const threshold = parseThreshold(input.lowStockThreshold, input.typedIn);
-  const stock = await validateStartingStock(ctx, input);
+  const [stock, photo] = await Promise.all([
+    validateStartingStock(ctx, input),
+    checkPhoto(ctx, input.photo),
+  ]);
 
   const added = await ctx.db.transaction(async (tx) => {
-    const scope = { db: tx, workspaceId: ctx.workspaceId };
+    const scope = { ...ctx, db: tx };
     const category = await lockCategory(scope, input.categoryId);
     // Without a category that takes it, the rest is checked all the same.
     const found =
@@ -118,6 +126,7 @@ export async function addToInventory(
     };
     const chosen = Boolean(input.categoryId);
     if (!chosen) fieldErrors.categoryId = "category-required";
+    if (!photo.ok) fieldErrors.photo = photo.error;
     if (!threshold.ok) fieldErrors.lowStockThreshold = threshold.error;
     const checked = item ? undefined : validateItemDetails(input);
     Object.assign(fieldErrors, checked?.fieldErrors);
@@ -132,6 +141,9 @@ export async function addToInventory(
         (stock.ok ? undefined : stock.error),
     );
     if (refused) return refused;
+
+    const file = await recordPhoto(scope, photo.ok ? photo.value : undefined);
+    if (!file.ok) return refuseFields({ photo: file.error })!;
 
     if (item?.unnamedVariantId) {
       await tx
@@ -168,6 +180,8 @@ export async function addToInventory(
         lowStockThreshold: threshold.ok ? threshold.value : null,
       })
       .returning({ id: variants.id });
+    // Its first: there is none to clean up after.
+    if (file.value) await setPhoto(scope, variant.id, file.value);
     if (stock.ok) await recordStartingStock(scope, variant.id, stock.value);
     return ok({ itemId, variantId: variant.id });
   });

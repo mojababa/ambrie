@@ -4,6 +4,11 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { byFormRow, inputsRefusal, type Refusable } from "@/lib/sent-values";
+import type {
+  PreparedUpload,
+  Upload,
+  UploadRequest,
+} from "@/server/files/files";
 import { addToInventory } from "@/server/inventory/adding";
 import {
   archiveCategory,
@@ -13,6 +18,7 @@ import {
   updateCategory,
 } from "@/server/inventory/categories";
 import { archiveItem, updateItem } from "@/server/inventory/items";
+import { preparePhotoUpload } from "@/server/inventory/photos";
 import {
   archiveVariant,
   deleteVariant,
@@ -29,7 +35,11 @@ import {
   updateTransaction,
 } from "@/server/ledger/transactions";
 import type { FieldErrors, Result } from "@/server/result";
-import { requireUser, requireWorkspaceContext } from "@/server/session";
+import {
+  requireStorageContext,
+  requireUser,
+  requireWorkspaceContext,
+} from "@/server/session";
 import { leaveToast } from "@/server/toast";
 
 import type { InventoryError } from "./errors";
@@ -57,6 +67,15 @@ function fieldValues(form: FormData): Record<string, string> {
     if (name.startsWith("field.")) values[name.slice(6)] = String(value);
   }
   return values;
+}
+
+/**
+ * The photo a form names once the browser has uploaded it (see `withPhoto`),
+ * as `photoKey` and `photoName`.
+ */
+function uploadedPhoto(form: FormData): Upload | undefined {
+  const key = text(form, "photoKey");
+  return key ? { key, name: text(form, "photoName") } : undefined;
 }
 
 /**
@@ -158,7 +177,7 @@ export async function categoryLifecycleAction(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const ctx = await requireWorkspaceContext();
+  const ctx = await requireStorageContext();
   const id = text(form, "id");
   const intent = text(form, "intent");
   if (intent === "delete") {
@@ -178,12 +197,27 @@ export async function categoryLifecycleAction(
 
 // ── Adding ────────────────────────────────────────────────────────────────────
 
+/**
+ * Where the browser uploads `file` to be a variant's photo, or why it can't.
+ * The form that adds or edits the variant is sent once it has.
+ */
+export async function prepareVariantPhotoUploadAction(
+  file: UploadRequest,
+): Promise<Result<PreparedUpload, InventoryError>> {
+  const ctx = await requireStorageContext();
+  return preparePhotoUpload(ctx, {
+    name: String(file?.name ?? ""),
+    contentType: String(file?.contentType ?? ""),
+    size: Number(file?.size),
+  });
+}
+
 /** Adds a variant, to a new item or to one the maker has. */
 export async function addToInventoryAction(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const ctx = await requireWorkspaceContext();
+  const ctx = await requireStorageContext();
   const { locale } = await requireUser();
   const result = await addToInventory(ctx, {
     categoryId: text(form, "categoryId"),
@@ -192,6 +226,7 @@ export async function addToInventoryAction(
     variantName: text(form, "variantName"),
     existingVariantName: text(form, "existingVariantName"),
     color: text(form, "color"),
+    photo: uploadedPhoto(form),
     fieldValues: fieldValues(form),
     unit: text(form, "unit"),
     gramsPerSkein: text(form, "gramsPerSkein"),
@@ -249,11 +284,14 @@ export async function updateVariantAction(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const ctx = await requireWorkspaceContext();
+  const ctx = await requireStorageContext();
   const result = await updateVariant(ctx, {
     id: text(form, "id"),
     name: text(form, "name"),
     color: text(form, "color"),
+    photo:
+      uploadedPhoto(form) ??
+      (text(form, "removePhoto") === "1" ? null : undefined),
     fieldValues: fieldValues(form),
     notes: form.get("notes")?.toString(),
   });
@@ -288,7 +326,7 @@ export async function variantLifecycleAction(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const ctx = await requireWorkspaceContext();
+  const ctx = await requireStorageContext();
   const id = text(form, "id");
   const intent = text(form, "intent");
   const withItem = text(form, "withItem") === "1";

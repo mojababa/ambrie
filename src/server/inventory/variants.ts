@@ -4,6 +4,7 @@ import { items, variants } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
 import { normalizeColor, normalizeFieldValues } from "@/lib/variant-values";
 import type { WorkspaceContext, WorkspaceScope } from "@/server/context";
+import type { StorageContext, Upload, UploadError } from "@/server/files/files";
 import { refreshLowStock } from "@/server/notifications/notifications";
 import {
   err,
@@ -22,64 +23,96 @@ import {
   type Item,
   type Variant,
 } from "./items";
-import { deleteUnlessInHistory } from "@/server/history";
 import { tidyNotes } from "@/server/notes";
 import { parseThreshold } from "./low-stock";
+import {
+  checkPhoto,
+  deletePhotos,
+  deleteWithPhotos,
+  type CleanUp,
+  recordPhoto,
+  setPhoto,
+} from "./photos";
 import { isId } from "./values";
 
 /** The category fields of one of the workspace's items. */
-async function fieldsOfItem(ctx: WorkspaceContext, itemId: string) {
-  const [item] = await ctx.db
+async function fieldsOfItem(scope: WorkspaceScope, itemId: string) {
+  const [item] = await scope.db
     .select({ categoryId: items.categoryId })
     .from(items)
-    .where(and(eq(items.id, itemId), eq(items.workspaceId, ctx.workspaceId)));
-  return (await getCategory(ctx, item.categoryId))!.fields;
+    .where(and(eq(items.id, itemId), eq(items.workspaceId, scope.workspaceId)));
+  return (await getCategory(scope, item.categoryId))!.fields;
 }
 
-/** Refusals of a variant's inputs: its name, colour and field values. */
+/** Refusals of a variant's inputs: its name, colour, photo and field values. */
 type VariantInputError =
-  "name-required" | "color-required" | "invalid-color" | "invalid-number";
+  | "name-required"
+  | "color-required"
+  | "invalid-color"
+  | "invalid-number"
+  | UploadError;
 
 /**
- * Changes a variant's name, colour, field values and notes. The only variant
- * of an item may stay unnamed; once there are others, each needs a name.
+ * Changes a variant's name, colour, photo, field values and notes. The only
+ * variant of an item may stay unnamed; once there are others, each needs a
+ * name. A photo replaced or removed is deleted, stored file and all.
  */
 export async function updateVariant(
-  ctx: WorkspaceContext,
+  ctx: StorageContext,
   input: {
     id: string;
     name: string;
     color: string;
+    /**
+     * Uploaded to where `preparePhotoUpload` said; null to remove the one it
+     * has, and left out to keep it.
+     */
+    photo?: Upload | null;
     fieldValues: Record<string, string>;
     /** Blank for none; left out to keep those it has. */
     notes?: string;
   },
 ): Promise<Result<undefined, "not-found", VariantInputError>> {
-  const variant = await findVariant(ctx, input.id);
-  if (!variant) return err("not-found");
-  const fields = await fieldsOfItem(ctx, variant.itemId);
-  const fieldValues = normalizeFieldValues(fields, input.fieldValues);
-  const color = normalizeColor(input.color);
-  const fieldErrors: FieldErrors<VariantInputError> = {
-    ...color.fieldErrors,
-    ...fieldValues.fieldErrors,
-  };
-  const name = input.name.trim();
-  if (!name && (await otherVariantCount(ctx, variant)) > 0) {
-    fieldErrors.name = "name-required";
-  }
-  const refused = refuseFields(fieldErrors);
-  if (refused) return refused;
+  const photo = await checkPhoto(ctx, input.photo);
+  const updated = await ctx.db.transaction(async (tx) => {
+    const txCtx = { ...ctx, db: tx };
+    const variant = await lockVariantItem(txCtx, input.id);
+    if (!variant) return err("not-found");
+    const fields = await fieldsOfItem(txCtx, variant.itemId);
+    const fieldValues = normalizeFieldValues(fields, input.fieldValues);
+    const color = normalizeColor(input.color);
+    const fieldErrors: FieldErrors<VariantInputError> = {
+      ...color.fieldErrors,
+      ...fieldValues.fieldErrors,
+    };
+    const name = input.name.trim();
+    if (!name && (await otherVariantCount(txCtx, variant)) > 0) {
+      fieldErrors.name = "name-required";
+    }
+    if (!photo.ok) fieldErrors.photo = photo.error;
+    const refused = refuseFields(fieldErrors);
+    if (refused) return refused;
 
-  await ctx.db
-    .update(variants)
-    .set({
-      name,
-      color: color.normalized,
-      fieldValues: fieldValues.normalized,
-      notes: input.notes === undefined ? undefined : tidyNotes(input.notes),
-    })
-    .where(theVariant(ctx, variant.id));
+    const file = await recordPhoto(txCtx, photo.ok ? photo.value : undefined);
+    if (!file.ok) return refuseFields({ photo: file.error })!;
+
+    await tx
+      .update(variants)
+      .set({
+        name,
+        color: color.normalized,
+        fieldValues: fieldValues.normalized,
+        notes: input.notes === undefined ? undefined : tidyNotes(input.notes),
+      })
+      .where(theVariant(txCtx, variant.id));
+    return ok(
+      input.photo === undefined
+        ? undefined
+        : await setPhoto(txCtx, variant.id, file.value),
+    );
+  });
+  if (!updated.ok) return updated;
+  await updated.value?.();
   return ok();
 }
 
@@ -117,7 +150,7 @@ export async function getVariant(
 
 /** The condition picking one of the workspace's variants. */
 function theVariant(scope: WorkspaceScope, id: string) {
-  return and(eq(variants.id, id), eq(variants.workspaceId, scope.workspaceId));
+  return and(eq(variants.id, id), eq(variants.workspaceId, scope.workspaceId))!;
 }
 
 async function findVariant(scope: WorkspaceScope, id: string) {
@@ -210,27 +243,27 @@ export async function restoreVariant(
  * what would go: archive it instead.
  */
 export function deleteVariant(
-  ctx: WorkspaceContext,
+  ctx: StorageContext,
   id: string,
   { withItem = false }: LastVariant = {},
 ) {
-  return deleteUnlessInHistory(() =>
-    ctx.db.transaction(
-      async (tx): Promise<Result<undefined, "not-found" | "last-variant">> => {
-        const scope = { db: tx, workspaceId: ctx.workspaceId };
-        const variant = await lockVariantItem(scope, id);
-        if (!variant) return err("not-found");
-        // An archived variant can go: the item keeps its active ones.
-        const active = !variant.archivedAt;
-        if (!(await otherVariantCount(scope, variant, { active }))) {
-          return withItem
-            ? removeItem(scope, variant.itemId)
-            : err("last-variant");
-        }
-        await tx.delete(variants).where(theVariant(scope, variant.id));
-        return ok();
-      },
-    ),
+  return deleteWithPhotos(
+    ctx,
+    async (txCtx): Promise<Result<CleanUp, "not-found" | "last-variant">> => {
+      const variant = await lockVariantItem(txCtx, id);
+      if (!variant) return err("not-found");
+      // An archived variant can go: the item keeps its active ones.
+      const active = !variant.archivedAt;
+      if (!(await otherVariantCount(txCtx, variant, { active }))) {
+        return withItem
+          ? removeItem(txCtx, variant.itemId)
+          : err("last-variant");
+      }
+      const condition = theVariant(txCtx, variant.id);
+      const cleanUp = await deletePhotos(txCtx, condition);
+      await txCtx.db.delete(variants).where(condition);
+      return ok(cleanUp);
+    },
   );
 }
 
@@ -251,5 +284,6 @@ async function lockVariantItem(scope: WorkspaceScope, id: string) {
       ),
     )
     .for("update");
-  return variant;
+  // Again: it may have changed, or gone, while waiting for the lock.
+  return findVariant(scope, id);
 }

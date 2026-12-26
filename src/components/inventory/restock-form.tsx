@@ -19,10 +19,7 @@ import {
 import { useToday } from "@/components/app/use-now";
 import { useSentValues } from "@/components/app/use-sent-values";
 import { LabeledInput } from "@/components/forms/inputs";
-import {
-  inputMessages,
-  useFocusOnRefusedInput,
-} from "@/components/forms/refused-inputs";
+import { useFocusOnRefusedInput } from "@/components/forms/refused-inputs";
 import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyStateInline } from "@/components/ui/empty-state";
@@ -35,7 +32,7 @@ import { cn } from "@/lib/utils";
 import type { BrowsedVariant } from "@/server/inventory/browse";
 import type { Category } from "@/server/inventory/categories";
 
-import { InventoryFormError } from "./form-status";
+import { InventoryFormError, useInputMessages } from "./form-status";
 import { priceName, quantityName, RestockRow } from "./restock-row";
 
 const initialState: FormState = { error: null };
@@ -84,10 +81,7 @@ function Restock({
   );
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);
-  const errors = inputMessages(
-    state.fieldErrors,
-    useTranslations("Inventory.errors"),
-  );
+  const errors = useInputMessages(state);
   const today = useToday();
   const listId = useId();
 

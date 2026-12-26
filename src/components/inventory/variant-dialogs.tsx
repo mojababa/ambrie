@@ -16,7 +16,7 @@ export type CategoryInputs = {
   suggestions: Record<string, string[]>;
 };
 
-/** Edits a variant's name, colour, field values and notes. */
+/** Edits a variant's name, colour, photo, field values and notes. */
 export function EditVariantDialog({
   variant,
   ...inputs

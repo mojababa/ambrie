@@ -36,6 +36,7 @@ import {
   deleteFiles,
   workspaceFiles,
   type StorageContext,
+  type TxStorage,
 } from "@/server/files/files";
 import { isId } from "@/server/inventory/values";
 import { tidyNotes } from "@/server/notes";
@@ -92,7 +93,6 @@ import {
   projectSnapshot,
   rowsByPart,
   writeSnapshot,
-  type TxStorage,
 } from "./snapshot";
 
 // Projects: the pieces being made, one piece each, on the board's fixed

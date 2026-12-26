@@ -1,7 +1,7 @@
 import { describe, expect } from "vitest";
 
 import { addMember, createWorkspace, test } from "@tests/integration/fixtures";
-import type { WorkspaceContext } from "@/server/context";
+import type { StorageContext } from "@/server/files/files";
 import { listVariantTransactions } from "@/server/ledger/transactions";
 import { listNotifications } from "@/server/notifications/notifications";
 
@@ -12,7 +12,7 @@ import { archiveItem, deleteItem, getItem, updateItem } from "./items";
 import { archiveVariant } from "./variants";
 
 /** A category with Brand, a text, and Hook (mm), a number. */
-async function yarnCategory(ctx: WorkspaceContext) {
+async function yarnCategory(ctx: StorageContext) {
   const created = await createCategory(ctx, {
     name: "Yarn",
     fields: [
@@ -38,14 +38,14 @@ function yarn(categoryId: string, typed: Partial<AddInput> = {}): AddInput {
 }
 
 /** Adds what must go through. */
-async function add(ctx: WorkspaceContext, input: AddInput) {
+async function add(ctx: StorageContext, input: AddInput) {
   const added = await addToInventory(ctx, input);
   if (!added.ok) throw new Error(JSON.stringify(added));
   return added.value;
 }
 
 /** What the workspace's inventory lists, as "material / variant". */
-async function listed(ctx: WorkspaceContext) {
+async function listed(ctx: StorageContext) {
   const variants = await browseInventory(ctx);
   return variants.map(({ item, name }) => `${item.name} / ${name}`);
 }
@@ -83,6 +83,7 @@ describe("adding a new material", () => {
           id: added.variantId,
           name: "Mint",
           color: "#3e6b5a",
+          photoId: null,
           fieldValues: {
             [category.brand.id]: "Alize",
             [category.hook.id]: "2.5",
@@ -303,7 +304,7 @@ describe("adding to a material the maker has", () => {
 
 describe("the starting amount", () => {
   /** The history of a yarn added with `typed`, and its stock. */
-  async function startingWith(ctx: WorkspaceContext, typed: Partial<AddInput>) {
+  async function startingWith(ctx: StorageContext, typed: Partial<AddInput>) {
     const category = await yarnCategory(ctx);
     const { itemId, variantId } = await add(ctx, yarn(category.id, typed));
     const { onHand, averageUnitCost } = (await getItem(ctx, itemId))!

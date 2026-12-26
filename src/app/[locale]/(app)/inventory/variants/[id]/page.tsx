@@ -11,9 +11,11 @@ import { Panel } from "@/components/inventory/panel";
 import { Swatch } from "@/components/inventory/swatch";
 import { EditVariantDialog } from "@/components/inventory/variant-dialogs";
 import { VariantDots } from "@/components/inventory/variant-dots";
+import { VariantPicture } from "@/components/inventory/variant-picture";
 import { VariantPatterns } from "@/components/inventory/variant-patterns";
 import { VariantProjects } from "@/components/inventory/variant-projects";
 import { StockHistory, WhatsLeft } from "@/components/inventory/variant-stock";
+import { supplyName } from "@/components/projects/supply-name";
 import { BackLink } from "@/components/ui/back-link";
 import { Loader } from "@/components/ui/loader";
 import { Notice } from "@/components/ui/notice";
@@ -87,11 +89,31 @@ async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
       {/* In the order a phone shows it. In two columns, What's left stands
           beside the picture and Details: the picture takes what height they
           leave, so no gap opens under them. */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-space-5 lg:grid-cols-[minmax(0,3fr)_minmax(280px,2fr)] lg:grid-rows-[minmax(240px,1fr)_auto_auto_auto_auto] lg:gap-x-space-8">
-        <Swatch
-          color={variant.color}
-          className="h-40 w-full rounded-card-lg lg:h-auto lg:self-stretch"
-        />
+      <div
+        className={cn(
+          "grid grid-cols-[minmax(0,1fr)] gap-space-5 lg:grid-cols-[minmax(0,3fr)_minmax(280px,2fr)] lg:gap-x-space-8",
+          variant.photoId
+            ? "lg:grid-rows-[minmax(400px,1fr)_auto_auto_auto_auto]"
+            : "lg:grid-rows-[minmax(240px,1fr)_auto_auto_auto_auto]",
+        )}
+      >
+        {variant.photoId ? (
+          <VariantPicture
+            photo={variant.photoId}
+            name={supplyName({
+              itemName: item.name,
+              name: isSimple(item) ? "" : variant.name || t("unnamed"),
+            })}
+            color={variant.color}
+            placeholder={item.category.placeholder}
+            className="w-full rounded-card-lg border lg:aspect-auto lg:self-stretch"
+          />
+        ) : (
+          <Swatch
+            color={variant.color}
+            className="h-40 w-full rounded-card-lg lg:h-auto lg:self-stretch"
+          />
+        )}
         <WhatsLeft
           variant={variant}
           unit={item.unit}

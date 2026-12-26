@@ -18,14 +18,15 @@ import { err, ok, type Result } from "@/server/result";
 import type { FileStore, UploadTarget } from "./store";
 
 // Uploads, for whatever they are attached to (pattern PDFs and images,
-// avatars, later photos). Each file has an owner: a workspace, or a single
+// photos, avatars). Each file has an owner: a workspace, or a single
 // user for what is theirs alone (their avatar). An upload takes three steps:
 //
 // 1. `prepareUpload` checks the file's type and size, and hands out a URL
 //    the browser PUTs it to, at a key under the owner's own folder.
 // 2. The browser uploads it straight to storage.
 // 3. `recordUpload` checks what arrived and records it, in the transaction
-//    of whoever attaches it.
+//    of whoever attaches it. `checkUpload` and `recordChecked` are its two
+//    halves, for a form that refuses its other inputs at once with it.
 //
 // Files are then downloaded through `fileDownloadUrl`, which only hands out
 // URLs for the files of the workspace and user asking, copied with
@@ -37,6 +38,9 @@ import type { FileStore, UploadTarget } from "./store";
 
 /** A workspace context with object storage, for services that keep files. */
 export type StorageContext = WorkspaceContext & { files: FileStore };
+
+/** A storage context whose queries run in a transaction in progress. */
+export type TxStorage = Omit<StorageContext, "db"> & { db: Executor };
 
 /**
  * The database and object storage, for what reads or changes both. Its
@@ -153,6 +157,12 @@ function cleanName(name: string): string {
   return clean.slice(0, 200) || "file";
 }
 
+/** An upload that arrived and fits, for `recordChecked` to record. */
+export type CheckedUpload = Omit<StoredFile, "id"> & {
+  key: string;
+  contentType: string;
+};
+
 /**
  * Records `upload` as `owner`'s file: only an upload prepared for them.
  * Pass the transaction that attaches it as `ctx.db`, so the file and what
@@ -165,6 +175,20 @@ export async function recordUpload(
   upload: Upload,
   accept: readonly FileKind[],
 ): Promise<Result<StoredFile, UploadError>> {
+  const checked = await checkUpload(ctx, owner, upload, accept);
+  return checked.ok ? recordChecked(ctx, owner, checked.value) : checked;
+}
+
+/**
+ * Whether `recordUpload` would take `upload`: the first half of it, which
+ * records nothing. One that doesn't fit `accept` is removed.
+ */
+export async function checkUpload(
+  ctx: FileAccess,
+  owner: FileOwner,
+  upload: Upload,
+  accept: readonly FileKind[],
+): Promise<Result<CheckedUpload, UploadError>> {
   const folder = owner.folder;
   if (
     !upload.key.startsWith(folder) ||
@@ -186,26 +210,31 @@ export async function recordUpload(
     await ctx.files.delete(upload.key);
     return checked;
   }
+  return ok({
+    key: upload.key,
+    name: cleanName(upload.name),
+    kind: checked.value.kind,
+    contentType: object.contentType,
+    size: object.size,
+  });
+}
 
-  const name = cleanName(upload.name);
+/**
+ * Records what `checkUpload` let through as `owner`'s file: the second half
+ * of `recordUpload`. Refused when it was recorded meanwhile.
+ */
+export async function recordChecked(
+  ctx: Pick<FileAccess, "db">,
+  owner: FileOwner,
+  { key, name, kind, contentType, size }: CheckedUpload,
+): Promise<Result<StoredFile, "upload-missing">> {
   const [file] = await ctx.db
     .insert(files)
-    .values({
-      ...owner.column,
-      key: upload.key,
-      name,
-      contentType: object.contentType,
-      size: object.size,
-    })
+    .values({ ...owner.column, key, name, contentType, size })
     .onConflictDoNothing({ target: files.key })
     .returning({ id: files.id });
   if (!file) return err("upload-missing");
-  return ok({
-    id: file.id,
-    name,
-    kind: checked.value.kind,
-    size: object.size,
-  });
+  return ok({ id: file.id, name, kind, size });
 }
 
 /**

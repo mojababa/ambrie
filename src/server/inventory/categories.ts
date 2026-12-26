@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/config";
 import type { Placeholder } from "@/lib/placeholders";
 import { fromDecimal } from "@/lib/typed-numbers";
 import type { WorkspaceContext, WorkspaceScope } from "@/server/context";
+import type { StorageContext } from "@/server/files/files";
 import { refreshCategoryLowStock } from "@/server/notifications/notifications";
 import {
   err,
@@ -14,8 +15,8 @@ import {
   type Result,
 } from "@/server/result";
 
-import { deleteUnlessInHistory } from "@/server/history";
 import { parseThreshold } from "./low-stock";
+import { deletePhotos, deleteWithPhotos, type CleanUp } from "./photos";
 import { isId } from "./values";
 
 export type FieldKind = (typeof categoryFields.$inferSelect)["kind"];
@@ -424,23 +425,35 @@ async function setCategoryArchived(
 }
 
 /**
- * Deletes the category with its items and their variants. Refused when
+ * Deletes the category with its items, their variants and photos. Refused when
  * history refers to any of them: archive it instead.
  */
-export function deleteCategory(ctx: WorkspaceContext, id: string) {
-  return deleteUnlessInHistory(
-    async (): Promise<Result<undefined, "not-found">> => {
+export function deleteCategory(ctx: StorageContext, id: string) {
+  return deleteWithPhotos(
+    ctx,
+    async (txCtx): Promise<Result<CleanUp, "not-found">> => {
       if (!isId(id)) return err("not-found");
-      const [deleted] = await ctx.db
-        .delete(categories)
-        .where(
-          and(
-            eq(categories.id, id),
-            eq(categories.workspaceId, ctx.workspaceId),
-          ),
-        )
-        .returning({ id: categories.id });
-      return deleted ? ok() : err("not-found");
+      const { db: tx } = txCtx;
+      const theCategory = and(
+        eq(categories.id, id),
+        eq(categories.workspaceId, ctx.workspaceId),
+      );
+      const [category] = await tx
+        .select({ id: categories.id })
+        .from(categories)
+        .where(theCategory)
+        .for("update");
+      if (!category) return err("not-found");
+      const inCategory = eq(items.categoryId, id);
+      await tx
+        .select({ id: items.id })
+        .from(items)
+        .where(and(eq(items.workspaceId, ctx.workspaceId), inCategory))
+        .orderBy(asc(items.id))
+        .for("update");
+      const cleanUp = await deletePhotos(txCtx, inCategory);
+      await tx.delete(categories).where(theCategory);
+      return ok(cleanUp);
     },
   );
 }

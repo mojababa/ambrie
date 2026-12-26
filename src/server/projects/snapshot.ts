@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 
 import { and, asc, eq, inArray } from "drizzle-orm";
 
-import type { Executor } from "@/db/client";
 import {
   files,
   patternAttachments,
@@ -19,7 +18,7 @@ import {
   copyFiles,
   workspaceFiles,
   type CopiedFiles,
-  type StorageContext,
+  type TxStorage,
 } from "@/server/files/files";
 import { lockPattern } from "@/server/patterns/pattern-lock";
 
@@ -34,9 +33,6 @@ import type { Project } from "./projects";
 // project when it is duplicated: its overview, part instances with their
 // rows, links, attachments and materials. The copies are the project's
 // own, so later edits to where they came from never reach it.
-
-/** A storage context whose queries run in a transaction in progress. */
-export type TxStorage = Omit<StorageContext, "db"> & { db: Executor };
 
 type SnapshotRow = {
   instruction: string;

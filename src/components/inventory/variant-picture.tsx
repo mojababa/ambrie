@@ -1,26 +1,55 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import type { Placeholder } from "@/lib/placeholders";
 import { cn } from "@/lib/utils";
 
 import { Swatch } from "./swatch";
+import { VariantPhoto } from "./variant-photo";
 
 /**
- * A variant's picture area: its category's drawing in the variant's colour,
- * or a plain tile in it. Decoration: the variant is named beside it. The
- * colour is the same in both themes; the outline is ink, so that it shows
- * white on a light card, and black on a dark one.
+ * A variant's picture area: its photo, cropped to fill it, or else its
+ * category's drawing in the variant's colour, or a plain tile in it. Those
+ * are decoration: the variant is named beside them. The colour is the same
+ * in both themes; the outline is ink, so that it shows white on a light
+ * card, and black on a dark one.
  */
 export function VariantPicture({
+  photo,
+  name,
   color,
   placeholder,
   className,
 }: {
+  /** Its file id, or a file picked and not saved yet; null for none. */
+  photo: string | File | null;
+  /** What the variant goes by, with its item: the photo is described by it. */
+  name: string;
   color: string;
   /** Its category's. */
   placeholder: Placeholder | null;
   className?: string;
 }) {
+  const t = useTranslations("Inventory.photo");
+  if (photo) {
+    return (
+      <div
+        data-slot="variant-picture"
+        className={cn(
+          "relative aspect-4/3 overflow-hidden bg-surface-track",
+          className,
+        )}
+      >
+        <VariantPhoto
+          photo={photo}
+          alt={t("alt", { name })}
+          loading="lazy"
+          // Out of the flow: a large photo never stretches its area.
+          className="absolute inset-0 size-full object-cover"
+        />
+      </div>
+    );
+  }
   return (
     <div
       aria-hidden

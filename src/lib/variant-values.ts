@@ -1,7 +1,13 @@
 import type { CategoryField } from "@/server/inventory/categories";
 import type { FieldErrors } from "@/server/result";
 
+import type { FileKind } from "./files";
 import { parseDecimal } from "./typed-numbers";
+
+/** The kinds of file a variant's photo can be: only images. */
+export const variantPhotoKinds = [
+  "image",
+] as const satisfies readonly FileKind[];
 
 /** A variant's colour as stored, `#rrggbb` in lower case, or its refusal. */
 export function normalizeColor(input: string): {

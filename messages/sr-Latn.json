@@ -488,6 +488,15 @@
       "label": "Izaberi boju",
       "empty": "Boja još nije izabrana"
     },
+    "photo": {
+      "label": "Fotografija",
+      "choose": "Dodaj fotografiju",
+      "change": "Promeni fotografiju",
+      "remove": "Ukloni fotografiju",
+      "current": "Sadašnja fotografija",
+      "limits": "JPEG, PNG, WebP ili GIF, do {imageMb} MB.",
+      "alt": "Fotografija: {name}"
+    },
     "variants": {
       "title": "Varijante",
       "add": "Dodaj varijantu",
@@ -578,7 +587,11 @@
       "invalid-starting-quantity": "Unesi količinu od 0 ili više, sa najviše 3 decimale, npr. 1500 ili 2,5, ili ostavi prazno.",
       "price-without-quantity": "Unesi koliko je kupljeno za tu cenu ili obriši cenu.",
       "nothing-to-restock": "Prvo unesi koliko je nečega kupljeno.",
-      "variant-unavailable": "Ovoga više nema u zalihama, pa obriši količinu da sačuvaš ostalo."
+      "variant-unavailable": "Ovoga više nema u zalihama, pa obriši količinu da sačuvaš ostalo.",
+      "unsupported-file-type": "Izaberi fotografiju u formatu JPEG, PNG, WebP ili GIF.",
+      "file-too-large": "Izaberi manju fotografiju, do {imageMb} MB.",
+      "upload-missing": "Otpremanje nije završeno, pa pokušaj ponovo.",
+      "upload-failed": "Otpremanje nije uspelo, pa proveri vezu i pokušaj ponovo."
     },
     "perUnit": {
       "piece": "{cost} po komadu",

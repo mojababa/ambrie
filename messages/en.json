@@ -488,6 +488,15 @@
       "label": "Pick a colour",
       "empty": "No colour picked yet"
     },
+    "photo": {
+      "label": "Photo",
+      "choose": "Add a photo",
+      "change": "Change photo",
+      "remove": "Remove photo",
+      "current": "The photo it has now",
+      "limits": "JPEG, PNG, WebP or GIF, up to {imageMb} MB.",
+      "alt": "Photo of {name}"
+    },
     "variants": {
       "title": "Variants",
       "add": "Add a variant",
@@ -578,7 +587,11 @@
       "invalid-starting-quantity": "Add an amount of 0 or more, with up to 3 decimals, like 1500 or 2.5, or leave it blank.",
       "price-without-quantity": "Add how much you got for that price, or clear the price.",
       "nothing-to-restock": "Add how much you bought of something first.",
-      "variant-unavailable": "This is no longer in your inventory, so clear its amount to save the rest."
+      "variant-unavailable": "This is no longer in your inventory, so clear its amount to save the rest.",
+      "unsupported-file-type": "Choose a JPEG, PNG, WebP or GIF photo.",
+      "file-too-large": "Choose a smaller photo, up to {imageMb} MB.",
+      "upload-missing": "The upload didn't finish, so try again.",
+      "upload-failed": "That didn't upload, so check your connection and try again."
     },
     "perUnit": {
       "piece": "{cost} per piece",

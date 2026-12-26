@@ -9,6 +9,7 @@ import {
 import { createItem } from "@tests/integration/inventory";
 
 import type { MemberContext } from "@/server/accounts/workspace-context";
+import type { StorageContext } from "@/server/files/files";
 import { createCategory } from "@/server/inventory/categories";
 import { updateVariant } from "@/server/inventory/variants";
 import { addPart, addRow } from "@/server/patterns/instructions";
@@ -27,7 +28,7 @@ import { addWorkSession, startTimer } from "./work-sessions";
 
 const { store } = createTestFileStore();
 
-const test = base.extend<{ ctx: MemberContext }>({
+const test = base.extend<{ ctx: MemberContext & StorageContext }>({
   ctx: async ({}, provide) => {
     await provide(await addMember(await createWorkspace()));
   },

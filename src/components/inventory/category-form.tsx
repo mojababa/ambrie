@@ -12,7 +12,6 @@ import type { InventoryError } from "@/app/[locale]/(app)/inventory/errors";
 import { useSentValues, type SentForm } from "@/components/app/use-sent-values";
 import { CheckedInput, LabeledInput } from "@/components/forms/inputs";
 import {
-  inputMessages,
   useFocusOnRefusedInput,
   useRefusedRows,
 } from "@/components/forms/refused-inputs";
@@ -27,7 +26,11 @@ import { editableNumber } from "@/lib/money";
 import { quantityDigits } from "@/lib/units";
 import type { Category, FieldKind } from "@/server/inventory/categories";
 
-import { InventoryFormError, SavedNotice } from "./form-status";
+import {
+  InventoryFormError,
+  SavedNotice,
+  useInputMessages,
+} from "./form-status";
 
 const initialState: FormState = { error: null };
 
@@ -71,7 +74,7 @@ export function CategoryForm({ category }: { category?: Category }) {
   );
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);
-  const messages = inputMessages(state.fieldErrors, tError);
+  const messages = useInputMessages(state);
   const [rows, setRows] = useRefusedRows(state, "fieldName", (): Row[] =>
     sent.refused
       ? sentRows(sent)
