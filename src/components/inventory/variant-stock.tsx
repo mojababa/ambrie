@@ -3,6 +3,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { EmptyStateInline } from "@/components/ui/empty-state";
+import { Notice } from "@/components/ui/notice";
 import { linkStyle } from "@/components/ui/styles";
 import { startOfDay } from "@/lib/dates";
 import { minorUnitDigits, type Currency } from "@/lib/currencies";
@@ -100,7 +101,7 @@ export function WhatsLeft({
           </div>
         </>
       ) : (
-        <p className="text-small text-ink-muted">{t("stock.archivedNotice")}</p>
+        <Notice tone="calm">{t("stock.archivedNotice")}</Notice>
       )}
     </Panel>
   );

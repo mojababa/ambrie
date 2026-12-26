@@ -6,7 +6,7 @@ import type { ItemUnit } from "@/lib/units";
 import { cn } from "@/lib/utils";
 import type { BrowsedItem } from "@/server/inventory/browse";
 import type { CategoryField } from "@/server/inventory/categories";
-import type { Variant } from "@/server/inventory/items";
+import { firstVariant, type Variant } from "@/server/inventory/items";
 
 import { FieldValues } from "./field-values";
 import { LowStockBadge } from "./low-stock-badge";
@@ -28,8 +28,8 @@ export function MaterialCard({
   fields: CategoryField[];
 }) {
   const t = useTranslations("Inventory");
-  // The first of those listed: a material has no page of its own.
-  const [first] = item.variants;
+  // Where its name leads: a material has no page of its own.
+  const first = firstVariant(item);
   // An item without variations shows its details as its own.
   const simple = !item.hasVariations;
 

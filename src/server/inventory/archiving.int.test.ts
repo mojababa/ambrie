@@ -328,6 +328,11 @@ describe("items", () => {
     expect(await opensOn()).toBe("Red");
     await archiveVariant(ctx, yarn.redId);
     expect(await opensOn()).toBe("Blue");
+
+    // With none active, on its first.
+    const { variants } = (await getItem(ctx, yarn.itemId))!;
+    const none = variants.map((each) => ({ ...each, archived: true }));
+    expect(firstVariant({ variants: none }).name).toBe("Red");
   });
 
   test("an archived one takes no new variants", async ({ ctx }) => {

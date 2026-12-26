@@ -12,6 +12,7 @@ import { Swatch } from "@/components/inventory/swatch";
 import {
   AddVariantDialog,
   EditVariantDialog,
+  type CategoryInputs,
 } from "@/components/inventory/variant-dialogs";
 import { VariantDots } from "@/components/inventory/variant-dots";
 import { VariantReservations } from "@/components/inventory/variant-reservations";
@@ -77,12 +78,10 @@ async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
     <>
       <VariantHeader item={item} variant={variant} inputs={inputs} />
 
-      {item.archived ? (
-        <Notice tone="calm">{t("item.archivedNotice")}</Notice>
-      ) : (
-        variant.archived && (
-          <Notice tone="calm">{t("variants.archivedNotice")}</Notice>
-        )
+      {/* Both, when both are: Restore brings both back. */}
+      {item.archived && <Notice tone="calm">{t("item.archivedNotice")}</Notice>}
+      {variant.archived && (
+        <Notice tone="calm">{t("variants.archivedNotice")}</Notice>
       )}
       {item.category.archived && (
         <Notice tone="calm">{t("item.categoryArchivedNotice")}</Notice>
@@ -150,10 +149,7 @@ function VariantHeader({
 }: {
   item: Item;
   variant: Variant;
-  inputs: Pick<
-    React.ComponentProps<typeof AddVariantDialog>,
-    "fields" | "suggestions"
-  >;
+  inputs: CategoryInputs;
 }) {
   const t = useTranslations("Inventory");
   // Without variations, its only variant is the item.

@@ -12,7 +12,8 @@ import { FormDialog } from "./form-dialog";
 import { VariantForm, type EditableVariant } from "./variant-form";
 import { dotStyle } from "./variant-dots";
 
-type CategoryInputs = {
+/** What a variant's field inputs are made of. */
+export type CategoryInputs = {
   /** Its category's. */
   fields: CategoryField[];
   /** Values already in use, by field id. */

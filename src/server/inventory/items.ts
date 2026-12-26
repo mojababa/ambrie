@@ -262,7 +262,7 @@ export async function getItem(
 }
 
 /** The variant an item opens on: its first active one, else its first. */
-export function firstVariant(item: Item): Variant {
+export function firstVariant(item: Pick<Item, "variants">): Variant {
   return item.variants.find((variant) => !variant.archived) ?? item.variants[0];
 }
 
