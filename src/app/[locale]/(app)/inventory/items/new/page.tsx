@@ -8,7 +8,8 @@ import { AddForm } from "@/components/inventory/add-form";
 import { BackLink } from "@/components/ui/back-link";
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
-import { linkStyle } from "@/components/ui/styles";
+import { inventoryWidthStyle, linkStyle } from "@/components/ui/styles";
+import { cn } from "@/lib/utils";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { itemsToAddTo } from "@/server/inventory/adding";
 import { fieldValueOptions } from "@/server/inventory/browse";
@@ -29,7 +30,7 @@ export default function AddToInventoryPage({
 }: PageProps<"/[locale]/inventory/items/new">) {
   const t = useTranslations("Inventory");
   return (
-    <main className="flex max-w-5xl flex-col gap-space-6">
+    <main className={cn(inventoryWidthStyle, "flex flex-col gap-space-6")}>
       <BackLink href="/inventory">{t("item.backToInventory")}</BackLink>
       <header className="flex flex-col gap-space-1">
         <h1 className="text-title-lg">{t("add")}</h1>

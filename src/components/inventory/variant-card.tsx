@@ -1,17 +1,14 @@
 import { useId } from "react";
 
 import { cardStyle } from "@/components/ui/styles";
-import { skeinDots } from "@/lib/materials";
-import { fromSkeinParts, toSkeinParts } from "@/lib/skeins";
 import { cn } from "@/lib/utils";
 import type { BrowsedVariant } from "@/server/inventory/browse";
 import type { CategoryField } from "@/server/inventory/categories";
 
 import { FieldLabels } from "./field-values";
-import { Swatch } from "./swatch";
+import { SkeinDots, SkeinTotals } from "./skein-amounts";
 import {
   OnHand,
-  SkeinTotals,
   useFullName,
   VariantLink,
   VariantName,
@@ -84,63 +81,14 @@ export function VariantCard({
             <span className="font-semibold">
               <OnHand variant={variant} />
             </span>
-            <SkeinTotals variant={variant} />
+            <SkeinTotals skeins={onHand} measure={item} />
           </div>
-          {item.unit === "skein" && (
-            <SkeinDots
-              skeins={roundedAsWritten(onHand, item.gramsPerSkein)}
-              color={color}
-            />
-          )}
+          <SkeinDots skeins={onHand} measure={item} color={color} />
         </div>
         <div className="mt-auto border-t pt-space-3 text-small">
           <VariantStatus variant={variant} />
         </div>
       </div>
     </Card>
-  );
-}
-
-/** `skeins` rounded as the amount is written, for the dots to agree with it. */
-function roundedAsWritten(
-  skeins: number,
-  gramsPerSkein: number | null,
-): number {
-  const parts = toSkeinParts(skeins, gramsPerSkein);
-  return parts && gramsPerSkein ? fromSkeinParts(parts, gramsPerSkein) : skeins;
-}
-
-/** More dots than fit in a row on the widest card. */
-const maxDots = 30;
-
-/**
- * A dot per full skein and a half one for a part, in one row: those that
- * don't fit are left out. Decoration: the amount is written beside them.
- */
-function SkeinDots({ skeins, color }: { skeins: number; color: string }) {
-  const { full, half } = skeinDots(skeins);
-  if (!full && !half) return null;
-  // The design's own size; it has no token.
-  const dot = "size-3.5 rounded-pill";
-  return (
-    <div
-      aria-hidden
-      data-slot="skein-dots"
-      className="flex h-3.5 flex-wrap gap-1.5 overflow-hidden"
-    >
-      {Array.from({ length: Math.min(full, maxDots) }, (_, index) => (
-        <Swatch key={index} color={color} className={dot} />
-      ))}
-      {half && (
-        <span
-          className={cn(dot, "border border-ink/20")}
-          style={{
-            // The empty half is the empty part of a progress bar, so that
-            // it shows beside white.
-            background: `linear-gradient(90deg, ${color} 50%, var(--surface-track) 50%)`,
-          }}
-        />
-      )}
-    </div>
   );
 }

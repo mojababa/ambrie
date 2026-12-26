@@ -23,7 +23,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Notice } from "@/components/ui/notice";
 import { RadioChips } from "@/components/forms/radio-chips";
-import { linkStyle } from "@/components/ui/styles";
+import { inputGridStyle, linkStyle } from "@/components/ui/styles";
 import { Textarea } from "@/components/ui/textarea";
 import type { Currency } from "@/lib/currencies";
 import { today } from "@/lib/dates";
@@ -127,7 +127,7 @@ export function AddForm({
       : editableNumber(number, locale, { max: quantityDigits });
 
   return (
-    <div className="grid items-start gap-space-6 lg:grid-cols-[3fr_2fr]">
+    <div className="grid items-start gap-space-6 lg:grid-cols-[3fr_2fr] lg:gap-x-space-8">
       <AddPreview
         value={value}
         fieldValues={sentFieldValues(typed)}
@@ -162,48 +162,50 @@ export function AddForm({
                   }))}
                   error={errors.categoryId}
                 />
-                <LabeledInput
-                  label={t("adding.materialName")}
-                  name="name"
-                  placeholder={t("item.namePlaceholder")}
-                  defaultValue={start("name")}
-                  hint={item && t("adding.known")}
-                  error={errors.name}
-                  list={known.length ? datalistId : undefined}
-                  autoComplete="off"
-                  aria-required
-                />
-                <datalist id={datalistId}>
-                  {[...new Set(known.map(({ name }) => name))].map((name) => (
-                    <option key={name} value={name} />
-                  ))}
-                </datalist>
-                <div className="flex flex-col gap-space-3">
+                <div className={inputGridStyle}>
                   <LabeledInput
-                    label={t("variants.name")}
-                    name="variantName"
-                    placeholder={t("variants.namePlaceholder")}
-                    defaultValue={start("variantName")}
-                    hint={item ? undefined : t("adding.variantNameHint")}
-                    error={errors.variantName}
-                    aria-required={item ? true : undefined}
+                    label={t("adding.materialName")}
+                    name="name"
+                    placeholder={t("item.namePlaceholder")}
+                    defaultValue={start("name")}
+                    hint={item && t("adding.known")}
+                    error={errors.name}
+                    list={known.length ? datalistId : undefined}
+                    autoComplete="off"
+                    aria-required
                   />
-                  {item && duplicate && (
-                    <Notice tone="low">
-                      {t.rich("adding.duplicate", {
-                        material: item.name,
-                        variant: duplicate.name,
-                        link: (chunks) => (
-                          <Link
-                            href={`/inventory/variants/${duplicate.id}`}
-                            className={linkStyle}
-                          >
-                            {chunks}
-                          </Link>
-                        ),
-                      })}
-                    </Notice>
-                  )}
+                  <datalist id={datalistId}>
+                    {[...new Set(known.map(({ name }) => name))].map((name) => (
+                      <option key={name} value={name} />
+                    ))}
+                  </datalist>
+                  <div className="flex flex-col gap-space-3">
+                    <LabeledInput
+                      label={t("variants.name")}
+                      name="variantName"
+                      placeholder={t("variants.namePlaceholder")}
+                      defaultValue={start("variantName")}
+                      hint={item ? undefined : t("adding.variantNameHint")}
+                      error={errors.variantName}
+                      aria-required={item ? true : undefined}
+                    />
+                    {item && duplicate && (
+                      <Notice tone="low">
+                        {t.rich("adding.duplicate", {
+                          material: item.name,
+                          variant: duplicate.name,
+                          link: (chunks) => (
+                            <Link
+                              href={`/inventory/variants/${duplicate.id}`}
+                              className={linkStyle}
+                            >
+                              {chunks}
+                            </Link>
+                          ),
+                        })}
+                      </Notice>
+                    )}
+                  </div>
                 </div>
                 {toName && (
                   <div key={toName.id} className="flex flex-col gap-space-3">
@@ -287,34 +289,40 @@ export function AddForm({
                 )}
               </Panel>
               <Panel title={t("adding.howMuch")} className="gap-space-5">
-                <AmountInputs
-                  label={(unitName) => t("stock.quantity", { unit: unitName })}
-                  name="quantity"
-                  measure={measure}
-                  start={start("quantity")}
-                  startGrams={value("quantityGrams")}
-                  hint={t("adding.quantityHint")}
-                  errors={errors}
-                />
-                <LabeledInput
-                  label={t("stock.totalPrice", { currency })}
-                  name="totalPrice"
-                  number={moneyHints(currency)}
-                  defaultValue={start("totalPrice")}
-                  hint={t("stock.totalPriceHint")}
-                  error={errors.totalPrice}
-                />
-                <LabeledInput
-                  label={t("threshold.label")}
-                  name="lowStockThreshold"
-                  number={{ marker: t(`unitMarkers.${unit}`) }}
-                  defaultValue={start("lowStockThreshold")}
-                  {...(threshold.placeholder && {
-                    placeholder: threshold.placeholder,
-                  })}
-                  hint={category && threshold.hint}
-                  error={errors.lowStockThreshold}
-                />
+                <div className={inputGridStyle}>
+                  <AmountInputs
+                    // Its two inputs join the others' grid.
+                    className="contents"
+                    label={(unitName) =>
+                      t("stock.quantity", { unit: unitName })
+                    }
+                    name="quantity"
+                    measure={measure}
+                    start={start("quantity")}
+                    startGrams={value("quantityGrams")}
+                    hint={t("adding.quantityHint")}
+                    errors={errors}
+                  />
+                  <LabeledInput
+                    label={t("stock.totalPrice", { currency })}
+                    name="totalPrice"
+                    number={moneyHints(currency)}
+                    defaultValue={start("totalPrice")}
+                    hint={t("stock.totalPriceHint")}
+                    error={errors.totalPrice}
+                  />
+                  <LabeledInput
+                    label={t("threshold.label")}
+                    name="lowStockThreshold"
+                    number={{ marker: t(`unitMarkers.${unit}`) }}
+                    defaultValue={start("lowStockThreshold")}
+                    {...(threshold.placeholder && {
+                      placeholder: threshold.placeholder,
+                    })}
+                    hint={category && threshold.hint}
+                    error={errors.lowStockThreshold}
+                  />
+                </div>
                 <div className="flex flex-col gap-space-2">
                   <Label htmlFor={notesId}>{t("variants.notes")}</Label>
                   <Textarea

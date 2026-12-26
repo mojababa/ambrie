@@ -9,7 +9,7 @@ import { Swatch } from "./swatch";
 
 /** One of the row's dots, with its name under it. */
 const dotStyle =
-  "flex min-h-control w-18 flex-col items-center gap-space-2 rounded-md p-space-1 text-center text-caption break-words text-ink-muted transition-colors duration-motion-fast ease-settle hover:text-ink";
+  "flex min-h-control w-20 flex-col items-center gap-space-2 rounded-md p-space-1 text-center text-caption break-words text-ink-muted transition-colors duration-motion-fast ease-settle hover:text-ink";
 
 /**
  * An item's active variants as a row of colour dots, each named and leading
@@ -28,7 +28,7 @@ export function VariantDots({
   const t = useTranslations("Inventory.variants");
   return (
     <nav aria-label={t("title")}>
-      <ul className="-ml-space-3 flex flex-wrap gap-x-space-1 gap-y-space-3">
+      <ul className="-ml-space-4 flex flex-wrap gap-x-space-1 gap-y-space-3">
         {variants.map(({ id, label, color }) => (
           <li key={id}>
             <Link

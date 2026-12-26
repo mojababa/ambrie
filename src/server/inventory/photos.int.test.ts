@@ -18,7 +18,6 @@ import {
 import { addToInventory, type AddInput } from "./adding";
 import { browseInventory } from "./browse";
 import { createCategory, deleteCategory } from "./categories";
-import { deleteItem } from "./items";
 import { preparePhotoUpload } from "./photos";
 import {
   archiveVariant,
@@ -335,19 +334,6 @@ describe("deleting what has a photo", () => {
     expect(await isStored(rose.photo)).toBe(false);
   });
 
-  test("deleting the material deletes all its variants' stored files", async ({
-    ctx,
-  }) => {
-    const mint = await yarnWithPhoto(ctx);
-    const rose = await addRose(ctx, mint);
-
-    expect(await deleteItem(ctx, mint.itemId)).toEqual({ ok: true });
-
-    expect(await opens(ctx, mint.photoId)).toBe(false);
-    expect(await isStored(mint.photo)).toBe(false);
-    expect(await isStored(rose.photo)).toBe(false);
-  });
-
   test("deleting the category deletes the stored files of all in it", async ({
     ctx,
   }) => {
@@ -380,7 +366,6 @@ describe("deleting what has a photo", () => {
     expect(
       await deleteVariant(ctx, mint.variantId, { withItem: true }),
     ).toEqual(inHistory);
-    expect(await deleteItem(ctx, mint.itemId)).toEqual(inHistory);
     expect(await deleteCategory(ctx, mint.categoryId)).toEqual(inHistory);
 
     expect(await photoOf(ctx, mint.variantId)).toBe(mint.photoId);
@@ -408,7 +393,6 @@ describe("another workspace", () => {
     expect(
       await deleteVariant(stranger, mint.variantId, { withItem: true }),
     ).toEqual(notFound);
-    expect(await deleteItem(stranger, mint.itemId)).toEqual(notFound);
     expect(await deleteCategory(stranger, mint.categoryId)).toEqual(notFound);
 
     // Nor use what the workspace uploaded, saved or not.

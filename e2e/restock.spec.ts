@@ -206,3 +206,17 @@ test("the page can list only what's running low, and cancel changes nothing", as
     .click();
   await expect(page).toHaveURL("/inventory/items/new");
 });
+
+test("a wide screen lists what to restock in two columns", async ({ page }) => {
+  await stash(page);
+  await page.setViewportSize({ width: 2200, height: 1200 });
+  await page.goto("/inventory/restock");
+  const row = (variant: string) =>
+    main(page).getByRole("listitem").filter({ hasText: variant });
+  await expect(row("Rose")).toBeVisible();
+  expect((await main(page).boundingBox())!.width).toBe(1600);
+  const mint = (await row("Mint").boundingBox())!;
+  const rose = (await row("Rose").boundingBox())!;
+  expect(rose.y).toBe(mint.y);
+  expect(rose.x).not.toBe(mint.x);
+});

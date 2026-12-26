@@ -71,7 +71,7 @@ test("a refused material marks every wrong input, and takes them once fixed", as
   await expect(picker).toBeFocused();
   await expect(grams).toHaveAttribute("aria-invalid", "true");
   await expect(grams).toHaveAccessibleDescription(
-    /^Add the weight in grams, like 100\./,
+    /^Add how many grams a skein has, like 100\./,
   );
   await expect(size).toHaveAttribute("aria-invalid", "true");
   await expect(size).toHaveAccessibleDescription("Add a number, like 3.5.");

@@ -3,6 +3,13 @@
 /** A soft, flat card on the page. */
 export const cardStyle = "rounded-card border bg-surface-card text-ink";
 
+/**
+ * The lines of a row in a `cardStyle` list that has columns where there's
+ * room: under it and, between columns, on its right. The list cuts off those
+ * at its own edges (`overflow-hidden`), where they'd double its border.
+ */
+export const columnRowStyle = "-mb-px border-b shadow-[1px_0_0_var(--border)]";
+
 /** A list as one card, a row per item. */
 export const listStyle = `flex flex-col divide-y ${cardStyle}`;
 
@@ -25,9 +32,13 @@ export const photoFrameStyle = (arch: boolean) =>
     ? "aspect-4/5 rounded-t-[50%_40%] rounded-b-card border"
     : "aspect-4/3 rounded-card-sm border";
 
+/** The heading of a group of things, small and in capitals. */
+export const eyebrowStyle = "font-sans text-eyebrow text-ink-muted uppercase";
+
 /**
- * The maximum of the Inventory and a variant's page, wider than the app's
- * other pages: the design's own, without a token.
+ * The maximum of the Inventory, a variant's page, Add to inventory and
+ * Restock, wider than the app's other pages: the design's own, without a
+ * token.
  */
 export const inventoryWidthStyle = "max-w-[1600px]";
 

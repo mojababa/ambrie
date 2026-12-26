@@ -5,7 +5,7 @@ import { lowStockOf, type LowStock, type Thresholds } from "@/lib/low-stock";
 import { fromDecimal, parseDecimal } from "@/lib/typed-numbers";
 import { isItemUnit, type ItemUnit } from "@/lib/units";
 import type { WorkspaceContext, WorkspaceScope } from "@/server/context";
-import type { StorageContext, TxStorage } from "@/server/files/files";
+import type { TxStorage } from "@/server/files/files";
 import { stockOf, type Stock } from "@/server/ledger/stock";
 import {
   err,
@@ -16,7 +16,7 @@ import {
 } from "@/server/result";
 
 import { getCategory, type Category } from "./categories";
-import { deletePhotos, deleteWithPhotos, type CleanUp } from "./photos";
+import { deletePhotos, type CleanUp } from "./photos";
 import { isId } from "./values";
 
 export type Variant = {
@@ -239,14 +239,6 @@ async function setItemArchived(
     .where(and(eq(items.id, id), eq(items.workspaceId, ctx.workspaceId)))
     .returning({ id: items.id });
   return updated ? ok() : err("not-found");
-}
-
-/**
- * Deletes the item with its variants. Refused when history refers to any of
- * them: archive it instead.
- */
-export function deleteItem(ctx: StorageContext, id: string) {
-  return deleteWithPhotos(ctx, (txCtx) => removeItem(txCtx, id));
 }
 
 /**

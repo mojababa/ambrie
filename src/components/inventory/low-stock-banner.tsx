@@ -1,3 +1,4 @@
+import { Bell } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId } from "react";
@@ -28,7 +29,11 @@ export function LowStockBanner({
   const textId = useId();
   const count = names.length + more;
   return (
-    <Notice tone="low" className="pb-space-2 sm:items-center sm:pt-space-2">
+    <Notice
+      tone="low"
+      icon={Bell}
+      className="pb-space-2 sm:items-center sm:pt-space-2"
+    >
       <div className="flex flex-col gap-x-space-4 gap-y-space-1 sm:flex-row sm:items-center">
         <p id={textId} className="min-w-0 flex-1 break-words">
           {t("lowBanner.text", {

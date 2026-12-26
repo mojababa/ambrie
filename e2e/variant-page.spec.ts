@@ -239,6 +239,7 @@ test("a part skein is counted in grams, and shown that way", async ({
   await save.click();
   await expect(correct).toBeHidden();
   await expect(whatsLeft.getByText("1 skein + 32 g").first()).toBeVisible();
+  await expect(whatsLeft.getByText("82 g", { exact: true })).toBeVisible();
 
   // Taking some off: what's left is less than a skein.
   await open();
@@ -337,6 +338,24 @@ test("a variant's page leads to where its projects stopped, and to patterns for 
   const using = region(page, "Used in projects");
   await page.goto(roseUrl);
   await expect(using.getByRole("link")).toContainText("In progress · 2 skeins");
+  // Beside a taller section, Notes takes only its own height.
+  const projects = (await using.boundingBox())!;
+  const history = (await region(page, "Stock history").boundingBox())!;
+  expect(history.y).toBeLessThan(projects.y + projects.height);
+  // In one column, Notes comes between the two sections on the right.
+  const wide = page.viewportSize()!;
+  await page.setViewportSize({ width: 412, height: 915 });
+  const tops: number[] = [];
+  for (const name of [
+    "Used in projects",
+    "Notes",
+    "Patterns that call for it",
+    "Stock history",
+  ]) {
+    tops.push((await region(page, name).boundingBox())!.y);
+  }
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  await page.setViewportSize(wide);
   await using.getByRole("link", { name: "Bear" }).click();
   await expect(page).toHaveURL(project);
 

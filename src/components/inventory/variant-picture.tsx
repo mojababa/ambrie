@@ -55,20 +55,23 @@ export function VariantPicture({
       aria-hidden
       data-slot="variant-picture"
       className={cn(
-        "flex aspect-4/3 items-center justify-center overflow-hidden bg-hobby-crochet-tint",
+        "relative aspect-4/3 overflow-hidden bg-hobby-crochet-tint",
         className,
       )}
     >
-      {placeholder === "yarn" ? (
-        <YarnBall color={color} />
-      ) : placeholder === "hook" ? (
-        <Hook color={color} />
-      ) : (
-        <Swatch
-          color={color}
-          className="aspect-square h-auto w-[38%] rounded-card-lg"
-        />
-      )}
+      {/* Out of the flow, as a photo is. */}
+      <div className="absolute inset-0 flex items-center justify-center">
+        {placeholder === "yarn" ? (
+          <YarnBall color={color} />
+        ) : placeholder === "hook" ? (
+          <Hook color={color} />
+        ) : (
+          <Swatch
+            color={color}
+            className="aspect-square h-1/2 w-auto rounded-card-lg"
+          />
+        )}
+      </div>
     </div>
   );
 }
@@ -81,7 +84,7 @@ function Drawing({ children }: { children: ReactNode }) {
       viewBox="0 0 160 120"
       fill="none"
       strokeLinecap="round"
-      className="block h-auto w-[62%]"
+      className="block h-[62%] w-auto"
     >
       {children}
     </svg>

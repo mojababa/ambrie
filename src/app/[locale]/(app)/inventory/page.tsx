@@ -1,3 +1,4 @@
+import { ShoppingBag } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -59,6 +60,7 @@ export default function InventoryPage({
             href="/inventory/restock"
             className={buttonVariants({ variant: "outline" })}
           >
+            <ShoppingBag aria-hidden />
             {t("Inventory.stock.restock")}
           </Link>
           <Link
@@ -141,7 +143,12 @@ async function Inventory({
         low={lowStockNames(wholeInventory ?? variants, t("unnamed"))}
       />
       <div className="flex flex-col gap-space-3">
-        <div className="flex flex-wrap items-center justify-between gap-x-space-3">
+        <div
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-x-space-3",
+            variants.length > 0 && "border-t pt-space-3",
+          )}
+        >
           {/* Announced as the results change. `aria-live`, though the role
               implies it, keeps it so behind the filters' sheet on a phone. */}
           <p

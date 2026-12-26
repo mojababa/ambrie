@@ -478,6 +478,13 @@
   html {
     @apply font-sans;
   }
+  /* What gets the focus, or is linked to, is scrolled clear of a phone's tab
+     bar (`min-h-14` and padding), with room for its outline. */
+  @media (width < 48rem) {
+    html:has([data-slot="app-content"]) {
+      scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+  }
   /* A page in the app, unless it sets a maximum of its own. */
   [data-slot="app-content"] > * {
     max-width: var(--content-max);

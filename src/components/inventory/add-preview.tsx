@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
 
+import { eyebrowStyle } from "@/components/ui/styles";
 import type { Locale } from "@/i18n/config";
 import { lowStockOf } from "@/lib/low-stock";
 import type { ItemMeasure } from "@/lib/materials";
@@ -99,10 +100,10 @@ export function AddPreview({
       aria-labelledby={titleId}
       className={cn("flex min-w-0 flex-col gap-space-3", className)}
     >
-      <h2 id={titleId} className="text-title-sm">
+      <h2 id={titleId} className={eyebrowStyle}>
         {t("preview")}
       </h2>
-      <div className="w-full max-w-sm">
+      <div className="w-full max-w-sm lg:max-w-none">
         <VariantCard
           variant={variant}
           fields={category?.fields ?? []}
