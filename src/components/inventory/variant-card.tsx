@@ -88,7 +88,7 @@ export function VariantCard({
           </div>
           {item.unit === "skein" && (
             <SkeinDots
-              skeins={asShown(onHand, item.gramsPerSkein)}
+              skeins={roundedAsWritten(onHand, item.gramsPerSkein)}
               color={color}
             />
           )}
@@ -101,11 +101,13 @@ export function VariantCard({
   );
 }
 
-/** The skeins the amount says there are, for the dots to agree with it. */
-function asShown(skeins: number, gramsPerSkein: number | null): number {
-  const parts =
-    gramsPerSkein === null ? null : toSkeinParts(skeins, gramsPerSkein);
-  return parts ? fromSkeinParts(parts, gramsPerSkein!) : skeins;
+/** `skeins` rounded as the amount is written, for the dots to agree with it. */
+function roundedAsWritten(
+  skeins: number,
+  gramsPerSkein: number | null,
+): number {
+  const parts = toSkeinParts(skeins, gramsPerSkein);
+  return parts && gramsPerSkein ? fromSkeinParts(parts, gramsPerSkein) : skeins;
 }
 
 /** More dots than fit in a row on the widest card. */

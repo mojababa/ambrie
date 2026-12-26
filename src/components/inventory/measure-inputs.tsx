@@ -10,7 +10,7 @@ import {
 import { inputGridStyle } from "@/components/ui/styles";
 import { itemUnits } from "@/lib/units";
 
-import type { AmountMeasure } from "./use-amount";
+import type { AmountMeasure } from "./use-format-amount";
 
 /** What a material is counted in. */
 export function UnitSelect(
@@ -92,8 +92,8 @@ export function SkeinSizeInputs({
 }
 
 /**
- * How much of a material, sent as `name`: one number or, for skeins of a
- * known weight, full skeins and the grams of a part one, sent as
+ * How much of a material, sent as `name`: one number or, with
+ * known grams per skein, full skeins and the grams of a part one, sent as
  * `<name>Grams`.
  */
 export function AmountInputs({

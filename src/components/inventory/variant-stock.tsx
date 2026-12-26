@@ -17,7 +17,7 @@ import { LowStockBadge } from "./low-stock-badge";
 import { LowStockThreshold } from "./low-stock-threshold";
 import { Panel } from "./panel";
 import { StockDialog, type EditableTransaction } from "./stock-dialog";
-import { useAmount, type AmountMeasure } from "./use-amount";
+import { useFormatAmount, type AmountMeasure } from "./use-format-amount";
 
 /**
  * What's left of a variant: On hand, Reserved, Available and average cost,
@@ -43,8 +43,8 @@ export function WhatsLeft({
 }) {
   const t = useTranslations("Inventory");
   const format = useFormatter();
-  const amount = useAmount();
-  const quantity = (count: number) => amount(count, measure);
+  const formatAmount = useFormatAmount();
+  const quantity = (count: number) => formatAmount(count, measure);
   const { unit, gramsPerSkein } = measure;
   const cost = variant.averageUnitCost;
   const record = {
@@ -184,7 +184,7 @@ function HistoryEntry({
 }) {
   const t = useTranslations("Inventory");
   const format = useFormatter();
-  const written = useAmount();
+  const formatAmount = useFormatAmount();
   const { quantity, amount } = transaction;
   return (
     <li className="flex flex-wrap items-start justify-between gap-space-2 py-space-3 last:pb-0">
@@ -198,7 +198,7 @@ function HistoryEntry({
                 // "−1 skein + 14 g" would read as adding the grams.
                 quantity: t(`units.${measure.unit}`, { count: -quantity }),
               })
-            : t("stock.added", { quantity: written(quantity, measure) })}
+            : t("stock.added", { quantity: formatAmount(quantity, measure) })}
           {amount !== null && (
             <>
               {" · "}

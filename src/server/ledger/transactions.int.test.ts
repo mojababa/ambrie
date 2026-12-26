@@ -16,8 +16,8 @@ import {
 } from "./transactions";
 
 /**
- * A yarn counted in skeins, without variations: its only variant's id. What
- * a skein weighs isn't known unless given.
+ * A yarn counted in skeins, without variations: its only variant's id. Its
+ * grams per skein aren't known unless given.
  */
 async function yarn(ctx: StorageContext, gramsPerSkein?: string) {
   const category = await createCategory(ctx, { name: "Yarn", fields: [] });

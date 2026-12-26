@@ -5,7 +5,7 @@ import { EmptyStateInline } from "@/components/ui/empty-state";
 import type { ReservingProject } from "@/server/projects/materials";
 
 import { Panel, PanelRow, panelRowStyle } from "./panel";
-import { useAmount, type AmountMeasure } from "./use-amount";
+import { useFormatAmount, type AmountMeasure } from "./use-format-amount";
 
 /**
  * The projects using a variant, each with how much it reserves, and the way
@@ -22,7 +22,7 @@ export function VariantProjects({
   className?: string;
 }) {
   const t = useTranslations();
-  const amount = useAmount();
+  const formatAmount = useFormatAmount();
   return (
     <Panel title={t("Inventory.projects.title")} className={className}>
       <p className="text-small text-ink-muted">
@@ -41,7 +41,7 @@ export function VariantProjects({
                   name={project.projectName}
                   details={t("Inventory.projects.entry", {
                     status: t(`Projects.statuses.${project.status}`),
-                    quantity: amount(project.quantity, measure),
+                    quantity: formatAmount(project.quantity, measure),
                   })}
                 />
               </ContinueTo>

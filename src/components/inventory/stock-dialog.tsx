@@ -28,7 +28,7 @@ import type { StockType } from "@/lib/transaction-types";
 import { FormDialog } from "./form-dialog";
 import { InventoryFormError, useInputMessages } from "./form-status";
 import { AmountInputs } from "./measure-inputs";
-import { useAmount } from "./use-amount";
+import { useFormatAmount } from "./use-format-amount";
 
 const initialState: FormState = { error: null };
 
@@ -138,7 +138,7 @@ function StockForm({
   onDone: () => void;
 }) {
   const t = useTranslations("Inventory");
-  const amount = useAmount();
+  const formatAmount = useFormatAmount();
   const editing = "edit" in target ? target.edit : undefined;
   const [state, action, pending] = useSaveAction(
     async (previous: FormState, form: FormData) => {
@@ -236,7 +236,7 @@ function StockForm({
           hint={
             counting && recorded
               ? t("onHand", {
-                  quantity: amount(recorded.onHand, {
+                  quantity: formatAmount(recorded.onHand, {
                     unit,
                     gramsPerSkein: recorded.gramsPerSkein,
                   }),

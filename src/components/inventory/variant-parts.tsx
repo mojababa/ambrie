@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import type { BrowsedVariant } from "@/server/inventory/browse";
 
 import { LowStockBadge } from "./low-stock-badge";
-import { useAmount } from "./use-amount";
+import { useFormatAmount } from "./use-format-amount";
 
 // What a variant's card, row and tile have in common.
 
@@ -103,8 +103,8 @@ export function OnHand({
 }: {
   variant: BrowsedVariant;
 }) {
-  const amount = useAmount();
-  return amount(onHand, item);
+  const formatAmount = useFormatAmount();
+  return formatAmount(onHand, item);
 }
 
 /**
@@ -118,10 +118,7 @@ export function SkeinTotals({
 }) {
   const t = useTranslations("Inventory");
   const { grams: total, meters } = skeinTotals(onHand, item);
-  const parts =
-    item.gramsPerSkein === null
-      ? null
-      : toSkeinParts(onHand, item.gramsPerSkein);
+  const parts = toSkeinParts(onHand, item.gramsPerSkein);
   const grams = parts?.grams && !parts.skeins ? null : total;
   if (grams === null && meters === null) return null;
   return (

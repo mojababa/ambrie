@@ -22,7 +22,7 @@ import {
   SavedNotice,
   useInputMessages,
 } from "./form-status";
-import { useAmount, type AmountMeasure } from "./use-amount";
+import { useFormatAmount, type AmountMeasure } from "./use-format-amount";
 
 const initialState: FormState = { error: null };
 
@@ -36,7 +36,7 @@ export function useThresholdDefault(
   measure: AmountMeasure,
 ) {
   const t = useTranslations("Inventory");
-  const amount = useAmount();
+  const formatAmount = useFormatAmount();
   const locale = useLocale();
   if (categoryDefault === null) return { hint: t("threshold.hintNoDefault") };
   return {
@@ -44,7 +44,7 @@ export function useThresholdDefault(
       max: quantityDigits,
     }),
     hint: t("threshold.hintInherited", {
-      quantity: amount(categoryDefault, measure),
+      quantity: formatAmount(categoryDefault, measure),
     }),
   };
 }
@@ -75,7 +75,7 @@ export function LowStockThreshold({
   const errors = useInputMessages(state);
   const inputId = useId();
   const hintId = useId();
-  const amount = useAmount();
+  const formatAmount = useFormatAmount();
   const inherited = useThresholdDefault(categoryDefault, measure);
 
   return (
@@ -115,7 +115,7 @@ export function LowStockThreshold({
         {variant.effectiveThreshold === null
           ? t("threshold.none")
           : t("threshold.current", {
-              quantity: amount(variant.effectiveThreshold, measure),
+              quantity: formatAmount(variant.effectiveThreshold, measure),
             })}{" "}
         {inherited.hint}
       </p>

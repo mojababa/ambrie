@@ -147,7 +147,7 @@ export const maxQuantity = 1e11;
  * An amount typed as one number, or of skeins of `gramsPerSkein` also as
  * full skeins (`quantity`) and `grams` of a part one, either of which may be
  * blank. Its `quantity` is as stored, and undefined when something is wrong:
- * one of the two, or grams without a known weight of a skein. Negative
+ * one of the two, or grams without known grams per skein. Negative
  * numbers are wrong unless it is `signed`.
  */
 export function parseAmount(

@@ -17,13 +17,14 @@ function roundTo(scale: number, value: number): number {
 /**
  * `amount` skeins as they are shown, to the whole gram; a rest that rounds
  * up to a full skein is one. Null for what shows as a plain number instead:
- * a negative amount, and one so small that it would show as nothing.
+ * a negative amount, one so small that it would show as nothing, and any
+ * without known grams per skein.
  */
 export function toSkeinParts(
   amount: number,
-  gramsPerSkein: number,
+  gramsPerSkein: number | null,
 ): SkeinParts | null {
-  if (amount < 0) return null;
+  if (gramsPerSkein === null || amount < 0) return null;
   const skeins = Math.floor(amount);
   const grams = roundTo(1, (amount - skeins) * gramsPerSkein);
   if (grams > 0 && grams >= gramsPerSkein) {

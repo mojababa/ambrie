@@ -175,7 +175,7 @@ export async function recordAdjustment(
   input: Omit<StockChangeInput, "totalPrice"> & {
     variantId: string;
     /**
-     * For skeins of a known weight: the grams of a part one, on top of
+     * With known grams per skein: the grams of a part one, on top of
      * `quantity` and with the same sign.
      */
     quantityGrams?: string;
@@ -238,7 +238,7 @@ export async function recordCount(
   input: Omit<StockChangeInput, "quantity" | "totalPrice"> & {
     variantId: string;
     counted: string;
-    /** For skeins of a known weight: the grams of a part one. */
+    /** With known grams per skein: the grams of a part one. */
     countedGrams?: string;
   },
 ): Promise<
@@ -327,7 +327,7 @@ export async function recordCount(
 export type StartingStockInput = {
   /** Blank or 0 for none. */
   quantity?: string;
-  /** For skeins of a known weight: the grams of a part one, on top of it. */
+  /** With known grams per skein: the grams of a part one, on top of it. */
   quantityGrams?: string;
   /** What was paid for it if it was just bought; blank for no price. */
   totalPrice?: string;
@@ -759,7 +759,7 @@ export async function listVariantTransactions(
 
 /**
  * One of the workspace's variants that takes new transactions, locked as
- * `lockVariants` does, with what a skein of its item weighs, if known.
+ * `lockVariants` does, with its item's grams per skein, if known.
  */
 async function findActiveVariant(
   scope: WorkspaceScope,
