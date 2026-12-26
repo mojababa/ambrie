@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { cardStyle } from "@/components/ui/styles";
@@ -31,5 +32,34 @@ export function Panel({
       </div>
       {children}
     </section>
+  );
+}
+
+/** A row of a panel's list, as the link or button around a `PanelRow`. */
+export const panelRowStyle =
+  "group flex min-h-control w-full cursor-pointer items-center gap-space-3 py-space-2 text-left";
+
+/** What a row of a panel's list leads to: its name, over its details if any. */
+export function PanelRow({
+  name,
+  details,
+}: {
+  name: string;
+  details?: ReactNode;
+}) {
+  return (
+    <>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="font-medium break-words underline-offset-4 group-hover:underline">
+          {name}
+        </span>
+        {details && (
+          <span className="text-small break-words text-ink-muted">
+            {details}
+          </span>
+        )}
+      </span>
+      <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-muted" />
+    </>
   );
 }

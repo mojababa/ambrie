@@ -25,6 +25,8 @@ import {
 import { refreshLowStock } from "@/server/notifications/notifications";
 import { err, ok, refuseFields, type Result } from "@/server/result";
 
+import { continuePoints, partSummaries, type ContinuePoint } from "./progress";
+
 // A project's materials: its pattern's material slots, each mapped to the
 // variant used this time with a planned quantity, and extras the pattern
 // doesn't list. While the project is in a reserving status
@@ -661,16 +663,33 @@ export async function usedVariants(
   return distinctIds(rows.map((row) => row.id));
 }
 
+/** A project using a variant: what it reserves, and where work stopped. */
+export type ProjectUsing = Reservation & {
+  /** In the order of its parts. */
+  bookmarks: ContinuePoint[];
+};
+
 /**
- * The workspace's projects reserving its variant `variantId`: those in a
- * reserving status whose materials use it, the latest moved first.
+ * The workspace's projects using its variant `variantId`: those in a
+ * reserving status whose materials take it, the latest moved first.
  */
-export async function getReservations(
-  ctx: WorkspaceScope,
+export async function getProjectsUsing(
+  ctx: WorkspaceContext,
   variantId: string,
-): Promise<Reservation[]> {
+): Promise<ProjectUsing[]> {
   if (!isId(variantId)) return [];
-  return (await reservationsOf(ctx, [variantId]))(variantId);
+  const reservations = (await reservationsOf(ctx, [variantId]))(variantId);
+  const parts = await partSummaries(
+    ctx,
+    reservations.map(({ projectId }) => projectId),
+  );
+  return reservations.map((reservation) => {
+    const { projectId: id, projectName: name } = reservation;
+    return {
+      ...reservation,
+      bookmarks: continuePoints({ id, name }, parts.get(id) ?? []),
+    };
+  });
 }
 
 /** A variant a material can use, as its form offers it. */

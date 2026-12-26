@@ -22,6 +22,7 @@ import {
   updateVariant,
 } from "@/server/inventory/variants";
 import { addMaterialSlot } from "@/server/patterns/materials";
+import { addPart, addRow } from "@/server/patterns/instructions";
 import { createPattern } from "@/server/patterns/patterns";
 import { recordPurchase } from "@/server/ledger/transactions";
 import { listNotifications } from "@/server/notifications/notifications";
@@ -29,14 +30,16 @@ import { listNotifications } from "@/server/notifications/notifications";
 import {
   addExtraMaterial,
   getProjectMaterials,
-  getReservations,
+  getProjectsUsing,
   removeMaterial,
   setMaterialVariant,
 } from "./materials";
+import { setBookmark, setRowDone } from "./progress";
 import {
   createProject,
   deleteProject,
   duplicateProject,
+  getProject,
   moveProject,
 } from "./projects";
 
@@ -876,11 +879,31 @@ describe("low-stock alerts", () => {
   });
 });
 
-describe("a variant's reservations", () => {
-  test("list the projects reserving it, with how much", async ({ ctx }) => {
+describe("the projects a variant is used in", () => {
+  /** Writes a Body of three rows and an Arm made twice, of two rows. */
+  async function writeRows(ctx: StorageContext, patternId: string) {
+    const parts: [string, string, string[]][] = [
+      ["Body", "", ["6 sc in MR", "inc x6", "(sc, inc) x6"]],
+      ["Arm", "2", ["5 sc in MR", "sc x5"]],
+    ];
+    for (const [name, repeatCount, rows] of parts) {
+      const part = value(await addPart(ctx, { patternId, name, repeatCount }));
+      for (const instruction of rows) {
+        await addRow(ctx, {
+          partId: part.id,
+          instruction,
+          stitchCount: "",
+          note: "",
+        });
+      }
+    }
+  }
+
+  test("are those in progress or paused, with how much each reserves", async ({
+    ctx,
+  }) => {
     const { projectId, creamId } = await bunnyProject(ctx);
     const paused = value(await duplicateProject(ctx, projectId)).id;
-    const planned = value(await duplicateProject(ctx, projectId)).id;
     await move(ctx, projectId, "in_progress");
     await move(ctx, paused, "in_progress");
     await move(ctx, paused, "paused");
@@ -892,23 +915,109 @@ describe("a variant's reservations", () => {
       }),
     );
 
-    const reservations = await getReservations(ctx, creamId);
-
-    expect(reservations).toEqual([
+    expect(await getProjectsUsing(ctx, creamId)).toEqual([
       {
         projectId: paused,
         projectName: "Sleepy bunny",
         status: "paused",
         quantity: 2.5,
+        bookmarks: [],
       },
       {
         projectId,
         projectName: "Sleepy bunny",
         status: "in_progress",
         quantity: 2,
+        bookmarks: [],
       },
     ]);
-    expect(reservations.map((each) => each.projectId)).not.toContain(planned);
+  });
+
+  test("leave out projects in any other status", async ({ ctx }) => {
+    // Still on the wishlist.
+    const { projectId, creamId } = await bunnyProject(ctx);
+    const copy = async () => value(await duplicateProject(ctx, projectId)).id;
+    await move(ctx, await copy(), "planned");
+    const done = await copy();
+    const sold = await copy();
+    for (const id of [done, sold]) {
+      await move(ctx, id, "in_progress");
+      const materials = (await getProjectMaterials(ctx, id))!;
+      const used = materials.flatMap(({ id: materialId, variant, quantity }) =>
+        variant ? [{ materialId, quantity: String(quantity) }] : [],
+      );
+      value(await moveProject(ctx, { id, to: "done", used }));
+    }
+    const sale = { price: "20", buyer: "" };
+    value(await moveProject(ctx, { id: sold, to: "sold", sale }));
+
+    expect(await getProjectsUsing(ctx, creamId)).toEqual([]);
+  });
+
+  test("come with the bookmarks in them, in the order of their parts", async ({
+    ctx: workspace,
+  }) => {
+    const ctx = { ...(await addMember(workspace)), files: store };
+    const s = await supplies(ctx);
+    const patternId = await bunnyPattern(ctx, s);
+    await writeRows(ctx, patternId);
+    const start = async () => {
+      const id = await startFrom(ctx, patternId);
+      await move(ctx, id, "in_progress");
+      const parts = (await getProject(ctx, id))!.parts.map((part) => part.id);
+      return { id, parts };
+    };
+    const none = await start();
+    const one = await start();
+    const several = await start();
+    value(await setRowDone(ctx, { partId: one.parts[0], row: 0, done: true }));
+    value(
+      await setBookmark(ctx, { partId: several.parts[2], row: 1, stitch: 0 }),
+    );
+    value(
+      await setBookmark(ctx, { partId: several.parts[0], row: 1, stitch: 2 }),
+    );
+
+    const using = await getProjectsUsing(ctx, s.creamId);
+
+    const projectName = "Sleepy bunny";
+    expect(using.map((each) => [each.projectId, each.bookmarks])).toEqual([
+      [
+        several.id,
+        [
+          {
+            projectId: several.id,
+            projectName,
+            partId: several.parts[0],
+            partName: "Body",
+            instance: null,
+            bookmark: { row: 1, stitch: 2 },
+          },
+          {
+            projectId: several.id,
+            projectName,
+            partId: several.parts[2],
+            partName: "Arm",
+            instance: 2,
+            bookmark: { row: 1, stitch: 0 },
+          },
+        ],
+      ],
+      [
+        one.id,
+        [
+          {
+            projectId: one.id,
+            projectName,
+            partId: one.parts[0],
+            partName: "Body",
+            instance: null,
+            bookmark: { row: 0, stitch: null },
+          },
+        ],
+      ],
+      [none.id, []],
+    ]);
   });
 
   test("are only the workspace's own", async ({ ctx }) => {
@@ -916,7 +1025,7 @@ describe("a variant's reservations", () => {
     await move(ctx, projectId, "in_progress");
     const theirs = { ...(await createWorkspace()), files: store };
 
-    expect(await getReservations(theirs, creamId)).toEqual([]);
+    expect(await getProjectsUsing(theirs, creamId)).toEqual([]);
   });
 });
 

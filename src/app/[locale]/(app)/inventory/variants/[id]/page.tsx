@@ -15,7 +15,8 @@ import {
   type CategoryInputs,
 } from "@/components/inventory/variant-dialogs";
 import { VariantDots } from "@/components/inventory/variant-dots";
-import { VariantReservations } from "@/components/inventory/variant-reservations";
+import { VariantPatterns } from "@/components/inventory/variant-patterns";
+import { VariantProjects } from "@/components/inventory/variant-projects";
 import { StockHistory, WhatsLeft } from "@/components/inventory/variant-stock";
 import { BackLink } from "@/components/ui/back-link";
 import { Loader } from "@/components/ui/loader";
@@ -31,7 +32,8 @@ import {
 } from "@/server/inventory/items";
 import { getVariant } from "@/server/inventory/variants";
 import { listVariantTransactions } from "@/server/ledger/transactions";
-import { getReservations } from "@/server/projects/materials";
+import { getPatternsSuggesting } from "@/server/patterns/materials";
+import { getProjectsUsing } from "@/server/projects/materials";
 import { requireWorkspaceContext } from "@/server/session";
 
 import { variantLifecycleAction } from "../../actions";
@@ -62,11 +64,12 @@ async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
     requireWorkspaceContext(),
     params,
   ]);
-  const [found, history, workspace, reservations] = await Promise.all([
+  const [found, history, workspace, projects, patterns] = await Promise.all([
     getVariant(ctx, id),
     listVariantTransactions(ctx, id),
     getWorkspace(ctx),
-    getReservations(ctx, id),
+    getProjectsUsing(ctx, id),
+    getPatternsSuggesting(ctx, id),
   ]);
   if (!found) notFound();
   const { item, variant } = found;
@@ -115,10 +118,13 @@ async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
             empty={t("item.noDetails")}
           />
         </Panel>
-        <VariantReservations
-          reservations={reservations}
+        <VariantProjects
+          projects={projects}
           unit={item.unit}
-          className="lg:col-start-2 lg:row-span-3 lg:row-start-3 lg:self-start"
+          className={cn(
+            "lg:col-start-2 lg:row-start-3 lg:self-start",
+            !patterns.length && "lg:row-span-3",
+          )}
         />
         <Panel title={t("variants.notes")} className="lg:col-start-1">
           {variant.notes ? (
@@ -127,6 +133,13 @@ async function VariantDetails({ params }: { params: Promise<{ id: string }> }) {
             <p className="text-ink-muted">{t("variants.noNotes")}</p>
           )}
         </Panel>
+        {patterns.length > 0 && (
+          <VariantPatterns
+            patterns={patterns}
+            variantId={variant.id}
+            className="lg:col-start-2 lg:row-span-2 lg:row-start-4 lg:self-start"
+          />
+        )}
         <StockHistory
           history={history}
           unit={item.unit}

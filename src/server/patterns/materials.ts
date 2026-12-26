@@ -1,7 +1,13 @@
-import { and, asc, eq, isNull, ne, type SQL } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne, type SQL } from "drizzle-orm";
 
 import type { Tx } from "@/db/client";
-import { categories, items, patternMaterialSlots, variants } from "@/db/schema";
+import {
+  categories,
+  items,
+  patternMaterialSlots,
+  patterns,
+  variants,
+} from "@/db/schema";
 import type { Locale } from "@/i18n/config";
 import { fromDecimal, parseQuantity } from "@/lib/typed-numbers";
 import { isItemUnit, type ItemUnit } from "@/lib/units";
@@ -452,4 +458,72 @@ export async function getMaterialSlots(
     suggestedItem: row.item && ref(row.item),
     suggestedVariant: row.variant && ref(row.variant),
   }));
+}
+
+/** A pattern with requirements that suggest a material. */
+export type SuggestingPattern = {
+  id: string;
+  name: string;
+  /**
+   * The material's variants its requirements name, each once, in the order
+   * they name them. Empty when none names one.
+   */
+  variants: { id: string; name: string }[];
+};
+
+/**
+ * The workspace's patterns, not archived, with a slot suggesting the item
+ * of its variant `variantId`, in that variant, another or none in
+ * particular; by name.
+ */
+export async function getPatternsSuggesting(
+  ctx: WorkspaceContext,
+  variantId: string,
+): Promise<SuggestingPattern[]> {
+  if (!isId(variantId)) return [];
+  const itemOfVariant = ctx.db
+    .select({ id: variants.itemId })
+    .from(variants)
+    .where(
+      and(
+        eq(variants.id, variantId),
+        eq(variants.workspaceId, ctx.workspaceId),
+      ),
+    );
+  const rows = await ctx.db
+    .select({
+      pattern: { id: patterns.id, name: patterns.name },
+      variant: { id: variants.id, name: variants.name },
+    })
+    .from(patternMaterialSlots)
+    .innerJoin(patterns, eq(patterns.id, patternMaterialSlots.patternId))
+    .leftJoin(
+      variants,
+      eq(variants.id, patternMaterialSlots.suggestedVariantId),
+    )
+    .where(
+      and(
+        eq(patternMaterialSlots.workspaceId, ctx.workspaceId),
+        inArray(patternMaterialSlots.suggestedItemId, itemOfVariant),
+        isNull(patterns.archivedAt),
+      ),
+    )
+    .orderBy(
+      asc(patterns.name),
+      asc(patterns.id),
+      asc(patternMaterialSlots.position),
+    );
+
+  const found: SuggestingPattern[] = [];
+  for (const { pattern, variant } of rows) {
+    let entry = found.at(-1);
+    if (entry?.id !== pattern.id) {
+      entry = { ...pattern, variants: [] };
+      found.push(entry);
+    }
+    if (variant && !entry.variants.some(({ id }) => id === variant.id)) {
+      entry.variants.push(variant);
+    }
+  }
+  return found;
 }

@@ -193,6 +193,100 @@ test("the inventory has a card per variant, each opening its page", async ({
   expect((await main(page).boundingBox())!.width).toBe(1600);
 });
 
+test("a variant's page leads to where its projects stopped, and to patterns for it", async ({
+  page,
+}) => {
+  await newMaker(page);
+  await addYarn(page);
+  const firstUrl = page.url();
+  await expect(region(page, "Used in projects")).toContainText(
+    "Not reserved for any project.",
+  );
+  await expect(region(page, "Patterns that call for it")).toHaveCount(0);
+  await addVariant(page, "Rose", "#f7a8c8");
+  await dots(page).getByRole("link", { name: "Rose" }).click();
+  await expect(heading(page, "Cotton DK - Rose")).toBeVisible();
+  const roseUrl = page.url();
+
+  // A bear in Rose: a Body and a Head, of two rows each.
+  await page.goto("/patterns/new");
+  await page.getByLabel("Name").fill("Bear");
+  await page.getByRole("button", { name: "Add pattern" }).click();
+  await page.getByRole("link", { name: "Add requirements" }).click();
+  const add = region(page, "Add a requirement");
+  await add.getByLabel("Name").fill("Colour A");
+  await add.getByLabel("Kind of material").selectOption({ label: "Yarn" });
+  await add.getByLabel("Quantity").fill("100");
+  await add.getByLabel("Unit").selectOption({ label: "Grams" });
+  await add
+    .getByLabel("Suggested material")
+    .selectOption({ label: "Cotton DK" });
+  await add.getByLabel("Suggested variant").selectOption({ label: "Rose" });
+  await add.getByRole("button", { name: "Add a requirement" }).click();
+  await expect(add.getByLabel("Name")).toHaveValue("");
+  await page.goto("/patterns");
+  await page.getByRole("link", { name: "Bear" }).click();
+  await page.getByRole("link", { name: "Write instructions" }).click();
+  for (const part of ["Body", "Head"]) {
+    const addPart = region(page, "Add part");
+    await addPart.getByLabel("Part name").fill(part);
+    await addPart.getByRole("button", { name: "Add part" }).click();
+    for (const row of ["6 sc in MR", "inc x6"]) {
+      const instruction = region(page, part).getByLabel("Instruction");
+      await instruction.fill(row);
+      await region(page, part).getByRole("button", { name: "Add row" }).click();
+      await expect(instruction).toHaveValue("");
+    }
+  }
+
+  // The pattern is listed for both variants, and says when it's for another.
+  const suggesting = region(page, "Patterns that call for it");
+  await page.goto(roseUrl);
+  await expect(suggesting.getByRole("link")).toHaveText(["Bear"]);
+  await page.goto(firstUrl);
+  await expect(suggesting.getByRole("link")).toContainText(
+    "Suggested variant: Rose",
+  );
+  await suggesting.getByRole("link").click();
+  await expect(heading(page, "Bear")).toBeVisible();
+
+  // No bookmark yet: the project opens.
+  await page.getByRole("link", { name: "Start a project" }).click();
+  await page.getByRole("button", { name: "Start project" }).click();
+  await page.getByLabel("Column").selectOption({ label: "In progress" });
+  await page.getByRole("button", { name: "Move" }).click();
+  await expect(main(page).getByText("In progress · From the")).toBeVisible();
+  const project = page.url().replace(/#.*/, "");
+  const using = region(page, "Used in projects");
+  await page.goto(roseUrl);
+  await expect(using.getByRole("link")).toContainText("In progress · 2 skeins");
+  await using.getByRole("link", { name: "Bear" }).click();
+  await expect(page).toHaveURL(project);
+
+  // One bookmark: straight to it.
+  await region(page, "Body").getByLabel("Row 1 done").check();
+  await page.waitForLoadState("networkidle");
+  await page.goto(roseUrl);
+  await using.getByRole("link", { name: "Bear" }).click();
+  await expect(page).toHaveURL(/\/projects\/.+#bookmark-/);
+
+  // Several: a choice of them, or the project itself.
+  await region(page, "Head").getByLabel("Row 1 done").check();
+  await page.waitForLoadState("networkidle");
+  await page.goto(roseUrl);
+  await using.getByRole("button", { name: "Bear" }).click();
+  const chooser = page.getByRole("dialog", {
+    name: "Continue from a bookmark",
+  });
+  await expect(chooser.getByRole("link")).toHaveText([
+    /Bear · BodyAfter row 1/,
+    /Bear · HeadAfter row 1/,
+    "Open the project",
+  ]);
+  await chooser.getByRole("link", { name: "Open the project" }).click();
+  await expect(page).toHaveURL(project);
+});
+
 test("the page has two columns up to 1600px wide, and one on a phone", async ({
   page,
 }) => {
@@ -211,7 +305,7 @@ test("the page has two columns up to 1600px wide, and one on a phone", async ({
   for (const name of [
     "What's left",
     "Details",
-    "Reserved for",
+    "Used in projects",
     "Notes",
     "Stock history",
   ]) {
