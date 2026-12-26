@@ -2,6 +2,7 @@ import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 
 import { categories, categoryFields, items, variants } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
+import type { Placeholder } from "@/lib/placeholders";
 import { fromDecimal } from "@/lib/typed-numbers";
 import type { WorkspaceContext } from "@/server/context";
 import { refreshCategoryLowStock } from "@/server/notifications/notifications";
@@ -29,6 +30,8 @@ export type CategoryField = { id: string; name: string; kind: FieldKind };
 export type Category = {
   id: string;
   name: string;
+  /** The drawing its variants are shown with; null for a plain tile. */
+  placeholder: Placeholder | null;
   /**
    * The low-stock threshold of its variants that set none of their own, in
    * each item's unit; null for none.
@@ -302,6 +305,7 @@ export async function getCategory(
     .select({
       id: categories.id,
       name: categories.name,
+      placeholder: categories.placeholder,
       defaultLowStockThreshold: categories.defaultLowStockThreshold,
       archivedAt: categories.archivedAt,
     })
@@ -314,6 +318,7 @@ export async function getCategory(
   return {
     id: row.id,
     name: row.name,
+    placeholder: row.placeholder,
     defaultLowStockThreshold: fromDecimal(row.defaultLowStockThreshold),
     archived: row.archivedAt !== null,
     fields: fields.get(row.id) ?? [],
@@ -332,6 +337,7 @@ export async function listCategories(
     .select({
       id: categories.id,
       name: categories.name,
+      placeholder: categories.placeholder,
       defaultLowStockThreshold: categories.defaultLowStockThreshold,
       archivedAt: categories.archivedAt,
     })
@@ -352,6 +358,7 @@ export async function listCategories(
   return rows.map((row) => ({
     id: row.id,
     name: row.name,
+    placeholder: row.placeholder,
     defaultLowStockThreshold: fromDecimal(row.defaultLowStockThreshold),
     archived: row.archivedAt !== null,
     fields: fields.get(row.id) ?? [],

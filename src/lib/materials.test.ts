@@ -1,6 +1,11 @@
 import { describe, expect, test } from "vitest";
 
-import { plannedQuantity, type ItemMeasure } from "./materials";
+import {
+  plannedQuantity,
+  skeinDots,
+  skeinTotals,
+  type ItemMeasure,
+} from "./materials";
 
 const skeins: ItemMeasure = {
   unit: "skein",
@@ -56,5 +61,43 @@ describe("the quantity planned for a material slot", () => {
         { unit: "meter", gramsPerSkein: null, metersPerSkein: null },
       ),
     ).toBeNull();
+  });
+});
+
+describe("what an amount of skeins comes to", () => {
+  test("is its grams and meters by the skein size, to the whole one", () => {
+    expect(skeinTotals(2.5, skeins)).toEqual({ grams: 125, meters: 300 });
+    // 1.333 skeins of 50 g are 66.65 g, of 137.5 m 183.2875 m.
+    expect(skeinTotals(1.333, { ...skeins, metersPerSkein: 137.5 })).toEqual({
+      grams: 67,
+      meters: 183,
+    });
+  });
+
+  test("leaves out what the skein size doesn't say", () => {
+    expect(skeinTotals(2, { ...skeins, metersPerSkein: null })).toEqual({
+      grams: 100,
+      meters: null,
+    });
+  });
+
+  test("is unknown for what isn't counted in skeins", () => {
+    expect(skeinTotals(2, { ...skeins, unit: "piece" })).toEqual({
+      grams: null,
+      meters: null,
+    });
+  });
+});
+
+describe("the dots for an amount of skeins", () => {
+  test("are one per full skein and a half one for a part", () => {
+    expect(skeinDots(3)).toEqual({ full: 3, half: false });
+    expect(skeinDots(2.125)).toEqual({ full: 2, half: true });
+    expect(skeinDots(0.5)).toEqual({ full: 0, half: true });
+  });
+
+  test("are none with nothing on hand, or less", () => {
+    expect(skeinDots(0)).toEqual({ full: 0, half: false });
+    expect(skeinDots(-1.5)).toEqual({ full: 0, half: false });
   });
 });

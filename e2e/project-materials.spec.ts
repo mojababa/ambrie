@@ -68,16 +68,14 @@ test("maker plans what a project uses and reserves it", async ({ page }) => {
   );
   await expect(colourA).toContainText("Available: -1 skein · Short by 1 skein");
 
-  // The inventory shows it reserved, and for which project.
+  // The inventory shows which project it is reserved for, and its page how much.
   await page.goto("/inventory");
   const card = page
     .getByRole("main")
     .getByRole("listitem")
     .filter({ hasText: "Cotton DK" });
   await expect(card.getByText("3 skeins", { exact: true })).toBeVisible();
-  await expect(
-    card.getByText("Reserved: 4 skeins · Available: -1"),
-  ).toBeVisible();
+  await expect(card.getByText("Reserved for Sleepy bunny")).toBeVisible();
   await page.goto(item);
   await expect(figure(page, "Reserved")).toHaveText("4 skeins");
   await expect(figure(page, "Available")).toHaveText("-1 skein");

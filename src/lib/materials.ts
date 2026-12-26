@@ -34,3 +34,24 @@ export function plannedQuantity(
   const exact = Math.round((slot.quantity / perSkein) * scale * 1e6) / 1e6;
   return Math.ceil(exact) / scale;
 }
+
+/**
+ * What `skeins` of an item weigh and measure by its skein size, to the
+ * whole gram and meter; null for what its size doesn't say.
+ */
+export function skeinTotals(
+  skeins: number,
+  { unit, gramsPerSkein, metersPerSkein }: ItemMeasure,
+): { grams: number | null; meters: number | null } {
+  const total = (perSkein: number | null) =>
+    unit === "skein" && perSkein !== null
+      ? Math.round(skeins * perSkein)
+      : null;
+  return { grams: total(gramsPerSkein), meters: total(metersPerSkein) };
+}
+
+/** The dots that draw `skeins`: one per full skein, and half for a part. */
+export function skeinDots(skeins: number): { full: number; half: boolean } {
+  if (skeins <= 0) return { full: 0, half: false };
+  return { full: Math.floor(skeins), half: skeins % 1 !== 0 };
+}

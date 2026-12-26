@@ -26,6 +26,7 @@ describe("createCategory", () => {
       {
         id: expect.any(String),
         name: "Yarn",
+        placeholder: null,
         defaultLowStockThreshold: null,
         archived: false,
         fields: [
@@ -116,6 +117,7 @@ describe("updateCategory", () => {
     expect(await getCategory(ctx, created.value.id)).toEqual({
       id: created.value.id,
       name: "Yarns",
+      placeholder: null,
       defaultLowStockThreshold: null,
       archived: false,
       fields: [

@@ -14,10 +14,14 @@ import {
 import { categories, categoryFields, items, variants } from "@/db/schema";
 import { fromDecimal } from "@/lib/typed-numbers";
 import type { WorkspaceContext } from "@/server/context";
-import { stockOf } from "@/server/ledger/stock";
+import {
+  reservationsOf,
+  stockOf,
+  type Reservation,
+} from "@/server/ledger/stock";
 import { containing } from "@/server/search";
 
-import { getCategory } from "./categories";
+import { getCategory, type Category } from "./categories";
 import { variantWithStock, type Item, type Variant } from "./items";
 import { isId, parseDecimal } from "./values";
 
@@ -36,26 +40,32 @@ export type BrowseFilter = {
   lowStock?: boolean;
 };
 
-export type BrowsedItem = Pick<Item, "id" | "name" | "unit" | "archived"> & {
-  category: { id: string; name: string; archived: boolean };
-  /**
-   * Whether it has variations, i.e. named variants, even when only its
-   * unnamed one matches the filter.
-   */
-  hasVariations: boolean;
-  /** The item's variants that match the filter. */
-  variants: Variant[];
+/** A variant in the inventory, with what it is a version of. */
+export type BrowsedVariant = Variant & {
+  item: Pick<
+    Item,
+    "id" | "name" | "unit" | "gramsPerSkein" | "metersPerSkein" | "archived"
+  > & {
+    /**
+     * Whether it has variations, i.e. named variants, even when only its
+     * unnamed one matches the filter.
+     */
+    hasVariations: boolean;
+  };
+  category: Pick<Category, "id" | "name" | "placeholder" | "archived">;
+  /** The projects reserving it, the latest moved first. */
+  reservations: Reservation[];
 };
 
 /**
- * The workspace's inventory, by item name: the items with at least one
- * variant matching `filter`, each with those variants. A search matching an
- * item's name matches all its variants.
+ * The workspace's variants matching `filter`, by item name and then in the
+ * order they were added. A search matching an item's name matches all its
+ * variants.
  */
 export async function browseInventory(
   ctx: WorkspaceContext,
   filter: BrowseFilter = {},
-): Promise<BrowsedItem[]> {
+): Promise<BrowsedVariant[]> {
   const conditions = await filterConditions(ctx, filter);
   if (!conditions) return [];
 
@@ -65,6 +75,8 @@ export async function browseInventory(
         id: items.id,
         name: items.name,
         unit: items.unit,
+        gramsPerSkein: items.gramsPerSkein,
+        metersPerSkein: items.metersPerSkein,
         archivedAt: items.archivedAt,
         // Besides its default variant, every variant has a name.
         hasVariations: sql<boolean>`exists (select 1 from ${variants} as all_variants where all_variants.item_id = ${items.id} and all_variants.name <> '')`,
@@ -72,6 +84,7 @@ export async function browseInventory(
       category: {
         id: categories.id,
         name: categories.name,
+        placeholder: categories.placeholder,
         defaultLowStockThreshold: categories.defaultLowStockThreshold,
         archivedAt: categories.archivedAt,
       },
@@ -96,54 +109,48 @@ export async function browseInventory(
       asc(variants.id),
     );
 
-  const stock = await stockOf(
-    ctx,
-    rows.map((row) => row.variant.id),
-  );
-  const byItem = new Map<string, BrowsedItem>();
-  for (const { item, category, variant } of rows) {
-    let browsed = byItem.get(item.id);
-    if (!browsed) {
-      browsed = {
-        id: item.id,
-        name: item.name,
-        unit: item.unit,
-        archived: item.archivedAt !== null,
-        hasVariations: item.hasVariations,
-        category: {
-          id: category.id,
-          name: category.name,
-          archived: category.archivedAt !== null,
-        },
-        variants: [],
-      };
-      byItem.set(item.id, browsed);
-    }
-    browsed.variants.push(
-      variantWithStock(
-        {
-          id: variant.id,
-          name: variant.name,
-          color: variant.color,
-          fieldValues: variant.fieldValues,
-          notes: variant.notes,
-          archived: variant.archivedAt !== null,
-        },
-        stock(variant.id),
-        {
-          own: fromDecimal(variant.lowStockThreshold),
-          categoryDefault: fromDecimal(category.defaultLowStockThreshold),
-        },
-      ),
-    );
-  }
-  const browsed = [...byItem.values()];
-  if (!filter.lowStock) return browsed;
+  const variantIds = rows.map((row) => row.variant.id);
+  const [stock, reservations] = await Promise.all([
+    stockOf(ctx, variantIds),
+    reservationsOf(ctx, variantIds),
+  ]);
+  const browsed = rows.map(({ item, category, variant }) => ({
+    ...variantWithStock(
+      {
+        id: variant.id,
+        name: variant.name,
+        color: variant.color,
+        fieldValues: variant.fieldValues,
+        notes: variant.notes,
+        archived: variant.archivedAt !== null,
+      },
+      stock(variant.id),
+      {
+        own: fromDecimal(variant.lowStockThreshold),
+        categoryDefault: fromDecimal(category.defaultLowStockThreshold),
+      },
+    ),
+    item: {
+      id: item.id,
+      name: item.name,
+      unit: item.unit,
+      gramsPerSkein: fromDecimal(item.gramsPerSkein),
+      metersPerSkein: fromDecimal(item.metersPerSkein),
+      archived: item.archivedAt !== null,
+      hasVariations: item.hasVariations,
+    },
+    category: {
+      id: category.id,
+      name: category.name,
+      placeholder: category.placeholder,
+      archived: category.archivedAt !== null,
+    },
+    reservations: reservations(variant.id),
+  }));
   // Whether a variant runs low depends on its stock, known only now.
-  return browsed.flatMap((item) => {
-    const low = item.variants.filter((variant) => variant.lowStock);
-    return low.length ? [{ ...item, variants: low }] : [];
-  });
+  return filter.lowStock
+    ? browsed.filter((variant) => variant.lowStock)
+    : browsed;
 }
 
 /** The query conditions for `filter`, or undefined when nothing can match. */

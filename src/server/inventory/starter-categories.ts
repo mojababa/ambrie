@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { Executor } from "@/db/client";
 import { categories, categoryFields } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
+import type { Placeholder } from "@/lib/placeholders";
 
 import type { FieldKind } from "./categories";
 
@@ -16,10 +17,12 @@ const sizeInMm: Translated = { en: "Size in mm", "sr-Latn": "Veličina u mm" };
 /** The crochet categories, with their typical fields, new workspaces start with. */
 const starterCategories: {
   name: Translated;
+  placeholder?: Placeholder;
   fields: { name: Translated; kind: FieldKind }[];
 }[] = [
   {
     name: { en: "Yarn", "sr-Latn": "Pređa" },
+    placeholder: "yarn",
     fields: [
       { name: brand, kind: "text" },
       { name: { en: "Weight", "sr-Latn": "Debljina" }, kind: "text" },
@@ -29,6 +32,7 @@ const starterCategories: {
   },
   {
     name: { en: "Hooks", "sr-Latn": "Heklice" },
+    placeholder: "hook",
     fields: [
       { name: sizeInMm, kind: "number" },
       { name: madeOf, kind: "text" },
@@ -79,6 +83,7 @@ export async function seedStarterCategories(
       id: category.id,
       workspaceId: input.workspaceId,
       name: category.name[input.locale],
+      placeholder: category.placeholder,
     })),
   );
   await tx.insert(categoryFields).values(

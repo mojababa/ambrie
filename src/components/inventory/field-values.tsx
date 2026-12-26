@@ -22,16 +22,19 @@ function useShownFields({ fields, values }: FieldValuesProps) {
 }
 
 /**
- * A variant's details in one line, on a card: "Alize · Size in mm 3.5". The
- * field names of texts are for assistive technology only.
+ * A variant's details as small labels, on a card: "Alize", "Size in mm 3.5".
+ * The field names of texts are for assistive technology only.
  */
-export function FieldValues(props: FieldValuesProps) {
+export function FieldLabels(props: FieldValuesProps) {
   const shown = useShownFields(props);
   if (!shown.length) return null;
   return (
-    <dl className="text-small break-words text-ink-muted">
+    <dl className="flex flex-wrap gap-1.5">
       {shown.map((field) => (
-        <div key={field.id} className="inline not-last:after:content-['_·_']">
+        <div
+          key={field.id}
+          className="max-w-full rounded-pill bg-surface-track px-2.5 py-[3px] text-caption font-medium break-words"
+        >
           <dt className={field.kind === "text" ? "sr-only" : "inline"}>
             {field.name}{" "}
           </dt>

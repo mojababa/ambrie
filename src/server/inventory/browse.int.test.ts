@@ -1,17 +1,22 @@
 import { describe, expect } from "vitest";
 
+import { createTestFileStore } from "@tests/integration/file-store";
 import { createWorkspace, test } from "@tests/integration/fixtures";
 import type { WorkspaceContext } from "@/server/context";
 import { recordPurchase } from "@/server/ledger/transactions";
+import { addExtraMaterial } from "@/server/projects/materials";
+import { createProject, moveProject } from "@/server/projects/projects";
 
 import {
   archiveCategory,
   createCategory,
   getCategory,
+  listCategories,
   updateCategory,
 } from "./categories";
 import { browseInventory, fieldValueOptions } from "./browse";
-import { archiveItem, createItem } from "./items";
+import { archiveItem, createItem, updateItem } from "./items";
+import { seedStarterCategories } from "./starter-categories";
 import {
   addVariant,
   archiveVariant,
@@ -19,6 +24,8 @@ import {
   setLowStockThreshold,
   updateVariant,
 } from "./variants";
+
+const { store } = createTestFileStore();
 
 /**
  * Yarn (Color): Cotton Gold in Red and Blue, Baby Wool in Red.
@@ -86,78 +93,166 @@ async function stash(ctx: WorkspaceContext) {
   };
 }
 
-/** What a browse shows, as "Item: variant, variant" lines. */
+/** What a browse shows, as "Item: variant" lines. */
 async function shown(
   ctx: WorkspaceContext,
   filter: Parameters<typeof browseInventory>[1] = {},
 ) {
-  const items = await browseInventory(ctx, filter);
-  return items.map(
-    (item) =>
-      `${item.name}: ${item.variants.map((variant) => variant.name || "—").join(", ")}`,
+  const browsed = await browseInventory(ctx, filter);
+  return browsed.map(({ item, name }) => `${item.name}: ${name || "—"}`);
+}
+
+/** Starts a project using `quantity` of the variant, which reserves it. */
+async function reserveFor(
+  ctx: WorkspaceContext,
+  name: string,
+  use: { variantId: string; quantity: string },
+) {
+  const project = await createProject(
+    { ...ctx, files: store },
+    {
+      name,
+      patternId: "",
+      clientName: "",
+      dueDate: "",
+      agreedPrice: "",
+      notes: "",
+    },
   );
+  if (!project.ok) throw new Error("project");
+  const { id } = project.value;
+  const added = await addExtraMaterial(ctx, { projectId: id, ...use });
+  if (!added.ok) throw new Error("material");
+  const moved = await moveProject(ctx, { id, to: "in_progress" });
+  if (!moved.ok) throw new Error("move");
+  return id;
 }
 
 describe("browseInventory", () => {
-  test("lists the workspace's items by name, with their category, variants and stock", async ({
+  test("lists the workspace's variants by item name, then oldest first", async ({
+    ctx,
+  }) => {
+    await stash(ctx);
+    await stash(await createWorkspace());
+
+    expect(await shown(ctx)).toEqual([
+      "Baby Wool: —",
+      "Cotton Gold: Cherry",
+      "Cotton Gold: Navy",
+      "Ergonomic hook: —",
+    ]);
+  });
+
+  test("gives each variant its item, category, stock and the projects reserving it", async ({
     ctx,
   }) => {
     const ids = await stash(ctx);
-    await stash(await createWorkspace());
+    await updateItem(ctx, {
+      id: ids.cottonId,
+      name: "Cotton Gold",
+      unit: "skein",
+      gramsPerSkein: "100",
+      metersPerSkein: "330",
+    });
     await recordPurchase(ctx, {
       variantId: ids.cherryId,
       quantity: "2",
       totalPrice: "6.00",
       date: "2026-11-02",
     });
+    const cardigan = await reserveFor(ctx, "Cardigan", {
+      variantId: ids.cherryId,
+      quantity: "1.5",
+    });
+    const hat = await reserveFor(ctx, "Hat", {
+      variantId: ids.cherryId,
+      quantity: "1",
+    });
 
-    const items = await browseInventory(ctx);
+    const [cherry, navy] = await browseInventory(ctx, {
+      search: "Cotton Gold",
+    });
 
-    expect(items.map(({ name }) => name)).toEqual([
-      "Baby Wool",
-      "Cotton Gold",
-      "Ergonomic hook",
-    ]);
-    expect(items[1]).toEqual({
-      id: ids.cottonId,
-      name: "Cotton Gold",
-      hasVariations: true,
-      unit: "skein",
+    expect(cherry).toEqual({
+      id: ids.cherryId,
+      name: "Cherry",
+      color: "#c8323c",
+      fieldValues: { [ids.color.id]: "Red" },
+      notes: "",
       archived: false,
-      category: { id: ids.yarnId, name: "Yarn", archived: false },
-      variants: [
+      onHand: 2,
+      reserved: 2.5,
+      available: -0.5,
+      averageUnitCost: 300,
+      lowStockThreshold: null,
+      effectiveThreshold: null,
+      lowStock: false,
+      item: {
+        id: ids.cottonId,
+        name: "Cotton Gold",
+        unit: "skein",
+        gramsPerSkein: 100,
+        metersPerSkein: 330,
+        archived: false,
+        hasVariations: true,
+      },
+      category: {
+        id: ids.yarnId,
+        name: "Yarn",
+        placeholder: null,
+        archived: false,
+      },
+      // The latest started first.
+      reservations: [
         {
-          id: ids.cherryId,
-          name: "Cherry",
-          color: "#c8323c",
-          fieldValues: { [ids.color.id]: "Red" },
-          notes: "",
-          archived: false,
-          onHand: 2,
-          reserved: 0,
-          available: 2,
-          averageUnitCost: 300,
-          lowStockThreshold: null,
-          effectiveThreshold: null,
-          lowStock: false,
+          projectId: hat,
+          projectName: "Hat",
+          status: "in_progress",
+          quantity: 1,
         },
         {
-          id: ids.navyId,
-          name: "Navy",
-          color: "#263a63",
-          fieldValues: { [ids.color.id]: "Blue" },
-          notes: "",
-          archived: false,
-          onHand: 0,
-          reserved: 0,
-          available: 0,
-          averageUnitCost: null,
-          lowStockThreshold: null,
-          effectiveThreshold: null,
-          lowStock: false,
+          projectId: cardigan,
+          projectName: "Cardigan",
+          status: "in_progress",
+          quantity: 1.5,
         },
       ],
     });
+    expect(navy).toMatchObject({
+      id: ids.navyId,
+      onHand: 0,
+      averageUnitCost: null,
+      reservations: [],
+    });
+  });
+
+  test("gives variants their category's placeholder", async ({ ctx }) => {
+    await seedStarterCategories(ctx.db, {
+      workspaceId: ctx.workspaceId,
+      locale: "en",
+    });
+    for (const { id, name } of await listCategories(ctx)) {
+      const created = await createItem(ctx, {
+        categoryId: id,
+        name: `From ${name}`,
+        color: "#ffffff",
+        unit: "piece",
+      });
+      if (!created.ok) throw new Error(created.error);
+    }
+
+    const browsed = await browseInventory(ctx);
+
+    expect(
+      browsed.map(({ category }) => [category.name, category.placeholder]),
+    ).toEqual([
+      ["Buttons", null],
+      ["Hooks", "hook"],
+      ["Notions", null],
+      ["Safety eyes", null],
+      ["Stuffing", null],
+      ["Yarn", "yarn"],
+    ]);
   });
 
   test("searches item names, case-insensitively and by part", async ({
@@ -166,7 +261,8 @@ describe("browseInventory", () => {
     await stash(ctx);
 
     expect(await shown(ctx, { search: "  gold " })).toEqual([
-      "Cotton Gold: Cherry, Navy",
+      "Cotton Gold: Cherry",
+      "Cotton Gold: Navy",
     ]);
   });
 
@@ -284,16 +380,17 @@ describe("browseInventory", () => {
     if (!bought.ok) throw new Error(bought.error);
 
     const [wool] = await browseInventory(ctx, { lowStock: true });
-    const hooks = await browseInventory(ctx, { categoryId: ids.hooksId });
+    const [hook] = await browseInventory(ctx, { categoryId: ids.hooksId });
 
     expect(wool).toMatchObject({
-      name: "Baby Wool",
-      hasVariations: true,
-      variants: [{ id: ids.woolVariantId, name: "" }],
+      id: ids.woolVariantId,
+      name: "",
+      item: { name: "Baby Wool", hasVariations: true },
     });
-    expect(hooks).toMatchObject([
-      { name: "Ergonomic hook", hasVariations: false },
-    ]);
+    expect(hook).toMatchObject({
+      name: "",
+      item: { name: "Ergonomic hook", hasVariations: false },
+    });
   });
 
   test("tells an item left with just a named variant as having variations", async ({
@@ -312,8 +409,8 @@ describe("browseInventory", () => {
     const [wool] = await browseInventory(ctx, { search: "Baby Wool" });
 
     expect(wool).toMatchObject({
-      hasVariations: true,
-      variants: [{ name: "Cream" }],
+      name: "Cream",
+      item: { hasVariations: true },
     });
   });
 

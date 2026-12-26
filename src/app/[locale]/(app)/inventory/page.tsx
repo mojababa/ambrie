@@ -8,10 +8,12 @@ import {
   InventoryFilters,
   type InventorySearchParams,
 } from "@/components/inventory/inventory-filters";
-import { MaterialCard } from "@/components/inventory/material-card";
+import { VariantCard } from "@/components/inventory/variant-card";
 import { buttonVariants } from "@/components/ui/button";
-import { EmptyState, EmptyStateInline } from "@/components/ui/empty-state";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
+import { inventoryWidthStyle, linkStyle } from "@/components/ui/styles";
+import { cn } from "@/lib/utils";
 import { browseInventory, fieldValueOptions } from "@/server/inventory/browse";
 import { listCategories } from "@/server/inventory/categories";
 import { requireWorkspaceContext } from "@/server/session";
@@ -46,21 +48,27 @@ export default function InventoryPage({
 }: PageProps<"/[locale]/inventory">) {
   const t = useTranslations();
   return (
-    <main className="flex flex-col gap-space-6">
-      <div className="flex flex-wrap items-center justify-between gap-space-3">
-        <h1 className="text-title-lg">{t("AppPages.inventory.title")}</h1>
-        <div className="flex flex-wrap gap-space-3">
+    <main className={cn(inventoryWidthStyle, "flex flex-col gap-space-6")}>
+      <header className="flex flex-wrap items-end justify-between gap-space-4">
+        <div className="flex flex-col gap-space-1">
+          <h1 className="text-title-lg">{t("AppPages.inventory.title")}</h1>
+          <p className="text-ink-muted">{t("AppPages.inventory.intro")}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-space-4 gap-y-space-1">
           <Link href="/inventory/items/new" className={buttonVariants()}>
-            {t("Inventory.newItem")}
+            {t("Inventory.add")}
           </Link>
           <Link
             href="/inventory/categories"
-            className={buttonVariants({ variant: "outline" })}
+            className={cn(
+              linkStyle,
+              "flex min-h-control items-center text-small",
+            )}
           >
             {t("Inventory.categories")}
           </Link>
         </div>
-      </div>
+      </header>
       <Suspense fallback={<Loader />}>
         <Inventory searchParams={searchParams} />
       </Suspense>
@@ -73,7 +81,10 @@ async function Inventory({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const ctx = await requireWorkspaceContext();
+  const [t, ctx] = await Promise.all([
+    getTranslations("Inventory"),
+    requireWorkspaceContext(),
+  ]);
   const current = parseSearchParams(await searchParams);
   const [active, archived] = await Promise.all([
     listCategories(ctx),
@@ -92,7 +103,7 @@ async function Inventory({
         : [],
     ),
   );
-  const [items, options] = await Promise.all([
+  const [variants, options] = await Promise.all([
     browseInventory(ctx, {
       search: current.q,
       categoryId: current.category || undefined,
@@ -103,11 +114,7 @@ async function Inventory({
     selected ? fieldValueOptions(ctx, selected.id) : {},
   ]);
   const filtered =
-    current.q ||
-    current.category ||
-    Object.keys(fieldValues).length ||
-    // Archived and running low: neither message alone is right.
-    (current.archived && current.lowStock);
+    current.q || current.category || current.archived || current.lowStock;
 
   return (
     <>
@@ -118,45 +125,24 @@ async function Inventory({
         fields={selected?.fields ?? []}
         options={options}
       />
-      {items.length ? (
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] items-start gap-space-4">
-          {items.map((item) => (
-            <MaterialCard
-              key={item.id}
-              item={item}
-              fields={categories.get(item.category.id)!.fields}
-            />
-          ))}
-        </ul>
+      {variants.length ? (
+        <div className="flex flex-col gap-space-3">
+          <p className="text-small text-ink-muted">
+            {t("variantCount", { count: variants.length })}
+          </p>
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-space-4">
+            {variants.map((variant) => (
+              <VariantCard
+                key={variant.id}
+                variant={variant}
+                fields={categories.get(variant.category.id)!.fields}
+              />
+            ))}
+          </ul>
+        </div>
       ) : (
-        <EmptyInventory
-          archived={current.archived}
-          lowStock={current.lowStock}
-          filtered={Boolean(filtered)}
-        />
+        <EmptyState kind={filtered ? "search" : "materials"} />
       )}
     </>
   );
-}
-
-function EmptyInventory({
-  archived,
-  lowStock,
-  filtered,
-}: {
-  archived: boolean;
-  lowStock: boolean;
-  filtered: boolean;
-}) {
-  const t = useTranslations("Inventory");
-  if (filtered) {
-    return <EmptyState kind="search" />;
-  }
-  if (archived) {
-    return <EmptyStateInline>{t("noArchived")}</EmptyStateInline>;
-  }
-  if (lowStock) {
-    return <EmptyStateInline>{t("noLowStock")}</EmptyStateInline>;
-  }
-  return <EmptyState kind="materials" />;
 }

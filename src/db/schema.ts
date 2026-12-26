@@ -21,6 +21,7 @@ import type { Locale } from "@/i18n/config";
 import type { Currency } from "@/lib/currencies";
 import type { Terminology } from "@/lib/notation/terminology";
 import { patternDifficulties } from "@/lib/patterns";
+import { placeholders } from "@/lib/placeholders";
 import { projectStatuses } from "@/lib/projects";
 import { transactionTypes } from "@/lib/transaction-types";
 import { itemUnits } from "@/lib/units";
@@ -165,6 +166,8 @@ export const categoryFieldKind = pgEnum("category_field_kind", [
 
 export const itemUnit = pgEnum("item_unit", itemUnits);
 
+export const categoryPlaceholder = pgEnum("category_placeholder", placeholders);
+
 export const categories = pgTable(
   "inventory_categories",
   {
@@ -173,6 +176,11 @@ export const categories = pgTable(
       .notNull()
       .references(() => workspaces.id, { onDelete: "cascade" }),
     name: text().notNull(),
+    /**
+     * The drawing its variants are shown with; null for a plain tile. Set for
+     * starter categories, never by the maker.
+     */
+    placeholder: categoryPlaceholder(),
     /**
      * The low-stock threshold of the category's variants that set none of
      * their own, in each item's unit. Null for no alerts by default.
