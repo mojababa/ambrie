@@ -6,10 +6,17 @@ import { Suspense } from "react";
 
 import { InventoryFilters } from "@/components/inventory/inventory-filters";
 import { VariantCard } from "@/components/inventory/variant-card";
+import { VariantRow } from "@/components/inventory/variant-row";
+import { VariantTile } from "@/components/inventory/variant-tile";
+import { ViewSwitch } from "@/components/inventory/view-switch";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
-import { inventoryWidthStyle, linkStyle } from "@/components/ui/styles";
+import {
+  cardStyle,
+  inventoryWidthStyle,
+  linkStyle,
+} from "@/components/ui/styles";
 import {
   isNarrowed,
   parseInventorySearch,
@@ -124,28 +131,54 @@ async function Inventory({
         shownCount={variants.length}
       />
       <div className="flex flex-col gap-space-3">
-        {/* Announced as the results change. `aria-live`, though the role
-            implies it, keeps it so behind the filters' sheet on a phone. */}
-        <p
-          role="status"
-          aria-live="polite"
-          className={cn(
-            "text-small text-ink-muted",
-            !variants.length && "sr-only",
-          )}
-        >
-          {t("variantCount", { count: variants.length })}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-space-3">
+          {/* Announced as the results change. `aria-live`, though the role
+              implies it, keeps it so behind the filters' sheet on a phone. */}
+          <p
+            role="status"
+            aria-live="polite"
+            className={cn(
+              "text-small text-ink-muted",
+              !variants.length && "sr-only",
+            )}
+          >
+            {t("variantCount", { count: variants.length })}
+          </p>
+          {variants.length > 0 && <ViewSwitch />}
+        </div>
         {variants.length ? (
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-space-4">
-            {variants.map((variant) => (
-              <VariantCard
-                key={variant.id}
-                variant={variant}
-                fields={fieldsOf.get(variant.category.id)!}
-              />
-            ))}
-          </ul>
+          // The view is chosen on the device, which the server can't know:
+          // all three are here, and the styles show one from the first frame.
+          <>
+            <ul className="hidden grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-space-4 view-cards:grid">
+              {variants.map((variant) => (
+                <VariantCard
+                  key={variant.id}
+                  variant={variant}
+                  fields={fieldsOf.get(variant.category.id)!}
+                />
+              ))}
+            </ul>
+            <ul
+              className={cn(
+                cardStyle,
+                "hidden grid-cols-[repeat(auto-fill,minmax(min(100%,600px),1fr))] overflow-hidden view-list:grid",
+              )}
+            >
+              {variants.map((variant) => (
+                <VariantRow
+                  key={variant.id}
+                  variant={variant}
+                  fields={fieldsOf.get(variant.category.id)!}
+                />
+              ))}
+            </ul>
+            <ul className="hidden grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-space-4 view-swatches:grid">
+              {variants.map((variant) => (
+                <VariantTile key={variant.id} variant={variant} />
+              ))}
+            </ul>
+          </>
         ) : (
           // Nothing found is for the filters to say, with a way out.
           !isNarrowed(current) && <EmptyState kind="materials" />

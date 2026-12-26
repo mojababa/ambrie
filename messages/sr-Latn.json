@@ -407,6 +407,12 @@
     "clearFilters": "Poništi filtere",
     "clearSearch": "Poništi pretragu",
     "clearSearchAndFilters": "Poništi pretragu i filtere",
+    "views": {
+      "label": "Prikaz",
+      "cards": "Kartice",
+      "list": "Lista",
+      "swatches": "Boje"
+    },
     "archived": "Arhivirano",
     "unnamed": "Bez naziva",
     "onHand": "Na stanju: {quantity}",

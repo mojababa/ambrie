@@ -4,6 +4,12 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* The Inventory's view, on <html> (src/lib/inventory-view.ts): Cards when
+   nothing says otherwise. */
+@custom-variant view-cards (&:not([data-inventory-view="list"] *, [data-inventory-view="swatches"] *));
+@custom-variant view-list (&:is([data-inventory-view="list"] *));
+@custom-variant view-swatches (&:is([data-inventory-view="swatches"] *));
+
 /*
  * The Ambrie design system's tokens, under their own names and with their
  * exact values (its tokens.json). Change them there first, then here, and
