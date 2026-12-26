@@ -283,6 +283,41 @@ describe("confirming what was used", () => {
     );
   });
 
+  test("costs a material by its priced purchases, and keeps that when a price is added later", async ({
+    ctx,
+  }) => {
+    const hat = await hatInProgress(ctx);
+    // Cream: 5 more without a price, still €3 a skein, then 5 free ones,
+    // which make it €1.50.
+    await buy(ctx, hat.cream, "5", "");
+    await buy(ctx, hat.cream, "5", "0");
+    // Green: its only purchase loses its price, so its cost isn't known.
+    const [green] = await listVariantTransactions(ctx, hat.green);
+    const edit = { id: green.id, quantity: "4", date: green.date };
+    value(await updateTransaction(ctx, { ...edit, totalPrice: "" }));
+    value(
+      await finish(ctx, hat.id, {
+        [hat.creamMaterial]: "2",
+        [hat.greenMaterial]: "1",
+      }),
+    );
+    const costs = {
+      supplies: [
+        expect.objectContaining({ id: hat.cream, unitCost: 150, cost: 300 }),
+        expect.objectContaining({ id: hat.green, unitCost: 0, cost: 0 }),
+      ],
+      total: 300,
+    };
+    expect(await getProjectConsumption(ctx, hat.id)).toEqual(costs);
+
+    value(await updateTransaction(ctx, { ...edit, totalPrice: "10" }));
+
+    expect((await getVariant(ctx, hat.green))!.variant.averageUnitCost).toBe(
+      250,
+    );
+    expect(await getProjectConsumption(ctx, hat.id)).toEqual(costs);
+  });
+
   test("can also finish a paused project", async ({ ctx }) => {
     const hat = await hatInProgress(ctx);
     value(await moveProject(ctx, { id: hat.id, to: "paused" }));

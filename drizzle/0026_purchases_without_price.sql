@@ -1,0 +1,2 @@
+ALTER TABLE "ledger_transactions" DROP CONSTRAINT "ledger_transactions_purchase_check";--> statement-breakpoint
+ALTER TABLE "ledger_transactions" ADD CONSTRAINT "ledger_transactions_purchase_check" CHECK ("ledger_transactions"."type" <> 'purchase' or ("ledger_transactions"."variant_id" is not null and "ledger_transactions"."quantity" > 0 and ("ledger_transactions"."amount" is null or "ledger_transactions"."amount" >= 0)));

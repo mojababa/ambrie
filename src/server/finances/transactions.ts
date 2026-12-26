@@ -27,8 +27,8 @@ export type ListedTransaction = {
   date: string;
   /**
    * Money received (positive) or paid (negative), in minor units of the
-   * workspace currency; null for none. A consumption has none: the stock
-   * it used was paid for when it was bought.
+   * workspace currency; null for none. A purchase may have no price, and a
+   * consumption has none: the stock it used was paid for when it was bought.
    */
   amount: number | null;
   /** The change to On hand, in the item's unit; null for no stock. */

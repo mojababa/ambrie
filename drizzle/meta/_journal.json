@@ -183,6 +183,13 @@
       "when": 1798242132684,
       "tag": "0025_variant_colors",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798284237273,
+      "tag": "0026_purchases_without_price",
+      "breakpoints": true
     }
   ]
 }

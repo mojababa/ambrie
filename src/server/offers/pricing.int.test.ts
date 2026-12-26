@@ -262,6 +262,120 @@ describe("an offer's price estimate", () => {
     expect(pricing.inputs.materialCost).toBe(930);
   });
 
+  test("leaves purchases without a price out of a material's cost", async ({
+    ctx,
+  }) => {
+    const notions = value(
+      await createCategory(ctx, { name: "Notions", fields: [] }),
+    );
+    const newMaterial = async (name: string) => {
+      const { id, variantId } = value(
+        await createItem(ctx, {
+          categoryId: notions.id,
+          name,
+          color: "#ffffff",
+          unit: "piece",
+        }),
+      );
+      return { id, variantId };
+    };
+    const patternId = await newPattern(ctx);
+    const suggest = async (
+      label: string,
+      suggestedItemId: string,
+      suggestedVariantId: string,
+    ) =>
+      value(
+        await addMaterialSlot(ctx, {
+          patternId,
+          label,
+          description: "",
+          categoryId: notions.id,
+          quantity: "2",
+          unit: "piece",
+          suggestedItemId,
+          suggestedVariantId,
+        }),
+      );
+
+    // Red: 4 for €2, and 6 more without a price. Blue: 5 without a price.
+    const button = await newMaterial("Button");
+    const [red, blue] = [
+      value(
+        await addVariant(ctx, {
+          itemId: button.id,
+          name: "Red",
+          color: "#c8323c",
+        }),
+      ).id,
+      value(
+        await addVariant(ctx, {
+          itemId: button.id,
+          name: "Blue",
+          color: "#4a7fc6",
+        }),
+      ).id,
+    ];
+    await buy(ctx, red, "4", "2");
+    await buy(ctx, red, "6", "");
+    await buy(ctx, blue, "5", "");
+    await suggest("Priced variant", button.id, red);
+    await suggest("Any variant", button.id, "");
+    await suggest("Unpriced variant", button.id, blue);
+    const bell = await newMaterial("Bell");
+    await buy(ctx, bell.variantId, "10", "");
+    await suggest("Unpriced material", bell.id, "");
+    const bead = await newMaterial("Bead");
+    await buy(ctx, bead.variantId, "10", "0");
+    await suggest("Free material", bead.id, "");
+    const offerId = await newOffer(ctx, { patternId });
+
+    const pricing = await pricingOf(ctx, offerId);
+
+    expect(
+      pricing.materials.map(({ label, cost, unpriced, unboughtVariant }) => ({
+        label,
+        cost,
+        unpriced,
+        unboughtVariant,
+      })),
+    ).toEqual([
+      // 2 at 50 cents.
+      {
+        label: "Priced variant",
+        cost: 100,
+        unpriced: null,
+        unboughtVariant: null,
+      },
+      {
+        label: "Any variant",
+        cost: 100,
+        unpriced: null,
+        unboughtVariant: null,
+      },
+      // As one never bought: at the material's typical cost.
+      {
+        label: "Unpriced variant",
+        cost: 100,
+        unpriced: null,
+        unboughtVariant: "Blue",
+      },
+      {
+        label: "Unpriced material",
+        cost: null,
+        unpriced: "never-bought",
+        unboughtVariant: null,
+      },
+      {
+        label: "Free material",
+        cost: 0,
+        unpriced: null,
+        unboughtVariant: null,
+      },
+    ]);
+    expect(pricing.inputs.materialCost).toBe(300);
+  });
+
   test("prices a suggested variant never bought at its item's typical cost, each slot to the cent", async ({
     ctx,
   }) => {

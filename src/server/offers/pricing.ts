@@ -36,7 +36,7 @@ export type UnpricedReason =
   | "no-suggestion"
   /** Its quantity's unit doesn't convert to the item's. */
   | "units-differ"
-  /** What it is priced by was never bought. */
+  /** What it is priced by was never bought, or only without a price. */
   | "never-bought";
 
 /** One of the pattern's material slots, priced. */
@@ -51,8 +51,8 @@ export type MaterialCost = {
    */
   pricedBy: { item: string; variant: string | null } | null;
   /**
-   * The suggested variant, when it was never bought and its item's typical
-   * cost stands in for it.
+   * The suggested variant, when it was never bought with a price and its
+   * item's typical cost stands in for it.
    */
   unboughtVariant: string | null;
   /** What it takes, in the item's unit; null without an item to count it in. */
@@ -117,7 +117,7 @@ export async function getOfferPricing(
  * What the pattern's slots cost: each slot's quantity, in its suggested
  * item's unit, at the average cost of its suggested variant, or of the
  * item across its variants when it suggests none or that one was never
- * bought.
+ * bought with a price.
  */
 async function materialCosts(
   ctx: WorkspaceContext,
@@ -197,7 +197,7 @@ async function materialCosts(
     }
     const itemCost = itemCosts.get(slot.item.id);
     if (itemCost === undefined) return unpriced("never-bought", quantity);
-    // Its item's typical cost, for no variant or one never bought.
+    // Its item's typical cost, for no variant or one never bought with a price.
     return {
       ...base,
       pricedBy: { item: slot.item.name, variant: null },

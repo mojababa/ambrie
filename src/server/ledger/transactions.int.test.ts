@@ -139,7 +139,6 @@ describe("recordPurchase", () => {
     ["fractions of a currency without them", "JPY", "12.5"],
     ["a negative price", "EUR", "-3"],
     ["no number", "EUR", "cheap"],
-    ["nothing", "EUR", " "],
   ])("refuses a price with %s", async (_case, currency, totalPrice) => {
     const workspace = await createWorkspace({ currency: currency as "EUR" });
     const ids = await yarn(workspace);
@@ -159,6 +158,43 @@ describe("recordPurchase", () => {
       onHand: 0,
       averageUnitCost: null,
     });
+  });
+
+  test("takes a purchase without a price: the stock counts, its cost stays unknown", async ({
+    ctx,
+  }) => {
+    const ids = await yarn(ctx);
+
+    await purchase(ctx, ids.variantId, "3", " ");
+
+    expect(await stock(ctx, ids)).toEqual({ onHand: 3, averageUnitCost: null });
+    expect(await listVariantTransactions(ctx, ids.variantId)).toEqual([
+      expect.objectContaining({ type: "purchase", quantity: 3, amount: null }),
+    ]);
+  });
+
+  test("averages the unit cost over the priced purchases only", async ({
+    ctx,
+  }) => {
+    const ids = await yarn(ctx);
+
+    await purchase(ctx, ids.variantId, "2", "5.00");
+    await purchase(ctx, ids.variantId, "4", "");
+    await purchase(ctx, ids.variantId, "3", "10.00");
+
+    // 15.00 paid for 5 of the 9 skeins: 3.00 each, in cents.
+    expect(await stock(ctx, ids)).toEqual({ onHand: 9, averageUnitCost: 300 });
+  });
+
+  test("counts a price of 0 as free stock, which lowers the average", async ({
+    ctx,
+  }) => {
+    const ids = await yarn(ctx);
+
+    await purchase(ctx, ids.variantId, "2", "6.00");
+    await purchase(ctx, ids.variantId, "1", "0");
+
+    expect(await stock(ctx, ids)).toEqual({ onHand: 3, averageUnitCost: 200 });
   });
 
   test.for([
@@ -412,6 +448,44 @@ describe("updateTransaction", () => {
       onHand: 2.5,
       averageUnitCost: 300,
     });
+  });
+
+  test("adds a price to a purchase without one, or clears it, and the average follows", async ({
+    ctx,
+  }) => {
+    const ids = await yarn(ctx);
+    await purchase(ctx, ids.variantId, "2", "5.00");
+    const id = await purchase(ctx, ids.variantId, "3", "");
+    const edit = { id, quantity: "3", date: "2026-11-02" };
+
+    const added = await updateTransaction(ctx, { ...edit, totalPrice: "10" });
+
+    expect(added.ok).toBe(true);
+    expect(await stock(ctx, ids)).toEqual({ onHand: 5, averageUnitCost: 300 });
+
+    const cleared = await updateTransaction(ctx, { ...edit, totalPrice: "" });
+
+    expect(cleared.ok).toBe(true);
+    expect(await stock(ctx, ids)).toEqual({ onHand: 5, averageUnitCost: 250 });
+  });
+
+  test("refuses a purchase's edit that leaves the price out, rather than clear it", async ({
+    ctx,
+  }) => {
+    const ids = await yarn(ctx);
+    const id = await purchase(ctx, ids.variantId, "2", "5.00");
+
+    const result = await updateTransaction(ctx, {
+      id,
+      quantity: "2",
+      date: "2026-11-02",
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      fieldErrors: { totalPrice: "invalid-price" },
+    });
+    expect(await stock(ctx, ids)).toEqual({ onHand: 2, averageUnitCost: 250 });
   });
 
   test("checks the new values as when recording", async ({ ctx }) => {
