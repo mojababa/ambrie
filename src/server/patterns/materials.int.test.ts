@@ -24,16 +24,17 @@ import {
   deleteMaterialSlot,
   getMaterialChoices,
   getMaterialSlots,
+  getPatternsSuggesting,
   moveMaterialSlot,
   updateMaterialSlot,
 } from "./materials";
-import { createPattern, deletePattern } from "./patterns";
+import { archivePattern, createPattern, deletePattern } from "./patterns";
 
 const { store } = createTestFileStore();
 
-async function newPattern(ctx: WorkspaceContext) {
+async function newPattern(ctx: WorkspaceContext, name = "Sleepy bunny") {
   const created = await createPattern(ctx, {
-    name: "Sleepy bunny",
+    name,
     difficulty: "",
     estimatedHours: "",
     overview: "",
@@ -621,5 +622,107 @@ describe("material slots", () => {
       ok: false,
       error: "not-found",
     });
+  });
+});
+
+describe("the patterns that suggest a variant's material", () => {
+  /**
+   * A pattern named `name` with a requirement per entry of `suggestions`,
+   * suggesting Cotton DK in that variant, or in none in particular ("").
+   */
+  async function suggesting(
+    ctx: WorkspaceContext,
+    s: Awaited<ReturnType<typeof supplies>>,
+    name: string,
+    suggestions: string[],
+  ) {
+    const patternId = await newPattern(ctx, name);
+    for (const suggestedVariantId of suggestions) {
+      const added = await addMaterialSlot(
+        ctx,
+        slot(patternId, {
+          label: "Color",
+          categoryId: s.yarnId,
+          quantity: "100",
+          unit: "gram",
+          suggestedItemId: s.cottonId,
+          suggestedVariantId,
+        }),
+      );
+      if (!added.ok) throw new Error(added.error);
+    }
+    return patternId;
+  }
+
+  test("are listed by name, whichever variant they name, if any", async ({
+    ctx,
+  }) => {
+    const s = await supplies(ctx);
+    const rose = await suggesting(ctx, s, "Rose hat", [s.roseId]);
+    const cream = await suggesting(ctx, s, "Cream hat", [s.creamId]);
+    const any = await suggesting(ctx, s, "Any hat", [""]);
+
+    expect(await getPatternsSuggesting(ctx, s.creamId)).toEqual([
+      { id: any, name: "Any hat", variants: [] },
+      {
+        id: cream,
+        name: "Cream hat",
+        variants: [{ id: s.creamId, name: "Cream" }],
+      },
+      {
+        id: rose,
+        name: "Rose hat",
+        variants: [{ id: s.roseId, name: "Rose" }],
+      },
+    ]);
+  });
+
+  test("are listed once, with each variant they name once, in the order named", async ({
+    ctx,
+  }) => {
+    const s = await supplies(ctx);
+    const id = await suggesting(ctx, s, "Striped hat", [
+      s.roseId,
+      "",
+      s.creamId,
+      s.roseId,
+    ]);
+
+    expect(await getPatternsSuggesting(ctx, s.creamId)).toEqual([
+      {
+        id,
+        name: "Striped hat",
+        variants: [
+          { id: s.roseId, name: "Rose" },
+          { id: s.creamId, name: "Cream" },
+        ],
+      },
+    ]);
+  });
+
+  test("leave out patterns that only ask for its kind of material", async ({
+    ctx,
+  }) => {
+    const s = await supplies(ctx);
+    await newSlot(ctx, await newPattern(ctx), "Color A", s.yarnId);
+
+    expect(await getPatternsSuggesting(ctx, s.creamId)).toEqual([]);
+  });
+
+  test("leave out archived patterns", async ({ ctx }) => {
+    const s = await supplies(ctx);
+    const id = await suggesting(ctx, s, "Old hat", [s.creamId]);
+    await archivePattern(ctx, id);
+
+    expect(await getPatternsSuggesting(ctx, s.creamId)).toEqual([]);
+  });
+
+  test("are only the workspace's own", async ({ ctx }) => {
+    const s = await supplies(ctx);
+    await suggesting(ctx, s, "Hat", [s.creamId]);
+
+    expect(
+      await getPatternsSuggesting(await createWorkspace(), s.creamId),
+    ).toEqual([]);
   });
 });

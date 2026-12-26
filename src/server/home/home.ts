@@ -2,11 +2,7 @@ import { and, asc, count, desc, eq, inArray, isNull } from "drizzle-orm";
 
 import { categories, items, patterns, projects } from "@/db/schema";
 import { today } from "@/lib/dates";
-import {
-  projectProgress,
-  type Bookmark,
-  type ProjectProgress,
-} from "@/lib/progress";
+import { projectProgress, type ProjectProgress } from "@/lib/progress";
 import type { MemberContext } from "@/server/accounts/workspace-context";
 import type { WorkspaceContext } from "@/server/context";
 import { dueSoonOn } from "@/server/notifications/due-soon";
@@ -14,7 +10,11 @@ import {
   listNotifications,
   type LowStockNotification,
 } from "@/server/notifications/notifications";
-import { partSummaries } from "@/server/projects/progress";
+import {
+  continuePoints,
+  partSummaries,
+  type ContinuePoint,
+} from "@/server/projects/progress";
 import {
   runningTimer,
   type RunningTimer,
@@ -70,18 +70,6 @@ export type DueProject = {
   dueDate: string;
   /** Whether its due date has passed. */
   overdue: boolean;
-};
-
-/** A bookmark to continue work from: where work on a part stopped. */
-export type ContinuePoint = {
-  projectId: string;
-  projectName: string;
-  /** The part instance it is in. */
-  partId: string;
-  partName: string;
-  /** Which of its part's pieces it is, from 1; null for a part made once. */
-  instance: number | null;
-  bookmark: Bookmark;
 };
 
 /** The workspace's Home, as the member sees it `now`. */
@@ -142,20 +130,7 @@ async function workInProgress(
       progress: projectProgress(partsOf(id)),
     })),
     bookmarks: [...working, ...paused].flatMap((row) =>
-      partsOf(row.id).flatMap(({ progress: { bookmark }, ...part }) =>
-        bookmark
-          ? [
-              {
-                projectId: row.id,
-                projectName: row.name,
-                partId: part.id,
-                partName: part.name,
-                instance: part.instance,
-                bookmark,
-              },
-            ]
-          : [],
-      ),
+      continuePoints(row, partsOf(row.id)),
     ),
   };
 }

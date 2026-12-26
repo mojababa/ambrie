@@ -619,11 +619,15 @@
       "current": "Upozorenje stiže na {quantity} ili manje.",
       "none": "Upozorenje o niskom stanju nije podešeno."
     },
-    "reservations": {
-      "title": "Rezervisano za",
+    "projects": {
+      "title": "Koristi se u projektima",
       "hint": "Projekti u izradi ili na pauzi zadržavaju ono što planiraju da iskoriste, pa to nije dostupno za drugo.",
       "none": "Nije rezervisano ni za jedan projekat.",
       "entry": "{status} · {quantity}"
+    },
+    "patterns": {
+      "title": "Šeme koje ovo traže",
+      "suggested": "{count, plural, one {Predložena varijanta} other {Predložene varijante}}: {variants}"
     }
   },
   "Patterns": {
@@ -1257,6 +1261,7 @@
     "continue": "Nastavi",
     "continueTitle": "Nastavi od obeleživača",
     "continueIntro": "Više delova ima obeleživač. Na kom radiš?",
+    "openProject": "Otvori projekat",
     "part": "{project} · {part}",
     "atStitch": "Red {row}, bod {stitch}",
     "afterRow": "Posle reda {row}",

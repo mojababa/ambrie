@@ -6,6 +6,7 @@ import { parseCrochetRow } from "@/lib/notation/crochet";
 import {
   bookmarkAt,
   setRowDone as rowDone,
+  type Bookmark,
   type PartProgress,
 } from "@/lib/progress";
 import { getStitchTerminology } from "@/server/accounts/preferences";
@@ -128,6 +129,39 @@ export async function partSummaries(
     });
   }
   return byProject;
+}
+
+/** A bookmark to continue work from: where work on a part stopped. */
+export type ContinuePoint = {
+  projectId: string;
+  projectName: string;
+  /** The part instance it is in. */
+  partId: string;
+  partName: string;
+  /** Which of its part's pieces it is, from 1; null for a part made once. */
+  instance: number | null;
+  bookmark: Bookmark;
+};
+
+/** The bookmarks in `project`, in the order of its part instances `parts`. */
+export function continuePoints(
+  project: { id: string; name: string },
+  parts: PartSummary[],
+): ContinuePoint[] {
+  return parts.flatMap(({ id, name, instance, progress: { bookmark } }) =>
+    bookmark
+      ? [
+          {
+            projectId: project.id,
+            projectName: project.name,
+            partId: id,
+            partName: name,
+            instance,
+            bookmark,
+          },
+        ]
+      : [],
+  );
 }
 
 /**
