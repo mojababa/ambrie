@@ -158,7 +158,7 @@ The interface is in English (`en`) and Serbian in Latin script (`sr-Latn`), list
 
 ### Theme
 
-The design system's light and dark tokens are in `src/app/globals.css`; the `dark` class on `<html>` switches between them, so components use tokens and never `dark:` variants or literal colours. There are two exceptions. The link preview image is drawn outside the page, so it writes out the light values it uses. And a variant's own colour is data, picked by the maker and the same in both themes: `Swatch` draws it, always with a thin outline (`VariantPicture` too, as its category's yarn ball or hook), and the band of a project's card is that of its first material. The preference (Device setting, Light or Dark; `src/lib/theme.ts`) is kept per device in localStorage, not on the account. The server can't know it, so pages prerender with no theme, and an inline script in the root layout's `<head>` sets the class before first paint. `ThemeWatcher` then keeps it right as the device's colour scheme changes or another tab switches, and `ThemeSwitcher` (in settings and the public footer) changes it.
+The design system's light and dark tokens are in `src/app/globals.css`; the `dark` class on `<html>` switches between them, so components use tokens and never `dark:` variants or literal colours. There are two exceptions. The link preview image is drawn outside the page, so it writes out the light values it uses. And a variant's own colour is data, picked by the maker and the same in both themes: `Swatch` draws it, always with a thin outline (as do `VariantPicture`, as its category's yarn ball or hook, and a card's half skein dot), and the band of a project's card is that of its first material. The preference (Device setting, Light or Dark; `src/lib/theme.ts`) is kept per device in localStorage, not on the account. The server can't know it, so pages prerender with no theme, and an inline script in the root layout's `<head>` sets the class before first paint. `ThemeWatcher` then keeps it right as the device's colour scheme changes or another tab switches, and `ThemeSwitcher` (in settings and the public footer) changes it.
 
 ### PWA
 
@@ -170,7 +170,7 @@ shadcn/ui components are added with `pnpm dlx shadcn@latest add <component>` and
 
 - A view has at most one `default` button, its main action. The rest are `outline`, `text` or `destructive`; in a row, the main one comes first.
 - Controls are at least 44px tall (`min-h-control`).
-- A page's main column stops at the design system's 1080px, unless its `<main>` sets a maximum of its own, as the Inventory's do (`inventoryWidthStyle`).
+- A page's main column stops at the design system's 1080px, unless its `<main>` sets a maximum of its own, as the Inventory and a variant's page do (`inventoryWidthStyle`).
 - A page's way back to the one above it is a `BackLink`. A page's card of facts about its thing (its price, its stock) is a `FactList`; a variant's page, all cards, has a `Panel` for each section instead, with its facts laid out inside. Looks that aren't components (cards, lists, the dashed box for adding to a list, links in text) are in `src/components/ui/styles.ts`.
 - Keyboard focus is styled once, in `globals.css`: don't remove or restyle the outline in a component.
 - What a page tells the user goes in a `Notice`: `low` for warnings, `calm` for information, `error` for what didn't work. A thing's state in a word or two is a `Pill`, and how much of it is done a `ProgressBar`.

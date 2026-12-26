@@ -11,10 +11,12 @@ import {
   archiveCategory,
   createCategory,
   getCategory,
+  listCategories,
   updateCategory,
 } from "./categories";
 import { browseInventory, fieldValueOptions } from "./browse";
 import { archiveItem, createItem, updateItem } from "./items";
+import { seedStarterCategories } from "./starter-categories";
 import {
   addVariant,
   archiveVariant,
@@ -222,6 +224,35 @@ describe("browseInventory", () => {
       averageUnitCost: null,
       reservations: [],
     });
+  });
+
+  test("gives variants their category's placeholder", async ({ ctx }) => {
+    await seedStarterCategories(ctx.db, {
+      workspaceId: ctx.workspaceId,
+      locale: "en",
+    });
+    for (const { id, name } of await listCategories(ctx)) {
+      const created = await createItem(ctx, {
+        categoryId: id,
+        name: `From ${name}`,
+        color: "#ffffff",
+        unit: "piece",
+      });
+      if (!created.ok) throw new Error(created.error);
+    }
+
+    const browsed = await browseInventory(ctx);
+
+    expect(
+      browsed.map(({ category }) => [category.name, category.placeholder]),
+    ).toEqual([
+      ["Buttons", null],
+      ["Hooks", "hook"],
+      ["Notions", null],
+      ["Safety eyes", null],
+      ["Stuffing", null],
+      ["Yarn", "yarn"],
+    ]);
   });
 
   test("searches item names, case-insensitively and by part", async ({

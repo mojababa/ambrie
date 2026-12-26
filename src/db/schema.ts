@@ -177,8 +177,8 @@ export const categories = pgTable(
       .references(() => workspaces.id, { onDelete: "cascade" }),
     name: text().notNull(),
     /**
-     * The drawing its variants are shown with. Only starter categories have
-     * one; null for a plain tile.
+     * The drawing its variants are shown with; null for a plain tile. Set for
+     * starter categories, never by the maker.
      */
     placeholder: categoryPlaceholder(),
     /**

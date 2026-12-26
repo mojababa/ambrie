@@ -26,8 +26,8 @@ export const photoFrameStyle = (arch: boolean) =>
     : "aspect-4/3 rounded-card-sm border";
 
 /**
- * The maximum of the Inventory's pages, wider than the app's other ones: the
- * design's own, without a token.
+ * The maximum of the Inventory and a variant's page, wider than the app's
+ * other pages: the design's own, without a token.
  */
 export const inventoryWidthStyle = "max-w-[1600px]";
 

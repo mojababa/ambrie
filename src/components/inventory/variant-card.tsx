@@ -10,6 +10,7 @@ import type { CategoryField } from "@/server/inventory/categories";
 
 import { FieldLabels } from "./field-values";
 import { LowStockBadge } from "./low-stock-badge";
+import { Swatch } from "./swatch";
 import { VariantPicture } from "./variant-picture";
 
 /**
@@ -129,7 +130,7 @@ function SkeinDots({ skeins, color }: { skeins: number; color: string }) {
   const { full, half } = skeinDots(skeins);
   if (!full && !half) return null;
   // The design's own size; it has no token.
-  const dot = "size-3.5 rounded-pill border border-ink/20";
+  const dot = "size-3.5 rounded-pill";
   return (
     <div
       aria-hidden
@@ -137,11 +138,11 @@ function SkeinDots({ skeins, color }: { skeins: number; color: string }) {
       className="flex h-3.5 flex-wrap gap-1.5 overflow-hidden"
     >
       {Array.from({ length: Math.min(full, maxDots) }, (_, index) => (
-        <span key={index} className={dot} style={{ backgroundColor: color }} />
+        <Swatch key={index} color={color} className={dot} />
       ))}
       {half && (
         <span
-          className={dot}
+          className={cn(dot, "border border-ink/20")}
           style={{
             // The empty half is the empty part of a progress bar, so that
             // it shows beside white.
