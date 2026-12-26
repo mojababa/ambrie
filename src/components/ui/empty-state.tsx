@@ -21,11 +21,13 @@ const illustrations = { materials, patterns, projects, search };
  * A section's list with nothing in it yet, or a search that found nothing:
  * the illustration of its `kind`, one calm line and a hint of what to do.
  * The page's primary button already offers the action, so it has none of
- * its own. The illustration is decoration; the words carry the meaning.
+ * its own, but for a way out of a search, as `children`. The illustration
+ * is decoration; the words carry the meaning.
  */
 function EmptyState({
   kind,
   className,
+  children,
   ...props
 }: React.ComponentProps<"div"> & { kind: keyof typeof illustrations }) {
   const t = useTranslations("EmptyState");
@@ -48,6 +50,7 @@ function EmptyState({
         {t(`${kind}.title`)}
       </p>
       <p className="mt-1.5 text-ink-muted">{t(`${kind}.hint`)}</p>
+      {children && <div className="mt-space-3">{children}</div>}
     </div>
   );
 }

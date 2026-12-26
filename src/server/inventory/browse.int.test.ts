@@ -14,7 +14,12 @@ import {
   listCategories,
   updateCategory,
 } from "./categories";
-import { browseInventory, fieldValueOptions } from "./browse";
+import {
+  asInUse,
+  browseInventory,
+  fieldValueCounts,
+  fieldValueOptions,
+} from "./browse";
 import { archiveItem, createItem, updateItem } from "./items";
 import { seedStarterCategories } from "./starter-categories";
 import {
@@ -274,10 +279,34 @@ describe("browseInventory", () => {
     expect(await shown(ctx, { search: "navy" })).toEqual(["Cotton Gold: Navy"]);
   });
 
-  test("takes search text literally", async ({ ctx }) => {
+  test("searches category field values, showing just the matching variants", async ({
+    ctx,
+  }) => {
     await stash(ctx);
 
-    expect(await shown(ctx, { search: "%" })).toEqual([]);
+    expect(await shown(ctx, { search: "RE" })).toEqual([
+      "Baby Wool: —",
+      "Cotton Gold: Cherry",
+    ]);
+    // However the maker's language writes the number.
+    expect(await shown(ctx, { search: "3.5" })).toEqual(["Ergonomic hook: —"]);
+    expect(await shown(ctx, { search: "3,5" })).toEqual(["Ergonomic hook: —"]);
+  });
+
+  test("takes search text literally", async ({ ctx }) => {
+    const ids = await stash(ctx);
+    const blend = await createItem(ctx, {
+      categoryId: ids.yarnId,
+      name: "Blend",
+      color: "#ffffff",
+      unit: "skein",
+      fieldValues: { [ids.color.id]: "50% red_ish" },
+    });
+    if (!blend.ok) throw new Error("item");
+
+    expect(await shown(ctx, { search: "%" })).toEqual(["Blend: —"]);
+    expect(await shown(ctx, { search: "red_" })).toEqual(["Blend: —"]);
+    expect(await shown(ctx, { search: "50%red" })).toEqual([]);
   });
 
   test("filters by category", async ({ ctx }) => {
@@ -296,7 +325,7 @@ describe("browseInventory", () => {
     expect(
       await shown(ctx, {
         categoryId: ids.yarnId,
-        fieldValues: { [ids.color.id]: "RED" },
+        fieldValues: { [ids.color.id]: ["RED"] },
       }),
     ).toEqual(["Baby Wool: —", "Cotton Gold: Cherry"]);
   });
@@ -304,12 +333,78 @@ describe("browseInventory", () => {
   test("filters by number field values", async ({ ctx }) => {
     const ids = await stash(ctx);
 
-    expect(await shown(ctx, { fieldValues: { [ids.size.id]: "3,5" } })).toEqual(
-      ["Ergonomic hook: —"],
-    );
-    expect(await shown(ctx, { fieldValues: { [ids.size.id]: "4" } })).toEqual(
+    expect(
+      await shown(ctx, { fieldValues: { [ids.size.id]: ["3,5"] } }),
+    ).toEqual(["Ergonomic hook: —"]);
+    expect(await shown(ctx, { fieldValues: { [ids.size.id]: ["4"] } })).toEqual(
       [],
     );
+    // What isn't a number matches nothing, and leaves the other values be.
+    expect(
+      await shown(ctx, { fieldValues: { [ids.size.id]: ["big", "3.5"] } }),
+    ).toEqual(["Ergonomic hook: —"]);
+    expect(
+      await shown(ctx, { fieldValues: { [ids.size.id]: ["big"] } }),
+    ).toEqual([]);
+  });
+
+  test("shows variants with any of the values wanted of one field", async ({
+    ctx,
+  }) => {
+    const ids = await stash(ctx);
+    const green = await addVariant(ctx, {
+      itemId: ids.cottonId,
+      name: "Moss",
+      color: "#4f6f3a",
+      fieldValues: { [ids.color.id]: "Green" },
+    });
+    if (!green.ok) throw new Error(green.error);
+
+    expect(
+      await shown(ctx, {
+        categoryId: ids.yarnId,
+        fieldValues: { [ids.color.id]: ["Blue", "Green"] },
+      }),
+    ).toEqual(["Cotton Gold: Navy", "Cotton Gold: Moss"]);
+  });
+
+  test("shows only variants matching every field wanted", async ({ ctx }) => {
+    const ids = await stash(ctx);
+    await updateCategory(ctx, {
+      id: ids.yarnId,
+      name: "Yarn",
+      fields: [ids.color, { name: "Fibre", kind: "text" }],
+    });
+    const fibre = (await getCategory(ctx, ids.yarnId))!.fields[1];
+    for (const [id, name, color, fibreValue] of [
+      [ids.cherryId, "Cherry", "Red", "Cotton"],
+      [ids.navyId, "Navy", "Blue", "Cotton"],
+      [ids.woolVariantId, "", "Red", "Wool"],
+    ]) {
+      const updated = await updateVariant(ctx, {
+        id,
+        name,
+        color: "#ffffff",
+        fieldValues: { [ids.color.id]: color, [fibre.id]: fibreValue },
+      });
+      if (!updated.ok) throw new Error("variant");
+    }
+
+    expect(
+      await shown(ctx, {
+        categoryId: ids.yarnId,
+        fieldValues: { [ids.color.id]: ["Red"], [fibre.id]: ["Cotton"] },
+      }),
+    ).toEqual(["Cotton Gold: Cherry"]);
+    expect(
+      await shown(ctx, {
+        categoryId: ids.yarnId,
+        fieldValues: {
+          [ids.color.id]: ["Red", "Blue"],
+          [fibre.id]: ["Cotton"],
+        },
+      }),
+    ).toEqual(["Cotton Gold: Cherry", "Cotton Gold: Navy"]);
   });
 
   test("ignores blank field filters", async ({ ctx }) => {
@@ -318,7 +413,7 @@ describe("browseInventory", () => {
     expect(
       await shown(ctx, {
         categoryId: ids.hooksId,
-        fieldValues: { [ids.size.id]: " " },
+        fieldValues: { [ids.size.id]: [" "] },
       }),
     ).toEqual(["Ergonomic hook: —"]);
   });
@@ -428,6 +523,82 @@ describe("browseInventory", () => {
       "Cotton Gold: Navy",
       "Ergonomic hook: —",
     ]);
+  });
+});
+
+describe("fieldValueCounts", () => {
+  test("counts the category's variants with each value, ignoring case", async ({
+    ctx,
+  }) => {
+    const ids = await stash(ctx);
+    const rose = await addVariant(ctx, {
+      itemId: ids.cottonId,
+      name: "Rose",
+      color: "#d86a86",
+      fieldValues: { [ids.color.id]: "red" },
+    });
+    if (!rose.ok) throw new Error(rose.error);
+
+    expect(await fieldValueCounts(ctx, ids.yarnId)).toEqual({
+      [ids.color.id]: [
+        { value: "Blue", count: 1 },
+        { value: "Red", count: 3 },
+      ],
+    });
+  });
+
+  test("counts only what's archived when asked, and leaves out fields without values", async ({
+    ctx,
+  }) => {
+    const ids = await stash(ctx);
+    await archiveVariant(ctx, ids.navyId);
+
+    expect(await fieldValueCounts(ctx, ids.yarnId)).toEqual({
+      [ids.color.id]: [{ value: "Red", count: 2 }],
+    });
+    expect(await fieldValueCounts(ctx, ids.yarnId, { archived: true })).toEqual(
+      { [ids.color.id]: [{ value: "Blue", count: 1 }] },
+    );
+    expect(
+      await fieldValueCounts(ctx, ids.hooksId, { archived: true }),
+    ).toEqual({});
+  });
+
+  test("counts an archived category's variants as archived", async ({
+    ctx,
+  }) => {
+    const ids = await stash(ctx);
+    await archiveCategory(ctx, ids.hooksId);
+
+    expect(await fieldValueCounts(ctx, ids.hooksId)).toEqual({});
+    expect(
+      await fieldValueCounts(ctx, ids.hooksId, { archived: true }),
+    ).toEqual({ [ids.size.id]: [{ value: "3.5", count: 1 }] });
+  });
+
+  test("knows nothing of another workspace's category", async ({ ctx }) => {
+    const ids = await stash(await createWorkspace());
+
+    expect(await fieldValueCounts(ctx, ids.yarnId)).toEqual({});
+  });
+});
+
+describe("asInUse", () => {
+  const inUse = (...values: string[]) =>
+    values.map((value) => ({ value, count: 1 }));
+
+  test("writes wanted values as those in use, each once, and keeps the others", () => {
+    const color = { id: "color", name: "Color", kind: "text" } as const;
+    const size = { id: "size", name: "Size (mm)", kind: "number" } as const;
+
+    expect(
+      asInUse(color, ["red", "RED ", "Green"], inUse("Blue", "Red")),
+    ).toEqual(["Red", "Green"]);
+    expect(asInUse(size, ["3,5", "big"], inUse("3.5", "4"))).toEqual([
+      "3.5",
+      "big",
+    ]);
+    expect(asInUse(color, ["Red"])).toEqual(["Red"]);
   });
 });
 
