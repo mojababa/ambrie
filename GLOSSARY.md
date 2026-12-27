@@ -38,6 +38,10 @@ _Avoid_: weight, length
 One entry in what a pattern calls for: a named need with an amount (such as "Colour A – main: 300 g of DK yarn"), optionally suggesting a material or variant.
 _Avoid_: slot, pattern material
 
+**Tested**:
+Said of a pattern its maker has marked as ready to follow. A tested pattern is Ready to make; any other is In the making.
+_Avoid_: finished, done, published
+
 ### Projects
 
 **Planned use**:
