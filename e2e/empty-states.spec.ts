@@ -77,11 +77,7 @@ test("a search that finds nothing is illustrated", async ({ page }) => {
   );
 
   await page.goto("/patterns?q=velvet");
-  await expectIllustrated(
-    page,
-    nothing,
-    "Try part of a name, or a word from your notes.",
-  );
+  await expectIllustrated(page, nothing, "Try another word, or fewer filters.");
 });
 
 test("offers and finances say they're empty in a line", async ({ page }) => {

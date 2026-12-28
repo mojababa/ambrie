@@ -14,9 +14,8 @@ import { PatternsHeader } from "@/components/patterns/patterns-header";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
-import { isNarrowed } from "@/lib/list-address";
 import {
-  noFilters,
+  isNarrowed,
   parsePatternSearch,
   patternsHref,
   type PatternSearch,
@@ -99,7 +98,7 @@ async function Patterns({
           </ul>
         ) : (
           // Nothing found is for the filters to say, with a way out.
-          !isNarrowed({ current, noFilters, hrefOf: patternsHref }) && (
+          !isNarrowed(current) && (
             <NoPatterns current={current} counts={viewCounts} />
           )
         )}

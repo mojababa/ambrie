@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { signUp, verifyEmail } from "./support/account";
+import { filterButton, panel } from "./support/filters";
 import { newEmailAddress } from "./support/mailbox";
 import {
   addPart,
@@ -155,11 +156,12 @@ test("maker writes a pattern's instructions part by part, row by row", async ({
 
   // And the pattern list finds it by its written rows.
   await page.goto("/patterns?view=making");
-  await page
-    .getByRole("group", { name: "Content" })
-    .getByRole("button", { name: "Written rows" })
-    .click();
-  await expect(page).toHaveURL(/content=/);
+  await filterButton(page).click();
+  await panel(page)
+    .getByRole("checkbox", { name: "Written rows 1 pattern" })
+    .check();
+  await expect(page).toHaveURL(/content=rows/);
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("link", { name: /Sleepy bunny/ })).toBeVisible();
 });
 

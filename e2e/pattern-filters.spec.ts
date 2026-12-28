@@ -139,7 +139,11 @@ test("links saved with the old filters still work", async ({ page }) => {
   await expectListed(page, "Bunny blanket");
   await expect(activeFilters(page)).toHaveText("Contains: Links");
   // As the old form left it: every input, also the blank ones.
-  await page.goto("/patterns?view=making&q=&content=&archived=1");
+  await page.goto("/patterns?q=&content=&archived=1");
+  await expect(main(page)).toContainText("Nothing matches that.");
+  // Switching views keeps to what is archived.
+  await viewLink(page, "In the making").click();
+  await expect(activeFilters(page)).toHaveText("Archived only");
   await expectListed(page, "Old bunny");
 });
 

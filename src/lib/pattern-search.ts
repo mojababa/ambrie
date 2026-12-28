@@ -1,3 +1,4 @@
+import * as listAddress from "./list-address";
 import {
   isPatternContentType,
   isPatternDifficulty,
@@ -30,6 +31,15 @@ export const noFilters: Omit<PatternSearch, "view" | "q"> = {
   contents: [],
   archived: false,
 };
+
+/** Whether `search` asks for less than its whole view. */
+export function isNarrowed(search: PatternSearch): boolean {
+  return listAddress.isNarrowed({
+    current: search,
+    noFilters,
+    hrefOf: patternsHref,
+  });
+}
 
 /** Reads the view, search and filters from the address's parameters. */
 export function parsePatternSearch(
