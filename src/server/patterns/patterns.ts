@@ -118,7 +118,7 @@ export async function createPattern(
   input: { name: string },
 ): Promise<Result<{ id: string }, never, "name-required">> {
   const name = input.name.trim();
-  if (!name) return { ok: false, fieldErrors: { name: "name-required" } };
+  if (!name) return refuseFields({ name: "name-required" })!;
   const [pattern] = await ctx.db
     .insert(patterns)
     .values({ workspaceId: ctx.workspaceId, name })

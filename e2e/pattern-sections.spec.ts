@@ -1,22 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { newMaker } from "./support/account";
 import {
   addPart,
-  newPattern,
   openPart,
   partList,
   region,
   sectionButton,
+  startPattern,
 } from "./support/patterns";
 
 // The edit page keeps the maker's place in its address, and what they typed.
-
-/** A new maker's new pattern, on its edit page. */
-async function startPattern(page: Page) {
-  await newMaker(page);
-  await newPattern(page);
-}
 
 const openPartButton = (page: Page) =>
   partList(page).locator('[aria-current="true"]');

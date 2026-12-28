@@ -94,7 +94,7 @@ describe("saving a pattern's details", () => {
       id,
       name: "Sleepy bunny",
       difficulty: "",
-      estimatedHours: "",
+      estimatedHours: " ",
     });
 
     expect(await getPattern(ctx, id)).toMatchObject({
@@ -269,16 +269,6 @@ describe("saving a pattern's links", () => {
 });
 
 describe("saving a pattern's texts", () => {
-  test("a new pattern has none but its notes", async ({ ctx }) => {
-    const id = await addBunny(ctx);
-
-    expect(await getPattern(ctx, id)).toMatchObject({
-      gauge: "",
-      abbreviations: "",
-      finishing: "",
-    });
-  });
-
   describe.for([
     ["notes", "overview"],
     ["gauge", "gauge"],

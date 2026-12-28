@@ -1,15 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { newMaker } from "./support/account";
-import { addPart, newPattern, region, sectionButton } from "./support/patterns";
+import {
+  addPart,
+  region,
+  sectionButton,
+  startPattern,
+} from "./support/patterns";
 
 // The edit page asks before it's left with something typed and not saved.
-
-/** A new maker's new pattern, on its edit page. */
-async function startPattern(page: Page) {
-  await newMaker(page);
-  await newPattern(page);
-}
 
 const editUrl = /\/patterns\/[0-9a-f-]{36}\/edit/;
 const patternUrl = /\/patterns\/[0-9a-f-]{36}$/;

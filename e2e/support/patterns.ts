@@ -1,5 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
+import { newMaker } from "./account";
+
 // Adding a pattern, and its edit page, in English.
 
 const editUrl = /\/patterns\/[0-9a-f-]{36}\/edit$/;
@@ -7,11 +9,17 @@ const editUrl = /\/patterns\/[0-9a-f-]{36}\/edit$/;
 /** Adds a pattern, which opens its edit page, on Parts. */
 export async function newPattern(page: Page, name = "Sleepy bunny") {
   await page.goto("/patterns/new");
-  await nameNewPattern(page, name);
+  await submitNewPattern(page, name);
 }
 
-/** The same, from the form for a new pattern, already open. */
-export async function nameNewPattern(page: Page, name = "Sleepy bunny") {
+/** A new maker's new pattern, on its edit page. */
+export async function startPattern(page: Page) {
+  await newMaker(page);
+  await newPattern(page);
+}
+
+/** Fills in and sends the form for a new pattern, once it's open. */
+export async function submitNewPattern(page: Page, name = "Sleepy bunny") {
   const main = page.getByRole("main");
   await main.getByLabel("Name").fill(name);
   await main.getByRole("button", { name: "Add pattern" }).click();

@@ -84,6 +84,8 @@ test("a pattern's details, links and notes each save on their own, where they ar
   await expect(hours).toHaveAccessibleDescription(
     /^Add the hours as a number above 0, like 6\.5 or 0\.25, or leave it blank\./,
   );
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await expect(hours).toHaveAttribute("aria-invalid", "true");
   await expect(name).toBeFocused();
   await expect(hours).toHaveValue("six");
   await expect(dialog.getByLabel("Difficulty")).toHaveValue("easy");
