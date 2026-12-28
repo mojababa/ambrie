@@ -4,7 +4,7 @@ import { signUp, verifyEmail } from "./support/account";
 import { figure } from "./support/figure";
 import { newEmailAddress } from "./support/mailbox";
 import { addToInventory, openVariant } from "./support/inventory";
-import { editPattern, sectionButton } from "./support/patterns";
+import { newPattern, sectionButton } from "./support/patterns";
 
 test("maker plans what a project uses and reserves it", async ({ page }) => {
   const email = newEmailAddress();
@@ -27,10 +27,7 @@ test("maker plans what a project uses and reserves it", async ({ page }) => {
   await expect(figure(page, "On hand")).toHaveText("3 skeins");
 
   // A pattern asking for 200 g of yarn.
-  await page.goto("/patterns/new");
-  await page.getByLabel("Name").fill("Sleepy bunny");
-  await page.getByRole("button", { name: "Add pattern" }).click();
-  await editPattern(page);
+  await newPattern(page);
   await sectionButton(page, "Calls for").click();
   const add = page.getByRole("region", { name: "Add a requirement" });
   await add.getByLabel("Name").fill("Colour A");

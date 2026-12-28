@@ -51,15 +51,7 @@ const details: ProjectDetailsInput = {
  * instances' ids: body, arm1, arm2.
  */
 async function bearProject(ctx: MemberContext) {
-  const pattern = value(
-    await createPattern(ctx, {
-      name: "Bear",
-      difficulty: "",
-      estimatedHours: "",
-      overview: "",
-      links: [],
-    }),
-  );
+  const pattern = value(await createPattern(ctx, { name: "Bear" }));
   const parts: [string, string, string[]][] = [
     ["Body", "", ["6 sc in MR", "inc x6", "(sc, inc) x6"]],
     ["Arm", "2", ["5 sc in MR", "sc x5"]],
@@ -382,15 +374,7 @@ describe("a project's progress", () => {
   });
 
   test("leaves out parts without written rows", async ({ ctx }) => {
-    const pattern = value(
-      await createPattern(ctx, {
-        name: "Scarf",
-        difficulty: "",
-        estimatedHours: "",
-        overview: "",
-        links: [],
-      }),
-    );
+    const pattern = value(await createPattern(ctx, { name: "Scarf" }));
     const scarf = value(
       await addPart(ctx, {
         patternId: pattern.id,

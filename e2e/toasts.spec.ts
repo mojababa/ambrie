@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { newMaker } from "./support/account";
 import { addToInventory, openVariant } from "./support/inventory";
+import { editPattern, newPattern } from "./support/patterns";
 
 /** The toast saying `text`, announced politely. */
 const toast = (page: Page, text: string) =>
@@ -15,12 +16,9 @@ async function expectNoToast(page: Page) {
 
 test("adding a pattern says it's tucked away, once", async ({ page }) => {
   await newMaker(page);
-  await page.goto("/patterns/new");
-  await page.getByLabel("Name").fill("Granny square");
-  await page.getByRole("button", { name: "Add pattern" }).click();
+  await newPattern(page, "Granny square");
 
   // Shown on the page the save redirects to, then gone on its own.
-  await expect(page).toHaveURL(/\/patterns\/[0-9a-f-]{36}$/);
   await expect(toast(page, "Tucked away.")).toBeVisible();
   await expect(toast(page, "Tucked away.")).toBeHidden({ timeout: 6_000 });
 
@@ -40,6 +38,7 @@ test("adding a pattern says it's tucked away, once", async ({ page }) => {
   await page.locator("aside").getByRole("link", { name: "Patterns" }).click();
   await expect(page).toHaveURL("/patterns");
   await page.getByRole("link", { name: "Granny square" }).click();
+  await editPattern(page);
   await expect(pattern).toBeVisible();
   await expectNoToast(page);
 });

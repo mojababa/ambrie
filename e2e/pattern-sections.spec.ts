@@ -1,31 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { newMaker } from "./support/account";
 import {
   addPart,
-  editPattern,
   openPart,
   partList,
   region,
   sectionButton,
+  startPattern,
 } from "./support/patterns";
 
 // The edit page keeps the maker's place in its address, and what they typed.
-
-/** A new pattern's edit page. */
-async function newPattern(page: Page) {
-  await newMaker(page);
-  await page.goto("/patterns/new");
-  await page.getByLabel("Name").fill("Sleepy bunny");
-  await page.getByRole("button", { name: "Add pattern" }).click();
-  await editPattern(page);
-}
 
 const openPartButton = (page: Page) =>
   partList(page).locator('[aria-current="true"]');
 
 test("the address keeps the section and the part", async ({ page }) => {
-  await newPattern(page);
+  await startPattern(page);
   await addPart(page, "Head");
   await addPart(page, "Ear");
   await expect(openPartButton(page)).toHaveText(/^Ear\s*0 rows$/);
@@ -75,7 +65,7 @@ test("the address keeps the section and the part", async ({ page }) => {
 });
 
 test("the first part stays open as it moves", async ({ page }) => {
-  await newPattern(page);
+  await startPattern(page);
   await addPart(page, "Head");
   await addPart(page, "Ear");
   // Without a part in the address, the first is open.
@@ -93,7 +83,7 @@ test("the first part stays open as it moves", async ({ page }) => {
 test("what's typed stays through sections, parts and other saves", async ({
   page,
 }) => {
-  await newPattern(page);
+  await startPattern(page);
   const notes = page.getByRole("textbox", { name: "Notes" });
   await notes.fill("Floppy ears.");
   await addPart(page, "Head");
@@ -119,7 +109,7 @@ test("what's typed stays through sections, parts and other saves", async ({
 test("gauge, abbreviations and finishing are written in sections of their own", async ({
   page,
 }) => {
-  await newPattern(page);
+  await startPattern(page);
   await expect(
     page.getByRole("group", { name: "Sections" }).getByRole("button"),
   ).toHaveText(["Calls for", "Gauge", "Abbreviations", "Parts", "Finishing"]);
@@ -215,7 +205,7 @@ test("on a phone, a part chosen from a long list comes into view", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 560 });
-  await newPattern(page);
+  await startPattern(page);
   for (const part of ["Head", "Ear", "Arm", "Leg", "Tail"]) {
     await addPart(page, part);
   }
@@ -230,7 +220,7 @@ test("a laptop has room for the right column beside the parts", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await newPattern(page);
+  await startPattern(page);
   await addPart(page, "Head");
   const tops = [];
   for (const name of ["Parts", "Head", "Files and links"]) {

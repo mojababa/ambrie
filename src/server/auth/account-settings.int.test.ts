@@ -125,13 +125,7 @@ describe("deleting the account", () => {
   async function fillWorkspace(
     ctx: Awaited<ReturnType<typeof loggedIn>>["ctx"],
   ) {
-    const pattern = await createPattern(ctx, {
-      name: "Sleepy bunny",
-      difficulty: "",
-      estimatedHours: "",
-      overview: "",
-      links: [],
-    });
+    const pattern = await createPattern(ctx, { name: "Sleepy bunny" });
     if (!pattern.ok) throw new Error(pattern.error);
     const chart = await prepareAttachmentUpload(ctx, pattern.value.id, {
       name: "Chart.pdf",

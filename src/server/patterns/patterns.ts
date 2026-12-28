@@ -109,35 +109,21 @@ function checkLinks(input: LinksInput) {
   return { links, fieldErrors };
 }
 
-/** Adds a pattern to the workspace's collection. */
+/**
+ * Adds a pattern to the workspace's collection, with just its name: the
+ * rest is added on its edit page.
+ */
 export async function createPattern(
   ctx: WorkspaceContext,
-  input: DetailsInput & { overview: string; links: LinksInput },
-): Promise<
-  Result<
-    { id: string },
-    "invalid-difficulty",
-    DetailsInputError | LinkInputError
-  >
-> {
-  const { details, error, fieldErrors } = checkDetails(input);
-  const { links, fieldErrors: linkErrors } = checkLinks(input.links);
-  const refused = refuseFields({ ...fieldErrors, ...linkErrors }, error);
-  if (refused) return refused;
-
-  const id = await ctx.db.transaction(async (tx) => {
-    const [pattern] = await tx
-      .insert(patterns)
-      .values({
-        workspaceId: ctx.workspaceId,
-        ...details,
-        overview: trimText(input.overview),
-      })
-      .returning({ id: patterns.id });
-    await insertLinks(tx, pattern.id, links);
-    return pattern.id;
-  });
-  return ok({ id });
+  input: { name: string },
+): Promise<Result<{ id: string }, never, "name-required">> {
+  const name = input.name.trim();
+  if (!name) return refuseFields({ name: "name-required" })!;
+  const [pattern] = await ctx.db
+    .insert(patterns)
+    .values({ workspaceId: ctx.workspaceId, name })
+    .returning({ id: patterns.id });
+  return ok(pattern);
 }
 
 /** Changes a pattern's name, difficulty and hours. */

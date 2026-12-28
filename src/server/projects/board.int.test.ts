@@ -66,15 +66,7 @@ async function blanket(ctx: MemberContext) {
  * rows. Returns the project's id and its part instances' ids.
  */
 async function bear(ctx: MemberContext) {
-  const pattern = value(
-    await createPattern(ctx, {
-      name: "Bear",
-      difficulty: "",
-      estimatedHours: "",
-      overview: "",
-      links: [],
-    }),
-  );
+  const pattern = value(await createPattern(ctx, { name: "Bear" }));
   const parts: [string, string, string[]][] = [
     ["Body", "", ["6 sc in MR", "inc x6", "sc x12"]],
     ["Arm", "2", ["5 sc in MR", "sc x5"]],

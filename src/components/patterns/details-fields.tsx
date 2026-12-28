@@ -30,7 +30,7 @@ export function DetailsFields({
   state,
   sent,
 }: {
-  pattern?: PatternDetails;
+  pattern: PatternDetails;
   /** The form's, for why its inputs were refused. */
   state: FormState;
   sent: SentForm;
@@ -41,7 +41,7 @@ export function DetailsFields({
   const locale = useLocale();
   const messages = inputMessages(state.fieldErrors, tError);
   const difficultyId = useId();
-  const hours = pattern?.estimatedHours ?? null;
+  const hours = pattern.estimatedHours;
 
   return (
     <>
@@ -49,7 +49,7 @@ export function DetailsFields({
         label={t("pattern.name")}
         name="name"
         placeholder={t("pattern.namePlaceholder")}
-        defaultValue={sent.value("name") ?? pattern?.name}
+        defaultValue={sent.value("name") ?? pattern.name}
         error={messages.name}
         required
       />
@@ -59,7 +59,7 @@ export function DetailsFields({
           <NativeSelect
             id={difficultyId}
             name="difficulty"
-            defaultValue={sent.value("difficulty") ?? pattern?.difficulty ?? ""}
+            defaultValue={sent.value("difficulty") ?? pattern.difficulty ?? ""}
             className="w-full"
           >
             <NativeSelectOption value="">

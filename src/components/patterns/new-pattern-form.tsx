@@ -1,28 +1,28 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId } from "react";
 
 import {
   createPatternAction,
   type FormState,
 } from "@/app/[locale]/(app)/patterns/actions";
 import { useSentValues } from "@/components/app/use-sent-values";
-import { useFocusOnRefusedInput } from "@/components/forms/refused-inputs";
+import { LabeledInput } from "@/components/forms/inputs";
+import {
+  inputMessages,
+  useFocusOnRefusedInput,
+} from "@/components/forms/refused-inputs";
 import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 
-import { DetailsFields } from "./details-fields";
-import { LinksFields } from "./links-fields";
 import { PatternFormError } from "./pattern-form-error";
 
 const initialState: FormState = { error: null };
 
-/** Adds a pattern, with its details, notes and links. */
-export function PatternForm() {
+/** Adds a pattern by its name, and goes on to its edit page for the rest. */
+export function NewPatternForm() {
   const t = useTranslations("Patterns.pattern");
+  const tError = useTranslations("Patterns.errors");
   const [state, action, pending] = useSaveAction(
     createPatternAction,
     initialState,
@@ -30,7 +30,6 @@ export function PatternForm() {
   );
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);
-  const notesId = useId();
 
   return (
     <form
@@ -39,19 +38,16 @@ export function PatternForm() {
       action={action}
       className="flex flex-col gap-space-6"
     >
-      <DetailsFields state={state} sent={sent} />
-      <div className="flex flex-col gap-space-2">
-        <Label htmlFor={notesId}>{t("overview")}</Label>
-        <Textarea
-          id={notesId}
-          name="overview"
-          rows={8}
-          defaultValue={sent.value("overview")}
-          placeholder={t("overviewHint")}
-          className="min-h-32"
-        />
-      </div>
-      <LinksFields state={state} sent={sent} pending={pending} />
+      <LabeledInput
+        label={t("name")}
+        name="name"
+        placeholder={t("namePlaceholder")}
+        defaultValue={sent.value("name")}
+        error={inputMessages(state.fieldErrors, tError).name}
+        autoComplete="off"
+        // Not `required`: a blank name gets our own message, not the browser's.
+        aria-required
+      />
       <PatternFormError code={state.error} />
       <div>
         <Button type="submit" disabled={pending}>

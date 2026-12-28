@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { SessionGate } from "@/components/app/session-gate";
-import { PatternForm } from "@/components/patterns/pattern-form";
+import { NewPatternForm } from "@/components/patterns/new-pattern-form";
 import { BackLink } from "@/components/ui/back-link";
 import { Loader } from "@/components/ui/loader";
 
@@ -18,10 +18,13 @@ export default function NewPatternPage() {
   return (
     <main className="flex max-w-2xl flex-col gap-space-6">
       <BackLink href="/patterns">{t("backToPatterns")}</BackLink>
-      <h1 className="text-title-lg">{t("newTitle")}</h1>
+      <div className="flex flex-col gap-space-2">
+        <h1 className="text-title-lg">{t("newTitle")}</h1>
+        <p className="text-ink-muted">{t("newIntro")}</p>
+      </div>
       <Suspense fallback={<Loader />}>
         <SessionGate>
-          <PatternForm />
+          <NewPatternForm />
         </SessionGate>
       </Suspense>
     </main>

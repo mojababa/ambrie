@@ -3,7 +3,7 @@ import { expect, test, type Locator } from "@playwright/test";
 import { signUp, verifyEmail } from "./support/account";
 import { pdfFile, pngFile } from "./support/files";
 import { newEmailAddress } from "./support/mailbox";
-import { editPattern } from "./support/patterns";
+import { editPattern, newPattern } from "./support/patterns";
 
 /** Whether the image has loaded (it is served through a redirect). */
 async function expectLoaded(image: Locator) {
@@ -23,9 +23,8 @@ test("maker attaches a PDF and pictures to a pattern, reads the PDF on a phone a
   await signUp(page, email);
   await verifyEmail(page, email);
 
-  await page.goto("/patterns/new");
-  await page.getByLabel("Name").fill("Sleepy bunny");
-  await page.getByRole("button", { name: "Add pattern" }).click();
+  await newPattern(page);
+  await page.getByRole("link", { name: "Back to the pattern" }).click();
   const files = page.getByRole("region", { name: "Files" });
   await expect(files).toContainText("No PDFs or pictures yet.");
   await editPattern(page);

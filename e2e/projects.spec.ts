@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { newMaker, signUp, verifyEmail } from "./support/account";
 import { newEmailAddress } from "./support/mailbox";
+import { newPattern } from "./support/patterns";
 
 /** A column of the project board. */
 const column = (page: Page, status: string) =>
@@ -39,10 +40,13 @@ test("maker starts a project from a pattern and moves it on the board", async ({
   await verifyEmail(page, email);
   const main = page.getByRole("main");
 
-  await page.goto("/patterns/new");
-  await page.getByLabel("Name").fill("Sleepy bunny");
-  await page.getByLabel("Notes").fill("Soft and round");
-  await page.getByRole("button", { name: "Add pattern" }).click();
+  await newPattern(page);
+  await main.getByRole("textbox", { name: "Notes" }).fill("Soft and round");
+  await main.getByRole("button", { name: "Save notes" }).click();
+  // Leaving asks nothing once they're saved.
+  await expect(main.getByRole("button", { name: "Save notes" })).toBeEnabled();
+  await main.getByRole("link", { name: "Back to the pattern" }).click();
+  await expect(main.getByText("Soft and round")).toBeVisible();
   await page.getByRole("link", { name: "Start a project" }).click();
 
   // The pattern is picked; the project takes its name.
