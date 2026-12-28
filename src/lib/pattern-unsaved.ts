@@ -1,22 +1,25 @@
-import { isBlankLink, linkUrl } from "./pattern-links";
+import { isBlankLink, linkUrl, type TypedLink } from "./pattern-links";
 import { patternTexts, trimText, type PatternText } from "./patterns";
 
-type Link = { url: string; label: string };
-
 /** What of a pattern is typed first and saved after: its texts and links. */
-export type PatternWriting = Record<PatternText, string> & { links: Link[] };
+export type PatternWriting = Record<PatternText, string> & {
+  links: TypedLink[];
+};
 
 /**
  * Whether saving what's `typed` would change what's `saved`, or be refused.
  * Both are compared as they'd be kept, so what saving leaves out (blank
- * lines around a text, blank rows among the links) is no change.
+ * lines around a text, blank rows among the links) is no change. A text
+ * that can't be typed yet, as its box isn't there, is left out of `typed`.
  */
 export function hasUnsaved(
-  typed: PatternWriting,
+  typed: Partial<Record<PatternText, string>> & Pick<PatternWriting, "links">,
   saved: PatternWriting,
 ): boolean {
-  if (patternTexts.some((name) => asKept(typed[name]) !== asKept(saved[name])))
-    return true;
+  const textChanged = patternTexts.some(
+    (name) => asKept(typed[name] ?? saved[name]) !== asKept(saved[name]),
+  );
+  if (textChanged) return true;
   const links = typed.links.filter((link) => !isBlankLink(link));
   return (
     links.length !== saved.links.length ||

@@ -6,9 +6,8 @@ import { Activity, useRef, type ReactNode } from "react";
 import { LeaveGuard } from "@/components/forms/leave-guard";
 import { chipStyle } from "@/components/ui/filter-chips";
 import { patternSections, type PatternSection } from "@/lib/pattern-edit";
-
-import type { PatternText } from "@/lib/patterns";
 import { hasUnsaved, type PatternWriting } from "@/lib/pattern-unsaved";
+import type { PatternText } from "@/lib/patterns";
 
 import { useEditPlace } from "./use-edit-place";
 
@@ -58,7 +57,7 @@ export function EditSections({
           ))}
         </div>
         {/* The section's own columns, then the right one, which goes under them
-          where there's no room for it beside them. */}
+            where there's no room for it beside them. */}
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-space-5 @min-[1000px]:grid-cols-[minmax(0,1fr)_300px] @min-[1120px]:grid-cols-[minmax(0,1fr)_340px] @min-[1400px]:grid-cols-[minmax(0,1fr)_420px]">
           <div className="min-w-0">
             {patternSections.map((section) => (
@@ -81,12 +80,12 @@ export function EditSections({
 
 /**
  * What the forms in `page` hold. It's read from the page, not from the forms'
- * own state: a hidden section can't report what it holds.
+ * own state: a hidden section can't report what it holds. Right after the page
+ * loads, hidden sections aren't there yet.
  */
-function typedIn(page: HTMLElement): PatternWriting {
+function typedIn(page: HTMLElement): Parameters<typeof hasUnsaved>[0] {
   const text = (name: PatternText) =>
-    page.querySelector<HTMLTextAreaElement>(`textarea[name="${name}"]`)
-      ?.value ?? "";
+    page.querySelector<HTMLTextAreaElement>(`textarea[name="${name}"]`)?.value;
   const inputs = (name: string) => [
     ...page.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`),
   ];

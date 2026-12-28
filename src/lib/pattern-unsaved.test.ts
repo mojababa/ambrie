@@ -17,6 +17,7 @@ const [notes, video] = saved.links;
 describe("hasUnsaved", () => {
   test.for<[string, Partial<PatternWriting>]>([
     ["nothing changed", {}],
+    ["a text's box isn't on the page yet", { finishing: undefined }],
     [
       "a text box gives its lines without carriage returns",
       { overview: "Floppy ears.\nBlue eyes." },

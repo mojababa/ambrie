@@ -58,6 +58,7 @@ export function PatternLifecycleButtons({
           variant="destructive"
           disabled={pending}
           onClick={(event) => {
+            // Asked once: what isn't saved goes with the pattern.
             if (!window.confirm(t("confirmDelete"))) event.preventDefault();
           }}
         >

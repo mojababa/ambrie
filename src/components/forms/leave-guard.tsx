@@ -4,8 +4,8 @@ import { useTranslations } from "next-intl";
 import {
   createContext,
   use,
-  useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -26,6 +26,13 @@ import {
 let guard: { holds: () => boolean; ask: (go: () => void) => void } | null =
   null;
 
+/** What leaves the page once the user agrees. */
+type Leaving = {
+  go: () => void;
+  /** Whether `go` sets off the guard again, and is to be let through. */
+  letThrough: boolean;
+};
+
 /**
  * Leaves the page with `go`, asking first if it's guarded: for buttons that
  * lead away. Links, Back, reloading and closing the tab ask by themselves.
@@ -42,7 +49,7 @@ const TimesLeft = createContext(0);
  * without saving: pages left are kept for the way back, with all that was
  * typed, so what's to be dropped has to start afresh.
  */
-export const useDroppedOnLeave = () => use(TimesLeft);
+export const useLeaveKey = () => use(TimesLeft);
 
 /**
  * Asks before the page around it is left while `isUnsaved`. It's asked only
@@ -58,15 +65,20 @@ export function LeaveGuard({
   const t = useTranslations("Forms.leave");
   const stayRef = useRef<HTMLButtonElement>(null);
   /** How to go on leaving, while the question is open. */
-  const [leaving, setLeaving] = useState<{ go: () => void } | null>(null);
+  const [leaving, setLeaving] = useState<Leaving | null>(null);
   const [timesLeft, setTimesLeft] = useState(0);
-  /** Whether the answer was to leave, and nothing was typed since. */
+  /** Whether the last answer was to leave, and nothing was typed since. */
   const agreed = useRef(false);
-  const holds = useEffectEvent(() => !agreed.current && isUnsaved());
+  /** Whether the page is on its way out, with nothing more to ask. */
+  const passing = useRef(false);
+  const holds = useEffectEvent(() => !passing.current && isUnsaved());
 
   // Runs whenever the page is shown, and is undone whenever it's left.
-  useEffect(() => {
-    const ask = (go: () => void) => setLeaving({ go });
+  useLayoutEffect(() => {
+    function ask(go: () => void, { letThrough = false } = {}) {
+      agreed.current = false;
+      setLeaving({ go, letThrough });
+    }
 
     // Before Next.js hears of the click, and for every link on the page.
     function onClick(event: MouseEvent) {
@@ -74,18 +86,18 @@ export function LeaveGuard({
       if (!link || !holds()) return;
       event.preventDefault();
       event.stopPropagation();
-      ask(() => link.click());
+      ask(() => link.click(), { letThrough: true });
     }
-    // Back and Forward, where the browser has the Navigation API. It only lets
-    // the page hold them back once each time the user does something there:
-    // going back again with the question open leaves, and what was typed is
-    // still there on return.
+    // Back and Forward, where the browser has the Navigation API. It may let
+    // them through unasked, so that no page can trap the user: when they go
+    // back again without doing anything on the page in between. What was typed
+    // is then still there on return.
     function onNavigate(event: NavigateEvent) {
       if (event.navigationType !== "traverse" || !event.cancelable) return;
       const { url, key } = event.destination;
       if (!isElsewhere(new URL(url).pathname) || !holds()) return;
       event.preventDefault();
-      ask(() => window.navigation.traverseTo(key));
+      ask(() => window.navigation.traverseTo(key), { letThrough: true });
     }
     // The browser asks this one, in its own words.
     function onBeforeUnload(event: BeforeUnloadEvent) {
@@ -93,6 +105,7 @@ export function LeaveGuard({
     }
     const onInput = () => {
       agreed.current = false;
+      passing.current = false;
     };
     const shown = { holds: () => holds(), ask };
     const navigation = "navigation" in window ? window.navigation : undefined;
@@ -112,6 +125,7 @@ export function LeaveGuard({
       setLeaving(null);
       if (agreed.current) setTimesLeft((times) => times + 1);
       agreed.current = false;
+      passing.current = false;
     };
   }, []);
 
@@ -133,9 +147,13 @@ export function LeaveGuard({
             <Button
               variant="destructive"
               onClick={() => {
+                if (!leaving) return;
                 agreed.current = true;
+                // A button's action may fail, and the page stay: it's guarded
+                // until it's left.
+                passing.current = leaving.letThrough;
                 setLeaving(null);
-                leaving?.go();
+                leaving.go();
               }}
             >
               {t("leave")}

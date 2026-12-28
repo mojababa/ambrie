@@ -7,7 +7,7 @@ import {
   type LinksFormState,
 } from "@/app/[locale]/(app)/patterns/actions";
 import { useSentValues } from "@/components/app/use-sent-values";
-import { useDroppedOnLeave } from "@/components/forms/leave-guard";
+import { useLeaveKey } from "@/components/forms/leave-guard";
 import { useFocusOnRefusedInput } from "@/components/forms/refused-inputs";
 import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,7 @@ type LinksFormProps = { patternId: string; links: PatternLink[] };
 
 /** A pattern's links, saved together as a list, where they are. */
 export function LinksForm(props: LinksFormProps) {
-  return <LinksListForm key={useDroppedOnLeave()} {...props} />;
+  return <LinksListForm key={useLeaveKey()} {...props} />;
 }
 
 function LinksListForm({ patternId, links }: LinksFormProps) {

@@ -8,7 +8,7 @@ import {
   type FormState,
 } from "@/app/[locale]/(app)/patterns/actions";
 import { useSentValues } from "@/components/app/use-sent-values";
-import { useDroppedOnLeave } from "@/components/forms/leave-guard";
+import { useLeaveKey } from "@/components/forms/leave-guard";
 import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -37,7 +37,7 @@ type PatternTextFormProps = {
  * is only shown when `labelShown`: a panel's title says the same.
  */
 export function PatternTextForm(props: PatternTextFormProps) {
-  return <TextForm key={useDroppedOnLeave()} {...props} />;
+  return <TextForm key={useLeaveKey()} {...props} />;
 }
 
 function TextForm({

@@ -183,6 +183,18 @@ test("archiving and logging out ask before they leave", async ({ page }) => {
   await expect(page).toHaveURL(editUrl);
   await expect(notes(page)).toHaveValue("Floppy ears.");
 
+  // When it fails, the text is still there, and so is the question.
+  await page.route("**/patterns/**", (route) =>
+    route.request().method() === "POST" ? route.abort() : route.fallback(),
+  );
+  await page.getByRole("button", { name: "Archive" }).click();
+  await answer(page, "Leave").click();
+  await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+  await patternsLink(page).click();
+  await answer(page, "Stay").click();
+  await expect(notes(page)).toHaveValue("Floppy ears.");
+  await page.unroute("**/patterns/**");
+
   await page.getByRole("button", { name: "Archive" }).click();
   await answer(page, "Leave").click();
   await expect(page).toHaveURL(patternUrl);

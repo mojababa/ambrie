@@ -1,5 +1,8 @@
 // A pattern's links: pages (e.g. video tutorials) to open alongside it.
 
+/** A link as a form has it. */
+export type TypedLink = { url: string; label: string };
+
 /**
  * The web address typed in `input`, as stored: https:// is added when no
  * scheme is typed, as phones often share addresses without one. Undefined
@@ -24,7 +27,7 @@ export function linkUrl(input: string): string | undefined {
 }
 
 /** Whether a row for a link was left blank: it isn't one, and isn't saved. */
-export function isBlankLink({ url, label }: { url: string; label: string }) {
+export function isBlankLink({ url, label }: TypedLink) {
   return !url.trim() && !label.trim();
 }
 
