@@ -786,7 +786,20 @@
       "cancel": "Cancel",
       "archivedNotice": "This pattern is archived. It's hidden from your patterns, but kept for the projects and offers that use it.",
       "makingNotice": "This pattern is still in the making, so follow it with care.",
-      "startProject": "Start a project"
+      "startProject": "Start a project",
+      "about": "About this pattern"
+    },
+    "madeFrom": {
+      "title": "Made from this",
+      "none": "Nothing yet. It's here whenever you'd like to start.",
+      "noneArchived": "No projects from it so far."
+    },
+    "elsewhere": {
+      "intro": "This pattern lives in its own file or page. Open it to read it through.",
+      "openPdf": "Open the PDF",
+      "openLink": "Open the link",
+      "none": "Nothing written yet.",
+      "noneHint": "Choose Edit to start writing, or to add its PDF or link."
     },
     "sections": {
       "label": "Sections",
@@ -799,7 +812,6 @@
     "tested": "Tested",
     "materials": {
       "title": "Calls for",
-      "none": "No requirements listed yet.",
       "intro": "List what one piece calls for, like Colour A – main, 100 g of DK cotton. Name colours by their role, not by a particular yarn: each project picks its own.",
       "noSlots": "No requirements yet. Add the first one below, e.g. Colour A – main.",
       "label": "Name",
@@ -860,7 +872,6 @@
       }
     },
     "instructions": {
-      "title": "Instructions",
       "none": "No written instructions yet.",
       "parts": "Parts",
       "intro": "Organise the pattern into parts, like Head, Body and Arm, each with its numbered rows or rounds.",
@@ -947,6 +958,7 @@
       "withLinks": "Files and links",
       "intro": "Keep the pattern's PDFs and pictures here. One of the pictures is the cover your pattern list shows.",
       "none": "No PDFs or pictures yet.",
+      "noneNorLinks": "No files or links yet.",
       "choose": "Add PDFs or pictures",
       "limits": "PDFs up to {pdfMb} MB, pictures (JPEG, PNG, WebP or GIF) up to {imageMb} MB.",
       "uploading": "Uploading {name}…",

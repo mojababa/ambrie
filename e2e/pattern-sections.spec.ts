@@ -127,18 +127,14 @@ test("gauge, abbreviations and finishing are written in sections of their own", 
     return terms.map((term, index) => `${term}: ${names[index]}`);
   };
 
-  // With nothing in them, the pattern's page leaves all three out.
+  // With nothing in them, the pattern's page leaves them all out.
   await sectionButton(page, "Abbreviations").click();
   await expect(
     abbreviations.getByText("No stitches in your rows yet."),
   ).toBeVisible();
   await main.getByRole("link", { name: "Back to the pattern" }).click();
-  await expect(headings).toHaveText([
-    "Notes",
-    "Calls for",
-    "Instructions",
-    "Files",
-  ]);
+  const beside = ["Files and links", "Made from this", "Notes"];
+  await expect(headings).toHaveText(beside);
 
   // The abbreviations fill in from the rows; one not in stitches adds none.
   await page.goto(editUrl);
@@ -187,13 +183,11 @@ test("gauge, abbreviations and finishing are written in sections of their own", 
   // The pattern's page has them in the order they're followed.
   await main.getByRole("link", { name: "Back to the pattern" }).click();
   await expect(headings).toHaveText([
-    "Notes",
-    "Calls for",
     "Gauge",
     "Abbreviations",
-    "Instructions",
+    "Parts",
     "Finishing",
-    "Files",
+    ...beside,
   ]);
   expect(await listed()).toEqual(usTerms);
   for (const [section, , , text] of texts) {

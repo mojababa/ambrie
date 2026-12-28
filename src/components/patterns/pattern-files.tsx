@@ -3,35 +3,10 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { StoredImage } from "@/components/app/stored-image";
-import { EmptyStateInline } from "@/components/ui/empty-state";
 import { itemLinkStyle, listStyle } from "@/components/ui/styles";
 import { fileUrl } from "@/lib/files";
 import { cn } from "@/lib/utils";
 import type { PatternAttachment } from "@/server/patterns/attachments";
-
-/**
- * A pattern's PDFs, each opening in the app's viewer, and its images, each
- * opening on its own.
- */
-export function PatternFiles({
-  patternId,
-  attachments,
-}: {
-  patternId: string;
-  attachments: PatternAttachment[];
-}) {
-  const t = useTranslations("Patterns.files");
-  return (
-    <section aria-label={t("title")} className="flex flex-col gap-space-3">
-      <h2 className="text-title-md">{t("title")}</h2>
-      {!attachments.length && <EmptyStateInline>{t("none")}</EmptyStateInline>}
-      <AttachmentLists
-        attachments={attachments}
-        pdfHref={(id) => `/patterns/${patternId}/files/${id}`}
-      />
-    </section>
-  );
-}
 
 /**
  * Attached PDFs, each opening at `pdfHref` (the app's viewer), and

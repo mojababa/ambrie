@@ -786,7 +786,20 @@
       "cancel": "Otkaži",
       "archivedNotice": "Ova šema je arhivirana. Ne vidi se među šemama, ali ostaje sačuvana za projekte i ponude koji je koriste.",
       "makingNotice": "Ova šema je još u nastajanju, pa je prati pažljivo.",
-      "startProject": "Započni projekat"
+      "startProject": "Započni projekat",
+      "about": "O ovoj šemi"
+    },
+    "madeFrom": {
+      "title": "Projekti po ovoj šemi",
+      "none": "Još ništa. Šema te čeka kad god poželiš da počneš.",
+      "noneArchived": "Za sada nema projekata po njoj."
+    },
+    "elsewhere": {
+      "intro": "Ova šema je u zasebnom fajlu ili na zasebnoj stranici. Otvori je da je pročitaš.",
+      "openPdf": "Otvori PDF",
+      "openLink": "Otvori link",
+      "none": "Još ništa nije napisano.",
+      "noneHint": "Izaberi Izmeni da počneš da pišeš ili da dodaš PDF ili link."
     },
     "sections": {
       "label": "Odeljci",
@@ -799,7 +812,6 @@
     "tested": "Isprobana",
     "materials": {
       "title": "Potrebno",
-      "none": "Još nije naveden potreban materijal.",
       "intro": "Navedi potreban materijal za jedan komad, npr. Boja A – osnovna, 100 g DK pamuka. Boje imenuj po ulozi, a ne po određenoj pređi: svaki projekat bira svoje.",
       "noSlots": "Još ništa nije navedeno. Dodaj potreban materijal ispod, npr. Boja A – osnovna.",
       "label": "Naziv",
@@ -860,7 +872,6 @@
       }
     },
     "instructions": {
-      "title": "Uputstvo",
       "none": "Još nema ispisanog uputstva.",
       "parts": "Delovi",
       "intro": "Podeli šemu na delove, npr. Glava, Telo i Ruka, svaki sa svojim numerisanim redovima ili krugovima.",
@@ -947,6 +958,7 @@
       "withLinks": "Fajlovi i linkovi",
       "intro": "Ovde čuvaj PDF-ove i slike šeme. Jedna od slika je naslovna koju prikazuje lista šema.",
       "none": "Još nema PDF-ova ni slika.",
+      "noneNorLinks": "Još nema fajlova ni linkova.",
       "choose": "Dodaj PDF-ove ili slike",
       "limits": "PDF do {pdfMb} MB, slike (JPEG, PNG, WebP ili GIF) do {imageMb} MB.",
       "uploading": "Otprema se {name}…",

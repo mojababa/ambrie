@@ -33,6 +33,7 @@ import {
   duplicateProject,
   getBoard,
   getProject,
+  getProjectsMadeFrom,
   moveProject,
   updateProjectDetails,
 } from "./projects";
@@ -352,6 +353,46 @@ describe("refuses to start a project", () => {
       });
     }
     expect(Object.values(await getBoard(ctx)).flat()).toEqual([]);
+  });
+});
+
+describe("the projects made from a pattern", () => {
+  test("are listed with their status, the latest moved first", async ({
+    ctx,
+  }) => {
+    const patternId = await patternWith(ctx, { name: "Sleepy bunny" });
+    const other = await patternWith(ctx, { name: "Granny square" });
+    expect(await getProjectsMadeFrom(ctx, patternId)).toEqual([]);
+
+    const first = await newProject(ctx, { patternId, name: "For Mila" });
+    const second = await newProject(ctx, { patternId, name: "For Ana" });
+    await newProject(ctx, { patternId: other });
+    await newProject(ctx, { name: "Freeform scarf" });
+    value(await moveProject(ctx, { id: first, to: "in_progress" }));
+
+    expect(await getProjectsMadeFrom(ctx, patternId)).toEqual([
+      { id: first, name: "For Mila", status: "in_progress" },
+      { id: second, name: "For Ana", status: "wishlist" },
+    ]);
+  });
+
+  test("stay listed once the pattern is archived", async ({ ctx }) => {
+    const patternId = await patternWith(ctx, { name: "Sleepy bunny" });
+    const id = await newProject(ctx, { patternId });
+    value(await archivePattern(ctx, patternId));
+    expect(await getProjectsMadeFrom(ctx, patternId)).toEqual([
+      { id, name: "Sleepy bunny", status: "wishlist" },
+    ]);
+  });
+
+  test("are none for another workspace, or an id that isn't one", async ({
+    ctx,
+  }) => {
+    const patternId = await patternWith(ctx, { name: "Sleepy bunny" });
+    await newProject(ctx, { patternId });
+    const stranger = await createWorkspace();
+    expect(await getProjectsMadeFrom(stranger, patternId)).toEqual([]);
+    expect(await getProjectsMadeFrom(ctx, "nope")).toEqual([]);
   });
 });
 
