@@ -404,6 +404,7 @@
     "variantCount": "{count, plural, one {# variant} other {# variants}}",
     "search": "Search",
     "searchPlaceholder": "Search by colour, fibre or name",
+    "noMatchesHint": "Try a colour, a fibre or a pattern name.",
     "category": "Category",
     "all": "All",
     "archivedOnly": "Archived only",

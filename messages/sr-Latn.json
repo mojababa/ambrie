@@ -404,6 +404,7 @@
     "variantCount": "{count, plural, one {# varijanta} few {# varijante} other {# varijanti}}",
     "search": "Pretraga",
     "searchPlaceholder": "Pretraži po boji, sastavu ili nazivu",
+    "noMatchesHint": "Probaj boju, vlakno ili ime šeme.",
     "category": "Kategorija",
     "all": "Sve",
     "archivedOnly": "Samo arhivirano",

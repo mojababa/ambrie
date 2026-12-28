@@ -43,9 +43,9 @@ export function InventoryFilters({
   const t = useTranslations("Inventory");
   const format = useFormatter();
   const search = useListSearch({ current, noFilters, hrefOf: inventoryHref });
-  const { filters, change } = search;
+  const { asked, change } = search;
 
-  const category = categories.find(({ id }) => id === filters.category);
+  const category = categories.find(({ id }) => id === asked.category);
   const valueLabel = (field: CategoryField, value: string) =>
     field.kind === "number" && Number.isFinite(Number(value))
       ? format.number(Number(value))
@@ -55,9 +55,9 @@ export function InventoryFilters({
     key: "category",
     label: t("category"),
     allLabel: t("all"),
-    chosen: filters.category,
+    chosen: asked.category,
     values: categories
-      .filter(({ archived }) => filters.archived || !archived)
+      .filter(({ archived }) => asked.archived || !archived)
       .map(({ id }) => id),
     labelOf: (id) =>
       categories.find((other) => other.id === id)?.name ?? t("deletedCategory"),
@@ -66,7 +66,7 @@ export function InventoryFilters({
   // The fields to filter by: those with values in use, or ticked. The counts
   // are of the category in the address, until it follows.
   const fieldGroups = (category?.fields ?? []).flatMap((field) => {
-    const chosen = filters.fieldValues[field.id] ?? [];
+    const chosen = asked.fieldValues[field.id] ?? [];
     const inUse =
       category?.id === current.category ? (counts[field.id] ?? []) : [];
     if (!chosen.length && !inUse.length) return [];
@@ -84,7 +84,7 @@ export function InventoryFilters({
           }),
         countLabel: (count) => t("variantCount", { count }),
         choose: (values) => ({
-          fieldValues: { ...filters.fieldValues, [field.id]: values },
+          fieldValues: { ...asked.fieldValues, [field.id]: values },
         }),
       }),
     ];
@@ -95,11 +95,11 @@ export function InventoryFilters({
       {low.names.length > 0 && (
         <LowStockBanner
           low={low}
-          filterOn={filters.lowStock}
+          filterOn={asked.lowStock}
           // The search and other filters could hide what it names, or some
           // of everything.
           onToggle={() =>
-            change({ ...noFilters, q: "", lowStock: !filters.lowStock })
+            change({ ...noFilters, q: "", lowStock: !asked.lowStock })
           }
         />
       )}
@@ -110,13 +110,13 @@ export function InventoryFilters({
           {
             key: "low",
             label: t("lowStock"),
-            on: filters.lowStock,
+            on: asked.lowStock,
             turn: (lowStock) => ({ lowStock }),
           },
           {
             key: "archived",
             label: t("archivedOnly"),
-            on: filters.archived,
+            on: asked.archived,
             // An archived category is only there to choose among what's
             // archived.
             turn: (archived) => ({
@@ -127,6 +127,7 @@ export function InventoryFilters({
         ]}
         shownCount={shownCount}
         searchPlaceholder={t("searchPlaceholder")}
+        noMatchesHint={t("noMatchesHint")}
         doneLabel={t("showResults", { count: shownCount })}
       />
     </>

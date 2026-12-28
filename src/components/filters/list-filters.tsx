@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { chipStyle } from "@/components/ui/filter-chips";
 import { FilterPanel } from "@/components/ui/filter-panel";
 import { SearchField } from "@/components/ui/search-field";
+import { isNarrowed, wholeListHref } from "@/lib/list-address";
 import { cn } from "@/lib/utils";
 
 import {
@@ -39,6 +40,7 @@ export function ListFilters<Search extends { q: string }>({
   switches,
   shownCount,
   searchPlaceholder,
+  noMatchesHint,
   doneLabel,
 }: {
   search: ListSearch<Search>;
@@ -47,20 +49,22 @@ export function ListFilters<Search extends { q: string }>({
   switches: FilterSwitch<Search>[];
   /** How many things match. */
   shownCount: number;
-  searchPlaceholder: string;
+  /** What to search for. Left out, the list has no search field. */
+  searchPlaceholder?: string;
+  /** What to try when nothing matches. */
+  noMatchesHint: string;
   /** The button closing the panel on a phone, saying what it leads to. */
   doneLabel: string;
 }) {
   const t = useTranslations("ListFilters");
   const filterButton = useRef<HTMLButtonElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
-  const { current, noFilters, hrefOf, text, type, searchTyped, change } =
-    search;
+  const { current, noFilters, text, setText, searchTyped, change } = search;
 
   // What was typed before the page could follow it.
   const takeEarlyTyping = useEffectEvent(() => {
     const early = searchInput.current?.value;
-    if (early !== undefined && early !== text) type(early);
+    if (early !== undefined && early !== text) setText(early);
   });
   useEffect(() => takeEarlyTyping(), []);
 
@@ -77,35 +81,43 @@ export function ListFilters<Search extends { q: string }>({
     filterButton.current?.focus();
   }
 
-  const unfilteredHref = hrefOf({ ...current, ...noFilters });
-  const wholeListHref = hrefOf({ ...current, ...noFilters, q: "" });
-  const filtered = hrefOf(current) !== unfilteredHref;
-  const narrowed = hrefOf(current) !== wholeListHref;
+  // A search sent before the page is ready goes to the whole list, but for
+  // what isn't a filter: a form's own address can't hold that.
+  const [path, kept] = wholeListHref(search).split("?");
 
   return (
     <>
       <div className="flex flex-col gap-space-3">
         <div className="flex items-center gap-space-3">
-          <form
-            role="search"
-            // For a search sent before the page is ready.
-            action={wholeListHref}
-            className="min-w-0 flex-1"
-            onSubmit={(event) => {
-              event.preventDefault();
-              searchTyped();
-            }}
-          >
-            <SearchField
-              ref={searchInput}
-              label={t("search")}
-              name="q"
-              value={text}
-              onChange={(event) => type(event.target.value)}
-              onBlur={searchTyped}
-              placeholder={searchPlaceholder}
-            />
-          </form>
+          {searchPlaceholder !== undefined && (
+            <form
+              role="search"
+              action={path}
+              className="min-w-0 flex-1"
+              onSubmit={(event) => {
+                event.preventDefault();
+                searchTyped();
+              }}
+            >
+              {[...new URLSearchParams(kept)].map(([name, value]) => (
+                <input
+                  key={`${name} ${value}`}
+                  type="hidden"
+                  name={name}
+                  value={value}
+                />
+              ))}
+              <SearchField
+                ref={searchInput}
+                label={t("search")}
+                name="q"
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                onBlur={searchTyped}
+                placeholder={searchPlaceholder}
+              />
+            </form>
+          )}
           <FilterPanel
             triggerRef={filterButton}
             title={t("filters")}
@@ -136,7 +148,12 @@ export function ListFilters<Search extends { q: string }>({
               </Group>
             ))}
             {switches.length > 0 && (
-              <div className="flex flex-col border-t pt-space-3">
+              <div
+                className={cn(
+                  "flex flex-col",
+                  groups.length > 0 && "border-t pt-space-3",
+                )}
+              >
                 {switches.map(({ key, label, on, turn }) => (
                   <FilterCheckbox
                     key={key}
@@ -179,15 +196,15 @@ export function ListFilters<Search extends { q: string }>({
           </div>
         )}
       </div>
-      {shownCount === 0 && narrowed && (
-        <EmptyState kind="search">
+      {shownCount === 0 && isNarrowed(search) && (
+        <EmptyState kind="search" hint={noMatchesHint}>
           <Button
             variant="text"
             onClick={() => remove({ ...noFilters, q: "" })}
           >
             {!current.q
               ? t("clearFilters")
-              : filtered
+              : isNarrowed({ ...search, current: { ...current, q: "" } })
                 ? t("clearSearchAndFilters")
                 : t("clearSearch")}
           </Button>
