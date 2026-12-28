@@ -18,6 +18,7 @@ import { useFocusOnRefusedInput } from "@/components/forms/refused-inputs";
 import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
+import { FormDialog } from "@/components/ui/form-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Currency } from "@/lib/currencies";
@@ -25,7 +26,6 @@ import { today } from "@/lib/dates";
 import type { ItemUnit } from "@/lib/units";
 import type { StockType } from "@/lib/transaction-types";
 
-import { FormDialog } from "./form-dialog";
 import { InventoryFormError, useInputMessages } from "./form-status";
 import { AmountInputs } from "./measure-inputs";
 import { useFormatAmount } from "./use-format-amount";

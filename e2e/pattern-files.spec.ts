@@ -28,6 +28,8 @@ test("maker attaches a PDF and pictures to a pattern, reads the PDF on a phone a
   const files = page.getByRole("region", { name: "Files" });
   await expect(files).toContainText("No PDFs or pictures yet.");
   await files.getByRole("link", { name: "Add files" }).click();
+  await expect(page).toHaveURL(/\/patterns\/[0-9a-f-]{36}\/edit$/);
+  const editUrl = page.url();
 
   // Several at once; one the app doesn't take.
   await page
@@ -54,6 +56,9 @@ test("maker attaches a PDF and pictures to a pattern, reads the PDF on a phone a
   await expect(
     page.getByRole("listitem").filter({ hasText: "Back.png" }),
   ).toContainText("Cover");
+
+  // The page's header shows the cover chosen.
+  await expectLoaded(page.getByRole("img", { name: "Cover of Sleepy bunny" }));
 
   // The pattern shows its cover, pictures and PDF.
   await page.getByRole("link", { name: "Back to the pattern" }).click();
@@ -105,10 +110,10 @@ test("maker attaches a PDF and pictures to a pattern, reads the PDF on a phone a
   expect(response.status()).toBe(404);
   await stranger.context().close();
 
-  // Removing the PDF deletes it.
-  await page.goto("/patterns");
-  await page.getByRole("link", { name: "Sleepy bunny" }).click();
-  await files.getByRole("link", { name: "Add or remove files" }).click();
+  // Removing the PDF deletes it. The files' own page, from before they were
+  // on the edit page, leads there.
+  await page.goto(editUrl.replace(/edit$/, "files"));
+  await expect(page).toHaveURL(editUrl);
   page.once("dialog", (dialog) => dialog.accept());
   await actions("Bunny chart.pdf")
     .getByRole("button", { name: "Remove" })

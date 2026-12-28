@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
-import { SectionIcon } from "@/components/app/section-icon";
-import { StoredImage } from "@/components/app/stored-image";
 import { cardStyle, itemLinkStyle } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 import type { BrowsedPattern } from "@/server/patterns/browse";
 
 import { usePatternFacts } from "./pattern-facts";
+import { PatternThumbnail } from "./pattern-thumbnail";
 
 /**
  * A pattern in the pattern list, the design system's PatternRow: a small
@@ -29,20 +28,8 @@ export function PatternListRow({ pattern }: { pattern: BrowsedPattern }) {
         "flex flex-wrap items-center gap-space-4 rounded-card-sm px-space-5 py-space-4",
       )}
     >
-      {/* The arch's size and corners, and the 220px the text needs, are the
-          design system's own; none has a token. */}
-      <span className="flex h-[54px] w-11 shrink-0 items-center justify-center overflow-hidden rounded-t-[22px] rounded-b-[6px] bg-surface-track">
-        {pattern.coverId ? (
-          <StoredImage
-            fileId={pattern.coverId}
-            alt=""
-            loading="lazy"
-            className="size-full object-cover"
-          />
-        ) : (
-          <SectionIcon section="patterns" className="size-5" />
-        )}
-      </span>
+      <PatternThumbnail coverId={pattern.coverId} alt="" />
+      {/* The 220px the text needs is the design system's own, with no token. */}
       <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-0.5">
         <Link
           href={`/patterns/${pattern.id}`}

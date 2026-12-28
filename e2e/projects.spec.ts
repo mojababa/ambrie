@@ -41,7 +41,7 @@ test("maker starts a project from a pattern and moves it on the board", async ({
 
   await page.goto("/patterns/new");
   await page.getByLabel("Name").fill("Sleepy bunny");
-  await page.getByLabel("Overview").fill("Soft and round");
+  await page.getByLabel("Notes").fill("Soft and round");
   await page.getByRole("button", { name: "Add pattern" }).click();
   await page.getByRole("link", { name: "Start a project" }).click();
 

@@ -3,9 +3,9 @@
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
+import { FormDialog } from "@/components/ui/form-dialog";
 import type { CategoryField } from "@/server/inventory/categories";
 
-import { FormDialog } from "./form-dialog";
 import { VariantForm, type EditableVariant } from "./variant-form";
 
 /** What a variant's field inputs are made of. */

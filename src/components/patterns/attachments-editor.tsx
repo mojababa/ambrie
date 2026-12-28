@@ -98,8 +98,9 @@ export function AttachmentsEditor({
                 )}
               >
                 <AttachmentPreview attachment={attachment} />
-                <div className="flex min-w-0 flex-1 flex-col gap-space-1">
-                  <span className="truncate font-medium">
+                {/* Room for the name: the buttons go under it without. */}
+                <div className="flex min-w-0 flex-[1_1_8rem] flex-col gap-space-1">
+                  <span className="font-medium wrap-anywhere">
                     {attachment.name}
                   </span>
                   {attachment.cover && (

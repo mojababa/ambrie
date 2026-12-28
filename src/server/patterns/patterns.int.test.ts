@@ -3,6 +3,7 @@ import { describe, expect } from "vitest";
 import { createWorkspace, test } from "@tests/integration/fixtures";
 import { createTestFileStore } from "@tests/integration/file-store";
 
+import type { WorkspaceContext } from "@/server/context";
 import { createOffer } from "@/server/offers/offers";
 
 import {
@@ -11,7 +12,9 @@ import {
   deletePattern,
   getPattern,
   restorePattern,
-  updatePattern,
+  updatePatternDetails,
+  updatePatternOverview,
+  updatePatternLinks,
 } from "./patterns";
 
 const { store } = createTestFileStore();
@@ -150,92 +153,212 @@ describe("creating a pattern", () => {
   });
 });
 
-describe("editing a pattern", () => {
-  test("changes its details and overview", async ({ ctx }) => {
-    const created = await createPattern(ctx, bunny);
-    if (!created.ok) throw new Error(created.error);
+/** The bunny added to the workspace of `ctx`: its id. */
+async function addBunny(ctx: WorkspaceContext) {
+  const created = await createPattern(ctx, bunny);
+  if (!created.ok) throw new Error(created.error);
+  return created.value.id;
+}
 
-    const result = await updatePattern(ctx, {
-      ...bunny,
-      id: created.value.id,
-      name: "Wide-awake bunny",
+describe("saving a pattern's details", () => {
+  test("changes its name, difficulty and hours, and nothing else", async ({
+    ctx,
+  }) => {
+    const id = await addBunny(ctx);
+    const before = await getPattern(ctx, id);
+
+    const result = await updatePatternDetails(ctx, {
+      id,
+      name: " Wide-awake bunny ",
       difficulty: "intermediate",
-      estimatedHours: "",
-      overview: "Now with a carrot.",
+      estimatedHours: "2,5",
+      typedIn: "sr-Latn",
     });
 
     expect(result).toEqual({ ok: true, value: undefined });
-    expect(await getPattern(ctx, created.value.id)).toMatchObject({
+    expect(await getPattern(ctx, id)).toEqual({
+      ...before,
       name: "Wide-awake bunny",
       difficulty: "intermediate",
+      estimatedHours: 2.5,
+    });
+  });
+
+  test("can leave out the difficulty and hours", async ({ ctx }) => {
+    const id = await addBunny(ctx);
+
+    await updatePatternDetails(ctx, {
+      id,
+      name: "Sleepy bunny",
+      difficulty: "",
+      estimatedHours: "",
+    });
+
+    expect(await getPattern(ctx, id)).toMatchObject({
+      difficulty: null,
       estimatedHours: null,
-      overview: "Now with a carrot.",
     });
   });
 
-  test("adds, edits, reorders and removes links", async ({ ctx }) => {
-    const created = await createPattern(ctx, bunny);
-    if (!created.ok) throw new Error(created.error);
-
-    await updatePattern(ctx, {
-      ...bunny,
-      id: created.value.id,
-      links: [
-        { url: "https://example.com/bunny", label: "Written notes" },
-        { url: "https://youtu.be/dQw4w9WgXcQ", label: "Ears" },
-      ],
-    });
-
-    expect(
-      (await getPattern(ctx, created.value.id))?.links.map(
-        ({ url, label }) => ({ url, label }),
-      ),
-    ).toEqual([
-      { url: "https://example.com/bunny", label: "Written notes" },
-      { url: "https://youtu.be/dQw4w9WgXcQ", label: "Ears" },
-    ]);
-  });
-
-  test("refuses invalid details and keeps the pattern as it was", async ({
+  test("refuses every wrong input at once and keeps the pattern as it was", async ({
     ctx,
   }) => {
-    const created = await createPattern(ctx, bunny);
-    if (!created.ok) throw new Error(created.error);
+    const id = await addBunny(ctx);
+    const before = await getPattern(ctx, id);
 
-    const result = await updatePattern(ctx, {
-      ...bunny,
-      id: created.value.id,
-      name: "Renamed",
-      links: [{ url: "not a link", label: "" }],
+    const result = await updatePatternDetails(ctx, {
+      id,
+      name: " ",
+      difficulty: "hard",
+      estimatedHours: "six",
     });
 
     expect(result).toEqual({
       ok: false,
-      fieldErrors: { "linkUrl.0": "invalid-link" },
+      error: "invalid-difficulty",
+      fieldErrors: { name: "name-required", estimatedHours: "invalid-hours" },
     });
-    expect(await getPattern(ctx, created.value.id)).toMatchObject({
-      name: "Sleepy bunny",
-      links: [{ label: "Video" }, { label: "" }],
-    });
+    expect(await getPattern(ctx, id)).toEqual(before);
   });
 
-  test("another workspace's can't be edited or read", async ({ ctx }) => {
+  test("another workspace's can't be changed or read", async ({ ctx }) => {
     const other = await createWorkspace();
-    const theirs = await createPattern(other, bunny);
-    if (!theirs.ok) throw new Error(theirs.error);
+    const theirs = await addBunny(other);
+    const before = await getPattern(other, theirs);
 
-    const result = await updatePattern(ctx, {
-      ...bunny,
-      id: theirs.value.id,
+    const result = await updatePatternDetails(ctx, {
+      id: theirs,
       name: "Mine now",
+      difficulty: "",
+      estimatedHours: "",
     });
 
     expect(result).toEqual({ ok: false, error: "not-found" });
-    expect(await getPattern(ctx, theirs.value.id)).toBeUndefined();
-    expect(await getPattern(other, theirs.value.id)).toMatchObject({
-      name: "Sleepy bunny",
-      links: [{ label: "Video" }, { label: "" }],
+    expect(await getPattern(ctx, theirs)).toBeUndefined();
+    expect(await getPattern(other, theirs)).toEqual(before);
+  });
+});
+
+describe("saving a pattern's links", () => {
+  test("adds, edits, reorders and removes them, and changes nothing else", async ({
+    ctx,
+  }) => {
+    const id = await addBunny(ctx);
+    const before = await getPattern(ctx, id);
+
+    const result = await updatePatternLinks(ctx, {
+      id,
+      links: [
+        { url: "https://example.com/bunny", label: "Written notes" },
+        { url: "youtu.be/dQw4w9WgXcQ", label: " Ears " },
+      ],
     });
+
+    const saved = [
+      {
+        id: expect.any(String),
+        url: "https://example.com/bunny",
+        label: "Written notes",
+      },
+      {
+        id: expect.any(String),
+        url: "https://youtu.be/dQw4w9WgXcQ",
+        label: "Ears",
+      },
+    ];
+    expect(await getPattern(ctx, id)).toEqual({ ...before, links: saved });
+    // It says how they were saved, for the form to go on from.
+    expect(result).toEqual({ ok: true, value: saved });
+  });
+
+  test("can remove them all", async ({ ctx }) => {
+    const id = await addBunny(ctx);
+
+    expect(await updatePatternLinks(ctx, { id, links: [] })).toEqual({
+      ok: true,
+      value: [],
+    });
+
+    expect(await getPattern(ctx, id)).toMatchObject({ links: [] });
+  });
+
+  test("refuses every wrong address by its place and keeps the links as they were", async ({
+    ctx,
+  }) => {
+    const id = await addBunny(ctx);
+    const before = await getPattern(ctx, id);
+
+    const result = await updatePatternLinks(ctx, {
+      id,
+      links: [
+        { url: "https://example.com/bunny", label: "Notes" },
+        { url: "", label: "Video" },
+        { url: "not a link", label: "" },
+      ],
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      fieldErrors: {
+        "linkUrl.1": "link-required",
+        "linkUrl.2": "invalid-link",
+      },
+    });
+    expect(await getPattern(ctx, id)).toEqual(before);
+  });
+
+  test("another workspace's can't be changed", async ({ ctx }) => {
+    const other = await createWorkspace();
+    const theirs = await addBunny(other);
+    const before = await getPattern(other, theirs);
+
+    const result = await updatePatternLinks(ctx, {
+      id: theirs,
+      links: [{ url: "https://example.com/mine", label: "" }],
+    });
+
+    expect(result).toEqual({ ok: false, error: "not-found" });
+    expect(await getPattern(other, theirs)).toEqual(before);
+  });
+});
+
+describe("saving a pattern's notes", () => {
+  test("changes them, and nothing else", async ({ ctx }) => {
+    const id = await addBunny(ctx);
+    const before = await getPattern(ctx, id);
+
+    const result = await updatePatternOverview(ctx, {
+      id,
+      overview: "\n  Now with a carrot.\nEars: pink.\n\n",
+    });
+
+    expect(result).toEqual({ ok: true, value: undefined });
+    expect(await getPattern(ctx, id)).toEqual({
+      ...before,
+      overview: "  Now with a carrot.\nEars: pink.",
+    });
+  });
+
+  test("can be cleared", async ({ ctx }) => {
+    const id = await addBunny(ctx);
+
+    await updatePatternOverview(ctx, { id, overview: "  \n" });
+
+    expect(await getPattern(ctx, id)).toMatchObject({ overview: "" });
+  });
+
+  test("another workspace's can't be changed", async ({ ctx }) => {
+    const other = await createWorkspace();
+    const theirs = await addBunny(other);
+    const before = await getPattern(other, theirs);
+
+    const result = await updatePatternOverview(ctx, {
+      id: theirs,
+      overview: "Mine now",
+    });
+
+    expect(result).toEqual({ ok: false, error: "not-found" });
+    expect(await getPattern(other, theirs)).toEqual(before);
   });
 });
 

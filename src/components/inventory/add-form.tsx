@@ -23,6 +23,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Notice } from "@/components/ui/notice";
 import { RadioChips } from "@/components/forms/radio-chips";
+import { Panel } from "@/components/ui/panel";
 import { inputGridStyle, linkStyle } from "@/components/ui/styles";
 import { Textarea } from "@/components/ui/textarea";
 import type { Currency } from "@/lib/currencies";
@@ -41,7 +42,6 @@ import { FieldInputs, sentFieldValues } from "./field-inputs";
 import { InventoryFormError, useInputMessages } from "./form-status";
 import { useThresholdDefault } from "./low-stock-threshold";
 import { AmountInputs, SkeinSizeInputs, UnitSelect } from "./measure-inputs";
-import { Panel } from "./panel";
 import { PhotoField, withPhoto, type PhotoChoice } from "./photo-field";
 
 const initialState: FormState = { error: null };

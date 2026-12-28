@@ -32,6 +32,16 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    return [
+      // A pattern's files had a page of their own. Its PDFs still do.
+      {
+        source: "/patterns/:id/files",
+        destination: "/patterns/:id/edit",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
