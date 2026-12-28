@@ -4,10 +4,10 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import {
+  crochetLoops,
   loopLabels,
   stitchLabel,
   type CrochetStitch,
-  type Loop,
 } from "@/lib/notation/crochet";
 import type { Insertion } from "@/lib/notation/insert";
 import type { Terminology } from "@/lib/notation/terminology";
@@ -24,8 +24,6 @@ const stitches: CrochetStitch[] = [
   "slip-stitch",
   "magic-ring",
 ];
-
-const loops: Loop[] = ["back", "front"];
 
 /**
  * Buttons that type stitches, loops, groups and repeats into a row's
@@ -45,7 +43,7 @@ export function StitchBar({
       const text = stitchLabel({ stitch }, terminology);
       return { insertion: { kind: "stitch", label: text } as const, text };
     }),
-    ...loops.map((loop) => {
+    ...crochetLoops.map((loop) => {
       const text = loopLabels[loop];
       return { insertion: { kind: "loop", label: text } as const, text };
     }),

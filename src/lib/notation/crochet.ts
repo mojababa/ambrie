@@ -60,8 +60,20 @@ const counts: Record<CrochetStitch, number> = {
 /** …except a row of chains alone, a foundation chain: each chain counts. */
 const foundation: CrochetStitch = "chain";
 
-/** Every stitch, from the most basic on. */
-export const crochetStitches = Object.keys(counts) as CrochetStitch[];
+/** Every stitch, in the order a list of abbreviations has them. */
+export const crochetStitches: CrochetStitch[] = [
+  "magic-ring",
+  "chain",
+  "slip-stitch",
+  "single",
+  "half-double",
+  "double",
+  "treble",
+  "double-treble",
+  "increase",
+  "decrease",
+  "invisible-decrease",
+];
 
 /** Stitches not worked into a loop of another. */
 const loopless = new Set<CrochetStitch>(["magic-ring", "chain"]);
@@ -159,6 +171,9 @@ const loops = new Map<string, Loop>([
   ["front loop only", "front"],
   ["front loops only", "front"],
 ]);
+
+/** Every loop, in the order they're listed. */
+export const crochetLoops: Loop[] = ["back", "front"];
 
 /** What patterns write for a loop, in either terminology. */
 export const loopLabels: Record<Loop, string> = { back: "BLO", front: "FLO" };

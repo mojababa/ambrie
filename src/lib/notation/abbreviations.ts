@@ -1,6 +1,7 @@
 // The abbreviations a pattern's rows use, for a list saying what each means.
 
 import {
+  crochetLoops,
   crochetStitches,
   loopLabels,
   parseCrochetRow,
@@ -23,8 +24,9 @@ export type Abbreviation =
 
 /**
  * Each stitch and loop the rows with these `instructions` use, once: the
- * stitches from the most basic on, then the loops. Read, and abbreviated,
- * in `terminology`. A row that can't be read as stitches adds nothing.
+ * stitches, then the loops, whatever order the rows use them in. Read, and
+ * abbreviated, in `terminology`. A row that can't be read as stitches adds
+ * nothing.
  */
 export function abbreviationsIn(
   instructions: string[],
@@ -49,7 +51,7 @@ export function abbreviationsIn(
       base,
     })),
   );
-  const loops = (["back", "front"] as const).map((loop) => ({
+  const loops = crochetLoops.map((loop) => ({
     kind: "loop" as const,
     label: loopLabels[loop],
     loop,

@@ -109,32 +109,27 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
         </div>
       </div>
       {pattern.archived && <Notice tone="calm">{t("archivedNotice")}</Notice>}
-      <section className="flex flex-col gap-space-3">
-        <h2 className="text-title-md">{t("overview")}</h2>
+      <PatternSection title={t("overview")}>
         {pattern.overview ? (
           <WrittenText>{pattern.overview}</WrittenText>
         ) : (
           <EmptyStateInline>{t("noOverview")}</EmptyStateInline>
         )}
-      </section>
-      <section
-        aria-label={tMaterials("title")}
-        className="flex flex-col gap-space-3"
-      >
-        <h2 className="text-title-md">{tMaterials("title")}</h2>
+      </PatternSection>
+      <PatternSection title={tMaterials("title")}>
         {slots.length ? (
           <MaterialsList slots={slots} />
         ) : (
           <EmptyStateInline>{tMaterials("none")}</EmptyStateInline>
         )}
-      </section>
+      </PatternSection>
       {pattern.gauge && (
-        <WrittenSection title={tSections("gauge")}>
+        <PatternSection title={tSections("gauge")}>
           <WrittenText>{pattern.gauge}</WrittenText>
-        </WrittenSection>
+        </PatternSection>
       )}
       {(abbreviations.length > 0 || pattern.abbreviations) && (
-        <WrittenSection title={tSections("abbreviations")}>
+        <PatternSection title={tSections("abbreviations")}>
           {abbreviations.length > 0 && (
             <AbbreviationList
               abbreviations={abbreviations}
@@ -144,31 +139,27 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
           {pattern.abbreviations && (
             <WrittenText>{pattern.abbreviations}</WrittenText>
           )}
-        </WrittenSection>
+        </PatternSection>
       )}
-      <section
-        aria-label={tInstructions("title")}
-        className="flex flex-col gap-space-3"
-      >
-        <h2 className="text-title-md">{tInstructions("title")}</h2>
+      <PatternSection title={tInstructions("title")}>
         {parts.length ? (
           <InstructionsView parts={parts} />
         ) : (
           <EmptyStateInline>{tInstructions("none")}</EmptyStateInline>
         )}
-      </section>
+      </PatternSection>
       {pattern.finishing && (
-        <WrittenSection title={tSections("finishing")}>
+        <PatternSection title={tSections("finishing")}>
           <WrittenText>{pattern.finishing}</WrittenText>
-        </WrittenSection>
+        </PatternSection>
       )}
       <PatternFiles patternId={pattern.id} attachments={attachments} />
     </PatternViewer>
   );
 }
 
-/** A section of the written pattern, left out when there's nothing in it. */
-function WrittenSection({
+/** One section of the pattern's page, under its `title`. */
+function PatternSection({
   title,
   children,
 }: {
