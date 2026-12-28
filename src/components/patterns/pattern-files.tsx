@@ -27,7 +27,7 @@ export function PatternFiles({
       <div className="flex flex-wrap items-center justify-between gap-space-3">
         <h2 className="text-title-md">{t("title")}</h2>
         <Link
-          href={`/patterns/${patternId}/files`}
+          href={`/patterns/${patternId}/edit`}
           className={buttonVariants({ variant: "outline" })}
         >
           {attachments.length ? t("manage") : t("add")}

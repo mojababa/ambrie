@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 
+import { Panel, PanelRow, panelRowStyle } from "@/components/ui/panel";
 import type { SuggestingPattern } from "@/server/patterns/materials";
-
-import { Panel, PanelRow, panelRowStyle } from "./panel";
 
 /**
  * The patterns that suggest the material of the variant `variantId`, saying

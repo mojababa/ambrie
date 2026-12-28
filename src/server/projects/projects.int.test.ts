@@ -21,7 +21,9 @@ import {
   archivePattern,
   createPattern,
   deletePattern,
-  updatePattern,
+  updatePatternDetails,
+  updatePatternLinks,
+  updatePatternOverview,
 } from "@/server/patterns/patterns";
 
 import { addPhoto, preparePhotoUpload } from "./photos";
@@ -243,14 +245,19 @@ describe("the snapshot", () => {
     const before = await getProject(ctx, id);
 
     value(
-      await updatePattern(ctx, {
-        id: bunny.id,
+      await updatePatternDetails(ctx, {
         ...bunny.pattern,
+        id: bunny.id,
         name: "Wide-awake bunny",
-        overview: "Tall and thin",
-        links: [],
       }),
     );
+    value(
+      await updatePatternOverview(ctx, {
+        id: bunny.id,
+        overview: "Tall and thin",
+      }),
+    );
+    value(await updatePatternLinks(ctx, { id: bunny.id, links: [] }));
     value(
       await updatePart(ctx, {
         id: bunny.headId,

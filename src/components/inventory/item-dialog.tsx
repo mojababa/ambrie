@@ -9,9 +9,9 @@ import {
 } from "@/app/[locale]/(app)/inventory/actions";
 import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
+import { FormDialog } from "@/components/ui/form-dialog";
 import type { Item } from "@/server/inventory/items";
 
-import { FormDialog } from "./form-dialog";
 import { InventoryFormError } from "./form-status";
 import { ItemForm, type EditableItem } from "./item-form";
 

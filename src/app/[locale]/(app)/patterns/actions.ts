@@ -43,7 +43,10 @@ import {
   createPattern,
   deletePattern,
   restorePattern,
-  updatePattern,
+  updatePatternDetails,
+  updatePatternLinks,
+  updatePatternOverview,
+  type PatternLink,
 } from "@/server/patterns/patterns";
 import type { FieldErrors, Result } from "@/server/result";
 import {
@@ -67,18 +70,33 @@ export type FormState = Refusable & {
   error: PatternError | null;
   /** Why each refused input was refused, by the name it is sent under. */
   fieldErrors?: FieldErrors<PatternError>;
+  /** Whether it was saved, for a form that closes then. */
+  saved?: boolean;
 };
+
+/** The links form's state: once saved, with the links as they were saved. */
+export type LinksFormState = FormState & { links?: PatternLink[] };
 
 const text = (form: FormData, name: string) => String(form.get(name) ?? "");
 
+/** A pattern's name, difficulty and hours as the patterns module takes them. */
+async function detailsInput(form: FormData) {
+  const { locale } = await requireUser();
+  return {
+    name: text(form, "name"),
+    difficulty: text(form, "difficulty"),
+    estimatedHours: text(form, "estimatedHours"),
+    typedIn: locale,
+  };
+}
+
 /**
- * The pattern form as the patterns module takes it. Links are sent as
+ * A pattern's links as the patterns module takes them. They are sent as
  * parallel `linkUrl` and `linkLabel` lists in display order; rows left
  * blank are dropped, as the form starts with one. `rows` holds the form's
  * row of each link kept.
  */
-async function patternInput(form: FormData) {
-  const { locale } = await requireUser();
+function linksInput(form: FormData) {
   const labels = form.getAll("linkLabel").map(String);
   const kept = form
     .getAll("linkUrl")
@@ -88,23 +106,16 @@ async function patternInput(form: FormData) {
     }))
     .filter(({ link }) => link.url.trim() || link.label.trim());
   return {
-    input: {
-      name: text(form, "name"),
-      difficulty: text(form, "difficulty"),
-      estimatedHours: text(form, "estimatedHours"),
-      overview: text(form, "overview"),
-      links: kept.map(({ link }) => link),
-      typedIn: locale,
-    },
+    links: kept.map(({ link }) => link),
     rows: kept.map(({ row }) => row),
   };
 }
 
 /**
- * The pattern form's state once refused: a link's address keyed by the
- * form's row, as the form lists them.
+ * The state of a form with links once refused: a link's address keyed by
+ * the form's row, as the form lists them.
  */
-function patternRefusal(
+function linksRefusal(
   result: { error?: PatternError; fieldErrors?: FieldErrors<PatternError> },
   rows: number[],
   form: FormData,
@@ -120,24 +131,66 @@ export async function createPatternAction(
   form: FormData,
 ): Promise<FormState> {
   const ctx = await requireWorkspaceContext();
-  const { input, rows } = await patternInput(form);
-  const result = await createPattern(ctx, input);
-  if (!result.ok) return patternRefusal(result, rows, form);
+  const { links, rows } = linksInput(form);
+  const result = await createPattern(ctx, {
+    ...(await detailsInput(form)),
+    overview: text(form, "overview"),
+    links,
+  });
+  if (!result.ok) return linksRefusal(result, rows, form);
   await leaveToast("saved");
   redirect(`/patterns/${result.value.id}`);
 }
 
-export async function updatePatternAction(
+// Each of the edit page's forms saves alone, and stays on the page.
+
+/** Changes the name, difficulty and hours of the pattern `id`. */
+export async function updatePatternDetailsAction(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
   const ctx = await requireWorkspaceContext();
-  const id = text(form, "id");
-  const { input, rows } = await patternInput(form);
-  const result = await updatePattern(ctx, { id, ...input });
-  if (!result.ok) return patternRefusal(result, rows, form);
+  const result = await updatePatternDetails(ctx, {
+    id: text(form, "id"),
+    ...(await detailsInput(form)),
+  });
+  if (!result.ok) return inputsRefusal(result, form);
+  refresh();
   await leaveToast("saved");
-  redirect(`/patterns/${id}`);
+  return { error: null, saved: true };
+}
+
+/** Changes the notes, its overview, of the pattern `id`. */
+export async function updatePatternOverviewAction(
+  _previous: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const ctx = await requireWorkspaceContext();
+  const result = await updatePatternOverview(ctx, {
+    id: text(form, "id"),
+    overview: text(form, "overview"),
+  });
+  if (!result.ok) return refusal(result.error, form);
+  refresh();
+  await leaveToast("saved");
+  return { error: null };
+}
+
+/** Replaces the links of the pattern `id`. */
+export async function updatePatternLinksAction(
+  _previous: LinksFormState,
+  form: FormData,
+): Promise<LinksFormState> {
+  const ctx = await requireWorkspaceContext();
+  const { links, rows } = linksInput(form);
+  const result = await updatePatternLinks(ctx, {
+    id: text(form, "id"),
+    links,
+  });
+  if (!result.ok) return linksRefusal(result, rows, form);
+  refresh();
+  await leaveToast("saved");
+  return { error: null, links: result.value };
 }
 
 // ── Instructions ──────────────────────────────────────────────────────────────

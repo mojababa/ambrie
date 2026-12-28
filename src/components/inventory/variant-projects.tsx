@@ -2,9 +2,9 @@ import { useTranslations } from "next-intl";
 
 import { ContinueTo } from "@/components/projects/continue-to";
 import { EmptyStateInline } from "@/components/ui/empty-state";
+import { Panel, PanelRow, panelRowStyle } from "@/components/ui/panel";
 import type { ReservingProject } from "@/server/projects/materials";
 
-import { Panel, PanelRow, panelRowStyle } from "./panel";
 import { useFormatAmount, type AmountMeasure } from "./use-format-amount";
 
 /**

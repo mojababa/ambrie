@@ -30,9 +30,10 @@ export async function patternExists(
 /**
  * Locks the workspace's pattern `patternId` until the transaction `ctx.db`
  * ends, so that changes to what it holds go one at a time: the order of its
- * parts, rows and material slots stays without gaps, two attachments can't
- * both become its one cover, and a delete takes along every file attached
- * until then. False when there is no such pattern.
+ * parts, rows and material slots stays without gaps, two saves of its links
+ * don't both leave theirs, two attachments can't both become its one cover,
+ * and a delete takes along every file attached until then. False when there is
+ * no such pattern.
  */
 export function lockPattern(ctx: Queries, patternId: string) {
   return patternExists(ctx, patternId, true);

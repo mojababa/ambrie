@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
+import { Panel } from "@/components/ui/panel";
 import { linkStyle } from "@/components/ui/styles";
 import { startOfDay } from "@/lib/dates";
 import { minorUnitDigits, type Currency } from "@/lib/currencies";
@@ -16,7 +17,6 @@ import type { Transaction } from "@/server/ledger/transactions";
 
 import { LowStockBadge } from "./low-stock-badge";
 import { LowStockThreshold } from "./low-stock-threshold";
-import { Panel } from "./panel";
 import { SkeinDots, SkeinTotals } from "./skein-amounts";
 import { StockDialog, type EditableTransaction } from "./stock-dialog";
 import { useFormatAmount, type AmountMeasure } from "./use-format-amount";
