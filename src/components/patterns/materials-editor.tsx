@@ -116,9 +116,9 @@ export function MaterialsEditor({
         aria-labelledby={addId}
         className={cn(addBoxStyle, "flex flex-col gap-space-3")}
       >
-        <h2 id={addId} className="text-title-sm">
+        <h3 id={addId} className="text-title-sm">
           {t("add")}
-        </h2>
+        </h3>
         {choices.length ? (
           <SlotForm
             target={{ patternId }}

@@ -63,6 +63,7 @@ export function AttachmentsEditor({
     <div className="flex flex-col gap-space-6">
       <section className={cn(addBoxStyle, "flex flex-col gap-space-2")}>
         <FileButton
+          variant="outline"
           className="self-start"
           multiple
           accept={acceptedTypes(patternAttachmentKinds)}

@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { signUp, verifyEmail } from "./support/account";
 import { newEmailAddress } from "./support/mailbox";
 import { addToInventory } from "./support/inventory";
+import { editPattern, sectionButton } from "./support/patterns";
 
 /** Slows what the page downloads, as a poor connection does, until undone. */
 async function slowDownloads(page: Page) {
@@ -16,9 +17,14 @@ async function slowDownloads(page: Page) {
   return () => network.detach();
 }
 
+/** What the pattern calls for, on its edit page and its own. */
+function callsFor(page: Page) {
+  return page.getByRole("region", { name: "Calls for" });
+}
+
 /** The pattern's requirements as listed. */
 function requirements(page: Page) {
-  return page.getByRole("main").getByRole("listitem");
+  return callsFor(page).getByRole("listitem");
 }
 
 test("maker lists what a pattern calls for", async ({ page }) => {
@@ -33,7 +39,8 @@ test("maker lists what a pattern calls for", async ({ page }) => {
   await page.getByLabel("Name").fill("Sleepy bunny");
   await page.getByRole("button", { name: "Add pattern" }).click();
   await expect(page.getByText("No requirements listed yet.")).toBeVisible();
-  await page.getByRole("link", { name: "Add requirements" }).click();
+  await editPattern(page);
+  await sectionButton(page, "Calls for").click();
 
   const add = page.getByRole("region", { name: "Add a requirement" });
   await add.getByLabel("Name").fill("Colour A – main");
@@ -80,23 +87,27 @@ test("maker lists what a pattern calls for", async ({ page }) => {
   await eyes.getByRole("button", { name: "Move up" }).click();
   await expect(requirements(page)).toHaveText([/^Eyes/, /^Colour A – main/]);
   await eyes.getByRole("button", { name: "Edit" }).click();
-  await page.getByLabel("Name").first().fill("Safety eyes");
-  await page.getByLabel("Description").first().fill("10 mm");
-  await page.getByRole("button", { name: "Save" }).click();
+  await callsFor(page).getByLabel("Name").first().fill("Safety eyes");
+  await callsFor(page).getByLabel("Description").first().fill("10 mm");
+  await callsFor(page).getByRole("button", { name: "Save" }).click();
   await expect(requirements(page).first()).toHaveText(
     /Safety eyes.*2 pieces.*Safety eyes · 10 mm/,
   );
 
   // The pattern lists what it calls for.
   await page.getByRole("link", { name: "Back to the pattern" }).click();
-  const callsFor = page.getByRole("region", { name: "Calls for" });
-  await expect(callsFor.getByRole("listitem")).toHaveText([
+  await expect(page).toHaveURL(/\/patterns\/[0-9a-f-]{36}$/);
+  await expect(requirements(page)).toHaveText([
     /Safety eyes.*2 pieces/,
     /Colour A – main.*100 grams/,
   ]);
 
+  // The requirements' own page, from before they were on the edit page,
+  // leads to their section.
+  await page.goto(`${page.url()}/materials`);
+  await expect(page).toHaveURL(/\/edit\?section=calls-for$/);
+
   // Delete one.
-  await callsFor.getByRole("link", { name: "Edit requirements" }).click();
   await page
     .getByRole("group", { name: "Safety eyes: actions" })
     .getByRole("button", { name: "Delete" })

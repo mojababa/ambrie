@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -7,20 +6,25 @@ import { Suspense } from "react";
 
 import { AttachmentsEditor } from "@/components/patterns/attachments-editor";
 import { PatternDetailsDialog } from "@/components/patterns/details-dialog";
+import { EditSections } from "@/components/patterns/edit-sections";
+import { InstructionsEditor } from "@/components/patterns/instructions-editor";
 import { LinksForm } from "@/components/patterns/links-form";
+import { MaterialsEditor } from "@/components/patterns/materials-editor";
 import { NotesForm } from "@/components/patterns/notes-form";
 import { PatternFacts } from "@/components/patterns/pattern-facts";
 import { PatternLifecycleButtons } from "@/components/patterns/pattern-lifecycle-buttons";
 import { PatternThumbnail } from "@/components/patterns/pattern-thumbnail";
 import { BackLink } from "@/components/ui/back-link";
-import { buttonVariants } from "@/components/ui/button";
-import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
 import { Notice } from "@/components/ui/notice";
 import { Panel } from "@/components/ui/panel";
+import { getStitchTerminology } from "@/server/accounts/preferences";
 import { getAttachments } from "@/server/patterns/attachments";
 import { getInstructions } from "@/server/patterns/instructions";
-import { getMaterialSlots } from "@/server/patterns/materials";
+import {
+  getMaterialChoices,
+  getMaterialSlots,
+} from "@/server/patterns/materials";
 import { getPattern, type Pattern } from "@/server/patterns/patterns";
 import { requireWorkspaceContext } from "@/server/session";
 
@@ -48,12 +52,15 @@ async function EditPattern({ params }: { params: Promise<{ id: string }> }) {
     requireWorkspaceContext(),
     params,
   ]);
-  const [pattern, slots, parts, attachments] = await Promise.all([
-    getPattern(ctx, id),
-    getMaterialSlots(ctx, id),
-    getInstructions(ctx, id),
-    getAttachments(ctx, id),
-  ]);
+  const [pattern, slots, choices, parts, terminology, attachments] =
+    await Promise.all([
+      getPattern(ctx, id),
+      getMaterialSlots(ctx, id),
+      getMaterialChoices(ctx),
+      getInstructions(ctx, id),
+      getStitchTerminology(ctx),
+      getAttachments(ctx, id),
+    ]);
   if (!pattern) notFound();
 
   return (
@@ -68,46 +75,48 @@ async function EditPattern({ params }: { params: Promise<{ id: string }> }) {
       {pattern.archived && (
         <Notice tone="calm">{t("pattern.archivedNotice")}</Notice>
       )}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-space-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start xl:grid-cols-[minmax(0,1fr)_420px]">
-        <div className="flex min-w-0 flex-col gap-space-5">
-          <WrittenPanel
-            title={t("materials.title")}
-            empty={slots.length ? undefined : t("materials.none")}
-            href={`/patterns/${pattern.id}/materials`}
-            action={slots.length ? t("materials.edit") : t("materials.list")}
-          />
-          <WrittenPanel
-            title={t("instructions.title")}
-            empty={parts.length ? undefined : t("instructions.none")}
-            href={`/patterns/${pattern.id}/instructions`}
-            action={
-              parts.length ? t("instructions.edit") : t("instructions.write")
-            }
-          />
-        </div>
-        <div className="flex min-w-0 flex-col gap-space-5">
-          <Panel title={t("files.withLinks")}>
-            <p className="text-small text-ink-muted">{t("files.intro")}</p>
-            <AttachmentsEditor
+      <EditSections
+        patternId={pattern.id}
+        sections={{
+          "calls-for": (
+            <Panel title={t("materials.title")}>
+              <p className="text-small text-ink-muted">
+                {t("materials.intro")}
+              </p>
+              <MaterialsEditor
+                patternId={pattern.id}
+                slots={slots}
+                choices={choices}
+              />
+            </Panel>
+          ),
+          parts: (
+            <InstructionsEditor
               patternId={pattern.id}
-              attachments={attachments}
+              parts={parts}
+              terminology={terminology}
             />
-            <div className="mt-space-2 border-t pt-space-5">
-              <LinksForm patternId={pattern.id} links={pattern.links} />
-            </div>
-          </Panel>
-          <Panel title={t("pattern.overview")}>
-            <NotesForm patternId={pattern.id} overview={pattern.overview} />
-          </Panel>
-          <div className="flex flex-col gap-space-3 pt-space-3">
-            <p className="text-small text-ink-muted">{t("lifecycle.hint")}</p>
-            <PatternLifecycleButtons
-              id={pattern.id}
-              archived={pattern.archived}
-            />
+          ),
+        }}
+      >
+        <Panel title={t("files.withLinks")}>
+          <p className="text-small text-ink-muted">{t("files.intro")}</p>
+          <AttachmentsEditor patternId={pattern.id} attachments={attachments} />
+          <div className="mt-space-2 border-t pt-space-5">
+            <LinksForm patternId={pattern.id} links={pattern.links} />
           </div>
+        </Panel>
+        <Panel title={t("pattern.overview")}>
+          <NotesForm patternId={pattern.id} overview={pattern.overview} />
+        </Panel>
+        <div className="flex flex-col gap-space-3 pt-space-3">
+          <p className="text-small text-ink-muted">{t("lifecycle.hint")}</p>
+          <PatternLifecycleButtons
+            id={pattern.id}
+            archived={pattern.archived}
+          />
         </div>
-      </div>
+      </EditSections>
     </>
   );
 }
@@ -143,34 +152,5 @@ function EditHeader({
         <PatternFacts pattern={pattern} />
       </div>
     </header>
-  );
-}
-
-/** The way to a page of its own where a part of the pattern is written. */
-function WrittenPanel({
-  title,
-  empty,
-  href,
-  action,
-}: {
-  title: string;
-  /** What to say when nothing is written there yet. */
-  empty?: string;
-  href: string;
-  action: string;
-}) {
-  return (
-    <Panel title={title}>
-      {empty && <EmptyStateInline>{empty}</EmptyStateInline>}
-      <Link
-        href={href}
-        className={buttonVariants({
-          variant: "outline",
-          className: "self-start",
-        })}
-      >
-        {action}
-      </Link>
-    </Panel>
   );
 }

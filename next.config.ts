@@ -34,7 +34,18 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      // A pattern's files had a page of their own. Its PDFs still do.
+      // A pattern's requirements, instructions and files had pages of their
+      // own. Its PDFs still do.
+      {
+        source: "/patterns/:id/materials",
+        destination: "/patterns/:id/edit?section=calls-for",
+        permanent: true,
+      },
+      {
+        source: "/patterns/:id/instructions",
+        destination: "/patterns/:id/edit",
+        permanent: true,
+      },
       {
         source: "/patterns/:id/files",
         destination: "/patterns/:id/edit",

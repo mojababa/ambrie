@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { signUp, verifyEmail } from "./support/account";
 import { expectAmbrieLogo } from "./support/logo";
 import { newEmailAddress } from "./support/mailbox";
+import { addPart, editPattern } from "./support/patterns";
 
 const region = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
@@ -80,17 +81,11 @@ test("maker continues from their bookmarks and stops the timer from home", async
   await page.goto("/patterns/new");
   await page.getByLabel("Name").fill("Bear");
   await page.getByRole("button", { name: "Add pattern" }).click();
-  await page.getByRole("link", { name: "Write instructions" }).click();
-  const addPart = region(page, "Add part");
-  await addPart.getByLabel("Part name").fill("Body");
-  await addPart.getByRole("button", { name: "Add part" }).click();
-  await expect(region(page, "Body")).toBeVisible();
-  await addPart.getByLabel("Part name").fill("Arm");
-  await addPart.getByLabel("How many to make").fill("2");
-  await addPart.getByRole("button", { name: "Add part" }).click();
-  await expect(region(page, "Arm")).toBeVisible();
+  await editPattern(page);
+  await addPart(page, "Body");
   await addRow(page, "Body", "6 sc in MR");
   await addRow(page, "Body", "inc x6");
+  await addPart(page, "Arm", "2");
   await addRow(page, "Arm", "5 sc in MR");
   await addRow(page, "Arm", "sc x5");
 

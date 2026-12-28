@@ -4,6 +4,7 @@ import { signUp, verifyEmail } from "./support/account";
 import { figure } from "./support/figure";
 import { newEmailAddress } from "./support/mailbox";
 import { addToInventory, openVariant } from "./support/inventory";
+import { editPattern, sectionButton } from "./support/patterns";
 
 test("maker plans what a project uses and reserves it", async ({ page }) => {
   const email = newEmailAddress();
@@ -29,7 +30,8 @@ test("maker plans what a project uses and reserves it", async ({ page }) => {
   await page.goto("/patterns/new");
   await page.getByLabel("Name").fill("Sleepy bunny");
   await page.getByRole("button", { name: "Add pattern" }).click();
-  await page.getByRole("link", { name: "Add requirements" }).click();
+  await editPattern(page);
+  await sectionButton(page, "Calls for").click();
   const add = page.getByRole("region", { name: "Add a requirement" });
   await add.getByLabel("Name").fill("Colour A");
   await add.getByLabel("Kind of material").selectOption({ label: "Yarn" });
