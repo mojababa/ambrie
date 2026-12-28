@@ -13,8 +13,8 @@ import {
   getPattern,
   restorePattern,
   updatePatternDetails,
-  updatePatternOverview,
   updatePatternLinks,
+  updatePatternTexts,
 } from "./patterns";
 
 const { store } = createTestFileStore();
@@ -322,43 +322,70 @@ describe("saving a pattern's links", () => {
   });
 });
 
-describe("saving a pattern's notes", () => {
-  test("changes them, and nothing else", async ({ ctx }) => {
+describe("saving a pattern's texts", () => {
+  test("a new pattern has none but its notes", async ({ ctx }) => {
     const id = await addBunny(ctx);
-    const before = await getPattern(ctx, id);
 
-    const result = await updatePatternOverview(ctx, {
-      id,
-      overview: "\n  Now with a carrot.\nEars: pink.\n\n",
-    });
-
-    expect(result).toEqual({ ok: true, value: undefined });
-    expect(await getPattern(ctx, id)).toEqual({
-      ...before,
-      overview: "  Now with a carrot.\nEars: pink.",
+    expect(await getPattern(ctx, id)).toMatchObject({
+      gauge: "",
+      abbreviations: "",
+      finishing: "",
     });
   });
 
-  test("can be cleared", async ({ ctx }) => {
-    const id = await addBunny(ctx);
+  describe.for([
+    ["notes", "overview"],
+    ["gauge", "gauge"],
+    ["own abbreviations", "abbreviations"],
+    ["finishing", "finishing"],
+  ] as const)("its %s", ([, text]) => {
+    test("change alone, without the blank lines around them", async ({
+      ctx,
+    }) => {
+      const id = await addBunny(ctx);
+      await updatePatternTexts(ctx, {
+        id,
+        overview: "Floppy ears.",
+        gauge: "22 sc × 24 rounds = 10 cm",
+        abbreviations: "bobble – 5 dc together",
+        finishing: "Weave in the ends.",
+      });
+      const before = await getPattern(ctx, id);
 
-    await updatePatternOverview(ctx, { id, overview: "  \n" });
+      const result = await updatePatternTexts(ctx, {
+        id,
+        [text]: "\n  Now with a carrot.\nEars: pink.\n\n",
+      });
 
-    expect(await getPattern(ctx, id)).toMatchObject({ overview: "" });
-  });
-
-  test("another workspace's can't be changed", async ({ ctx }) => {
-    const other = await createWorkspace();
-    const theirs = await addBunny(other);
-    const before = await getPattern(other, theirs);
-
-    const result = await updatePatternOverview(ctx, {
-      id: theirs,
-      overview: "Mine now",
+      expect(result).toEqual({ ok: true, value: undefined });
+      expect(await getPattern(ctx, id)).toEqual({
+        ...before,
+        [text]: "  Now with a carrot.\nEars: pink.",
+      });
     });
 
-    expect(result).toEqual({ ok: false, error: "not-found" });
-    expect(await getPattern(other, theirs)).toEqual(before);
+    test("can be cleared", async ({ ctx }) => {
+      const id = await addBunny(ctx);
+      await updatePatternTexts(ctx, { id, [text]: "Ears: pink." });
+
+      await updatePatternTexts(ctx, { id, [text]: "  \n" });
+
+      expect(await getPattern(ctx, id)).toMatchObject({ [text]: "" });
+    });
+
+    test("can't be changed in another workspace's pattern", async ({ ctx }) => {
+      const other = await createWorkspace();
+      const theirs = await addBunny(other);
+      const before = await getPattern(other, theirs);
+
+      const result = await updatePatternTexts(ctx, {
+        id: theirs,
+        [text]: "Mine now",
+      });
+
+      expect(result).toEqual({ ok: false, error: "not-found" });
+      expect(await getPattern(other, theirs)).toEqual(before);
+    });
   });
 });
 

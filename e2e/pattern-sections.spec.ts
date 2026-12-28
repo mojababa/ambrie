@@ -116,6 +116,101 @@ test("what's typed stays through sections, parts and other saves", async ({
   await expect(requirement.getByLabel("Name")).toHaveValue("Colour A");
 });
 
+test("gauge, abbreviations and finishing are written in sections of their own", async ({
+  page,
+}) => {
+  await newPattern(page);
+  await expect(
+    page.getByRole("group", { name: "Sections" }).getByRole("button"),
+  ).toHaveText(["Calls for", "Gauge", "Abbreviations", "Parts", "Finishing"]);
+  const editUrl = page.url();
+  const main = page.getByRole("main");
+  const headings = main.getByRole("heading", { level: 2 });
+  const tuckedAway = page
+    .getByRole("status")
+    .filter({ hasText: "Tucked away." });
+  const abbreviations = region(page, "Abbreviations");
+  /** Each abbreviation listed, with its full name. */
+  const listed = async () => {
+    const terms = await abbreviations.getByRole("term").allTextContents();
+    const names = await abbreviations.getByRole("definition").allTextContents();
+    return terms.map((term, index) => `${term}: ${names[index]}`);
+  };
+
+  // With nothing in them, the pattern's page leaves all three out.
+  await sectionButton(page, "Abbreviations").click();
+  await expect(
+    abbreviations.getByText("No stitches in your rows yet."),
+  ).toBeVisible();
+  await main.getByRole("link", { name: "Back to the pattern" }).click();
+  await expect(headings).toHaveText([
+    "Notes",
+    "Calls for",
+    "Instructions",
+    "Files",
+  ]);
+
+  // The abbreviations fill in from the rows; one not in stitches adds none.
+  await page.goto(editUrl);
+  await addPart(page, "Head");
+  const head = region(page, "Head");
+  for (const row of ["6 sc in MR", "BLO: sc2tog x3", "Sew on 2 dc ears"]) {
+    await head.getByLabel("Instruction").fill(row);
+    await head.getByRole("button", { name: "Add row" }).click();
+    await expect(head.getByLabel("Instruction")).toHaveValue("");
+  }
+  await sectionButton(page, "Abbreviations").click();
+  const usTerms = [
+    "MR: magic ring",
+    "sc: single crochet",
+    "sc dec: single crochet decrease",
+    "BLO: back loop only",
+  ];
+  await expect.poll(listed).toEqual(usTerms);
+
+  // Each text saves alone: what's typed in the others stays, unsaved.
+  const texts = [
+    ["Gauge", "Gauge", "Save gauge", "22 sc × 24 rounds = 10 cm"],
+    [
+      "Abbreviations",
+      "Your own abbreviations",
+      "Save abbreviations",
+      "bob – bobble stitch",
+    ],
+    ["Finishing", "Finishing", "Save finishing", "Sew on the ears."],
+  ] as const;
+  const box = (section: string, label: string) =>
+    region(page, section).getByRole("textbox", { name: label });
+  for (const [section, label, , text] of texts) {
+    await sectionButton(page, section).click();
+    await box(section, label).fill(text);
+  }
+  for (const [section, label, save, text] of texts) {
+    await sectionButton(page, section).click();
+    await region(page, section).getByRole("button", { name: save }).click();
+    await expect(tuckedAway).toBeVisible();
+    await expect(box(section, label)).toHaveValue(text);
+    await expect(tuckedAway).toBeHidden({ timeout: 6_000 });
+  }
+  await expect(page).toHaveURL(/section=finishing/);
+
+  // The pattern's page has them in the order they're followed.
+  await main.getByRole("link", { name: "Back to the pattern" }).click();
+  await expect(headings).toHaveText([
+    "Notes",
+    "Calls for",
+    "Gauge",
+    "Abbreviations",
+    "Instructions",
+    "Finishing",
+    "Files",
+  ]);
+  expect(await listed()).toEqual(usTerms);
+  for (const [section, , , text] of texts) {
+    await expect(region(page, section).getByText(text)).toBeVisible();
+  }
+});
+
 test("on a phone, a part chosen from a long list comes into view", async ({
   page,
 }) => {

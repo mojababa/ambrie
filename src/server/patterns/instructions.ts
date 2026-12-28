@@ -419,6 +419,11 @@ export async function deleteRow(
   return deleted ? ok() : err("not-found");
 }
 
+/** What every row of `parts` says to do, in order. */
+export function instructionsOf(parts: PatternPart[]): string[] {
+  return parts.flatMap((part) => part.rows.map((row) => row.instruction));
+}
+
 /**
  * The written instructions of the workspace's pattern `patternId`, parts in
  * order with their rows. Empty when it has none, or there is no such pattern.

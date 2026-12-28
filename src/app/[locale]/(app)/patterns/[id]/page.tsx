@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { StoredImage } from "@/components/app/stored-image";
+import { AbbreviationList } from "@/components/patterns/abbreviation-list";
 import { InstructionsView } from "@/components/patterns/instructions-view";
 import { MaterialsList } from "@/components/patterns/materials-list";
 import { PatternFacts } from "@/components/patterns/pattern-facts";
@@ -16,9 +17,14 @@ import { buttonVariants } from "@/components/ui/button";
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
 import { Loader } from "@/components/ui/loader";
+import { abbreviationsIn } from "@/lib/notation/abbreviations";
 import { embedUrl, linkSite } from "@/lib/pattern-links";
+import { getStitchTerminology } from "@/server/accounts/preferences";
 import { getAttachments } from "@/server/patterns/attachments";
-import { getInstructions } from "@/server/patterns/instructions";
+import {
+  getInstructions,
+  instructionsOf,
+} from "@/server/patterns/instructions";
 import { getMaterialSlots } from "@/server/patterns/materials";
 import { getPattern } from "@/server/patterns/patterns";
 import { requireWorkspaceContext } from "@/server/session";
@@ -43,23 +49,25 @@ export default function PatternPage({
 }
 
 async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
-  const [t, tMaterials, tInstructions, tFiles, ctx, { id }] = await Promise.all(
-    [
+  const [t, tSections, tMaterials, tInstructions, tFiles, ctx, { id }] =
+    await Promise.all([
       getTranslations("Patterns.pattern"),
+      getTranslations("Patterns.sections"),
       getTranslations("Patterns.materials"),
       getTranslations("Patterns.instructions"),
       getTranslations("Patterns.files"),
       requireWorkspaceContext(),
       params,
-    ],
-  );
-  const [pattern, slots, parts, attachments] = await Promise.all([
+    ]);
+  const [pattern, slots, parts, terminology, attachments] = await Promise.all([
     getPattern(ctx, id),
     getMaterialSlots(ctx, id),
     getInstructions(ctx, id),
+    getStitchTerminology(ctx),
     getAttachments(ctx, id),
   ]);
   if (!pattern) notFound();
+  const abbreviations = abbreviationsIn(instructionsOf(parts), terminology);
   const cover = attachments.find((attachment) => attachment.cover);
 
   return (
@@ -104,7 +112,7 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
       <section className="flex flex-col gap-space-3">
         <h2 className="text-title-md">{t("overview")}</h2>
         {pattern.overview ? (
-          <p className="break-words whitespace-pre-wrap">{pattern.overview}</p>
+          <WrittenText>{pattern.overview}</WrittenText>
         ) : (
           <EmptyStateInline>{t("noOverview")}</EmptyStateInline>
         )}
@@ -120,6 +128,24 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
           <EmptyStateInline>{tMaterials("none")}</EmptyStateInline>
         )}
       </section>
+      {pattern.gauge && (
+        <WrittenSection title={tSections("gauge")}>
+          <WrittenText>{pattern.gauge}</WrittenText>
+        </WrittenSection>
+      )}
+      {(abbreviations.length > 0 || pattern.abbreviations) && (
+        <WrittenSection title={tSections("abbreviations")}>
+          {abbreviations.length > 0 && (
+            <AbbreviationList
+              abbreviations={abbreviations}
+              terminology={terminology}
+            />
+          )}
+          {pattern.abbreviations && (
+            <WrittenText>{pattern.abbreviations}</WrittenText>
+          )}
+        </WrittenSection>
+      )}
       <section
         aria-label={tInstructions("title")}
         className="flex flex-col gap-space-3"
@@ -131,7 +157,33 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
           <EmptyStateInline>{tInstructions("none")}</EmptyStateInline>
         )}
       </section>
+      {pattern.finishing && (
+        <WrittenSection title={tSections("finishing")}>
+          <WrittenText>{pattern.finishing}</WrittenText>
+        </WrittenSection>
+      )}
       <PatternFiles patternId={pattern.id} attachments={attachments} />
     </PatternViewer>
   );
+}
+
+/** A section of the written pattern, left out when there's nothing in it. */
+function WrittenSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-space-3">
+      <h2 className="text-title-md">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** Free text as the maker typed it, line breaks and all. */
+function WrittenText({ children }: { children: string }) {
+  return <p className="break-words whitespace-pre-wrap">{children}</p>;
 }

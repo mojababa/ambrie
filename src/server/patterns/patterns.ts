@@ -4,7 +4,12 @@ import type { Tx } from "@/db/client";
 import { patternLinks, patterns } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
 import { linkUrl } from "@/lib/pattern-links";
-import { isPatternDifficulty, type PatternDifficulty } from "@/lib/patterns";
+import {
+  isPatternDifficulty,
+  patternTexts,
+  type PatternDifficulty,
+  type PatternText,
+} from "@/lib/patterns";
 import { fromDecimal, parseHours } from "@/lib/typed-numbers";
 import type { WorkspaceContext } from "@/server/context";
 import {
@@ -32,8 +37,12 @@ export type Pattern = {
   name: string;
   difficulty: PatternDifficulty | null;
   estimatedHours: number | null;
-  /** Its Notes, as the interface calls them: free text. */
+  /** Its Notes, as the interface calls them: free text, like the next three. */
   overview: string;
+  gauge: string;
+  /** The maker's own, besides those of the stitches its rows use. */
+  abbreviations: string;
+  finishing: string;
   archived: boolean;
   /** In display order. */
   links: PatternLink[];
@@ -99,8 +108,8 @@ function checkLinks(input: LinksInput) {
   return { links, fieldErrors };
 }
 
-/** An overview as typed, but for blank lines around it. */
-const trimOverview = (overview: string) => overview.replace(/^\s*\n|\s+$/g, "");
+/** A free text as typed, but for blank lines around it. */
+const trimText = (text: string) => text.replace(/^\s*\n|\s+$/g, "");
 
 /** Adds a pattern to the workspace's collection. */
 export async function createPattern(
@@ -124,7 +133,7 @@ export async function createPattern(
       .values({
         workspaceId: ctx.workspaceId,
         ...details,
-        overview: trimOverview(input.overview),
+        overview: trimText(input.overview),
       })
       .returning({ id: patterns.id });
     await insertLinks(tx, pattern.id, links);
@@ -146,12 +155,17 @@ export async function updatePatternDetails(
   return changePattern(ctx, id, details);
 }
 
-/** Changes a pattern's notes, its overview. */
-export async function updatePatternOverview(
+/** Changes those of a pattern's free texts that are given, and no others. */
+export async function updatePatternTexts(
   ctx: WorkspaceContext,
-  { id, overview }: { id: string; overview: string },
+  { id, ...input }: { id: string } & Partial<Record<PatternText, string>>,
 ): Promise<Result<undefined, "not-found">> {
-  return changePattern(ctx, id, { overview: trimOverview(overview) });
+  const texts: Partial<Record<PatternText, string>> = {};
+  for (const name of patternTexts) {
+    const text = input[name];
+    if (text !== undefined) texts[name] = trimText(text);
+  }
+  return changePattern(ctx, id, texts);
 }
 
 /** Sets `change` on the workspace's pattern `id`. */
@@ -161,7 +175,7 @@ async function changePattern(
   change: Partial<
     Pick<
       typeof patterns.$inferInsert,
-      "name" | "difficulty" | "estimatedHours" | "overview" | "archivedAt"
+      "name" | "difficulty" | "estimatedHours" | "archivedAt" | PatternText
     >
   >,
 ): Promise<Result<undefined, "not-found">> {
@@ -240,6 +254,9 @@ export async function getPattern(
     difficulty: row.difficulty,
     estimatedHours: fromDecimal(row.estimatedHours),
     overview: row.overview,
+    gauge: row.gauge,
+    abbreviations: row.abbreviations,
+    finishing: row.finishing,
     archived: row.archivedAt !== null,
     links,
   };

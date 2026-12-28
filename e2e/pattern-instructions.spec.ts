@@ -225,4 +225,15 @@ test("maker types rows with the stitch buttons, in their own terms", async ({
   await expect(bar.getByRole("button", { name: "Insert htr" })).toBeVisible();
   await instruction.fill("dc 4, htr2tog");
   await expect(top.getByText("Reads as 5 stitches:")).toBeVisible();
+  await top.getByRole("button", { name: "Add row" }).click();
+  await expect(instruction).toHaveValue("");
+
+  // So do the abbreviations: a dc is a UK double crochet.
+  await sectionButton(page, "Abbreviations").click();
+  const abbreviations = region(page, "Abbreviations");
+  await expect(abbreviations.getByRole("term")).toHaveText(["dc", "htr dec"]);
+  await expect(abbreviations.getByRole("definition")).toHaveText([
+    "double crochet",
+    "half treble crochet decrease",
+  ]);
 });

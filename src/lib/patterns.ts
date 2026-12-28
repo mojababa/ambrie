@@ -30,6 +30,16 @@ export function isPatternContentType(
   return (patternContentTypes as readonly unknown[]).includes(value);
 }
 
+/** What a pattern says in free text, each saved on its own. */
+export const patternTexts = [
+  "overview",
+  "gauge",
+  "abbreviations",
+  "finishing",
+] as const;
+
+export type PatternText = (typeof patternTexts)[number];
+
 /** The kinds of file a pattern can have attached. */
 export const patternAttachmentKinds = [
   "pdf",

@@ -60,6 +60,9 @@ const counts: Record<CrochetStitch, number> = {
 /** …except a row of chains alone, a foundation chain: each chain counts. */
 const foundation: CrochetStitch = "chain";
 
+/** Every stitch, from the most basic on. */
+export const crochetStitches = Object.keys(counts) as CrochetStitch[];
+
 /** Stitches not worked into a loop of another. */
 const loopless = new Set<CrochetStitch>(["magic-ring", "chain"]);
 
