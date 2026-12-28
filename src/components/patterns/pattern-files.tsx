@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { StoredImage } from "@/components/app/stored-image";
-import { buttonVariants } from "@/components/ui/button";
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import { itemLinkStyle, listStyle } from "@/components/ui/styles";
 import { fileUrl } from "@/lib/files";
@@ -24,15 +23,7 @@ export function PatternFiles({
   const t = useTranslations("Patterns.files");
   return (
     <section aria-label={t("title")} className="flex flex-col gap-space-3">
-      <div className="flex flex-wrap items-center justify-between gap-space-3">
-        <h2 className="text-title-md">{t("title")}</h2>
-        <Link
-          href={`/patterns/${patternId}/edit`}
-          className={buttonVariants({ variant: "outline" })}
-        >
-          {attachments.length ? t("manage") : t("add")}
-        </Link>
-      </div>
+      <h2 className="text-title-md">{t("title")}</h2>
       {!attachments.length && <EmptyStateInline>{t("none")}</EmptyStateInline>}
       <AttachmentLists
         attachments={attachments}

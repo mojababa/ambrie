@@ -2,6 +2,14 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { signUp, verifyEmail } from "./support/account";
 import { newEmailAddress } from "./support/mailbox";
+import {
+  addPart,
+  editPattern,
+  openPart,
+  partList,
+  partSection,
+  sectionButton,
+} from "./support/patterns";
 
 /** Adds a row to the part `part` through its open add-row form. */
 async function addRow(
@@ -15,10 +23,6 @@ async function addRow(
   await section.getByLabel("Note").fill(row.note ?? "");
   await section.getByRole("button", { name: "Add row" }).click();
   await expect(section.getByLabel("Instruction")).toHaveValue("");
-}
-
-function partSection(page: Page, part: string) {
-  return page.getByRole("region", { name: part, exact: true });
 }
 
 /** The rows of `part` as shown: "1. 6 sc in MR (6)". */
@@ -37,17 +41,20 @@ test("maker writes a pattern's instructions part by part, row by row", async ({
   await page.getByLabel("Name").fill("Sleepy bunny");
   await page.getByRole("button", { name: "Add pattern" }).click();
   await expect(page.getByText("No written instructions yet.")).toBeVisible();
-  await page.getByRole("link", { name: "Write instructions" }).click();
+  await editPattern(page);
+  await expect(sectionButton(page, "Parts")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 
   // Parts, one of them made twice.
-  const addPart = page.getByRole("region", { name: "Add part" });
-  await addPart.getByLabel("Part name").fill("Head");
-  await addPart.getByRole("button", { name: "Add part" }).click();
-  await expect(partSection(page, "Head")).toBeVisible();
-  await addPart.getByLabel("Part name").fill("Ear");
-  await addPart.getByLabel("How many to make").fill("2");
-  await addPart.getByRole("button", { name: "Add part" }).click();
+  await addPart(page, "Head");
+  await addPart(page, "Ear", "2");
   await expect(partSection(page, "Ear")).toContainText("Make 2");
+  // Only one is open at a time.
+  await expect(partSection(page, "Head")).toBeHidden();
+  await openPart(page, "Head");
+  await expect(partSection(page, "Ear")).toBeHidden();
 
   // Rows, typed one after another.
   await addRow(page, "Head", { instruction: "6 sc in MR", stitches: "6" });
@@ -99,6 +106,7 @@ test("maker writes a pattern's instructions part by part, row by row", async ({
   await expect(rowsOf(page, "Head").nth(2)).toContainText("inc x6, sc around");
 
   // A refused row keeps what was typed.
+  await openPart(page, "Ear");
   await addRow(page, "Ear", { instruction: "4 sc in MR", stitches: "4" });
   const ear = partSection(page, "Ear");
   await ear.getByLabel("Instruction").fill("inc x4");
@@ -118,9 +126,11 @@ test("maker writes a pattern's instructions part by part, row by row", async ({
     .getByRole("group", { name: "Ear: actions" })
     .getByRole("button", { name: "Move up" })
     .click();
-  await expect(
-    page.getByRole("heading", { level: 2 }).filter({ hasText: /Ear|Head/ }),
-  ).toHaveText([/Ear/, /Head/]);
+  await expect(partList(page).getByRole("listitem")).toHaveText([
+    /^Ear\s*1 row$/,
+    /^Head\s*3 rows$/,
+  ]);
+  await expect(ear).toBeVisible();
 
   // The pattern shows the instructions grouped by part.
   await page.getByRole("link", { name: "Back to the pattern" }).click();
@@ -135,6 +145,13 @@ test("maker writes a pattern's instructions part by part, row by row", async ({
     /^2\..*\(sc, inc\) x6 \(18\).*Place the eyes/,
     /^3\..*inc x6, sc around/,
   ]);
+
+  // The instructions' own page, from before they were on the edit page,
+  // leads to them.
+  const pattern = page.url();
+  await page.goto(`${pattern}/instructions`);
+  await expect(page).toHaveURL(`${pattern}/edit`);
+  await expect(ear).toBeVisible();
 
   // And the pattern list finds it by its written rows.
   await page.goto("/patterns");
@@ -156,10 +173,8 @@ test("maker types rows with the stitch buttons, in their own terms", async ({
   await page.goto("/patterns/new");
   await page.getByLabel("Name").fill("Round cushion");
   await page.getByRole("button", { name: "Add pattern" }).click();
-  await page.getByRole("link", { name: "Write instructions" }).click();
-  const addPart = page.getByRole("region", { name: "Add part" });
-  await addPart.getByLabel("Part name").fill("Top");
-  await addPart.getByRole("button", { name: "Add part" }).click();
+  await editPattern(page);
+  await addPart(page, "Top");
 
   // The buttons type at the cursor, joined the way rows are written.
   const top = partSection(page, "Top");

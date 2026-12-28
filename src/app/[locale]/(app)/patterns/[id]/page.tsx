@@ -113,15 +113,7 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
         aria-label={tMaterials("title")}
         className="flex flex-col gap-space-3"
       >
-        <div className="flex flex-wrap items-center justify-between gap-space-3">
-          <h2 className="text-title-md">{tMaterials("title")}</h2>
-          <Link
-            href={`/patterns/${pattern.id}/materials`}
-            className={buttonVariants({ variant: "outline" })}
-          >
-            {slots.length ? tMaterials("edit") : tMaterials("list")}
-          </Link>
-        </div>
+        <h2 className="text-title-md">{tMaterials("title")}</h2>
         {slots.length ? (
           <MaterialsList slots={slots} />
         ) : (
@@ -132,15 +124,7 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
         aria-label={tInstructions("title")}
         className="flex flex-col gap-space-3"
       >
-        <div className="flex flex-wrap items-center justify-between gap-space-3">
-          <h2 className="text-title-md">{tInstructions("title")}</h2>
-          <Link
-            href={`/patterns/${pattern.id}/instructions`}
-            className={buttonVariants({ variant: "outline" })}
-          >
-            {parts.length ? tInstructions("edit") : tInstructions("write")}
-          </Link>
-        </div>
+        <h2 className="text-title-md">{tInstructions("title")}</h2>
         {parts.length ? (
           <InstructionsView parts={parts} />
         ) : (

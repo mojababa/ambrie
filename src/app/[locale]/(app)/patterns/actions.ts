@@ -74,6 +74,9 @@ export type FormState = Refusable & {
   saved?: boolean;
 };
 
+/** The part form's state: once a part is added, with its id. */
+export type PartFormState = FormState & { added?: string };
+
 /** The links form's state: once saved, with the links as they were saved. */
 export type LinksFormState = FormState & { links?: PatternLink[] };
 
@@ -224,12 +227,16 @@ const rowInput = (form: FormData) => ({
 });
 
 export async function addPartAction(
-  _previous: FormState,
+  _previous: PartFormState,
   form: FormData,
-): Promise<FormState> {
+): Promise<PartFormState> {
   const ctx = await requireWorkspaceContext();
   const patternId = text(form, "patternId");
-  return settled(await addPart(ctx, { patternId, ...partInput(form) }), form);
+  const result = await addPart(ctx, { patternId, ...partInput(form) });
+  return {
+    ...settled(result, form),
+    added: result.ok ? result.value.id : undefined,
+  };
 }
 
 export async function updatePartAction(

@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { newMaker } from "./support/account";
 import { addToInventory, openVariant } from "./support/inventory";
+import { addPart, editPattern, sectionButton } from "./support/patterns";
 
 const main = (page: Page) => page.getByRole("main");
 const heading = (page: Page, name: string) =>
@@ -290,7 +291,8 @@ test("a variant's page leads to where its projects stopped, and to patterns for 
   await page.goto("/patterns/new");
   await page.getByLabel("Name").fill("Bear");
   await page.getByRole("button", { name: "Add pattern" }).click();
-  await page.getByRole("link", { name: "Add requirements" }).click();
+  await editPattern(page);
+  await sectionButton(page, "Calls for").click();
   const add = region(page, "Add a requirement");
   await add.getByLabel("Name").fill("Colour A");
   await add.getByLabel("Kind of material").selectOption({ label: "Yarn" });
@@ -302,13 +304,9 @@ test("a variant's page leads to where its projects stopped, and to patterns for 
   await add.getByLabel("Suggested variant").selectOption({ label: "Rose" });
   await add.getByRole("button", { name: "Add a requirement" }).click();
   await expect(add.getByLabel("Name")).toHaveValue("");
-  await page.goto("/patterns");
-  await page.getByRole("link", { name: "Bear" }).click();
-  await page.getByRole("link", { name: "Write instructions" }).click();
+  await sectionButton(page, "Parts").click();
   for (const part of ["Body", "Head"]) {
-    const addPart = region(page, "Add part");
-    await addPart.getByLabel("Part name").fill(part);
-    await addPart.getByRole("button", { name: "Add part" }).click();
+    await addPart(page, part);
     for (const row of ["6 sc in MR", "inc x6"]) {
       const instruction = region(page, part).getByLabel("Instruction");
       await instruction.fill(row);

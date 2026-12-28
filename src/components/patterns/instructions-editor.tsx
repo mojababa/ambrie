@@ -2,7 +2,14 @@
 
 import { ArrowDown, ArrowUp, Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useRef, useState } from "react";
+import {
+  Activity,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
 
 import {
@@ -12,6 +19,7 @@ import {
   updatePartAction,
   updateRowAction,
   type FormState,
+  type PartFormState,
 } from "@/app/[locale]/(app)/patterns/actions";
 import { useSentValues } from "@/components/app/use-sent-values";
 import {
@@ -30,11 +38,13 @@ import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ListMotion } from "@/components/ui/list-motion";
-import { addBoxStyle, cardStyle } from "@/components/ui/styles";
+import { Panel } from "@/components/ui/panel";
+import { cardStyle } from "@/components/ui/styles";
 import { Textarea } from "@/components/ui/textarea";
 import { parseCrochetRow } from "@/lib/notation/crochet";
 import { insertNotation, type Insertion } from "@/lib/notation/insert";
 import type { Terminology } from "@/lib/notation/terminology";
+import { openPart } from "@/lib/pattern-edit";
 import { cn } from "@/lib/utils";
 import type { PatternPart, PatternRow } from "@/server/patterns/instructions";
 
@@ -44,6 +54,7 @@ import { IconButton } from "./icon-button";
 import { PatternFormError } from "./pattern-form-error";
 import { countMismatch, CountMismatchWarning, RowPreview } from "./row-preview";
 import { StitchBar } from "./stitch-bar";
+import { useEditPlace } from "./use-edit-place";
 
 const initialState: FormState = { error: null };
 
@@ -62,10 +73,10 @@ function typedCount(input: string): number | null {
 }
 
 /**
- * Edits a pattern's written instructions on the spot: parts with their
- * rows, each saved as it changes. A row's actions show once it is tapped,
- * so long parts stay readable on a phone. Rows are read in the user's
- * stitch `terminology`.
+ * Edits a pattern's written instructions on the spot: a list of its parts,
+ * and the chosen one with its rows, each saved as it changes. A row's
+ * actions show once it is tapped, so long parts stay readable on a phone.
+ * Rows are read in the user's stitch `terminology`.
  */
 export function InstructionsEditor({
   patternId,
@@ -76,49 +87,185 @@ export function InstructionsEditor({
   parts: PatternPart[];
   terminology: Terminology;
 }) {
-  const t = useTranslations("Patterns.instructions");
+  const [{ part: asked }, goTo] = useEditPlace(patternId);
+  // Which part was open, and where, for when it's deleted.
+  const [last, setLast] = useState<{ id: string; index: number }>();
+  const open = openPart(parts, asked, last);
+  const index = open ? parts.indexOf(open) : 0;
+  if (open && (last?.id !== open.id || last.index !== index)) {
+    setLast({ id: open.id, index });
+  }
+
   // Moves, copies and deletions share one action: one runs at a time.
   const [state, arrange, arranging] = useSaveAction(
-    arrangeInstructionsAction,
+    async (previous: FormState, form: FormData) => {
+      // The first part, open without being asked for, stays open as it moves.
+      if (open && form.get("of") === "part") {
+        goTo({ part: open.id }, { inPlace: true });
+      }
+      return arrangeInstructionsAction(previous, form);
+    },
     initialState,
     "save-failed",
   );
-  const addPartId = useId();
+
+  // Once the page has the part just added, it opens.
+  const [added, setAdded] = useState<string>();
+  const arrived = parts.some((part) => part.id === added) ? added : undefined;
+  // Effects run again when a hidden section is shown: it opens once.
+  const opened = useRef<string>(undefined);
+  const openAdded = useEffectEvent((part: string) => goTo({ part }));
+  useEffect(() => {
+    if (!arrived || opened.current === arrived) return;
+    opened.current = arrived;
+    openAdded(arrived);
+  }, [arrived]);
+
+  // A part that's gone leaves the address, for the one open in its place.
+  const replacing = asked && open && open.id !== asked ? open.id : undefined;
+  const replaceGone = useEffectEvent((part: string) =>
+    goTo({ part }, { inPlace: true }),
+  );
+  useEffect(() => {
+    if (replacing) replaceGone(replacing);
+  }, [replacing]);
 
   return (
-    <div className="flex flex-col gap-space-6">
-      <PatternFormError code={state.error} />
-      <ListMotion>
-        {parts.length === 0 && (
-          <EmptyStateInline>{t("noParts")}</EmptyStateInline>
-        )}
-        {parts.map((part, index) => (
-          <PartEditor
-            key={part.id}
-            part={part}
-            place={index + 1}
-            last={index === parts.length - 1}
-            arrange={arrange}
-            arranging={arranging}
-            terminology={terminology}
-          />
-        ))}
-      </ListMotion>
-      <section
-        aria-labelledby={addPartId}
-        className={cn(addBoxStyle, "flex flex-col gap-space-3")}
-      >
-        <h2 id={addPartId} className="text-title-sm">
-          {t("addPart")}
-        </h2>
-        {/* The one primary button, until there are parts: then any number of
-            forms can be open, none of them the main one. */}
-        <PartForm
-          target={{ patternId }}
-          variant={parts.length ? "outline" : "default"}
-        />
-      </section>
+    <div
+      className={cn(
+        "grid grid-cols-[minmax(0,1fr)] items-start gap-space-5",
+        open && "@min-[720px]:grid-cols-[240px_minmax(0,1fr)]",
+      )}
+    >
+      <PartList
+        patternId={patternId}
+        parts={parts}
+        openId={open?.id}
+        onOpen={(part) => {
+          if (part !== open?.id) goTo({ part });
+        }}
+        onAdded={setAdded}
+      />
+      {open && (
+        <div className="flex min-w-0 flex-col gap-space-3">
+          <PatternFormError code={state.error} />
+          {/* The others are hidden, not gone: what was typed there stays. */}
+          {parts.map((part, index) => (
+            <Activity key={part.id} mode={part === open ? "visible" : "hidden"}>
+              <PartEditor
+                part={part}
+                place={index + 1}
+                last={index === parts.length - 1}
+                arrange={arrange}
+                arranging={arranging}
+                terminology={terminology}
+                justAdded={part.id === added}
+              />
+            </Activity>
+          ))}
+        </div>
+      )}
     </div>
+  );
+}
+
+/** The parts by name, the open one marked, and a way to add one. */
+function PartList({
+  patternId,
+  parts,
+  openId,
+  onOpen,
+  onAdded,
+}: {
+  patternId: string;
+  parts: PatternPart[];
+  openId?: string;
+  onOpen: (id: string) => void;
+  /** With the new part's id, as soon as it is saved. */
+  onAdded: (id: string) => void;
+}) {
+  const t = useTranslations("Patterns.instructions");
+  const [adding, setAdding] = useState(false);
+  const addId = useId();
+  const addButton = useRef<HTMLButtonElement>(null);
+  const empty = parts.length === 0;
+
+  return (
+    <Panel title={t("parts")}>
+      {empty && (
+        <>
+          <p className="text-small text-ink-muted">{t("intro")}</p>
+          <EmptyStateInline>{t("noParts")}</EmptyStateInline>
+        </>
+      )}
+      <ListMotion>
+        {!empty && (
+          <ol className="-mx-space-2 flex flex-col gap-0.5">
+            {parts.map((part) => (
+              <li key={part.id} data-list-item>
+                <button
+                  type="button"
+                  aria-current={part.id === openId ? "true" : undefined}
+                  onClick={() => onOpen(part.id)}
+                  className="flex min-h-control w-full cursor-pointer items-center gap-space-2 rounded-md px-space-2 py-space-2 text-left transition-colors duration-motion-fast ease-settle hover:bg-surface-track aria-[current=true]:bg-surface-track aria-[current=true]:font-semibold"
+                >
+                  <span className="min-w-0 flex-1 break-words">
+                    {part.name}
+                  </span>
+                  <span className="shrink-0 text-caption font-normal text-ink-muted">
+                    {t("rowCount", { count: part.rows.length })}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
+      </ListMotion>
+      {/* A pattern without parts always offers to add the first. */}
+      {adding || empty ? (
+        <section
+          aria-labelledby={addId}
+          className={cn(
+            "@container flex flex-col gap-space-3",
+            !empty && "border-t pt-space-4",
+          )}
+        >
+          <h3 id={addId} className="text-title-sm">
+            {t("addPart")}
+          </h3>
+          <PartForm
+            target={{ patternId }}
+            // The one primary button, until there are parts: then any number
+            // of forms can be open, none of them the main one.
+            variant={empty ? "default" : "outline"}
+            autoFocus={adding}
+            onDone={(id) => {
+              setAdding(false);
+              if (id) onAdded(id);
+            }}
+            onCancel={
+              empty
+                ? undefined
+                : () => {
+                    flushSync(() => setAdding(false));
+                    addButton.current?.focus();
+                  }
+            }
+          />
+        </section>
+      ) : (
+        <Button
+          ref={addButton}
+          type="button"
+          variant="outline"
+          onClick={() => setAdding(true)}
+          className="self-start"
+        >
+          <Plus aria-hidden />
+          {t("addPart")}
+        </Button>
+      )}
+    </Panel>
   );
 }
 
@@ -129,6 +276,7 @@ function PartEditor({
   arrange,
   arranging,
   terminology,
+  justAdded,
 }: {
   part: PatternPart;
   /** Among the pattern's parts, from 1. */
@@ -137,6 +285,8 @@ function PartEditor({
   arrange: Arrange;
   arranging: boolean;
   terminology: Terminology;
+  /** Whether it was just added: its first row is next, once it's shown. */
+  justAdded: boolean;
 }) {
   const t = useTranslations("Patterns.instructions");
   const [editing, setEditing] = useState(false);
@@ -149,7 +299,7 @@ function PartEditor({
     <section
       aria-label={part.name}
       data-list-item
-      className={cn(cardStyle, "flex flex-col gap-space-3 p-space-4")}
+      className={cn(cardStyle, "flex flex-col gap-space-3 p-space-5")}
     >
       {editing ? (
         <PartForm
@@ -212,6 +362,9 @@ function PartEditor({
           </div>
         </div>
       )}
+      {part.rows.length > 0 && (
+        <p className="text-small text-ink-muted">{t("rowsHint")}</p>
+      )}
       <ListMotion>
         {part.rows.length > 0 && (
           <ol className="flex flex-col divide-y">
@@ -261,6 +414,7 @@ function PartEditor({
           <RowForm
             target={{ partId: part.id }}
             terminology={terminology}
+            focusOnceShown={justAdded}
             // Stays open for the next row, also once the part has its first.
             onDone={() => setAddingRows(true)}
             onCancel={part.rows.length ? () => setAddingRows(false) : undefined}
@@ -392,13 +546,17 @@ function RowItem({
 function PartForm({
   target,
   variant,
+  autoFocus,
   onDone,
   onCancel,
 }: {
   target: { patternId: string } | { part: PatternPart };
   /** Of its submit button. */
   variant?: "default" | "outline";
-  onDone?: () => void;
+  /** Whether its name takes the focus as it opens. */
+  autoFocus?: boolean;
+  /** Once saved, with the id of the part added, if one was. */
+  onDone?: (added?: string) => void;
   onCancel?: () => void;
 }) {
   const t = useTranslations("Patterns.instructions");
@@ -415,14 +573,13 @@ function PartForm({
         },
   );
   const [state, action, pending] = useSaveAction(
-    async (previous: FormState, form: FormData) => {
-      const next = await (adding ? addPartAction : updatePartAction)(
-        previous,
-        form,
-      );
+    async (previous: PartFormState, form: FormData): Promise<PartFormState> => {
+      const next: PartFormState = await (
+        adding ? addPartAction : updatePartAction
+      )(previous, form);
       if (!next.error && !next.fieldErrors) {
         if (adding) setDraft(blank);
-        onDone?.();
+        onDone?.(next.added);
       }
       return next;
     },
@@ -445,7 +602,7 @@ function PartForm({
       ) : (
         <input type="hidden" name="id" value={target.part.id} />
       )}
-      <div className="grid gap-space-3 sm:grid-cols-[1fr_12rem]">
+      <div className="grid gap-space-3 @md:grid-cols-[1fr_12rem]">
         <LabeledInput
           label={t("partName")}
           name="name"
@@ -454,6 +611,7 @@ function PartForm({
           onChange={(event) => setDraft({ ...draft, name: event.target.value })}
           error={errors.name}
           required
+          autoFocus={autoFocus}
         />
         <LabeledInput
           label={t("repeatCount")}
@@ -488,11 +646,14 @@ function PartForm({
 function RowForm({
   target,
   terminology,
+  focusOnceShown = false,
   onDone,
   onCancel,
 }: {
   target: { partId: string } | { row: PatternRow };
   terminology: Terminology;
+  /** Whether the instruction takes the focus the first time it's in view. */
+  focusOnceShown?: boolean;
   onDone?: () => void;
   onCancel?: () => void;
 }) {
@@ -530,6 +691,13 @@ function RowForm({
   );
   const sent = useSentValues(state);
   const formRef = useFocusOnRefusedInput(state);
+  // Effects run when a hidden part is shown, also when it's shown again.
+  const focused = useRef(false);
+  useEffect(() => {
+    if (!focusOnceShown || focused.current) return;
+    focused.current = true;
+    instructionRef.current?.focus();
+  }, [focusOnceShown]);
   const errors = inputMessages(state.fieldErrors, tError);
   const instructionId = useId();
   const stitchCountId = useId();

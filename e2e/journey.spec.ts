@@ -4,6 +4,7 @@ import { signUp, verifyEmail } from "./support/account";
 import { figure } from "./support/figure";
 import { newEmailAddress } from "./support/mailbox";
 import { openVariant } from "./support/inventory";
+import { addPart, editPattern, sectionButton } from "./support/patterns";
 
 const region = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
@@ -76,10 +77,8 @@ test("maker stocks yarn, makes a pattern, sells it and sees the profit", async (
   await main.getByRole("link", { name: "New pattern" }).click();
   await main.getByLabel("Name").fill("Sleepy bunny");
   await page.getByRole("button", { name: "Add pattern" }).click();
-  await page.getByRole("link", { name: "Write instructions" }).click();
-  const addPart = region(page, "Add part");
-  await addPart.getByLabel("Part name").fill("Body");
-  await addPart.getByRole("button", { name: "Add part" }).click();
+  await editPattern(page);
+  await addPart(page, "Body");
   const body = region(page, "Body");
   for (const instruction of ["6 sc in MR", "inc x6"]) {
     await body.getByLabel("Instruction").fill(instruction);
@@ -87,8 +86,7 @@ test("maker stocks yarn, makes a pattern, sells it and sees the profit", async (
     await expect(body.getByLabel("Instruction")).toHaveValue("");
   }
   await expect(body.getByRole("listitem")).toHaveCount(2);
-  await page.getByRole("link", { name: "Back to the pattern" }).click();
-  await page.getByRole("link", { name: "Add requirements" }).click();
+  await sectionButton(page, "Calls for").click();
   const addRequirement = region(page, "Add a requirement");
   await addRequirement.getByLabel("Name").fill("Main colour");
   await addRequirement

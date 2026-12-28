@@ -3,6 +3,7 @@ import { expect, test, type Locator } from "@playwright/test";
 import { signUp, verifyEmail } from "./support/account";
 import { pdfFile, pngFile } from "./support/files";
 import { newEmailAddress } from "./support/mailbox";
+import { editPattern } from "./support/patterns";
 
 /** Whether the image has loaded (it is served through a redirect). */
 async function expectLoaded(image: Locator) {
@@ -27,8 +28,7 @@ test("maker attaches a PDF and pictures to a pattern, reads the PDF on a phone a
   await page.getByRole("button", { name: "Add pattern" }).click();
   const files = page.getByRole("region", { name: "Files" });
   await expect(files).toContainText("No PDFs or pictures yet.");
-  await files.getByRole("link", { name: "Add files" }).click();
-  await expect(page).toHaveURL(/\/patterns\/[0-9a-f-]{36}\/edit$/);
+  await editPattern(page);
   const editUrl = page.url();
 
   // Several at once; one the app doesn't take.
@@ -117,7 +117,7 @@ test("maker attaches a PDF and pictures to a pattern, reads the PDF on a phone a
   // Removing the PDF deletes it.
   await page.goto("/patterns");
   await page.getByRole("link", { name: "Sleepy bunny" }).click();
-  await files.getByRole("link", { name: "Add or remove files" }).click();
+  await editPattern(page);
   await expect(page).toHaveURL(editUrl);
   page.once("dialog", (dialog) => dialog.accept());
   await actions("Bunny chart.pdf")
