@@ -387,26 +387,29 @@
       "hint": "Try a colour, a fibre or a pattern name."
     }
   },
+  "ListFilters": {
+    "search": "Search",
+    "filter": "Filter",
+    "filters": "Filters",
+    "filtersOn": "{count, plural, one {# filter on} other {# filters on}}",
+    "activeFilters": "Filters that are on",
+    "removeFilter": "Remove filter: {filter}",
+    "clearFilters": "Clear filters",
+    "clearSearch": "Clear search",
+    "clearSearchAndFilters": "Clear search and filters"
+  },
   "Inventory": {
     "add": "Add to inventory",
     "categories": "See categories",
     "variantCount": "{count, plural, one {# variant} other {# variants}}",
     "search": "Search",
     "searchPlaceholder": "Search by colour, fibre or name",
-    "filter": "Filter",
-    "filters": "Filters",
-    "filtersOn": "{count, plural, one {# filter on} other {# filters on}}",
     "category": "Category",
     "all": "All",
     "archivedOnly": "Archived only",
     "showResults": "Show {count, plural, one {# variant} other {# variants}}",
-    "activeFilters": "Filters that are on",
     "fieldFilter": "{field}: {value}",
     "deletedCategory": "Deleted category",
-    "removeFilter": "Remove filter: {filter}",
-    "clearFilters": "Clear filters",
-    "clearSearch": "Clear search",
-    "clearSearchAndFilters": "Clear search and filters",
     "views": {
       "label": "View as",
       "cards": "Cards",

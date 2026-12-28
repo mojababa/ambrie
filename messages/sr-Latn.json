@@ -387,26 +387,29 @@
       "hint": "Probaj boju, vlakno ili ime šeme."
     }
   },
+  "ListFilters": {
+    "search": "Pretraga",
+    "filter": "Filtriraj",
+    "filters": "Filteri",
+    "filtersOn": "{count, plural, one {# filter uključen} few {# filtera uključena} other {# filtera uključeno}}",
+    "activeFilters": "Uključeni filteri",
+    "removeFilter": "Ukloni filter: {filter}",
+    "clearFilters": "Poništi filtere",
+    "clearSearch": "Poništi pretragu",
+    "clearSearchAndFilters": "Poništi pretragu i filtere"
+  },
   "Inventory": {
     "add": "Dodaj u zalihe",
     "categories": "Pogledaj kategorije",
     "variantCount": "{count, plural, one {# varijanta} few {# varijante} other {# varijanti}}",
     "search": "Pretraga",
     "searchPlaceholder": "Pretraži po boji, sastavu ili nazivu",
-    "filter": "Filtriraj",
-    "filters": "Filteri",
-    "filtersOn": "{count, plural, one {# filter uključen} few {# filtera uključena} other {# filtera uključeno}}",
     "category": "Kategorija",
     "all": "Sve",
     "archivedOnly": "Samo arhivirano",
     "showResults": "Prikaži {count, plural, one {# varijantu} few {# varijante} other {# varijanti}}",
-    "activeFilters": "Uključeni filteri",
     "fieldFilter": "{field}: {value}",
     "deletedCategory": "Obrisana kategorija",
-    "removeFilter": "Ukloni filter: {filter}",
-    "clearFilters": "Poništi filtere",
-    "clearSearch": "Poništi pretragu",
-    "clearSearchAndFilters": "Poništi pretragu i filtere",
     "views": {
       "label": "Prikaz",
       "cards": "Kartice",
