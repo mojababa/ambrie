@@ -146,7 +146,7 @@ export async function renameWorkspace(
 
 - **Integration tests** (`*.int.test.ts`, next to the module) call service functions against a real Postgres. Import `test` from `@tests/integration/fixtures`: it gives each test a fresh workspace as `ctx`, with file storage that `putFile()` uploads to. Use `createWorkspace()` for extra workspaces (e.g. isolation checks). `createItem()` and `addVariant()` (`tests/integration/inventory.ts`) put something in the inventory for a test about something else. For auth flows, `createTestAuth()` gives an auth instance on the test database whose emails land in an in-memory `outbox`; sign up with `signUp()` (or `signUpVerified()`) and `uniqueEmail()`. For Google, `tests/integration/google.ts` fakes Google's token endpoint and gives a cookie-keeping `createBrowser(auth)` that can `continueWithGoogle()` and `linkGoogle()` as any `googleProfile()`. The database is rebuilt from the committed migrations at the start of each run.
 - **Unit tests** (`*.test.ts`) are for pure modules with no database.
-- **E2E** (`e2e/*.spec.ts`) covers a few critical journeys only; business rules are tested at the service layer.
+- **E2E** (`e2e/*.spec.ts`) covers a few critical journeys only; business rules are tested at the service layer. `bundled-react.spec.ts` is an exception: it runs the React that Next.js bundles on a blank page, to check [the patch to it](#patched-packages).
 
 ### i18n
 
@@ -187,6 +187,14 @@ shadcn/ui components are added with `pnpm dlx shadcn@latest add <component>` and
 The landing, log-in, sign-up, password, check-email and offline pages, and the first login's welcome page, put their content in a `PatternMain`: a card over the design system's Niche repeat pattern. Text never sits on the pattern itself. Privacy and terms are plain, for reading. The service worker keeps only the assets that the offline page's HTML names, so `PatternMain` names the pattern's tiles in an inline style, not in the stylesheet.
 
 A shared link shows `/<locale>/link-preview.png`, drawn at build time by `src/components/public/link-preview/` with the fonts beside it (the image renderer can't use the page's). The root layout's metadata points every page to it, at `BETTER_AUTH_URL`, so redeploy after changing that. A page that sets its own `openGraph` must name the image again.
+
+## Patched packages
+
+`patches/` holds changes to packages that no release has yet, which `pnpm install` applies.
+
+- **`next@16.5.3`**: a React fix, [facebook/react#38593](https://github.com/facebook/react/pull/38593), in the React that Next.js bundles. Without it, a page left soon after something on it was removed can show a list twice when it's returned to ([#160](https://github.com/mojababa/ambrie/issues/160)). It changes only the development and production builds of `react-dom`, not the profiling or experimental ones.
+
+A patch is for one version, so upgrading Next.js stops `pnpm install` with `ERR_PNPM_UNUSED_PATCH`. Delete the patch and its line in `pnpm-workspace.yaml`, install, and run `e2e/bundled-react.spec.ts`. If it passes, the new version has the fix: remove this section, and the test with its mention under [Tests](#tests). If it fails, make the same change to the new version with `pnpm patch`.
 
 ## Working together
 
