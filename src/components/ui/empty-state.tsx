@@ -26,10 +26,15 @@ const illustrations = { materials, patterns, projects, search };
  */
 function EmptyState({
   kind,
+  hint,
   className,
   children,
   ...props
-}: React.ComponentProps<"div"> & { kind: keyof typeof illustrations }) {
+}: React.ComponentProps<"div"> & {
+  kind: keyof typeof illustrations;
+  /** In place of the hint of its kind. */
+  hint?: string;
+}) {
   const t = useTranslations("EmptyState");
   return (
     <div
@@ -49,7 +54,7 @@ function EmptyState({
       <p className="font-display text-title-md text-ink">
         {t(`${kind}.title`)}
       </p>
-      <p className="mt-1.5 text-ink-muted">{t(`${kind}.hint`)}</p>
+      <p className="mt-1.5 text-ink-muted">{hint ?? t(`${kind}.hint`)}</p>
       {children && <div className="mt-space-3">{children}</div>}
     </div>
   );

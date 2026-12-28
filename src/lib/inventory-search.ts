@@ -1,3 +1,5 @@
+import * as listAddress from "./list-address";
+
 /** What the Inventory is narrowed to. The page's address holds it. */
 export type InventorySearch = {
   /** `q` in the address. */
@@ -30,7 +32,11 @@ export const inCategory = (
 
 /** Whether `search` asks for less than the whole Inventory. */
 export function isNarrowed(search: InventorySearch): boolean {
-  return inventoryHref(search) !== inventoryHref({ ...noFilters, q: "" });
+  return listAddress.isNarrowed({
+    current: search,
+    noFilters,
+    hrefOf: inventoryHref,
+  });
 }
 
 /** Reads the search and filters from the address's parameters. */

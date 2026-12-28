@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
+import { ResultCount } from "@/components/filters/result-count";
 import { InventoryFilters } from "@/components/inventory/inventory-filters";
 import { VariantCard } from "@/components/inventory/variant-card";
 import { lowStockNames } from "@/components/inventory/variant-name";
@@ -145,18 +146,9 @@ async function Inventory({
             variants.length > 0 && "border-t pt-space-3",
           )}
         >
-          {/* Announced as the results change. `aria-live`, though the role
-              implies it, keeps it so behind the filters' sheet on a phone. */}
-          <p
-            role="status"
-            aria-live="polite"
-            className={cn(
-              "text-small text-ink-muted",
-              !variants.length && "sr-only",
-            )}
-          >
+          <ResultCount count={variants.length}>
             {t("variantCount", { count: variants.length })}
-          </p>
+          </ResultCount>
           {variants.length > 0 && <ViewSwitch />}
         </div>
         {variants.length ? (
