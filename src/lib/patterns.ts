@@ -40,6 +40,9 @@ export const patternTexts = [
 
 export type PatternText = (typeof patternTexts)[number];
 
+/** A free text as typed, but for blank lines around it. */
+export const trimText = (text: string) => text.replace(/^\s*\n|\s+$/g, "");
+
 /** The kinds of file a pattern can have attached. */
 export const patternAttachmentKinds = [
   "pdf",

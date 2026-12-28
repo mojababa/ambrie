@@ -84,6 +84,7 @@ async function EditPattern({ params }: { params: Promise<{ id: string }> }) {
       )}
       <EditSections
         patternId={pattern.id}
+        saved={pattern}
         sections={{
           "calls-for": (
             <Panel title={t("materials.title")}>

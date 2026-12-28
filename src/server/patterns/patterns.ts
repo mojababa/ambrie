@@ -7,6 +7,7 @@ import { linkUrl } from "@/lib/pattern-links";
 import {
   isPatternDifficulty,
   patternTexts,
+  trimText,
   type PatternDifficulty,
   type PatternText,
 } from "@/lib/patterns";
@@ -107,9 +108,6 @@ function checkLinks(input: LinksInput) {
   }
   return { links, fieldErrors };
 }
-
-/** A free text as typed, but for blank lines around it. */
-const trimText = (text: string) => text.replace(/^\s*\n|\s+$/g, "");
 
 /** Adds a pattern to the workspace's collection. */
 export async function createPattern(

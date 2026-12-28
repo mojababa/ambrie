@@ -8,6 +8,7 @@ import {
   type FormState,
 } from "@/app/[locale]/(app)/patterns/actions";
 import { useSentValues } from "@/components/app/use-sent-values";
+import { useLeaveKey } from "@/components/forms/leave-guard";
 import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -20,19 +21,7 @@ import { PatternFormError } from "./pattern-form-error";
 
 const initialState: FormState = { error: null };
 
-/**
- * One of a pattern's free texts, saved alone and where it is. Its `label`
- * is only shown when `labelShown`: a panel's title says the same.
- */
-export function PatternTextForm({
-  patternId,
-  name,
-  text,
-  label,
-  labelShown = false,
-  placeholder,
-  save,
-}: {
+type PatternTextFormProps = {
   patternId: string;
   name: PatternText;
   text: string;
@@ -41,7 +30,25 @@ export function PatternTextForm({
   placeholder: string;
   /** What its button says. */
   save: string;
-}) {
+};
+
+/**
+ * One of a pattern's free texts, saved alone and where it is. Its `label`
+ * is only shown when `labelShown`: a panel's title says the same.
+ */
+export function PatternTextForm(props: PatternTextFormProps) {
+  return <TextForm key={useLeaveKey()} {...props} />;
+}
+
+function TextForm({
+  patternId,
+  name,
+  text,
+  label,
+  labelShown = false,
+  placeholder,
+  save,
+}: PatternTextFormProps) {
   const t = useTranslations("Patterns.pattern");
   const inputId = useId();
   const [state, action, pending] = useSaveAction(

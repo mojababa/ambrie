@@ -1519,6 +1519,12 @@
       "hours": "h",
       "perHour": "{currency}/h",
       "percent": "%"
+    },
+    "leave": {
+      "title": "Leave without saving?",
+      "body": "Some of what you typed isn't saved yet. If you leave now, it's lost.",
+      "leave": "Leave",
+      "stay": "Stay"
     }
   },
   "Toast": {

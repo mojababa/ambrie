@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { isBlankLink } from "@/lib/pattern-links";
 import { patternTexts } from "@/lib/patterns";
 import {
   byFormRow,
@@ -108,7 +109,7 @@ function linksInput(form: FormData) {
       row,
       link: { url: String(url), label: labels[row] ?? "" },
     }))
-    .filter(({ link }) => link.url.trim() || link.label.trim());
+    .filter(({ link }) => !isBlankLink(link));
   return {
     links: kept.map(({ link }) => link),
     rows: kept.map(({ row }) => row),
