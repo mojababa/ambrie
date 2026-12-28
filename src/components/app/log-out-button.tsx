@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { beforeLeaving } from "@/components/forms/leave-guard";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
@@ -25,7 +26,7 @@ export function LogOutButton({ showLabel = false }: { showLabel?: boolean }) {
     <Button
       variant="text"
       size={showLabel ? "default" : "icon"}
-      onClick={logOut}
+      onClick={() => beforeLeaving(logOut)}
       disabled={pending}
       aria-label={showLabel ? undefined : t("logOut")}
       // Quiet, like the navigation around it.

@@ -1519,6 +1519,12 @@
       "hours": "h",
       "perHour": "{currency}/h",
       "percent": "%"
+    },
+    "leave": {
+      "title": "Izaći bez čuvanja?",
+      "body": "Nije sačuvano sve što je ovde upisano. Ako sad izađeš, to se gubi.",
+      "leave": "Izađi",
+      "stay": "Ostani"
     }
   },
   "Toast": {

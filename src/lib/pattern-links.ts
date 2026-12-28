@@ -23,6 +23,11 @@ export function linkUrl(input: string): string | undefined {
   return url.href;
 }
 
+/** Whether a row for a link was left blank: it isn't one, and isn't saved. */
+export function isBlankLink({ url, label }: { url: string; label: string }) {
+  return !url.trim() && !label.trim();
+}
+
 const youtubeHosts = new Set([
   "youtube.com",
   "www.youtube.com",

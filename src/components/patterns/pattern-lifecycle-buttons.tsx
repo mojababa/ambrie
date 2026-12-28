@@ -6,6 +6,7 @@ import {
   patternLifecycleAction,
   type FormState,
 } from "@/app/[locale]/(app)/patterns/actions";
+import { beforeLeaving } from "@/components/forms/leave-guard";
 import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
 
@@ -41,6 +42,12 @@ export function PatternLifecycleButtons({
           value={archived ? "restore" : "archive"}
           variant="outline"
           disabled={pending}
+          onClick={(event) => {
+            // It leads to the pattern's page.
+            event.preventDefault();
+            const button = event.currentTarget;
+            beforeLeaving(() => button.form?.requestSubmit(button));
+          }}
         >
           {archived ? t("restore") : t("archive")}
         </Button>

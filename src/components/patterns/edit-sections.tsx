@@ -1,10 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Activity, type ReactNode } from "react";
+import { Activity, useRef, type ReactNode } from "react";
 
+import { LeaveGuard } from "@/components/forms/leave-guard";
 import { chipStyle } from "@/components/ui/filter-chips";
 import { patternSections, type PatternSection } from "@/lib/pattern-edit";
+
+import type { PatternText } from "@/lib/patterns";
+import { hasUnsaved, type PatternWriting } from "@/lib/pattern-unsaved";
 
 import { useEditPlace } from "./use-edit-place";
 
@@ -12,56 +16,89 @@ import { useEditPlace } from "./use-edit-place";
  * A pattern's edit page under its header: a row of buttons, the section
  * they open, and beside it, the same in every section, `children`. A
  * section that isn't open is hidden, not gone, so what was typed there
- * stays.
+ * stays. Leaving the page asks first when that isn't what's `saved`.
  */
 export function EditSections({
   patternId,
+  saved,
   sections,
   children,
 }: {
   patternId: string;
+  saved: PatternWriting;
   sections: Record<PatternSection, ReactNode>;
   children: ReactNode;
 }) {
   const t = useTranslations("Patterns.sections");
   const [{ section: open }, goTo] = useEditPlace(patternId);
+  const pageRef = useRef<HTMLDivElement>(null);
 
   return (
-    <div className="@container flex flex-col gap-space-5">
-      <div
-        role="group"
-        aria-label={t("label")}
-        className="flex flex-wrap gap-space-2"
-      >
-        {patternSections.map((section) => (
-          <button
-            key={section}
-            type="button"
-            aria-pressed={section === open}
-            onClick={() => goTo({ section })}
-            className={chipStyle}
-          >
-            {t(section)}
-          </button>
-        ))}
-      </div>
-      {/* The section's own columns, then the right one, which goes under them
-          where there's no room for it beside them. */}
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-space-5 @min-[1000px]:grid-cols-[minmax(0,1fr)_300px] @min-[1120px]:grid-cols-[minmax(0,1fr)_340px] @min-[1400px]:grid-cols-[minmax(0,1fr)_420px]">
-        <div className="min-w-0">
+    <LeaveGuard
+      isUnsaved={() =>
+        pageRef.current !== null && hasUnsaved(typedIn(pageRef.current), saved)
+      }
+    >
+      <div ref={pageRef} className="@container flex flex-col gap-space-5">
+        <div
+          role="group"
+          aria-label={t("label")}
+          className="flex flex-wrap gap-space-2"
+        >
           {patternSections.map((section) => (
-            <Activity
+            <button
               key={section}
-              mode={section === open ? "visible" : "hidden"}
+              type="button"
+              aria-pressed={section === open}
+              onClick={() => goTo({ section })}
+              className={chipStyle}
             >
-              {sections[section]}
-            </Activity>
+              {t(section)}
+            </button>
           ))}
         </div>
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-space-5 @min-[720px]:grid-cols-2 @min-[1000px]:grid-cols-[minmax(0,1fr)]">
-          {children}
+        {/* The section's own columns, then the right one, which goes under them
+          where there's no room for it beside them. */}
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-space-5 @min-[1000px]:grid-cols-[minmax(0,1fr)_300px] @min-[1120px]:grid-cols-[minmax(0,1fr)_340px] @min-[1400px]:grid-cols-[minmax(0,1fr)_420px]">
+          <div className="min-w-0">
+            {patternSections.map((section) => (
+              <Activity
+                key={section}
+                mode={section === open ? "visible" : "hidden"}
+              >
+                {sections[section]}
+              </Activity>
+            ))}
+          </div>
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-space-5 @min-[720px]:grid-cols-2 @min-[1000px]:grid-cols-[minmax(0,1fr)]">
+            {children}
+          </div>
         </div>
       </div>
-    </div>
+    </LeaveGuard>
   );
+}
+
+/**
+ * What the forms in `page` hold. It's read from the page, not from the forms'
+ * own state: a hidden section can't report what it holds.
+ */
+function typedIn(page: HTMLElement): PatternWriting {
+  const text = (name: PatternText) =>
+    page.querySelector<HTMLTextAreaElement>(`textarea[name="${name}"]`)
+      ?.value ?? "";
+  const inputs = (name: string) => [
+    ...page.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`),
+  ];
+  const labels = inputs("linkLabel");
+  return {
+    overview: text("overview"),
+    gauge: text("gauge"),
+    abbreviations: text("abbreviations"),
+    finishing: text("finishing"),
+    links: inputs("linkUrl").map(({ value }, row) => ({
+      url: value,
+      label: labels[row]?.value ?? "",
+    })),
+  };
 }
