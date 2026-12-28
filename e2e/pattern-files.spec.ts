@@ -116,7 +116,6 @@ test("maker attaches a PDF and pictures to a pattern, reads the PDF on a phone a
   // Removing the PDF deletes it.
   await page.goto("/patterns?view=making");
   await page.getByRole("link", { name: "Sleepy bunny" }).click();
-  await editPattern(page);
   await expect(page).toHaveURL(editUrl);
   page.once("dialog", (dialog) => dialog.accept());
   await actions("Bunny chart.pdf")

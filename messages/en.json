@@ -739,6 +739,13 @@
       "making": "No archived patterns in the making."
     },
     "archived": "Archived",
+    "card": {
+      "onYourHook": "{count, plural, =1 {On your hook now} other {# on your hook now}}",
+      "made": "{count, plural, =0 {Not made yet} =1 {Made once} =2 {Made twice} other {Made # times}}",
+      "startProject": "Start a project from {name}",
+      "parts": "{count, plural, one {# part} other {# parts}}",
+      "countsToCheck": "{count, plural, one {# count to check} other {# counts to check}}"
+    },
     "hours": "{count, plural, one {# hour} other {# hours}}",
     "difficulties": {
       "beginner": "Beginner",

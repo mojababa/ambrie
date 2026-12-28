@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { newMaker } from "./support/account";
 import { addToInventory, openVariant } from "./support/inventory";
-import { editPattern, newPattern, viewLink } from "./support/patterns";
+import { newPattern, viewLink } from "./support/patterns";
 
 /** The toast saying `text`, announced politely. */
 const toast = (page: Page, text: string) =>
@@ -39,7 +39,6 @@ test("adding a pattern says it's tucked away, once", async ({ page }) => {
   await expect(page).toHaveURL("/patterns");
   await viewLink(page, "In the making").click();
   await page.getByRole("link", { name: "Granny square" }).click();
-  await editPattern(page);
   await expect(pattern).toBeVisible();
   await expectNoToast(page);
 });

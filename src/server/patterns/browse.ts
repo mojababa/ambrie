@@ -2,9 +2,11 @@ import {
   and,
   asc,
   count,
+  countDistinct,
   eq,
   exists,
   ilike,
+  inArray,
   isNotNull,
   isNull,
   or,
@@ -19,14 +21,23 @@ import {
   patternParts,
   patternRows,
   patterns,
+  projects,
 } from "@/db/schema";
 import { fileKinds } from "@/lib/files";
+import { countMismatch } from "@/lib/notation/count-mismatch";
+import { parseCrochetRow } from "@/lib/notation/crochet";
+import type { Terminology } from "@/lib/notation/terminology";
 import {
   isPatternContentType,
   patternContentTypes,
   type PatternContentType,
   type PatternView,
 } from "@/lib/patterns";
+import {
+  finishedStatuses,
+  reservingStatuses,
+  type ProjectStatus,
+} from "@/lib/projects";
 import { fromDecimal } from "@/lib/typed-numbers";
 import type { WorkspaceContext } from "@/server/context";
 import { containing } from "@/server/search";
@@ -123,6 +134,110 @@ export async function browsePatterns(
     contents: patternContentTypes.filter((_, index) => row.holds[index]),
     coverId: row.coverId,
   }));
+}
+
+/** What to show of one view. */
+type ViewFilter = Omit<BrowseFilter, "view">;
+
+/** A pattern in Ready to make, with what has been made from it. */
+export type ReadyPattern = BrowsedPattern & {
+  /** How many of its projects are works in progress. */
+  worksInProgress: number;
+  /** How many of its projects are Finished or Sold. */
+  made: number;
+};
+
+/** The workspace's patterns in Ready to make matching `filter`, by name. */
+export async function browseReadyPatterns(
+  ctx: WorkspaceContext,
+  filter: ViewFilter = {},
+): Promise<ReadyPattern[]> {
+  const ready = await browsePatterns(ctx, { ...filter, view: "ready" });
+  const countIn = (statuses: readonly ProjectStatus[]) =>
+    sql`count(*) filter (where ${inArray(projects.status, [...statuses])})`.mapWith(
+      Number,
+    );
+  const counts = await ctx.db
+    .select({
+      patternId: projects.patternId,
+      worksInProgress: countIn(reservingStatuses),
+      made: countIn(finishedStatuses),
+    })
+    .from(projects)
+    .where(
+      and(
+        eq(projects.workspaceId, ctx.workspaceId),
+        inArray(
+          projects.patternId,
+          ready.map(({ id }) => id),
+        ),
+      ),
+    )
+    .groupBy(projects.patternId);
+  const countsOf = new Map(counts.map((row) => [row.patternId, row]));
+  return ready.map((pattern) => {
+    const { worksInProgress = 0, made = 0 } = countsOf.get(pattern.id) ?? {};
+    return { ...pattern, worksInProgress, made };
+  });
+}
+
+/** A pattern in In the making, with how far it's written. */
+export type MakingPattern = BrowsedPattern & {
+  parts: number;
+  /** In all its parts. */
+  rows: number;
+  /** How many of its rows state a stitch count they don't add up to. */
+  countsToCheck: number;
+};
+
+/**
+ * The workspace's patterns in In the making matching `filter`, by name,
+ * their rows read in `terminology`, as on the edit page.
+ */
+export async function browseMakingPatterns(
+  ctx: WorkspaceContext,
+  terminology: Terminology,
+  filter: ViewFilter = {},
+): Promise<MakingPattern[]> {
+  const making = await browsePatterns(ctx, { ...filter, view: "making" });
+  const ofThese = inArray(
+    patternParts.patternId,
+    making.map(({ id }) => id),
+  );
+  const [written, counted] = await Promise.all([
+    ctx.db
+      .select({
+        patternId: patternParts.patternId,
+        parts: countDistinct(patternParts.id),
+        rows: count(patternRows.id),
+      })
+      .from(patternParts)
+      .leftJoin(patternRows, eq(patternRows.partId, patternParts.id))
+      .where(ofThese)
+      .groupBy(patternParts.patternId),
+    // Only a row that states a count can be off.
+    ctx.db
+      .select({
+        patternId: patternParts.patternId,
+        instruction: patternRows.instruction,
+        stitchCount: patternRows.stitchCount,
+      })
+      .from(patternRows)
+      .innerJoin(patternParts, eq(patternParts.id, patternRows.partId))
+      .where(and(ofThese, isNotNull(patternRows.stitchCount))),
+  ]);
+  const writtenOf = new Map(written.map((row) => [row.patternId, row]));
+  const toCheck = new Map<string, number>();
+  for (const { patternId, instruction, stitchCount } of counted) {
+    const row = parseCrochetRow(instruction, terminology);
+    if (!countMismatch(row, stitchCount)) continue;
+    toCheck.set(patternId, (toCheck.get(patternId) ?? 0) + 1);
+  }
+  return making.map((pattern) => {
+    const { parts = 0, rows = 0 } = writtenOf.get(pattern.id) ?? {};
+    const countsToCheck = toCheck.get(pattern.id) ?? 0;
+    return { ...pattern, parts, rows, countsToCheck };
+  });
 }
 
 /** How many active patterns the workspace has in each view. */

@@ -739,6 +739,13 @@
       "making": "Nema arhiviranih šema u nastajanju."
     },
     "archived": "Arhivirano",
+    "card": {
+      "onYourHook": "{count, plural, =1 {Trenutno na tvojoj kukici} other {Trenutno na tvojoj kukici: #}}",
+      "made": "{count, plural, =0 {Još nije izrađena} =1 {Izrađena jednom} =2 {Izrađena dvaput} one {Izrađena # put} few {Izrađena # puta} other {Izrađena # puta}}",
+      "startProject": "Započni projekat po šemi {name}",
+      "parts": "{count, plural, one {# deo} few {# dela} other {# delova}}",
+      "countsToCheck": "{count, plural, one {Proveri broj bodova u # redu} few {Proveri broj bodova u # reda} other {Proveri broj bodova u # redova}}"
+    },
     "hours": "{count, plural, one {# sat} few {# sata} other {# sati}}",
     "difficulties": {
       "beginner": "Početnička",

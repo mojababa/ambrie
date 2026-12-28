@@ -199,7 +199,6 @@ function EditHeader({
   return (
     <header className="flex items-center gap-space-4">
       <PatternThumbnail
-        size="lg"
         coverId={coverId}
         alt={t("coverOf", { name: pattern.name })}
       />
