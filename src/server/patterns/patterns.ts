@@ -158,7 +158,12 @@ export async function updatePatternOverview(
 async function changePattern(
   ctx: WorkspaceContext,
   id: string,
-  change: Partial<typeof patterns.$inferInsert>,
+  change: Partial<
+    Pick<
+      typeof patterns.$inferInsert,
+      "name" | "difficulty" | "estimatedHours" | "overview" | "archivedAt"
+    >
+  >,
 ): Promise<Result<undefined, "not-found">> {
   if (!isId(id)) return err("not-found");
   const [updated] = await ctx.db

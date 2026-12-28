@@ -110,9 +110,14 @@ test("maker attaches a PDF and pictures to a pattern, reads the PDF on a phone a
   expect(response.status()).toBe(404);
   await stranger.context().close();
 
-  // Removing the PDF deletes it. The files' own page, from before they were
-  // on the edit page, leads there.
+  // The files' own page, from before they were on the edit page, leads there.
   await page.goto(editUrl.replace(/edit$/, "files"));
+  await expect(page).toHaveURL(editUrl);
+
+  // Removing the PDF deletes it.
+  await page.goto("/patterns");
+  await page.getByRole("link", { name: "Sleepy bunny" }).click();
+  await files.getByRole("link", { name: "Add or remove files" }).click();
   await expect(page).toHaveURL(editUrl);
   page.once("dialog", (dialog) => dialog.accept());
   await actions("Bunny chart.pdf")

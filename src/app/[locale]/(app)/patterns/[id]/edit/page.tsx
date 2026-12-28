@@ -14,6 +14,7 @@ import { PatternLifecycleButtons } from "@/components/patterns/pattern-lifecycle
 import { PatternThumbnail } from "@/components/patterns/pattern-thumbnail";
 import { BackLink } from "@/components/ui/back-link";
 import { buttonVariants } from "@/components/ui/button";
+import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
 import { Notice } from "@/components/ui/notice";
 import { Panel } from "@/components/ui/panel";
@@ -96,7 +97,7 @@ async function EditPattern({ params }: { params: Promise<{ id: string }> }) {
             </div>
           </Panel>
           <Panel title={t("pattern.overview")}>
-            <NotesForm patternId={pattern.id} notes={pattern.overview} />
+            <NotesForm patternId={pattern.id} overview={pattern.overview} />
           </Panel>
           <div className="flex flex-col gap-space-3 pt-space-3">
             <p className="text-small text-ink-muted">{t("lifecycle.hint")}</p>
@@ -160,7 +161,7 @@ function WrittenPanel({
 }) {
   return (
     <Panel title={title}>
-      {empty && <p className="text-ink-muted">{empty}</p>}
+      {empty && <EmptyStateInline>{empty}</EmptyStateInline>}
       <Link
         href={href}
         className={buttonVariants({

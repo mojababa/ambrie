@@ -160,8 +160,8 @@ export async function updatePatternDetailsAction(
   return { error: null, saved: true };
 }
 
-/** Changes the notes of the pattern `id`. */
-export async function updatePatternNotesAction(
+/** Changes the notes, its overview, of the pattern `id`. */
+export async function updatePatternOverviewAction(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {

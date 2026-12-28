@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import {
-  updatePatternNotesAction,
+  updatePatternOverviewAction,
   type FormState,
 } from "@/app/[locale]/(app)/patterns/actions";
 import { useSentValues } from "@/components/app/use-sent-values";
@@ -19,14 +19,14 @@ const initialState: FormState = { error: null };
 /** A pattern's notes (its `overview`), saved where they are. */
 export function NotesForm({
   patternId,
-  notes,
+  overview,
 }: {
   patternId: string;
-  notes: string;
+  overview: string;
 }) {
   const t = useTranslations("Patterns.pattern");
   const [state, action, pending] = useSaveAction(
-    updatePatternNotesAction,
+    updatePatternOverviewAction,
     initialState,
     "save-failed",
   );
@@ -40,7 +40,7 @@ export function NotesForm({
         name="overview"
         aria-label={t("overview")}
         rows={6}
-        defaultValue={sent.value("overview") ?? notes}
+        defaultValue={sent.value("overview") ?? overview}
         placeholder={t("overviewHint")}
         // Once saved, it shows what was sent: nothing typed since is lost.
         readOnly={pending}
