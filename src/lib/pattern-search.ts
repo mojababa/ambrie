@@ -1,4 +1,11 @@
-import { patternViews, type PatternView } from "./patterns";
+import {
+  isPatternContentType,
+  isPatternDifficulty,
+  patternViews,
+  type PatternContentType,
+  type PatternDifficulty,
+  type PatternView,
+} from "./patterns";
 
 /** What the pattern list shows. The page's address holds it. */
 export type PatternSearch = {
@@ -6,8 +13,10 @@ export type PatternSearch = {
   view: PatternView;
   /** `q`. */
   q: string;
-  /** A kind of content, or "" for all (`content`). */
-  content: string;
+  /** Those wanted, or none for any (`difficulty`, once for each). */
+  difficulties: PatternDifficulty[];
+  /** Kinds of content wanted, or none for any (`content`, once for each). */
+  contents: PatternContentType[];
   /** Only what's archived (`archived=1`). */
   archived: boolean;
 };
@@ -16,8 +25,9 @@ export type PatternSearch = {
 export const defaultView: PatternView = "ready";
 
 /** Every filter, off. The view isn't one: it stays when they're cleared. */
-export const noFilters: Pick<PatternSearch, "content" | "archived"> = {
-  content: "",
+export const noFilters: Omit<PatternSearch, "view" | "q"> = {
+  difficulties: [],
+  contents: [],
   archived: false,
 };
 
@@ -25,12 +35,13 @@ export const noFilters: Pick<PatternSearch, "content" | "archived"> = {
 export function parsePatternSearch(
   params: Record<string, string | string[] | undefined>,
 ): PatternSearch {
-  const one = (name: string) =>
-    [params[name] ?? []].flat().find((value) => value.trim()) ?? "";
+  const all = (name: string) => [...new Set([params[name] ?? []].flat())];
+  const one = (name: string) => all(name).find((value) => value.trim()) ?? "";
   return {
     view: patternViews.find((known) => known === one("view")) ?? defaultView,
     q: one("q"),
-    content: one("content"),
+    difficulties: all("difficulty").filter(isPatternDifficulty),
+    contents: all("content").filter(isPatternContentType),
     archived: one("archived") === "1",
   };
 }
@@ -39,8 +50,12 @@ export function parsePatternSearch(
 export function patternsHref(search: PatternSearch): string {
   const params = new URLSearchParams();
   if (search.view !== defaultView) params.set("view", search.view);
+  // As typed: the space ending it may be followed by another word.
   if (search.q.trim()) params.set("q", search.q);
-  if (search.content) params.set("content", search.content);
+  for (const difficulty of search.difficulties) {
+    params.append("difficulty", difficulty);
+  }
+  for (const type of search.contents) params.append("content", type);
   if (search.archived) params.set("archived", "1");
   return params.size ? `/patterns?${params}` : "/patterns";
 }

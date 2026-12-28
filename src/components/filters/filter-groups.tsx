@@ -79,7 +79,7 @@ export function oneChoice<Search>({
  * A group of values to tick any number of, each with how many have it.
  * A ticked value that isn't on offer is there too, to be unticked.
  */
-export function severalChoices<Search>({
+export function severalChoices<Search, Value extends string = string>({
   key,
   label,
   chosen,
@@ -92,16 +92,16 @@ export function severalChoices<Search>({
   key: string;
   label: string;
   /** The values ticked. */
-  chosen: string[];
+  chosen: Value[];
   /** The values on offer. */
-  values: { value: string; count: number }[];
-  labelOf: (value: string) => string;
+  values: { value: Value; count: number }[];
+  labelOf: (value: Value) => string;
   /** The chip of a ticked value, which stands apart from the group. */
-  activeLabelOf: (value: string) => string;
+  activeLabelOf: (value: Value) => string;
   /** A count in words, for assistive technology. */
   countLabel: (count: number) => string;
   /** What ticking just `values` changes. */
-  choose: (values: string[]) => Partial<Search>;
+  choose: (values: Value[]) => Partial<Search>;
 }): FilterGroup<Search> {
   const offered = [...values];
   for (const value of chosen) {
@@ -109,7 +109,7 @@ export function severalChoices<Search>({
       offered.push({ value, count: 0 });
     }
   }
-  const others = (value: string) => chosen.filter((other) => other !== value);
+  const others = (value: Value) => chosen.filter((other) => other !== value);
   return {
     key,
     label,

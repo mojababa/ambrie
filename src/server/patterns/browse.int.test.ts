@@ -1,16 +1,19 @@
 import { describe, expect } from "vitest";
 
-import { createWorkspace, test } from "@tests/integration/fixtures";
+import { createWorkspace, putFile, test } from "@tests/integration/fixtures";
 import { patternWith } from "@tests/integration/patterns";
+import type { PatternDifficulty } from "@/lib/patterns";
 import type { ProjectStatus } from "@/lib/projects";
 import type { WorkspaceContext } from "@/server/context";
 import type { StorageContext } from "@/server/files/files";
 import { createProject, moveProject } from "@/server/projects/projects";
 
+import { attachUpload, prepareAttachmentUpload } from "./attachments";
 import {
   browseMakingPatterns,
   browsePatterns,
   browseReadyPatterns,
+  countPatternChoices,
   countPatternViews,
   type BrowseFilter,
 } from "./browse";
@@ -20,10 +23,16 @@ import { archivePattern, setPatternTested } from "./patterns";
 function addPattern(
   ctx: WorkspaceContext,
   name: string,
-  details: { overview?: string; links?: string[]; tested?: boolean } = {},
+  details: {
+    difficulty?: PatternDifficulty;
+    overview?: string;
+    links?: string[];
+    tested?: boolean;
+  } = {},
 ) {
   return patternWith(ctx, {
     name,
+    difficulty: details.difficulty,
     overview: details.overview,
     links: details.links?.map((url) => ({ url, label: "" })),
     tested: details.tested,
@@ -48,6 +57,22 @@ async function writePart(
     });
     if (!row.ok) throw new Error(row.error);
   }
+}
+
+/** Attaches a PDF to the pattern as the browser does. */
+async function attachPdf(ctx: StorageContext, patternId: string) {
+  const name = "Chart.pdf";
+  const body = "pdf bytes";
+  const prepared = await prepareAttachmentUpload(ctx, patternId, {
+    name,
+    contentType: "application/pdf",
+    size: body.length,
+  });
+  if (!prepared.ok) throw new Error(prepared.error);
+  await putFile(prepared.value, body);
+  const { key } = prepared.value;
+  const attached = await attachUpload(ctx, patternId, { key, name });
+  if (!attached.ok) throw new Error(attached.error);
 }
 
 /** Starts a project from the pattern, and moves it along `path`. */
@@ -122,7 +147,69 @@ describe("browsing patterns", () => {
     await addPattern(ctx, "Sleepy bunny");
     await addPattern(ctx, "Whale", { links: ["https://example.com/whale"] });
 
-    expect(await browsedNames(ctx, { contentType: "link" })).toEqual(["Whale"]);
+    expect(await browsedNames(ctx, { contents: ["link"] })).toEqual(["Whale"]);
+    expect(await browsedNames(ctx, { contents: [] })).toEqual([
+      "Sleepy bunny",
+      "Whale",
+    ]);
+  });
+
+  test("widens with each kind of content ticked", async ({ ctx }) => {
+    await addPattern(ctx, "Sleepy bunny");
+    const links = ["https://example.com/whale"];
+    const whale = await addPattern(ctx, "Whale", { links });
+    await writePart(ctx, whale, "Body", [["6 sc in MR"]]);
+    await addPattern(ctx, "Fox", { links });
+    await attachPdf(ctx, await addPattern(ctx, "Owl"));
+
+    expect(await browsedNames(ctx, { contents: ["pdf"] })).toEqual(["Owl"]);
+    expect(await browsedNames(ctx, { contents: ["pdf", "rows"] })).toEqual([
+      "Owl",
+      "Whale",
+    ]);
+    expect(
+      await browsedNames(ctx, { contents: ["rows", "pdf", "link"] }),
+    ).toEqual(["Fox", "Owl", "Whale"]);
+  });
+
+  test("filters by difficulty, wider with each one ticked", async ({ ctx }) => {
+    await addPattern(ctx, "Sleepy bunny", { difficulty: "easy" });
+    await addPattern(ctx, "Whale", { difficulty: "beginner" });
+    await addPattern(ctx, "Owl", { difficulty: "experienced" });
+    await addPattern(ctx, "Fox");
+
+    expect(await browsedNames(ctx, { difficulties: ["easy"] })).toEqual([
+      "Sleepy bunny",
+    ]);
+    expect(
+      await browsedNames(ctx, { difficulties: ["easy", "beginner"] }),
+    ).toEqual(["Sleepy bunny", "Whale"]);
+    expect(await browsedNames(ctx, { difficulties: [] })).toHaveLength(4);
+  });
+
+  test("narrows with each group, the search and what's archived", async ({
+    ctx,
+  }) => {
+    const links = ["https://example.com/bunny"];
+    const difficulty = "easy";
+    await addPattern(ctx, "Sleepy bunny", { difficulty, links });
+    await addPattern(ctx, "Plain bunny", { difficulty });
+    await addPattern(ctx, "Hard bunny", { difficulty: "experienced", links });
+    await addPattern(ctx, "Whale", { difficulty, links });
+    await archivePattern(
+      ctx,
+      await addPattern(ctx, "Old bunny", { difficulty, links }),
+    );
+    const filter: BrowseFilter = {
+      search: "bunny",
+      difficulties: ["beginner", "easy"],
+      contents: ["link", "pdf"],
+    };
+
+    expect(await browsedNames(ctx, filter)).toEqual(["Sleepy bunny"]);
+    expect(await browsedNames(ctx, { ...filter, archived: true })).toEqual([
+      "Old bunny",
+    ]);
   });
 
   test("counts written rows as content once a part has one", async ({
@@ -147,7 +234,7 @@ describe("browsing patterns", () => {
     });
     await addPart(ctx, { patternId: owl, name: "Head", repeatCount: "" });
 
-    expect(await browsedNames(ctx, { contentType: "rows" })).toEqual(["Whale"]);
+    expect(await browsedNames(ctx, { contents: ["rows"] })).toEqual(["Whale"]);
     expect(await browsePatterns(ctx)).toMatchObject([
       { name: "Owl", contents: [] },
       { name: "Sleepy bunny", contents: [] },
@@ -202,7 +289,7 @@ describe("browsing patterns", () => {
     await addPattern(ctx, "Plain bunny", { tested: true });
     await addPattern(ctx, "Bunny blanket", { links });
     await addPattern(ctx, "Whale", { links });
-    const filter = { search: "bunny", contentType: "link" };
+    const filter: BrowseFilter = { search: "bunny", contents: ["link"] };
 
     expect(await browsedNames(ctx, { ...filter, view: "ready" })).toEqual([
       "Sleepy bunny",
@@ -345,5 +432,67 @@ describe("counting the patterns of each view", () => {
     await addPattern(await createWorkspace(), "Someone else's fox");
 
     expect(await countPatternViews(ctx)).toEqual({ ready: 1, making: 2 });
+  });
+});
+
+describe("counting what a view can be filtered by", () => {
+  test("counts its patterns by difficulty and by what they hold", async ({
+    ctx,
+  }) => {
+    const links = ["https://a.example", "https://b.example"];
+    const bunny = await addPattern(ctx, "Sleepy bunny", {
+      difficulty: "easy",
+      links,
+    });
+    await writePart(ctx, bunny, "Head", [["6 sc in MR"], ["inc x6"]]);
+    await attachPdf(ctx, bunny);
+    await addPattern(ctx, "Whale", { difficulty: "easy", links });
+    await addPattern(ctx, "Owl", { difficulty: "experienced" });
+    await addPattern(ctx, "Fox");
+    // In the other view, archived, or someone else's.
+    const other = { difficulty: "beginner", links } as const;
+    await addPattern(ctx, "Blanket", { ...other, tested: true });
+    await archivePattern(ctx, await addPattern(ctx, "Old whale", other));
+    await addPattern(await createWorkspace(), "Someone else's fox", other);
+
+    expect(await countPatternChoices(ctx, { view: "making" })).toEqual({
+      difficulties: { beginner: 0, easy: 2, intermediate: 0, experienced: 1 },
+      contents: { rows: 1, pdf: 1, link: 2 },
+    });
+    expect(await countPatternChoices(ctx, { view: "ready" })).toEqual({
+      difficulties: { beginner: 1, easy: 0, intermediate: 0, experienced: 0 },
+      contents: { rows: 0, pdf: 0, link: 1 },
+    });
+  });
+
+  test("counts the archived ones instead when asked for them", async ({
+    ctx,
+  }) => {
+    await addPattern(ctx, "Sleepy bunny", { difficulty: "easy" });
+    await archivePattern(
+      ctx,
+      await addPattern(ctx, "Old whale", {
+        difficulty: "beginner",
+        links: ["https://example.com/whale"],
+      }),
+    );
+    await archivePattern(
+      ctx,
+      await addPattern(ctx, "Old owl", { difficulty: "easy", tested: true }),
+    );
+
+    expect(
+      await countPatternChoices(ctx, { view: "making", archived: true }),
+    ).toEqual({
+      difficulties: { beginner: 1, easy: 0, intermediate: 0, experienced: 0 },
+      contents: { rows: 0, pdf: 0, link: 1 },
+    });
+  });
+
+  test("counts nothing in a view without patterns", async ({ ctx }) => {
+    expect(await countPatternChoices(ctx, { view: "ready" })).toEqual({
+      difficulties: { beginner: 0, easy: 0, intermediate: 0, experienced: 0 },
+      contents: { rows: 0, pdf: 0, link: 0 },
+    });
   });
 });

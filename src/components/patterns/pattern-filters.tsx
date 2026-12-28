@@ -1,82 +1,128 @@
 "use client";
 
-import Form from "next/form";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 
-import { Button, buttonVariants } from "@/components/ui/button";
-import { FilterChips } from "@/components/ui/filter-chips";
-import { SearchField } from "@/components/ui/search-field";
-import { cardStyle } from "@/components/ui/styles";
-import { isNarrowed, wholeListHref } from "@/lib/list-address";
 import {
-  defaultView,
+  severalChoices,
+  type FilterGroup,
+} from "@/components/filters/filter-groups";
+import { ListFilters } from "@/components/filters/list-filters";
+import { useListSearch } from "@/components/filters/use-list-search";
+import {
   noFilters,
   patternsHref,
   type PatternSearch,
 } from "@/lib/pattern-search";
-import { patternContentTypes } from "@/lib/patterns";
-import { cn } from "@/lib/utils";
+import {
+  patternContentTypes,
+  patternDifficulties,
+  type PatternView,
+} from "@/lib/patterns";
+import type { PatternChoiceCounts } from "@/server/patterns/browse";
+
+import { PatternViewSwitch } from "./pattern-view-switch";
+import { PatternsHeader } from "./patterns-header";
 
 /**
- * The pattern list's search and filters, as a GET form: the URL holds them,
- * so a filtered list can be bookmarked. The view stays as it is.
+ * The pattern list's header, with the switch between its views, and its
+ * search and filters: by difficulty, by what patterns hold and by what's
+ * archived. They're together so that switching views keeps what was just
+ * typed or ticked.
  */
-export function PatternFilters({ current }: { current: PatternSearch }) {
+export function PatternFilters({
+  current,
+  viewCounts,
+  choiceCounts,
+  shownCount,
+}: {
+  /** What the address asks for. */
+  current: PatternSearch;
+  /** How many active patterns each view has. */
+  viewCounts: Record<PatternView, number>;
+  /** How many patterns of the current view each choice has. */
+  choiceCounts: PatternChoiceCounts;
+  /** How many patterns match. */
+  shownCount: number;
+}) {
   const t = useTranslations("Patterns");
-  const address = { current, noFilters, hrefOf: patternsHref };
-  // The URL may change by a link, or by going back: inputs start over then.
-  const inputsKey = JSON.stringify(current);
+  const search = useListSearch({ current, noFilters, hrefOf: patternsHref });
+  const { asked } = search;
+
+  /** A group of the choices some pattern has, or that are ticked, if any. */
+  function choicesOf<Choice extends string>({
+    choices,
+    chosen,
+    counts,
+    ...group
+  }: {
+    key: string;
+    label: string;
+    /** All there are, in their order. */
+    choices: readonly Choice[];
+    chosen: Choice[];
+    counts: Record<Choice, number>;
+    labelOf: (choice: Choice) => string;
+    choose: (choices: Choice[]) => Partial<PatternSearch>;
+  }): FilterGroup<PatternSearch>[] {
+    const offered = choices.filter(
+      (choice) => counts[choice] > 0 || chosen.includes(choice),
+    );
+    if (!offered.length) return [];
+    return [
+      severalChoices<PatternSearch, Choice>({
+        ...group,
+        chosen,
+        values: offered.map((value) => ({ value, count: counts[value] })),
+        activeLabelOf: (choice) =>
+          t("activeFilter", {
+            group: group.label,
+            choice: group.labelOf(choice),
+          }),
+        countLabel: (count) => t("patternCount", { count }),
+      }),
+    ];
+  }
 
   return (
-    <Form
-      action="/patterns"
-      role="search"
-      className={cn(cardStyle, "flex flex-col gap-space-4 p-space-4")}
-    >
-      {current.view !== defaultView && (
-        <input type="hidden" name="view" value={current.view} />
-      )}
-      <SearchField
-        key={inputsKey}
-        label={t("search")}
-        name="q"
-        defaultValue={current.q}
-        placeholder={t("searchPlaceholder")}
+    <>
+      <PatternsHeader>
+        <PatternViewSwitch search={search} counts={viewCounts} />
+      </PatternsHeader>
+      <ListFilters
+        search={search}
+        groups={[
+          ...choicesOf({
+            key: "difficulty",
+            label: t("pattern.difficulty"),
+            choices: patternDifficulties,
+            chosen: asked.difficulties,
+            counts: choiceCounts.difficulties,
+            labelOf: (difficulty) => t(`difficulties.${difficulty}`),
+            choose: (difficulties) => ({ difficulties }),
+          }),
+          ...choicesOf({
+            key: "content",
+            label: t("contains"),
+            choices: patternContentTypes,
+            chosen: asked.contents,
+            counts: choiceCounts.contents,
+            labelOf: (type) => t(`contentTypes.${type}`),
+            choose: (contents) => ({ contents }),
+          }),
+        ]}
+        switches={[
+          {
+            key: "archived",
+            label: t("archivedOnly"),
+            on: asked.archived,
+            turn: (archived) => ({ archived }),
+          },
+        ]}
+        shownCount={shownCount}
+        searchPlaceholder={t("searchPlaceholder")}
+        noMatchesHint={t("noMatchesHint")}
+        doneLabel={t("showResults", { count: shownCount })}
       />
-      <FilterChips
-        label={t("content")}
-        name="content"
-        value={current.content}
-        allLabel={t("all")}
-        options={patternContentTypes.map((type) => ({
-          value: type,
-          label: t(`contentTypes.${type}`),
-        }))}
-      />
-      <label className="flex min-h-control items-center gap-space-2 text-body">
-        <input
-          key={inputsKey}
-          type="checkbox"
-          name="archived"
-          value="1"
-          defaultChecked={current.archived}
-        />
-        {t("showArchived")}
-      </label>
-      <div className="flex flex-wrap items-center gap-space-3">
-        <Button type="submit" variant="outline">
-          {t("filter")}
-        </Button>
-        {isNarrowed(address) && (
-          <Link
-            href={wholeListHref(address)}
-            className={buttonVariants({ variant: "text" })}
-          >
-            {t("clearFilters")}
-          </Link>
-        )}
-      </div>
-    </Form>
+    </>
   );
 }

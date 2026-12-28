@@ -167,7 +167,7 @@ describe("attachments", () => {
       ["Bear", null],
       ["Bunny", front.id],
     ]);
-    const withPdfs = await browsePatterns(ctx, { contentType: "pdf" });
+    const withPdfs = await browsePatterns(ctx, { contents: ["pdf"] });
     expect(withPdfs.map(({ name, contents }) => [name, contents])).toEqual([
       ["Bear", ["pdf"]],
     ]);

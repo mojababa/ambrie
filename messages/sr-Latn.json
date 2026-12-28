@@ -713,18 +713,18 @@
       "ready": "Spremne za izradu",
       "making": "U nastajanju"
     },
-    "search": "Pretraga",
     "searchPlaceholder": "Pretraži po nazivu ili beleškama",
-    "content": "Sadržaj",
-    "all": "Sve",
+    "noMatchesHint": "Probaj deo naziva ili reč iz svojih beleški.",
+    "contains": "Sadrži",
     "contentTypes": {
       "rows": "Ispisani redovi",
       "pdf": "PDF-ovi",
       "link": "Linkovi"
     },
-    "showArchived": "Prikaži samo arhivirano",
-    "filter": "Filtriraj",
-    "clearFilters": "Poništi filtere",
+    "archivedOnly": "Samo arhivirano",
+    "activeFilter": "{group}: {choice}",
+    "patternCount": "{count, plural, one {# šema} few {# šeme} other {# šema}}",
+    "showResults": "Prikaži {count, plural, one {# šemu} few {# šeme} other {# šema}}",
     "noReady": {
       "title": "Još nema šema spremnih za izradu.",
       "hint": "U nastajanju {count, plural, one {je # šema} few {su # šeme} other {je # šema}}. Kad je šema spremna, označi je kao isprobanu.",
@@ -733,10 +733,6 @@
     "noMaking": {
       "title": "Nema šema u nastajanju.",
       "hint": "Nove šeme čekaju ovde dok ih ne označiš kao isprobane."
-    },
-    "noArchived": {
-      "ready": "Nema arhiviranih šema spremnih za izradu.",
-      "making": "Nema arhiviranih šema u nastajanju."
     },
     "archived": "Arhivirano",
     "card": {
