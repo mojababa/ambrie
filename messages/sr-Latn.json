@@ -791,7 +791,8 @@
     },
     "madeFrom": {
       "title": "Projekti po ovoj šemi",
-      "none": "Još ništa. Šema te čeka kad god poželiš da počneš."
+      "none": "Još ništa. Šema te čeka kad god poželiš da počneš.",
+      "noneArchived": "Za sada nema projekata po njoj."
     },
     "elsewhere": {
       "intro": "Ova šema je u zasebnom fajlu ili na zasebnoj stranici. Otvori je da je pročitaš.",

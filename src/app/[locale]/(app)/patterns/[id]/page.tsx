@@ -100,7 +100,7 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
             />
           }
         >
-          <MadeProjects projects={projects} />
+          <MadeProjects projects={projects} archived={pattern.archived} />
           <Panel title={t("pattern.overview")}>
             {pattern.overview ? (
               <WrittenText>{pattern.overview}</WrittenText>
@@ -124,12 +124,6 @@ function PatternHeader({ pattern }: { pattern: Pattern }) {
         <PatternFacts pattern={pattern} />
       </div>
       <div className="flex flex-wrap gap-space-3">
-        <Link
-          href={`/patterns/${pattern.id}/edit`}
-          className={buttonVariants({ variant: "outline" })}
-        >
-          {t("edit")}
-        </Link>
         {!pattern.archived && (
           <Link
             href={`/projects/new?pattern=${pattern.id}`}
@@ -138,6 +132,12 @@ function PatternHeader({ pattern }: { pattern: Pattern }) {
             {t("startProject")}
           </Link>
         )}
+        <Link
+          href={`/patterns/${pattern.id}/edit`}
+          className={buttonVariants({ variant: "outline" })}
+        >
+          {t("edit")}
+        </Link>
       </div>
     </header>
   );

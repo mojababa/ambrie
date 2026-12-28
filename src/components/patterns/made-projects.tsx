@@ -6,7 +6,14 @@ import { Panel, PanelRow, panelRowStyle } from "@/components/ui/panel";
 import type { MadeProject } from "@/server/projects/projects";
 
 /** The projects started from a pattern, each with its status. */
-export function MadeProjects({ projects }: { projects: MadeProject[] }) {
+export function MadeProjects({
+  projects,
+  archived,
+}: {
+  projects: MadeProject[];
+  /** Whether the pattern is: no project can be started from it then. */
+  archived: boolean;
+}) {
   const t = useTranslations();
   return (
     <Panel title={t("Patterns.madeFrom.title")}>
@@ -24,7 +31,13 @@ export function MadeProjects({ projects }: { projects: MadeProject[] }) {
           ))}
         </ul>
       ) : (
-        <EmptyStateInline>{t("Patterns.madeFrom.none")}</EmptyStateInline>
+        <EmptyStateInline>
+          {t(
+            archived
+              ? "Patterns.madeFrom.noneArchived"
+              : "Patterns.madeFrom.none",
+          )}
+        </EmptyStateInline>
       )}
     </Panel>
   );

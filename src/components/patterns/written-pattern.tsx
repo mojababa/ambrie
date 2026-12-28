@@ -1,4 +1,4 @@
-import { ExternalLink, FileText } from "lucide-react";
+import { ExternalLink, FileText, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -134,17 +134,53 @@ function PatternElsewhere({
   link: ViewedLink | undefined;
 }) {
   const t = useTranslations("Patterns");
-  if (!pdf && !link) {
+  if (pdf) {
     return (
-      <EmptyState
-        kind="patterns"
-        title={t("elsewhere.none")}
-        hint={t("elsewhere.noneHint")}
-      />
+      <ElsewhereCard icon={FileText} title={pdf.name}>
+        <Link
+          href={`/patterns/${patternId}/files/${pdf.id}`}
+          className={buttonVariants({ variant: "outline" })}
+        >
+          {t("elsewhere.openPdf")}
+        </Link>
+      </ElsewhereCard>
     );
   }
-  const Icon = pdf ? FileText : ExternalLink;
-  const title = pdf ? pdf.name : link!.title;
+  if (link) {
+    return (
+      <ElsewhereCard icon={ExternalLink} title={link.title}>
+        <a
+          href={link.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonVariants({ variant: "outline" })}
+        >
+          {t("elsewhere.openLink")}
+          <span className="sr-only">{t("pattern.opensInNewTab")}</span>
+        </a>
+      </ElsewhereCard>
+    );
+  }
+  return (
+    <EmptyState
+      kind="patterns"
+      title={t("elsewhere.none")}
+      hint={t("elsewhere.noneHint")}
+    />
+  );
+}
+
+/** What a pattern that isn't written here is in, over the way to open it. */
+function ElsewhereCard({
+  icon: Icon,
+  title,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  children: ReactNode;
+}) {
+  const t = useTranslations("Patterns.elsewhere");
   return (
     <div
       className={cn(
@@ -152,31 +188,15 @@ function PatternElsewhere({
         "flex items-center gap-space-6 p-space-5 sm:p-space-6",
       )}
     >
-      {/* Only decoration: on a phone, the button comes first. */}
-      <span className="hidden aspect-4/3 w-2/5 shrink-0 items-center justify-center rounded-card-sm bg-surface-track sm:flex">
+      {/* Only decoration, where the column has room for it: not on a phone,
+          nor as soon as there are two columns. */}
+      <span className="hidden aspect-4/3 w-2/5 shrink-0 items-center justify-center rounded-card-sm bg-surface-track sm:flex lg:hidden xl:flex">
         <Icon aria-hidden className="size-10" />
       </span>
       <div className="flex min-w-0 flex-col items-start gap-space-3">
         <h2 className="text-title-md wrap-anywhere">{title}</h2>
-        <p className="text-ink-secondary">{t("elsewhere.intro")}</p>
-        {pdf ? (
-          <Link
-            href={`/patterns/${patternId}/files/${pdf.id}`}
-            className={buttonVariants({ variant: "outline" })}
-          >
-            {t("elsewhere.openPdf")}
-          </Link>
-        ) : (
-          <a
-            href={link!.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonVariants({ variant: "outline" })}
-          >
-            {t("elsewhere.openLink")}
-            <span className="sr-only">{t("pattern.opensInNewTab")}</span>
-          </a>
-        )}
+        <p className="text-ink-secondary">{t("intro")}</p>
+        {children}
       </div>
     </div>
   );

@@ -50,7 +50,7 @@ test("maker starts a project from a pattern and moves it on the board", async ({
   await page.getByRole("link", { name: "Start a project" }).click();
 
   // The pattern is picked; the project takes its name.
-  await expect(page.getByLabel("Pattern")).toHaveValue(/.+/);
+  await expect(page.getByLabel("Pattern", { exact: true })).toHaveValue(/.+/);
   await page.getByLabel("Client").fill("Mila");
   await page.getByRole("button", { name: "Start project" }).click();
   await expect(

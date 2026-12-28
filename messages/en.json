@@ -791,7 +791,8 @@
     },
     "madeFrom": {
       "title": "Made from this",
-      "none": "Nothing yet. It's here whenever you'd like to start."
+      "none": "Nothing yet. It's here whenever you'd like to start.",
+      "noneArchived": "No projects from it so far."
     },
     "elsewhere": {
       "intro": "This pattern lives in its own file or page. Open it to read it through.",
