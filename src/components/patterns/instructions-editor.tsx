@@ -89,18 +89,18 @@ export function InstructionsEditor({
 }) {
   const [{ part: asked }, goTo] = useEditPlace(patternId);
   // Which part was open, and where, for when it's deleted.
-  const [last, setLast] = useState<{ id: string; index: number }>();
-  const open = openPart(parts, asked, last);
-  const index = open ? parts.indexOf(open) : 0;
-  if (open && (last?.id !== open.id || last.index !== index)) {
-    setLast({ id: open.id, index });
+  const [lastOpen, setLastOpen] = useState<{ id: string; index: number }>();
+  const open = openPart(parts, asked, lastOpen);
+  const openIndex = open ? parts.indexOf(open) : 0;
+  if (open && (lastOpen?.id !== open.id || lastOpen.index !== openIndex)) {
+    setLastOpen({ id: open.id, index: openIndex });
   }
 
   // Moves, copies and deletions share one action: one runs at a time.
   const [state, arrange, arranging] = useSaveAction(
     async (previous: FormState, form: FormData) => {
       // The first part, open without being asked for, stays open as it moves.
-      if (open && form.get("of") === "part") {
+      if (open && form.get("of") === "part" && form.get("intent") === "move") {
         goTo({ part: open.id }, { inPlace: true });
       }
       return arrangeInstructionsAction(previous, form);
@@ -114,7 +114,10 @@ export function InstructionsEditor({
   const arrived = parts.some((part) => part.id === added) ? added : undefined;
   // Effects run again when a hidden section is shown: it opens once.
   const opened = useRef<string>(undefined);
-  const openAdded = useEffectEvent((part: string) => goTo({ part }));
+  const openAdded = useEffectEvent((part: string) =>
+    // The only part was already open: Back would have nothing to undo.
+    goTo({ part }, { inPlace: parts.length === 1 }),
+  );
   useEffect(() => {
     if (!arrived || opened.current === arrived) return;
     opened.current = arrived;
@@ -130,6 +133,18 @@ export function InstructionsEditor({
     if (replacing) replaceGone(replacing);
   }, [replacing]);
 
+  // In one column, a part chosen from a long list may open out of sight.
+  const chosen = useRef(false);
+  const openPartBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!chosen.current) return;
+    chosen.current = false;
+    const box = openPartBox.current;
+    if (box && box.getBoundingClientRect().top > window.innerHeight / 2) {
+      box.scrollIntoView();
+    }
+  }, [open?.id]);
+
   return (
     <div
       className={cn(
@@ -142,12 +157,17 @@ export function InstructionsEditor({
         parts={parts}
         openId={open?.id}
         onOpen={(part) => {
-          if (part !== open?.id) goTo({ part });
+          if (part === open?.id) return;
+          chosen.current = true;
+          goTo({ part });
         }}
         onAdded={setAdded}
       />
       {open && (
-        <div className="flex min-w-0 flex-col gap-space-3">
+        <div
+          ref={openPartBox}
+          className="flex min-w-0 scroll-mt-space-4 flex-col gap-space-3"
+        >
           <PatternFormError code={state.error} />
           {/* The others are hidden, not gone: what was typed there stays. */}
           {parts.map((part, index) => (
@@ -298,6 +318,7 @@ function PartEditor({
   return (
     <section
       aria-label={part.name}
+      // Fades as it's deleted, like a list's item.
       data-list-item
       className={cn(cardStyle, "flex flex-col gap-space-3 p-space-5")}
     >

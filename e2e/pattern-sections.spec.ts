@@ -6,7 +6,7 @@ import {
   editPattern,
   openPart,
   partList,
-  partSection,
+  region,
   sectionButton,
 } from "./support/patterns";
 
@@ -30,7 +30,7 @@ test("the address keeps the section and the part", async ({ page }) => {
   await addPart(page, "Ear");
   await expect(openPartButton(page)).toHaveText(/^Ear\s*0 rows$/);
   // Its first row is next.
-  const ear = partSection(page, "Ear");
+  const ear = region(page, "Ear");
   await expect(ear.getByLabel("Instruction")).toBeFocused();
   await addPart(page, "Tail");
   await openPart(page, "Ear");
@@ -44,7 +44,7 @@ test("the address keeps the section and the part", async ({ page }) => {
     "true",
   );
   await expect(partList(page)).toBeHidden();
-  const callsFor = partSection(page, "Calls for");
+  const callsFor = region(page, "Calls for");
   await expect(callsFor).toBeVisible();
 
   // Reload keeps the section, and the part behind it.
@@ -52,29 +52,25 @@ test("the address keeps the section and the part", async ({ page }) => {
   await expect(callsFor).toBeVisible();
   await expect(partList(page)).toBeHidden();
   await sectionButton(page, "Parts").click();
-  await expect(partSection(page, "Head")).toBeVisible();
+  await expect(region(page, "Head")).toBeVisible();
 
   // Back goes through them, one at a time.
   await page.goBack();
   await expect(callsFor).toBeVisible();
   await page.goBack();
-  await expect(partSection(page, "Head")).toBeVisible();
+  await expect(region(page, "Head")).toBeVisible();
   await page.goBack();
   await expect(ear).toBeVisible();
 
   // Deleting the open part opens the one that takes its place.
   await ear.getByRole("button", { name: "Delete" }).click();
-  await expect(partSection(page, "Tail")).toBeVisible();
+  await expect(region(page, "Tail")).toBeVisible();
   await expect(openPartButton(page)).toHaveText(/^Tail/);
   await page.reload();
-  await expect(partSection(page, "Tail")).toBeVisible();
-  await partSection(page, "Tail")
-    .getByRole("button", { name: "Delete" })
-    .click();
-  await expect(partSection(page, "Head")).toBeVisible();
-  await partSection(page, "Head")
-    .getByRole("button", { name: "Delete" })
-    .click();
+  await expect(region(page, "Tail")).toBeVisible();
+  await region(page, "Tail").getByRole("button", { name: "Delete" }).click();
+  await expect(region(page, "Head")).toBeVisible();
+  await region(page, "Head").getByRole("button", { name: "Delete" }).click();
   await expect(page.getByText("No parts yet.")).toBeVisible();
 });
 
@@ -84,7 +80,7 @@ test("the first part stays open as it moves", async ({ page }) => {
   await addPart(page, "Ear");
   // Without a part in the address, the first is open.
   await page.goto(page.url().replace(/\?.*/, ""));
-  const head = partSection(page, "Head");
+  const head = region(page, "Head");
   await head.getByRole("button", { name: "Move down" }).click();
   await expect(partList(page).getByRole("listitem")).toHaveText([
     /^Ear/,
@@ -103,16 +99,14 @@ test("what's typed stays through sections, parts and other saves", async ({
   await addPart(page, "Head");
   await addPart(page, "Ear");
   const instruction = (part: string) =>
-    partSection(page, part).getByLabel("Instruction");
+    region(page, part).getByLabel("Instruction");
   await instruction("Ear").fill("4 sc in MR");
   await openPart(page, "Head");
   await instruction("Head").fill("6 sc in MR");
-  await partSection(page, "Head")
-    .getByRole("button", { name: "Add row" })
-    .click();
+  await region(page, "Head").getByRole("button", { name: "Add row" }).click();
   await expect(instruction("Head")).toHaveValue("");
   await sectionButton(page, "Calls for").click();
-  const requirement = partSection(page, "Add a requirement");
+  const requirement = region(page, "Add a requirement");
   await requirement.getByLabel("Name").fill("Colour A");
   await sectionButton(page, "Parts").click();
   await openPart(page, "Ear");
@@ -120,4 +114,32 @@ test("what's typed stays through sections, parts and other saves", async ({
   await expect(notes).toHaveValue("Floppy ears.");
   await sectionButton(page, "Calls for").click();
   await expect(requirement.getByLabel("Name")).toHaveValue("Colour A");
+});
+
+test("on a phone, a part chosen from a long list comes into view", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 560 });
+  await newPattern(page);
+  for (const part of ["Head", "Ear", "Arm", "Leg", "Tail"]) {
+    await addPart(page, part);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await openPart(page, "Head");
+  await expect(
+    region(page, "Head").getByRole("heading", { name: "Head" }),
+  ).toBeInViewport();
+});
+
+test("a laptop has room for the right column beside the parts", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await newPattern(page);
+  await addPart(page, "Head");
+  const tops = [];
+  for (const name of ["Parts", "Head", "Files and links"]) {
+    tops.push((await region(page, name).boundingBox())!.y);
+  }
+  expect(new Set(tops).size).toBe(1);
 });

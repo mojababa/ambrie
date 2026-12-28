@@ -17,19 +17,19 @@ export const sectionButton = (page: Page, name: "Calls for" | "Parts") =>
     .getByRole("group", { name: "Sections" })
     .getByRole("button", { name, exact: true });
 
-/** The open part, or a panel of the page, by its name. */
-export const partSection = (page: Page, name: string) =>
+/** A part of the page by its name: a panel, or the open part. */
+export const region = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
 
 /** The list of parts. */
-export const partList = (page: Page) => partSection(page, "Parts");
+export const partList = (page: Page) => region(page, "Parts");
 
 /** Opens a part from the list. */
 export async function openPart(page: Page, name: string) {
   await partList(page)
     .getByRole("button", { name: new RegExp(`^${name}\\b`) })
     .click();
-  await expect(partSection(page, name)).toBeVisible();
+  await expect(region(page, name)).toBeVisible();
 }
 
 /** Adds a part at the end of the list, which opens it. */
@@ -43,5 +43,5 @@ export async function addPart(page: Page, name: string, howMany = "") {
   await form.getByLabel("Part name").fill(name);
   await form.getByLabel("How many to make").fill(howMany);
   await form.getByRole("button", { name: "Add part" }).click();
-  await expect(partSection(page, name)).toBeVisible();
+  await expect(region(page, name)).toBeVisible();
 }

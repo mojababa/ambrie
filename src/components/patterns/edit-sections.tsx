@@ -47,7 +47,7 @@ export function EditSections({
       </div>
       {/* The section's own columns, then the right one, which goes under them
           where there's no room for it beside them. */}
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-space-5 @min-[1120px]:grid-cols-[minmax(0,1fr)_340px] @min-[1400px]:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-space-5 @min-[1000px]:grid-cols-[minmax(0,1fr)_300px] @min-[1120px]:grid-cols-[minmax(0,1fr)_340px] @min-[1400px]:grid-cols-[minmax(0,1fr)_420px]">
         <div className="min-w-0">
           {patternSections.map((section) => (
             <Activity
@@ -58,7 +58,7 @@ export function EditSections({
             </Activity>
           ))}
         </div>
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-space-5 @min-[720px]:grid-cols-2 @min-[1120px]:grid-cols-[minmax(0,1fr)]">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-space-5 @min-[720px]:grid-cols-2 @min-[1000px]:grid-cols-[minmax(0,1fr)]">
           {children}
         </div>
       </div>

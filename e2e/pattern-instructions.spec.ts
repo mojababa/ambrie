@@ -7,7 +7,7 @@ import {
   editPattern,
   openPart,
   partList,
-  partSection,
+  region,
   sectionButton,
 } from "./support/patterns";
 
@@ -17,7 +17,7 @@ async function addRow(
   part: string,
   row: { instruction: string; stitches?: string; note?: string },
 ) {
-  const section = partSection(page, part);
+  const section = region(page, part);
   await section.getByLabel("Instruction").fill(row.instruction);
   await section.getByLabel("Stitches").fill(row.stitches ?? "");
   await section.getByLabel("Note").fill(row.note ?? "");
@@ -27,7 +27,7 @@ async function addRow(
 
 /** The rows of `part` as shown: "1. 6 sc in MR (6)". */
 function rowsOf(page: Page, part: string) {
-  return partSection(page, part).getByRole("listitem");
+  return region(page, part).getByRole("listitem");
 }
 
 test("maker writes a pattern's instructions part by part, row by row", async ({
@@ -50,11 +50,11 @@ test("maker writes a pattern's instructions part by part, row by row", async ({
   // Parts, one of them made twice.
   await addPart(page, "Head");
   await addPart(page, "Ear", "2");
-  await expect(partSection(page, "Ear")).toContainText("Make 2");
+  await expect(region(page, "Ear")).toContainText("Make 2");
   // Only one is open at a time.
-  await expect(partSection(page, "Head")).toBeHidden();
+  await expect(region(page, "Head")).toBeHidden();
   await openPart(page, "Head");
-  await expect(partSection(page, "Ear")).toBeHidden();
+  await expect(region(page, "Ear")).toBeHidden();
 
   // Rows, typed one after another.
   await addRow(page, "Head", { instruction: "6 sc in MR", stitches: "6" });
@@ -71,7 +71,7 @@ test("maker writes a pattern's instructions part by part, row by row", async ({
   ]);
 
   // Tapping a row offers its actions: move the last one up.
-  const head = partSection(page, "Head");
+  const head = region(page, "Head");
   await head.getByRole("button", { name: /Row 3/ }).click();
   await head
     .getByRole("group", { name: "Row 3: actions" })
@@ -108,7 +108,7 @@ test("maker writes a pattern's instructions part by part, row by row", async ({
   // A refused row keeps what was typed.
   await openPart(page, "Ear");
   await addRow(page, "Ear", { instruction: "4 sc in MR", stitches: "4" });
-  const ear = partSection(page, "Ear");
+  const ear = region(page, "Ear");
   await ear.getByLabel("Instruction").fill("inc x4");
   await ear.getByLabel("Stitches").fill("eight");
   await ear.getByRole("button", { name: "Add row" }).click();
@@ -177,7 +177,7 @@ test("maker types rows with the stitch buttons, in their own terms", async ({
   await addPart(page, "Top");
 
   // The buttons type at the cursor, joined the way rows are written.
-  const top = partSection(page, "Top");
+  const top = region(page, "Top");
   const bar = top.getByRole("group", { name: "Stitch buttons" });
   const instruction = top.getByLabel("Instruction");
   await instruction.fill("6");
