@@ -50,3 +50,6 @@ export const summaryStyle =
 /** The name of what a list item leads to. */
 export const itemLinkStyle =
   "font-medium break-words underline-offset-4 hover:underline";
+
+/** The same, for a link that covers the nearest positioned element around it. */
+export const coveringLinkStyle = `${itemLinkStyle} after:absolute after:inset-0`;

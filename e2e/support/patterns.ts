@@ -4,7 +4,8 @@ import { newMaker } from "./account";
 
 // Adding a pattern, and its edit page, in English.
 
-const editUrl = /\/patterns\/[0-9a-f-]{36}\/edit$/;
+/** The address of a pattern's edit page, on Parts. */
+export const editUrl = /\/patterns\/[0-9a-f-]{36}\/edit$/;
 
 /** Adds a pattern, which opens its edit page, on Parts. */
 export async function newPattern(page: Page, name = "Sleepy bunny") {

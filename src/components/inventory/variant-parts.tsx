@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 
-import { itemLinkStyle } from "@/components/ui/styles";
+import { coveringLinkStyle } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 import type { BrowsedVariant } from "@/server/inventory/browse";
 
@@ -47,7 +47,7 @@ export function VariantLink({
       aria-labelledby={
         variant.item.hasVariations ? `${nameId} ${itemNameId}` : undefined
       }
-      className={cn(itemLinkStyle, "after:absolute after:inset-0", className)}
+      className={cn(coveringLinkStyle, className)}
     >
       <span id={nameId}>
         <VariantName variant={variant} />

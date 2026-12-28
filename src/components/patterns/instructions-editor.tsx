@@ -41,6 +41,7 @@ import { ListMotion } from "@/components/ui/list-motion";
 import { Panel } from "@/components/ui/panel";
 import { cardStyle } from "@/components/ui/styles";
 import { Textarea } from "@/components/ui/textarea";
+import { countMismatch } from "@/lib/notation/count-mismatch";
 import { parseCrochetRow } from "@/lib/notation/crochet";
 import { insertNotation, type Insertion } from "@/lib/notation/insert";
 import type { Terminology } from "@/lib/notation/terminology";
@@ -52,7 +53,7 @@ import { PartHeading, RowText } from "./instructions-view";
 import { ArrangeButton } from "./arrange-button";
 import { IconButton } from "./icon-button";
 import { PatternFormError } from "./pattern-form-error";
-import { countMismatch, CountMismatchWarning, RowPreview } from "./row-preview";
+import { CountMismatchWarning, RowPreview } from "./row-preview";
 import { StitchBar } from "./stitch-bar";
 import { useEditPlace } from "./use-edit-place";
 

@@ -2,8 +2,11 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { newMaker } from "./support/account";
 import {
+  addPart,
+  editUrl,
   markTested,
   newPattern,
+  region,
   startPattern,
   testedButton,
   viewLink,
@@ -15,7 +18,9 @@ const main = (page: Page) => page.getByRole("main");
 
 /** The list shows just these patterns. */
 const expectListed = (page: Page, ...names: string[]) =>
-  expect(main(page).getByRole("listitem").getByRole("link")).toHaveText(names);
+  expect(main(page).getByRole("listitem").getByRole("heading")).toHaveText(
+    names,
+  );
 
 test("Tested moves a pattern to Ready to make, and back", async ({ page }) => {
   await startPattern(page);
@@ -35,6 +40,8 @@ test("Tested moves a pattern to Ready to make, and back", async ({ page }) => {
   await expect(page).toHaveURL("/patterns?view=making");
   await expectListed(page, "Sleepy bunny");
   await page.getByRole("link", { name: "Sleepy bunny" }).click();
+  await expect(page).toHaveURL(editUrl);
+  await page.getByRole("link", { name: "Back to the pattern" }).click();
   await expect(note).toBeVisible();
 
   // It saves at once, by keyboard too, and is still on after a reload.
@@ -73,6 +80,59 @@ test("Tested moves a pattern to Ready to make, and back", async ({ page }) => {
   await expect(testedButton(page)).toHaveAttribute("aria-pressed", "false");
   await page.getByRole("link", { name: "Back to the pattern" }).click();
   await expect(note).toBeVisible();
+});
+
+test("a card says how far its pattern is, and opens it", async ({ page }) => {
+  await startPattern(page);
+  const card = main(page).getByRole("listitem");
+  const name = card.getByRole("link", { name: "Sleepy bunny", exact: true });
+  /** Clicks the card's corner, away from its name. */
+  const clickCard = () => card.click({ position: { x: 4, y: 40 } });
+
+  // In the making: how far it's written, and what to check.
+  await page.goto("/patterns?view=making");
+  await expect(card).toContainText("No written instructions yet.");
+  await clickCard();
+  await expect(page).toHaveURL(editUrl);
+  await addPart(page, "Head");
+  const head = region(page, "Head");
+  await head.getByLabel("Instruction").fill("6 sc in MR");
+  await head.getByLabel("Stitches").fill("7");
+  await head.getByRole("button", { name: "Add row" }).click();
+  // Saved: the form is empty again, and the warning is the row's own.
+  await expect(head.getByLabel("Instruction")).toHaveValue("");
+  await expect(
+    head.getByText("The stitches add up to 6, not 7."),
+  ).toBeVisible();
+  await page.goto("/patterns?view=making");
+  await expect(card).toContainText("Written rows");
+  await expect(card).toContainText("1 part · 1 row");
+  await expect(card).toContainText("1 count to check");
+  await expect(card.getByRole("link")).toHaveCount(1);
+  await name.click();
+  await markTested(page);
+
+  // Ready to make: how often it's been made, and a way to start.
+  await page.goto("/patterns");
+  await expect(card).toContainText("Not made yet");
+  await clickCard();
+  await expect(page).toHaveURL(/\/patterns\/[0-9a-f-]{36}$/);
+  await page.goBack();
+  await name.focus();
+  await page.keyboard.press("Tab");
+  await expect(
+    card.getByRole("link", { name: "Start a project from Sleepy bunny" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByLabel("Pattern", { exact: true }).locator("option:checked"),
+  ).toHaveText("Sleepy bunny");
+  await page.getByRole("button", { name: "Start project" }).click();
+  await page.getByLabel("Column").selectOption({ label: "In progress" });
+  await page.getByRole("button", { name: "Move" }).click();
+  await expect(main(page)).toContainText("In progress · From the pattern");
+  await page.goto("/patterns");
+  await expect(card).toContainText("On your hook now");
 });
 
 test("the search and filters stay when switching views", async ({ page }) => {

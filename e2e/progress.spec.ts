@@ -56,8 +56,10 @@ test("maker follows a pattern row by row with bookmarks and ticks", async ({
 
   await markTested(page);
   await page.goto("/patterns");
-  await page.getByRole("link", { name: "Bear" }).click();
-  await page.getByRole("link", { name: "Start a project" }).click();
+  await page.getByRole("link", { name: "Bear", exact: true }).click();
+  await page
+    .getByRole("link", { name: "Start a project", exact: true })
+    .click();
   await page.getByRole("button", { name: "Start project" }).click();
   await expect(main.getByText("0 of 3 parts done · 0 of 4 rows")).toBeVisible();
 

@@ -4,8 +4,11 @@ import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 
+import {
+  MakingPatternCard,
+  ReadyPatternCard,
+} from "@/components/patterns/pattern-card";
 import { PatternFilters } from "@/components/patterns/pattern-filters";
-import { PatternListRow } from "@/components/patterns/pattern-list-row";
 import { PatternViewSwitch } from "@/components/patterns/pattern-view-switch";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState, EmptyStateInline } from "@/components/ui/empty-state";
@@ -16,7 +19,13 @@ import {
   type PatternSearch,
 } from "@/lib/pattern-search";
 import type { PatternView } from "@/lib/patterns";
-import { browsePatterns, countPatternViews } from "@/server/patterns/browse";
+import { getStitchTerminology } from "@/server/accounts/preferences";
+import type { MemberContext } from "@/server/accounts/workspace-context";
+import {
+  browseMakingPatterns,
+  browseReadyPatterns,
+  countPatternViews,
+} from "@/server/patterns/browse";
 import { requireWorkspaceContext } from "@/server/session";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -71,13 +80,8 @@ async function Patterns({
     searchParams,
   ]);
   const current = parsePatternSearch(params);
-  const [patterns, counts] = await Promise.all([
-    browsePatterns(ctx, {
-      view: current.view,
-      search: current.q,
-      contentType: current.content,
-      archived: current.archived,
-    }),
+  const [cards, counts] = await Promise.all([
+    patternCards(ctx, current),
     countPatternViews(ctx),
   ]);
 
@@ -87,18 +91,35 @@ async function Patterns({
         <PatternViewSwitch current={current} counts={counts} />
       </PatternsHeader>
       <PatternFilters current={current} />
-      {patterns.length ? (
-        // 10px is the design system's own gap between rows.
-        <ul className="flex flex-col gap-2.5">
-          {patterns.map((pattern) => (
-            <PatternListRow key={pattern.id} pattern={pattern} />
-          ))}
+      {cards.length ? (
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))] gap-space-4">
+          {cards}
         </ul>
       ) : (
         <NoPatterns current={current} counts={counts} />
       )}
     </>
   );
+}
+
+/** A card for each pattern `current` shows, by name. */
+async function patternCards(ctx: MemberContext, current: PatternSearch) {
+  const filter = {
+    search: current.q,
+    contentType: current.content,
+    archived: current.archived,
+  };
+  if (current.view === "ready") {
+    const ready = await browseReadyPatterns(ctx, filter);
+    return ready.map((pattern) => (
+      <ReadyPatternCard key={pattern.id} pattern={pattern} />
+    ));
+  }
+  const terminology = await getStitchTerminology(ctx);
+  const making = await browseMakingPatterns(ctx, terminology, filter);
+  return making.map((pattern) => (
+    <MakingPatternCard key={pattern.id} pattern={pattern} />
+  ));
 }
 
 /** Why the list is empty, and where the patterns are, if there are any. */

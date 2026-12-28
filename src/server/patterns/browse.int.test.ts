@@ -2,9 +2,18 @@ import { describe, expect } from "vitest";
 
 import { createWorkspace, test } from "@tests/integration/fixtures";
 import { patternWith } from "@tests/integration/patterns";
+import type { ProjectStatus } from "@/lib/projects";
 import type { WorkspaceContext } from "@/server/context";
+import type { StorageContext } from "@/server/files/files";
+import { createProject, moveProject } from "@/server/projects/projects";
 
-import { browsePatterns, countPatternViews, type BrowseFilter } from "./browse";
+import {
+  browseMakingPatterns,
+  browsePatterns,
+  browseReadyPatterns,
+  countPatternViews,
+  type BrowseFilter,
+} from "./browse";
 import { addPart, addRow } from "./instructions";
 import { archivePattern, setPatternTested } from "./patterns";
 
@@ -19,6 +28,52 @@ function addPattern(
     links: details.links?.map((url) => ({ url, label: "" })),
     tested: details.tested,
   });
+}
+
+/** Adds a part to the pattern, with `rows` and the stitches each states. */
+async function writePart(
+  ctx: WorkspaceContext,
+  patternId: string,
+  name: string,
+  rows: [instruction: string, stitchCount?: number][] = [],
+) {
+  const part = await addPart(ctx, { patternId, name, repeatCount: "" });
+  if (!part.ok) throw new Error(part.error);
+  for (const [instruction, stitchCount] of rows) {
+    const row = await addRow(ctx, {
+      partId: part.value.id,
+      instruction,
+      stitchCount: stitchCount === undefined ? "" : String(stitchCount),
+      note: "",
+    });
+    if (!row.ok) throw new Error(row.error);
+  }
+}
+
+/** Starts a project from the pattern, and moves it along `path`. */
+async function startProject(
+  ctx: StorageContext,
+  patternId: string,
+  ...path: ProjectStatus[]
+) {
+  const project = await createProject(ctx, {
+    patternId,
+    name: "",
+    clientName: "",
+    dueDate: "",
+    agreedPrice: "",
+    notes: "",
+  });
+  if (!project.ok) throw new Error(project.error);
+  for (const to of path) {
+    const result = await moveProject(ctx, {
+      id: project.value.id,
+      to,
+      used: [],
+      sale: { price: "20", buyer: "" },
+    });
+    if (!result.ok || !result.value.moved) throw new Error(`Not ${to}`);
+  }
 }
 
 async function browsedNames(ctx: WorkspaceContext, filter?: BrowseFilter) {
@@ -171,6 +226,107 @@ describe("browsing patterns", () => {
     expect(await browsedNames(ctx, { view: "making", archived: true })).toEqual(
       ["Half an owl"],
     );
+  });
+});
+
+describe("browsing what's ready to make", () => {
+  test("counts each pattern's works in progress and finished pieces", async ({
+    ctx,
+  }) => {
+    const bunny = await addPattern(ctx, "Sleepy bunny", { tested: true });
+    const whale = await addPattern(ctx, "Whale", { tested: true });
+    await addPattern(ctx, "Owl", { tested: true });
+    await startProject(ctx, bunny, "in_progress");
+    await startProject(ctx, bunny, "in_progress", "paused");
+    await startProject(ctx, bunny, "in_progress", "done");
+    await startProject(ctx, bunny, "in_progress", "done", "sold");
+    await startProject(ctx, bunny, "in_progress", "done", "sold");
+    // Not begun yet: neither a work in progress nor made.
+    await startProject(ctx, whale);
+    await startProject(ctx, whale, "planned");
+
+    expect(await browseReadyPatterns(ctx)).toMatchObject([
+      { name: "Owl", worksInProgress: 0, made: 0 },
+      { name: "Sleepy bunny", worksInProgress: 2, made: 3 },
+      { name: "Whale", worksInProgress: 0, made: 0 },
+    ]);
+  });
+
+  test("lists only the workspace's tested patterns that match", async ({
+    ctx,
+  }) => {
+    await addPattern(ctx, "Sleepy bunny", { tested: true });
+    await addPattern(ctx, "Whale", { tested: true });
+    await addPattern(ctx, "Bunny blanket");
+    const stranger = await createWorkspace();
+    const theirs = await addPattern(stranger, "Their bunny", { tested: true });
+    await startProject(stranger, theirs, "in_progress");
+
+    expect(await browseReadyPatterns(ctx, { search: "bunny" })).toMatchObject([
+      { name: "Sleepy bunny", worksInProgress: 0, made: 0 },
+    ]);
+  });
+});
+
+describe("browsing what's in the making", () => {
+  test("counts each pattern's parts and rows", async ({ ctx }) => {
+    const bunny = await addPattern(ctx, "Sleepy bunny");
+    await writePart(ctx, bunny, "Head", [["6 sc in MR"], ["inc x6"]]);
+    await writePart(ctx, bunny, "Body", [["6 sc in MR"]]);
+    await writePart(ctx, bunny, "Arm");
+    await addPattern(ctx, "Owl");
+
+    expect(await browseMakingPatterns(ctx, "us")).toMatchObject([
+      { name: "Owl", parts: 0, rows: 0 },
+      { name: "Sleepy bunny", parts: 3, rows: 3 },
+    ]);
+  });
+
+  test("counts the rows whose stitches don't add up, in the maker's terms", async ({
+    ctx,
+  }) => {
+    const bunny = await addPattern(ctx, "Sleepy bunny");
+    await writePart(ctx, bunny, "Head", [
+      ["6 sc in MR", 6],
+      ["inc x6", 13],
+      // Only read in US terms, and then only in UK ones.
+      ["12 sc", 10],
+      ["12 hdc", 10],
+      ["12 htr", 10],
+      // Nothing to check: no count, or not read in either.
+      ["sc x5"],
+      ["stuff the head", 12],
+    ]);
+    await writePart(ctx, bunny, "Body", [["dec x6", 12]]);
+    const owl = await addPattern(ctx, "Owl");
+    await writePart(ctx, owl, "Wing", [["inc x3", 6]]);
+
+    expect(await browseMakingPatterns(ctx, "us")).toMatchObject([
+      { name: "Owl", countsToCheck: 0 },
+      { name: "Sleepy bunny", countsToCheck: 4 },
+    ]);
+    expect(await browseMakingPatterns(ctx, "uk")).toMatchObject([
+      { name: "Owl", countsToCheck: 0 },
+      { name: "Sleepy bunny", countsToCheck: 3 },
+    ]);
+  });
+
+  test("lists only the workspace's untested patterns that match", async ({
+    ctx,
+  }) => {
+    const bunny = await addPattern(ctx, "Sleepy bunny");
+    await writePart(ctx, bunny, "Head", [["6 sc in MR", 6]]);
+    await addPattern(ctx, "Whale");
+    await addPattern(ctx, "Bunny blanket", { tested: true });
+    const stranger = await createWorkspace();
+    const theirs = await addPattern(stranger, "Their bunny");
+    await writePart(stranger, theirs, "Head", [["6 sc in MR", 7]]);
+
+    expect(
+      await browseMakingPatterns(ctx, "us", { search: "bunny" }),
+    ).toMatchObject([
+      { name: "Sleepy bunny", parts: 1, rows: 1, countsToCheck: 0 },
+    ]);
   });
 });
 
