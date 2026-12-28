@@ -14,9 +14,10 @@ import { useEditPlace } from "./use-edit-place";
 
 /**
  * A pattern's edit page under its header: a row of buttons that ends in
- * Tested, the section they open, and beside it, the same in every section, `children`. A
- * section that isn't open is hidden, not gone, so what was typed there
- * stays. Leaving the page asks first when that isn't what's `saved`.
+ * Tested, the section they open, and beside it, the same in every section,
+ * `children`. A section that isn't open is hidden, not gone, so what was
+ * typed there stays. Leaving the page asks first when that isn't what's
+ * `saved`.
  */
 export function EditSections({
   patternId,

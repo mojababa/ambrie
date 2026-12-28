@@ -10,6 +10,7 @@ import { SearchField } from "@/components/ui/search-field";
 import { cardStyle } from "@/components/ui/styles";
 import { isNarrowed, wholeListHref } from "@/lib/list-address";
 import {
+  defaultView,
   noFilters,
   patternsHref,
   type PatternSearch,
@@ -33,7 +34,7 @@ export function PatternFilters({ current }: { current: PatternSearch }) {
       role="search"
       className={cn(cardStyle, "flex flex-col gap-space-4 p-space-4")}
     >
-      {current.view !== "ready" && (
+      {current.view !== defaultView && (
         <input type="hidden" name="view" value={current.view} />
       )}
       <SearchField

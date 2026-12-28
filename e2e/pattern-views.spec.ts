@@ -58,7 +58,7 @@ test("Tested moves a pattern to Ready to make, and back", async ({ page }) => {
   await viewLink(page, "In the making").click();
   await expect(main(page)).toContainText("Nothing in the making.");
 
-  // When it can't be saved, it says so and is off again.
+  // When it can't be saved, it says so and is on again.
   await page.goto(edit);
   await page.route("**/patterns/**", (route) =>
     route.request().method() === "POST" ? route.abort() : route.fallback(),
