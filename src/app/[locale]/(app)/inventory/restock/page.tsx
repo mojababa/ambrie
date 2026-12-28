@@ -8,8 +8,7 @@ import { RestockForm } from "@/components/inventory/restock-form";
 import { BackLink } from "@/components/ui/back-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
-import { inventoryWidthStyle, linkStyle } from "@/components/ui/styles";
-import { cn } from "@/lib/utils";
+import { linkStyle } from "@/components/ui/styles";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { browseInventory } from "@/server/inventory/browse";
 import { listCategories } from "@/server/inventory/categories";
@@ -29,12 +28,7 @@ export default function RestockPage({
 }: PageProps<"/[locale]/inventory/restock">) {
   const t = useTranslations("Inventory");
   return (
-    <main
-      className={cn(
-        inventoryWidthStyle,
-        "flex flex-col gap-space-6 max-md:flex-1",
-      )}
-    >
+    <main className="flex flex-col gap-space-6 max-md:flex-1">
       <BackLink href="/inventory">{t("item.backToInventory")}</BackLink>
       <header className="flex flex-wrap items-end justify-between gap-x-space-6 gap-y-space-1">
         <div className="flex max-w-prose flex-col gap-space-1">

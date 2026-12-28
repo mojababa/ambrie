@@ -101,7 +101,8 @@ test.describe("on a desktop", () => {
     await expect(bell).toHaveAttribute("stroke-width", "1.8");
   });
 
-  test("the main column stops at 1080px", async ({ page }) => {
+  test("the main column stops at 1600px", async ({ page }) => {
+    await page.setViewportSize({ width: 2200, height: 1200 });
     await signUpAndVerify(page);
     // Patterns' page sets no width of its own.
     await mainNav(page).getByRole("link", { name: "Patterns" }).click();
@@ -111,7 +112,7 @@ test.describe("on a desktop", () => {
 
     // 232px sidebar, then the 56px most a side's padding grows to.
     const main = (await page.getByRole("main").boundingBox())!;
-    expect(main).toMatchObject({ x: 232 + 56, y: 40, width: 1080 });
+    expect(main).toMatchObject({ x: 232 + 56, y: 40, width: 1600 });
   });
 });
 
