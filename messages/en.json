@@ -713,18 +713,18 @@
       "ready": "Ready to make",
       "making": "In the making"
     },
-    "search": "Search",
     "searchPlaceholder": "Search by name or notes",
-    "content": "Content",
-    "all": "All",
+    "noMatchesHint": "Try another word, or fewer filters.",
+    "contains": "Contains",
     "contentTypes": {
       "rows": "Written rows",
       "pdf": "PDFs",
       "link": "Links"
     },
-    "showArchived": "Show only archived",
-    "filter": "Filter",
-    "clearFilters": "Clear filters",
+    "archivedOnly": "Archived only",
+    "activeFilter": "{group}: {choice}",
+    "patternCount": "{count, plural, one {# pattern} other {# patterns}}",
+    "showResults": "Show {count, plural, one {# pattern} other {# patterns}}",
     "noReady": {
       "title": "Nothing ready to make yet.",
       "hint": "{count, plural, one {# pattern is} other {# patterns are}} in the making. Mark a pattern Tested once it's ready to follow.",
@@ -733,10 +733,6 @@
     "noMaking": {
       "title": "Nothing in the making.",
       "hint": "New patterns wait here until you mark them Tested."
-    },
-    "noArchived": {
-      "ready": "No archived patterns that are ready to make.",
-      "making": "No archived patterns in the making."
     },
     "archived": "Archived",
     "card": {

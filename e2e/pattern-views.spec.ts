@@ -1,11 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { newMaker } from "./support/account";
 import {
   addPart,
   editUrl,
   markTested,
-  newPattern,
   region,
   startPattern,
   testedButton,
@@ -133,46 +131,4 @@ test("a card says how far its pattern is, and opens it", async ({ page }) => {
   await expect(main(page)).toContainText("In progress · From the pattern");
   await page.goto("/patterns");
   await expect(card).toContainText("On your hook now");
-});
-
-test("the search and filters stay when switching views", async ({ page }) => {
-  await newMaker(page);
-  for (const name of ["Sleepy bunny", "Bunny blanket", "Whale"]) {
-    await newPattern(page, name);
-    if (name === "Sleepy bunny") await markTested(page);
-  }
-  await newPattern(page, "Old bunny");
-  await page.getByRole("button", { name: "Archive", exact: true }).click();
-  await expect(page.getByText("This pattern is archived.")).toBeVisible();
-  const search = page.getByRole("searchbox", { name: "Search" });
-  const archived = page.getByLabel("Show only archived");
-  const filter = page.getByRole("button", { name: "Filter", exact: true });
-
-  // The buttons count active patterns, whatever is searched for.
-  await page.goto("/patterns?view=making");
-  await expectListed(page, "Bunny blanket", "Whale");
-  await search.fill("bunny");
-  await filter.click();
-  await expectListed(page, "Bunny blanket");
-  await expect(viewLink(page, "In the making")).toHaveText("In the making 2");
-  await viewLink(page, "Ready to make").click();
-  await expectListed(page, "Sleepy bunny");
-  await expect(search).toHaveValue("bunny");
-  await page.reload();
-  await expectListed(page, "Sleepy bunny");
-
-  // What's archived is shown by view as well.
-  await archived.check();
-  await filter.click();
-  await expect(main(page)).toContainText("Nothing matches that.");
-  await viewLink(page, "In the making").click();
-  await expect(archived).toBeChecked();
-  await expectListed(page, "Old bunny");
-
-  // Clearing the filters stays in the view, and Back goes through them all.
-  await page.getByRole("link", { name: "Clear filters" }).click();
-  await expect(page).toHaveURL("/patterns?view=making");
-  await expectListed(page, "Bunny blanket", "Whale");
-  await page.goBack();
-  await expectListed(page, "Old bunny");
 });

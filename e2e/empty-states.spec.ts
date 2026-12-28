@@ -68,13 +68,16 @@ test("projects show the empty state until something is underway", async ({
 test("a search that finds nothing is illustrated", async ({ page }) => {
   await newMaker(page);
   const nothing = "Nothing matches that.";
-  const hint = "Try a colour, a fibre or a pattern name.";
 
   await page.goto("/inventory?q=velvet");
-  await expectIllustrated(page, nothing, hint);
+  await expectIllustrated(
+    page,
+    nothing,
+    "Try a colour, a fibre or a pattern name.",
+  );
 
   await page.goto("/patterns?q=velvet");
-  await expectIllustrated(page, nothing, hint);
+  await expectIllustrated(page, nothing, "Try another word, or fewer filters.");
 });
 
 test("offers and finances say they're empty in a line", async ({ page }) => {

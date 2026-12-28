@@ -2,6 +2,7 @@ import { expect, test, type Locator } from "@playwright/test";
 
 import { signUp, verifyEmail } from "./support/account";
 import { pdfFile, pngFile } from "./support/files";
+import { filterButton, panel } from "./support/filters";
 import { newEmailAddress } from "./support/mailbox";
 import { editPattern, newPattern } from "./support/patterns";
 
@@ -90,11 +91,10 @@ test("maker attaches a PDF and pictures to a pattern, reads the PDF on a phone a
 
   // The pattern list shows the cover and finds the pattern by its PDF.
   await page.goto("/patterns?view=making");
-  await page
-    .getByRole("group", { name: "Content" })
-    .getByRole("button", { name: "PDFs" })
-    .click();
-  await expect(page).toHaveURL(/content=/);
+  await filterButton(page).click();
+  await panel(page).getByRole("checkbox", { name: "PDFs 1 pattern" }).check();
+  await expect(page).toHaveURL(/content=pdf/);
+  await page.keyboard.press("Escape");
   const entry = page.getByRole("listitem").filter({ hasText: "Sleepy bunny" });
   await expect(entry).toContainText("PDFs");
   await expectLoaded(entry.locator("img"));

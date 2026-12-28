@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { newMaker } from "./support/account";
+import { activeFilters, filterButton, panel, search } from "./support/filters";
 import { addToInventory } from "./support/inventory";
 
 /** A maker with two yarns, in Mint and Rust, and a button in Oak. */
@@ -36,10 +37,6 @@ async function expectListed(page: Page, ...names: string[]) {
   );
 }
 
-const search = (page: Page) => page.getByRole("searchbox", { name: "Search" });
-const filterButton = (page: Page) =>
-  page.getByRole("button", { name: /^Filter\b/ });
-const panel = (page: Page) => page.getByRole("dialog", { name: "Filters" });
 const category = (page: Page, name: string) =>
   panel(page)
     .getByRole("group", { name: "Category" })
@@ -48,8 +45,6 @@ const value = (page: Page, name: string) =>
   panel(page)
     .getByRole("group", { name: "Colour" })
     .getByRole("checkbox", { name });
-const activeFilters = (page: Page) =>
-  page.getByRole("list", { name: "Filters that are on" });
 
 test("the inventory follows the search as it's typed", async ({ page }) => {
   await makerWithStash(page);

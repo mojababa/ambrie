@@ -28,9 +28,10 @@ import { countMismatch } from "@/lib/notation/count-mismatch";
 import { parseCrochetRow } from "@/lib/notation/crochet";
 import type { Terminology } from "@/lib/notation/terminology";
 import {
-  isPatternContentType,
   patternContentTypes,
+  patternDifficulties,
   type PatternContentType,
+  type PatternDifficulty,
   type PatternView,
 } from "@/lib/patterns";
 import {
@@ -49,8 +50,10 @@ export type BrowseFilter = {
   view?: PatternView;
   /** Part of a pattern's name or overview. */
   search?: string;
-  /** Only patterns holding this kind of content. Ignored unless known. */
-  contentType?: string;
+  /** Only patterns of one of these difficulties; any when there are none. */
+  difficulties?: readonly PatternDifficulty[];
+  /** Only patterns holding one of these; whatever they hold when none. */
+  contents?: readonly PatternContentType[];
   /** Show only archived patterns instead of only those that aren't. */
   archived?: boolean;
 };
@@ -78,20 +81,28 @@ const holdsContent: Record<PatternContentType, SQL> = {
   ),
 };
 
+/** How many of the rows selected meet `condition`. */
+const countWhere = (condition: SQL) =>
+  sql`count(*) filter (where ${condition})`.mapWith(Number);
+
+/** The workspace's active patterns, or its archived ones, of a view if any. */
+function listedIn(
+  ctx: WorkspaceContext,
+  { view, archived }: Pick<BrowseFilter, "view" | "archived">,
+): SQL[] {
+  return [
+    eq(patterns.workspaceId, ctx.workspaceId),
+    archived ? isNotNull(patterns.archivedAt) : isNull(patterns.archivedAt),
+    ...(view ? [eq(patterns.tested, view === "ready")] : []),
+  ];
+}
+
 /** The workspace's patterns matching `filter`, by name. */
 export async function browsePatterns(
   ctx: WorkspaceContext,
   filter: BrowseFilter = {},
 ): Promise<BrowsedPattern[]> {
-  const conditions: SQL[] = [
-    eq(patterns.workspaceId, ctx.workspaceId),
-    filter.archived
-      ? isNotNull(patterns.archivedAt)
-      : isNull(patterns.archivedAt),
-  ];
-  if (filter.view) {
-    conditions.push(eq(patterns.tested, filter.view === "ready"));
-  }
+  const conditions = listedIn(ctx, filter);
   const search = filter.search?.trim();
   if (search) {
     const likePattern = containing(search);
@@ -102,8 +113,11 @@ export async function browsePatterns(
       )!,
     );
   }
-  if (isPatternContentType(filter.contentType)) {
-    conditions.push(holdsContent[filter.contentType]);
+  if (filter.difficulties?.length) {
+    conditions.push(inArray(patterns.difficulty, [...filter.difficulties]));
+  }
+  if (filter.contents?.length) {
+    conditions.push(or(...filter.contents.map((type) => holdsContent[type]))!);
   }
 
   const rows = await ctx.db
@@ -154,9 +168,7 @@ export async function browseReadyPatterns(
 ): Promise<ReadyPattern[]> {
   const ready = await browsePatterns(ctx, { ...filter, view: "ready" });
   const countIn = (statuses: readonly ProjectStatus[]) =>
-    sql`count(*) filter (where ${inArray(projects.status, [...statuses])})`.mapWith(
-      Number,
-    );
+    countWhere(inArray(projects.status, [...statuses]));
   const counts = await ctx.db
     .select({
       patternId: projects.patternId,
@@ -252,14 +264,43 @@ export async function countPatternViews(
   const rows = await ctx.db
     .select({ tested: patterns.tested, count: count() })
     .from(patterns)
-    .where(
-      and(
-        eq(patterns.workspaceId, ctx.workspaceId),
-        isNull(patterns.archivedAt),
-      ),
-    )
+    .where(and(...listedIn(ctx, {})))
     .groupBy(patterns.tested);
   const having = (tested: boolean) =>
     rows.find((row) => row.tested === tested)?.count ?? 0;
   return { ready: having(true), making: having(false) };
+}
+
+/** How many patterns there are of each choice to filter by. */
+export type PatternChoiceCounts = {
+  difficulties: Record<PatternDifficulty, number>;
+  contents: Record<PatternContentType, number>;
+};
+
+/**
+ * How many of a view's patterns have each difficulty and hold each kind of
+ * content, among its active ones or its archived ones. The search and the
+ * other filters don't change it.
+ */
+export async function countPatternChoices(
+  ctx: WorkspaceContext,
+  { view, archived }: { view: PatternView; archived?: boolean },
+): Promise<PatternChoiceCounts> {
+  const each = <Choice extends string>(
+    choices: readonly Choice[],
+    condition: (choice: Choice) => SQL,
+  ) =>
+    Object.fromEntries(
+      choices.map((choice) => [choice, countWhere(condition(choice))]),
+    ) as Record<Choice, SQL<number>>;
+  const [counts] = await ctx.db
+    .select({
+      difficulties: each(patternDifficulties, (difficulty) =>
+        eq(patterns.difficulty, difficulty),
+      ),
+      contents: each(patternContentTypes, (type) => holdsContent[type]),
+    })
+    .from(patterns)
+    .where(and(...listedIn(ctx, { view, archived })));
+  return counts;
 }
