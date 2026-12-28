@@ -21,7 +21,7 @@ import { Toaster } from "@/components/ui/toast";
 //
 // Mobile first: a top bar and a bottom tab bar on phones; from `md` up, the
 // design system's sidebar beside a main column of at most `content-max`, unless
-// a page sets another maximum.
+// a page sets a smaller maximum.
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-1 flex-col md:flex-row">

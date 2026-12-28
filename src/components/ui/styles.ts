@@ -35,13 +35,6 @@ export const photoFrameStyle = (arch: boolean) =>
 /** The heading of a group of things, small and in capitals. */
 export const eyebrowStyle = "font-sans text-eyebrow text-ink-muted uppercase";
 
-/**
- * The maximum of the Inventory, a variant's page, Add to inventory and
- * Restock, wider than the app's other pages: the design's own, without a
- * token.
- */
-export const inventoryWidthStyle = "max-w-[1600px]";
-
 /** A form's short inputs, side by side as far as they fit. */
 export const inputGridStyle =
   "grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-space-4";

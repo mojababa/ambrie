@@ -152,7 +152,7 @@
   --control: 44px;
   --control-lg: 48px;
   --sidebar: 232px;
-  --content-max: 1080px;
+  --content-max: 1600px;
 }
 
 /* The theme class goes on <html>: the aliases below are resolved there. */
@@ -485,7 +485,7 @@
       scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
     }
   }
-  /* A page in the app, unless it sets a maximum of its own. */
+  /* A page in the app, unless it sets a smaller maximum of its own. */
   [data-slot="app-content"] > * {
     max-width: var(--content-max);
   }

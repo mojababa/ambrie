@@ -14,11 +14,7 @@ import { ViewSwitch } from "@/components/inventory/view-switch";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
-import {
-  cardStyle,
-  inventoryWidthStyle,
-  linkStyle,
-} from "@/components/ui/styles";
+import { cardStyle, linkStyle } from "@/components/ui/styles";
 import {
   isNarrowed,
   parseInventorySearch,
@@ -46,7 +42,7 @@ export default function InventoryPage({
 }: PageProps<"/[locale]/inventory">) {
   const t = useTranslations();
   return (
-    <main className={cn(inventoryWidthStyle, "flex flex-col gap-space-6")}>
+    <main className="flex flex-col gap-space-6">
       <header className="flex flex-wrap items-end justify-between gap-space-4">
         <div className="flex flex-col gap-space-1">
           <h1 className="text-title-lg">{t("AppPages.inventory.title")}</h1>

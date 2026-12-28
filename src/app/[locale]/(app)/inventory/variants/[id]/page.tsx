@@ -18,7 +18,6 @@ import { supplyName } from "@/components/projects/supply-name";
 import { BackLink } from "@/components/ui/back-link";
 import { Loader } from "@/components/ui/loader";
 import { Notice } from "@/components/ui/notice";
-import { inventoryWidthStyle } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import { fieldValueOptions } from "@/server/inventory/browse";
@@ -45,7 +44,7 @@ export default function VariantPage({
 }: PageProps<"/[locale]/inventory/variants/[id]">) {
   const t = useTranslations("Inventory.item");
   return (
-    <main className={cn(inventoryWidthStyle, "flex flex-col gap-space-6")}>
+    <main className="flex flex-col gap-space-6">
       <BackLink href="/inventory">{t("backToInventory")}</BackLink>
       <Suspense fallback={<Loader />}>
         <VariantDetails params={params} />
