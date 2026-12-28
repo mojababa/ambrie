@@ -84,6 +84,7 @@ async function EditPattern({ params }: { params: Promise<{ id: string }> }) {
       )}
       <EditSections
         patternId={pattern.id}
+        tested={pattern.tested}
         saved={pattern}
         sections={{
           "calls-for": (

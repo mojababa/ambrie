@@ -45,6 +45,26 @@ export const sectionButton = (
     .getByRole("group", { name: "Sections" })
     .getByRole("button", { name, exact: true });
 
+/** The button that marks the pattern Tested, on its edit page. */
+export const testedButton = (page: Page) =>
+  page.getByRole("main").getByRole("button", { name: "Tested", exact: true });
+
+/** Marks the pattern Tested, on its edit page, and waits for it to save. */
+export async function markTested(page: Page) {
+  const saved = page.waitForResponse(
+    (response) => response.request().method() === "POST",
+  );
+  await testedButton(page).click();
+  await saved;
+  await expect(testedButton(page)).toHaveAttribute("aria-pressed", "true");
+}
+
+/** The link to a view of the pattern list, with how many patterns it has. */
+export const viewLink = (page: Page, name: "Ready to make" | "In the making") =>
+  page
+    .getByRole("navigation", { name: "Which patterns" })
+    .getByRole("link", { name });
+
 /** A part of the page by its name: a panel, or the open part. */
 export const region = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });

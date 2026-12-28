@@ -30,6 +30,14 @@ export function isPatternContentType(
   return (patternContentTypes as readonly unknown[]).includes(value);
 }
 
+/**
+ * The views of the pattern list, in the order of their buttons: "Ready to
+ * make" holds the tested patterns, and "In the making" the rest.
+ */
+export const patternViews = ["ready", "making"] as const;
+
+export type PatternView = (typeof patternViews)[number];
+
 /** What a pattern says in free text, each saved on its own. */
 export const patternTexts = [
   "overview",

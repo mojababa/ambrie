@@ -708,6 +708,11 @@
   },
   "Patterns": {
     "newPattern": "New pattern",
+    "views": {
+      "label": "Which patterns",
+      "ready": "Ready to make",
+      "making": "In the making"
+    },
     "search": "Search",
     "searchPlaceholder": "Search by name or notes",
     "content": "Content",
@@ -720,7 +725,19 @@
     "showArchived": "Show only archived",
     "filter": "Filter",
     "clearFilters": "Clear filters",
-    "noArchived": "No archived patterns.",
+    "noReady": {
+      "title": "Nothing ready to make yet.",
+      "hint": "{count, plural, one {# pattern is} other {# patterns are}} in the making. Mark a pattern Tested once it's ready to follow.",
+      "seeMaking": "See what's in the making"
+    },
+    "noMaking": {
+      "title": "Nothing in the making.",
+      "hint": "New patterns wait here until you mark them Tested."
+    },
+    "noArchived": {
+      "ready": "No archived patterns that are ready to make.",
+      "making": "No archived patterns in the making."
+    },
     "archived": "Archived",
     "hours": "{count, plural, one {# hour} other {# hours}}",
     "difficulties": {
@@ -765,6 +782,7 @@
       "saving": "Saving…",
       "cancel": "Cancel",
       "archivedNotice": "This pattern is archived. It's hidden from your patterns, but kept for the projects and offers that use it.",
+      "makingNotice": "This pattern is still in the making, so follow it with care.",
       "startProject": "Start a project"
     },
     "sections": {
@@ -775,6 +793,7 @@
       "parts": "Parts",
       "finishing": "Finishing"
     },
+    "tested": "Tested",
     "materials": {
       "title": "Calls for",
       "none": "No requirements listed yet.",

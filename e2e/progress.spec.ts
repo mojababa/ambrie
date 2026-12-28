@@ -2,7 +2,7 @@ import { expect, test, type Page, type Request } from "@playwright/test";
 
 import { signUp, verifyEmail } from "./support/account";
 import { newEmailAddress } from "./support/mailbox";
-import { addPart, newPattern } from "./support/patterns";
+import { addPart, markTested, newPattern } from "./support/patterns";
 
 const region = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
@@ -54,6 +54,7 @@ test("maker follows a pattern row by row with bookmarks and ticks", async ({
   await addPart(page, "Arm", "2");
   await addRow(page, "Arm", "5 sc in MR");
 
+  await markTested(page);
   await page.goto("/patterns");
   await page.getByRole("link", { name: "Bear" }).click();
   await page.getByRole("link", { name: "Start a project" }).click();

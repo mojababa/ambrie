@@ -708,6 +708,11 @@
   },
   "Patterns": {
     "newPattern": "Nova šema",
+    "views": {
+      "label": "Koje šeme",
+      "ready": "Spremne za izradu",
+      "making": "U nastajanju"
+    },
     "search": "Pretraga",
     "searchPlaceholder": "Pretraži po nazivu ili beleškama",
     "content": "Sadržaj",
@@ -720,7 +725,19 @@
     "showArchived": "Prikaži samo arhivirano",
     "filter": "Filtriraj",
     "clearFilters": "Poništi filtere",
-    "noArchived": "Nema arhiviranih šema.",
+    "noReady": {
+      "title": "Još nema šema spremnih za izradu.",
+      "hint": "U nastajanju {count, plural, one {je # šema} few {su # šeme} other {je # šema}}. Kad je šema spremna, označi je kao isprobanu.",
+      "seeMaking": "Pogledaj šeme u nastajanju"
+    },
+    "noMaking": {
+      "title": "Nema šema u nastajanju.",
+      "hint": "Nove šeme čekaju ovde dok ih ne označiš kao isprobane."
+    },
+    "noArchived": {
+      "ready": "Nema arhiviranih šema spremnih za izradu.",
+      "making": "Nema arhiviranih šema u nastajanju."
+    },
     "archived": "Arhivirano",
     "hours": "{count, plural, one {# sat} few {# sata} other {# sati}}",
     "difficulties": {
@@ -765,6 +782,7 @@
       "saving": "Čuva se…",
       "cancel": "Otkaži",
       "archivedNotice": "Ova šema je arhivirana. Ne vidi se među šemama, ali ostaje sačuvana za projekte i ponude koji je koriste.",
+      "makingNotice": "Ova šema još nastaje, pa je prati pažljivo.",
       "startProject": "Započni projekat"
     },
     "sections": {
@@ -775,6 +793,7 @@
       "parts": "Delovi",
       "finishing": "Završna obrada"
     },
+    "tested": "Isprobana",
     "materials": {
       "title": "Potrebno",
       "none": "Još nije naveden potreban materijal.",

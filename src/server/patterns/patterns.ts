@@ -44,6 +44,8 @@ export type Pattern = {
   /** The maker's own, besides those of the stitches its rows use. */
   abbreviations: string;
   finishing: string;
+  /** Whether its maker marked it ready to follow. It restricts nothing. */
+  tested: boolean;
   archived: boolean;
   /** In display order. */
   links: PatternLink[];
@@ -159,7 +161,12 @@ async function changePattern(
   change: Partial<
     Pick<
       typeof patterns.$inferInsert,
-      "name" | "difficulty" | "estimatedHours" | "archivedAt" | PatternText
+      | "name"
+      | "difficulty"
+      | "estimatedHours"
+      | "tested"
+      | "archivedAt"
+      | PatternText
     >
   >,
 ): Promise<Result<undefined, "not-found">> {
@@ -241,9 +248,18 @@ export async function getPattern(
     gauge: row.gauge,
     abbreviations: row.abbreviations,
     finishing: row.finishing,
+    tested: row.tested,
     archived: row.archivedAt !== null,
     links,
   };
+}
+
+/** Marks a pattern Tested (Ready to make), or not (In the making). */
+export function setPatternTested(
+  ctx: WorkspaceContext,
+  { id, tested }: { id: string; tested: boolean },
+) {
+  return changePattern(ctx, id, { tested });
 }
 
 /** Hides the pattern, keeping it for the projects and offers that use it. */

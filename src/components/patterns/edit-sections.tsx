@@ -9,21 +9,24 @@ import { patternSections, type PatternSection } from "@/lib/pattern-edit";
 import { hasUnsaved, type PatternWriting } from "@/lib/pattern-unsaved";
 import type { PatternText } from "@/lib/patterns";
 
+import { TestedButton } from "./tested-button";
 import { useEditPlace } from "./use-edit-place";
 
 /**
- * A pattern's edit page under its header: a row of buttons, the section
- * they open, and beside it, the same in every section, `children`. A
+ * A pattern's edit page under its header: a row of buttons that ends in
+ * Tested, the section they open, and beside it, the same in every section, `children`. A
  * section that isn't open is hidden, not gone, so what was typed there
  * stays. Leaving the page asks first when that isn't what's `saved`.
  */
 export function EditSections({
   patternId,
+  tested,
   saved,
   sections,
   children,
 }: {
   patternId: string;
+  tested: boolean;
   saved: PatternWriting;
   sections: Record<PatternSection, ReactNode>;
   children: ReactNode;
@@ -39,22 +42,22 @@ export function EditSections({
       }
     >
       <div ref={pageRef} className="@container flex flex-col gap-space-5">
-        <div
-          role="group"
-          aria-label={t("label")}
-          className="flex flex-wrap gap-space-2"
-        >
-          {patternSections.map((section) => (
-            <button
-              key={section}
-              type="button"
-              aria-pressed={section === open}
-              onClick={() => goTo({ section })}
-              className={chipStyle}
-            >
-              {t(section)}
-            </button>
-          ))}
+        <div className="flex flex-wrap gap-space-2">
+          {/* In one row with Tested, which isn't a section. */}
+          <div role="group" aria-label={t("label")} className="contents">
+            {patternSections.map((section) => (
+              <button
+                key={section}
+                type="button"
+                aria-pressed={section === open}
+                onClick={() => goTo({ section })}
+                className={chipStyle}
+              >
+                {t(section)}
+              </button>
+            ))}
+          </div>
+          <TestedButton patternId={patternId} tested={tested} />
         </div>
         {/* The section's own columns, then the right one, which goes under them
             where there's no room for it beside them. */}

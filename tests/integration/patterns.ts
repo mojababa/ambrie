@@ -1,6 +1,7 @@
 import type { WorkspaceContext } from "@/server/context";
 import {
   createPattern,
+  setPatternTested,
   updatePatternDetails,
   updatePatternLinks,
   updatePatternTexts,
@@ -14,6 +15,7 @@ type PatternInput = {
   estimatedHours?: string;
   overview?: string;
   links?: readonly { url: string; label: string }[];
+  tested?: boolean;
 };
 
 /**
@@ -23,7 +25,14 @@ type PatternInput = {
  */
 export async function patternWith(
   ctx: WorkspaceContext,
-  { name, difficulty = "", estimatedHours = "", overview, links }: PatternInput,
+  {
+    name,
+    difficulty = "",
+    estimatedHours = "",
+    overview,
+    links,
+    tested,
+  }: PatternInput,
 ): Promise<string> {
   const { id } = saved(await createPattern(ctx, { name }));
   if (difficulty || estimatedHours) {
@@ -33,6 +42,7 @@ export async function patternWith(
   }
   if (overview) saved(await updatePatternTexts(ctx, { id, overview }));
   if (links) saved(await updatePatternLinks(ctx, { id, links }));
+  if (tested) saved(await setPatternTested(ctx, { id, tested }));
   return id;
 }
 

@@ -154,7 +154,7 @@ test("maker writes a pattern's instructions part by part, row by row", async ({
   await expect(ear).toBeVisible();
 
   // And the pattern list finds it by its written rows.
-  await page.goto("/patterns");
+  await page.goto("/patterns?view=making");
   await page
     .getByRole("group", { name: "Content" })
     .getByRole("button", { name: "Written rows" })

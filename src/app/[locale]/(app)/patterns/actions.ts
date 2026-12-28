@@ -45,6 +45,7 @@ import {
   createPattern,
   deletePattern,
   restorePattern,
+  setPatternTested,
   updatePatternDetails,
   updatePatternLinks,
   updatePatternTexts,
@@ -193,6 +194,21 @@ export async function updatePatternLinksAction(
   refresh();
   await leaveToast("saved");
   return { error: null, links: result.value };
+}
+
+/** Marks the pattern `id` Tested when `tested` is "1", or else not. */
+export async function setPatternTestedAction(
+  _previous: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const ctx = await requireWorkspaceContext();
+  return settled(
+    await setPatternTested(ctx, {
+      id: text(form, "id"),
+      tested: text(form, "tested") === "1",
+    }),
+    form,
+  );
 }
 
 // ── Instructions ──────────────────────────────────────────────────────────────

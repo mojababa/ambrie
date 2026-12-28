@@ -476,6 +476,8 @@ export const patterns = pgTable(
     abbreviations: text().notNull().default(""),
     /** What's left once its parts are made, such as sewing them together. */
     finishing: text().notNull().default(""),
+    /** Whether its maker marked it ready to follow: Ready to make. */
+    tested: boolean().notNull().default(false),
     /** Set while archived: hidden by default, kept for history. */
     archivedAt: timestamp({ withTimezone: true }),
     ...timestamps,

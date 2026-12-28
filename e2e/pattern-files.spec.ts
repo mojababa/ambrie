@@ -89,7 +89,7 @@ test("maker attaches a PDF and pictures to a pattern, reads the PDF on a phone a
   await page.setViewportSize({ width: 1280, height: 720 });
 
   // The pattern list shows the cover and finds the pattern by its PDF.
-  await page.goto("/patterns");
+  await page.goto("/patterns?view=making");
   await page
     .getByRole("group", { name: "Content" })
     .getByRole("button", { name: "PDFs" })
@@ -114,7 +114,7 @@ test("maker attaches a PDF and pictures to a pattern, reads the PDF on a phone a
   await expect(page).toHaveURL(editUrl);
 
   // Removing the PDF deletes it.
-  await page.goto("/patterns");
+  await page.goto("/patterns?view=making");
   await page.getByRole("link", { name: "Sleepy bunny" }).click();
   await editPattern(page);
   await expect(page).toHaveURL(editUrl);
