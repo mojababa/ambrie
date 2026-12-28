@@ -1,14 +1,13 @@
 import { useTranslations } from "next-intl";
 
-import { listStyle } from "@/components/ui/styles";
 import type { MaterialSlot } from "@/server/patterns/materials";
 
 /** A pattern's material slots, in order. */
 export function MaterialsList({ slots }: { slots: MaterialSlot[] }) {
   return (
-    <ul className={listStyle}>
+    <ul className="flex max-w-2xl flex-col divide-y">
       {slots.map((slot) => (
-        <li key={slot.id} className="px-space-4 py-space-3">
+        <li key={slot.id} className="py-space-3 first:pt-0 last:pb-0">
           <SlotText slot={slot} />
         </li>
       ))}

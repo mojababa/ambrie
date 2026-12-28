@@ -1,7 +1,5 @@
 import { useFormatter, useTranslations } from "next-intl";
 
-import { cardStyle } from "@/components/ui/styles";
-import { cn } from "@/lib/utils";
 import type { PatternPart, PatternRow } from "@/server/patterns/instructions";
 
 /** A part's name, with how many to make when more than one. */
@@ -66,12 +64,9 @@ export function RowText({ row }: { row: PatternRow }) {
 /** A pattern's written instructions, row by row, grouped by part. */
 export function InstructionsView({ parts }: { parts: PatternPart[] }) {
   return (
-    <div className="flex flex-col gap-space-3">
+    <div className="flex flex-col gap-space-5">
       {parts.map((part) => (
-        <section
-          key={part.id}
-          className={cn(cardStyle, "flex flex-col gap-space-3 p-space-4")}
-        >
+        <section key={part.id} className="flex flex-col gap-space-2">
           <PartHeading part={part} />
           {part.rows.length > 0 && (
             <ol className="flex flex-col gap-1.5">

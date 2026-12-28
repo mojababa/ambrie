@@ -1,0 +1,183 @@
+import { ExternalLink, FileText } from "lucide-react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+
+import { buttonVariants } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { cardStyle } from "@/components/ui/styles";
+import { abbreviationsIn } from "@/lib/notation/abbreviations";
+import type { Terminology } from "@/lib/notation/terminology";
+import type { ViewedLink } from "@/lib/pattern-links";
+import { cn } from "@/lib/utils";
+import type { PatternAttachment } from "@/server/patterns/attachments";
+import {
+  instructionsOf,
+  type PatternPart,
+} from "@/server/patterns/instructions";
+import type { MaterialSlot } from "@/server/patterns/materials";
+import type { Pattern } from "@/server/patterns/patterns";
+
+import { AbbreviationList } from "./abbreviation-list";
+import { InstructionsView } from "./instructions-view";
+import { MaterialsList } from "./materials-list";
+
+/**
+ * A pattern as it's followed, from what it calls for to its finishing. What
+ * has nothing in it is left out, a part without rows too. With nothing
+ * written at all, it leads to where the pattern is: its first PDF, or else
+ * its first link.
+ */
+export function WrittenPattern({
+  pattern,
+  slots,
+  parts,
+  terminology,
+  attachments,
+  links,
+}: {
+  pattern: Pattern;
+  slots: MaterialSlot[];
+  parts: PatternPart[];
+  terminology: Terminology;
+  attachments: PatternAttachment[];
+  links: ViewedLink[];
+}) {
+  const t = useTranslations("Patterns.sections");
+  const { gauge, abbreviations: own, finishing } = pattern;
+  const partsWithRows = parts.filter((part) => part.rows.length > 0);
+  const abbreviations = abbreviationsIn(
+    instructionsOf(partsWithRows),
+    terminology,
+  );
+
+  if (!slots.length && !gauge && !own && !partsWithRows.length && !finishing) {
+    return (
+      <PatternElsewhere
+        patternId={pattern.id}
+        pdf={attachments.find((attachment) => attachment.kind === "pdf")}
+        link={links.at(0)}
+      />
+    );
+  }
+  return (
+    <div
+      className={cn(
+        cardStyle,
+        "flex flex-col gap-space-7 p-space-5 sm:p-space-6",
+      )}
+    >
+      {slots.length > 0 && (
+        <WrittenSection title={t("calls-for")}>
+          <MaterialsList slots={slots} />
+        </WrittenSection>
+      )}
+      {gauge && (
+        <WrittenSection title={t("gauge")}>
+          <WrittenText>{gauge}</WrittenText>
+        </WrittenSection>
+      )}
+      {(abbreviations.length > 0 || own) && (
+        <WrittenSection title={t("abbreviations")}>
+          {abbreviations.length > 0 && (
+            <AbbreviationList
+              abbreviations={abbreviations}
+              terminology={terminology}
+            />
+          )}
+          {own && <WrittenText>{own}</WrittenText>}
+        </WrittenSection>
+      )}
+      {partsWithRows.length > 0 && (
+        <WrittenSection title={t("parts")}>
+          <InstructionsView parts={partsWithRows} />
+        </WrittenSection>
+      )}
+      {finishing && (
+        <WrittenSection title={t("finishing")}>
+          <WrittenText>{finishing}</WrittenText>
+        </WrittenSection>
+      )}
+    </div>
+  );
+}
+
+/** One section of the written pattern, under its `title`. */
+function WrittenSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-space-3">
+      <h2 className="text-title-md">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** Free text as the maker typed it, line breaks and all. */
+export function WrittenText({ children }: { children: string }) {
+  return <p className="break-words whitespace-pre-wrap">{children}</p>;
+}
+
+/** The way to a pattern that isn't written here, or that there's none yet. */
+function PatternElsewhere({
+  patternId,
+  pdf,
+  link,
+}: {
+  patternId: string;
+  pdf: PatternAttachment | undefined;
+  link: ViewedLink | undefined;
+}) {
+  const t = useTranslations("Patterns");
+  if (!pdf && !link) {
+    return (
+      <EmptyState
+        kind="patterns"
+        title={t("elsewhere.none")}
+        hint={t("elsewhere.noneHint")}
+      />
+    );
+  }
+  const Icon = pdf ? FileText : ExternalLink;
+  const title = pdf ? pdf.name : link!.title;
+  return (
+    <div
+      className={cn(
+        cardStyle,
+        "flex items-center gap-space-6 p-space-5 sm:p-space-6",
+      )}
+    >
+      {/* Only decoration: on a phone, the button comes first. */}
+      <span className="hidden aspect-4/3 w-2/5 shrink-0 items-center justify-center rounded-card-sm bg-surface-track sm:flex">
+        <Icon aria-hidden className="size-10" />
+      </span>
+      <div className="flex min-w-0 flex-col items-start gap-space-3">
+        <h2 className="text-title-md wrap-anywhere">{title}</h2>
+        <p className="text-ink-secondary">{t("elsewhere.intro")}</p>
+        {pdf ? (
+          <Link
+            href={`/patterns/${patternId}/files/${pdf.id}`}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            {t("elsewhere.openPdf")}
+          </Link>
+        ) : (
+          <a
+            href={link!.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            {t("elsewhere.openLink")}
+            <span className="sr-only">{t("pattern.opensInNewTab")}</span>
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}

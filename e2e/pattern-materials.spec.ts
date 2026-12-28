@@ -37,7 +37,10 @@ test("maker lists what a pattern calls for", async ({ page }) => {
 
   await newPattern(page);
   await page.getByRole("link", { name: "Back to the pattern" }).click();
-  await expect(page.getByText("No requirements listed yet.")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Sleepy bunny" }),
+  ).toBeVisible();
+  await expect(callsFor(page)).toHaveCount(0);
   await editPattern(page);
   await sectionButton(page, "Calls for").click();
 

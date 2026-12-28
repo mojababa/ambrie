@@ -30,7 +30,7 @@ import { FactList } from "@/components/ui/fact-list";
 import { Loader } from "@/components/ui/loader";
 import { linkStyle, photoFrameStyle } from "@/components/ui/styles";
 import { startOfDay } from "@/lib/dates";
-import { embedUrl, linkSite } from "@/lib/pattern-links";
+import { viewedLinks } from "@/lib/pattern-links";
 import { fromMinorUnits, moneyFormat } from "@/lib/money";
 import { isFinished, reserves } from "@/lib/projects";
 import { cn } from "@/lib/utils";
@@ -135,14 +135,7 @@ async function ProjectDetails({ params }: { params: Promise<{ id: string }> }) {
   ].filter((fact) => !!fact);
 
   return (
-    <PatternViewer
-      links={project.links.map((link) => ({
-        id: link.id,
-        url: link.url,
-        title: link.label || linkSite(link.url),
-        embed: embedUrl(link.url),
-      }))}
-    >
+    <PatternViewer links={viewedLinks(project.links)}>
       {cover && (
         <StoredImage
           fileId={cover.id}

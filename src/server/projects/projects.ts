@@ -838,6 +838,30 @@ function latest(dates: (Date | null)[]): Date | null {
   );
 }
 
+/** A project as the page of the pattern it was started from lists it. */
+export type MadeProject = Pick<Project, "id" | "name" | "status">;
+
+/**
+ * The workspace's projects started from its pattern `patternId`, the latest
+ * moved first.
+ */
+export async function getProjectsMadeFrom(
+  ctx: WorkspaceContext,
+  patternId: string,
+): Promise<MadeProject[]> {
+  if (!isId(patternId)) return [];
+  return ctx.db
+    .select({ id: projects.id, name: projects.name, status: projects.status })
+    .from(projects)
+    .where(
+      and(
+        eq(projects.workspaceId, ctx.workspaceId),
+        eq(projects.patternId, patternId),
+      ),
+    )
+    .orderBy(desc(projects.movedAt), asc(projects.id));
+}
+
 /** The workspace's projects by column, the latest moved first. */
 export async function getBoard(
   ctx: WorkspaceContext,

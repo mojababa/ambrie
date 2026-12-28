@@ -3,8 +3,6 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { SectionIcon } from "@/components/app/section-icon";
-import { StoredImage } from "@/components/app/stored-image";
 import { buttonVariants } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
 import { cardStyle, coveringLinkStyle } from "@/components/ui/styles";
@@ -15,6 +13,7 @@ import type {
   ReadyPattern,
 } from "@/server/patterns/browse";
 
+import { PatternCover } from "./pattern-cover";
 import { PatternFacts } from "./pattern-facts";
 
 /**
@@ -98,19 +97,7 @@ function PatternCard({
         "relative flex min-w-0 flex-col gap-space-3 p-space-3 transition-colors duration-motion-fast ease-settle hover:border-border-strong",
       )}
     >
-      <div className="relative flex aspect-4/3 items-center justify-center overflow-hidden rounded-card-sm bg-hobby-crochet-tint">
-        {coverId ? (
-          // Decorates the name under it. Out of the flow: a large image
-          // never stretches its area.
-          <StoredImage
-            fileId={coverId}
-            alt=""
-            loading="lazy"
-            className="absolute inset-0 size-full object-cover"
-          />
-        ) : (
-          <SectionIcon section="patterns" className="size-12" />
-        )}
+      <PatternCover coverId={coverId} alt="" loading="lazy">
         {contents.length > 0 && (
           <p className="absolute inset-x-space-2 top-space-2 flex">
             <span className="rounded-md bg-surface-card px-2.5 py-0.5 text-xs font-semibold">
@@ -118,7 +105,7 @@ function PatternCard({
             </span>
           </p>
         )}
-      </div>
+      </PatternCover>
       <div className="flex flex-1 flex-col gap-space-2 px-space-1 pb-space-1">
         <div className="flex flex-col gap-0.5">
           <h2 className="font-heading text-title-sm break-words">

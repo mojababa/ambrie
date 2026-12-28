@@ -68,6 +68,28 @@ function seconds(time: string | null): number | undefined {
   return Number(hours) * 3600 + Number(minutes) * 60 + Number(secs);
 }
 
+/** A stored link as a page shows it. */
+export type ViewedLink = {
+  id: string;
+  url: string;
+  /** The link's label, or its site when it has none. */
+  title: string;
+  /** Where it plays beside the pattern; undefined when it can't. */
+  embed?: string;
+};
+
+/** Stored links as a page shows them. */
+export function viewedLinks(
+  links: readonly (TypedLink & { id: string })[],
+): ViewedLink[] {
+  return links.map(({ id, url, label }) => ({
+    id,
+    url,
+    title: label || linkSite(url),
+    embed: embedUrl(url),
+  }));
+}
+
 /** The site a stored link is on, for a link without a label. */
 export function linkSite(link: string): string {
   return new URL(link).hostname.replace(/^www\./, "");

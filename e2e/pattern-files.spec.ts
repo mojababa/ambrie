@@ -26,8 +26,8 @@ test("maker attaches a PDF and pictures to a pattern, reads the PDF on a phone a
 
   await newPattern(page);
   await page.getByRole("link", { name: "Back to the pattern" }).click();
-  const files = page.getByRole("region", { name: "Files" });
-  await expect(files).toContainText("No PDFs or pictures yet.");
+  const files = page.getByRole("region", { name: "Files and links" });
+  await expect(files).toContainText("No files or links yet.");
   await editPattern(page);
   const editUrl = page.url();
 
