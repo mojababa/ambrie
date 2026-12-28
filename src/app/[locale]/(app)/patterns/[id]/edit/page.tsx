@@ -4,23 +4,29 @@ import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
+import { AbbreviationList } from "@/components/patterns/abbreviation-list";
 import { AttachmentsEditor } from "@/components/patterns/attachments-editor";
 import { PatternDetailsDialog } from "@/components/patterns/details-dialog";
 import { EditSections } from "@/components/patterns/edit-sections";
 import { InstructionsEditor } from "@/components/patterns/instructions-editor";
 import { LinksForm } from "@/components/patterns/links-form";
 import { MaterialsEditor } from "@/components/patterns/materials-editor";
-import { NotesForm } from "@/components/patterns/notes-form";
 import { PatternFacts } from "@/components/patterns/pattern-facts";
 import { PatternLifecycleButtons } from "@/components/patterns/pattern-lifecycle-buttons";
 import { PatternThumbnail } from "@/components/patterns/pattern-thumbnail";
+import { PatternTextForm } from "@/components/patterns/text-form";
 import { BackLink } from "@/components/ui/back-link";
+import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
 import { Notice } from "@/components/ui/notice";
 import { Panel } from "@/components/ui/panel";
+import { abbreviationsIn } from "@/lib/notation/abbreviations";
 import { getStitchTerminology } from "@/server/accounts/preferences";
 import { getAttachments } from "@/server/patterns/attachments";
-import { getInstructions } from "@/server/patterns/instructions";
+import {
+  getInstructions,
+  instructionsOf,
+} from "@/server/patterns/instructions";
 import {
   getMaterialChoices,
   getMaterialSlots,
@@ -62,6 +68,7 @@ async function EditPattern({ params }: { params: Promise<{ id: string }> }) {
       getAttachments(ctx, id),
     ]);
   if (!pattern) notFound();
+  const abbreviations = abbreviationsIn(instructionsOf(parts), terminology);
 
   return (
     <>
@@ -90,12 +97,62 @@ async function EditPattern({ params }: { params: Promise<{ id: string }> }) {
               />
             </Panel>
           ),
+          gauge: (
+            <Panel title={t("sections.gauge")}>
+              <PatternTextForm
+                patternId={pattern.id}
+                name="gauge"
+                text={pattern.gauge}
+                label={t("sections.gauge")}
+                placeholder={t("gauge.placeholder")}
+                save={t("gauge.save")}
+              />
+            </Panel>
+          ),
+          abbreviations: (
+            <Panel title={t("sections.abbreviations")}>
+              <p className="text-small text-ink-muted">
+                {t("abbreviations.intro")}
+              </p>
+              {abbreviations.length ? (
+                <AbbreviationList
+                  abbreviations={abbreviations}
+                  terminology={terminology}
+                />
+              ) : (
+                <EmptyStateInline>{t("abbreviations.none")}</EmptyStateInline>
+              )}
+              <div className="mt-space-2 border-t pt-space-5">
+                <PatternTextForm
+                  patternId={pattern.id}
+                  name="abbreviations"
+                  text={pattern.abbreviations}
+                  label={t("abbreviations.own")}
+                  labelShown
+                  placeholder={t("abbreviations.placeholder")}
+                  save={t("abbreviations.save")}
+                />
+              </div>
+            </Panel>
+          ),
           parts: (
             <InstructionsEditor
               patternId={pattern.id}
               parts={parts}
               terminology={terminology}
             />
+          ),
+          finishing: (
+            <Panel title={t("sections.finishing")}>
+              <PatternTextForm
+                patternId={pattern.id}
+                name="finishing"
+                text={pattern.finishing}
+                label={t("sections.finishing")}
+                placeholder={t("finishing.placeholder")}
+                save={t("finishing.save")}
+              />
+            </Panel>
           ),
         }}
       >
@@ -107,7 +164,14 @@ async function EditPattern({ params }: { params: Promise<{ id: string }> }) {
           </div>
         </Panel>
         <Panel title={t("pattern.overview")}>
-          <NotesForm patternId={pattern.id} overview={pattern.overview} />
+          <PatternTextForm
+            patternId={pattern.id}
+            name="overview"
+            text={pattern.overview}
+            label={t("pattern.overview")}
+            placeholder={t("pattern.overviewHint")}
+            save={t("pattern.saveNotes")}
+          />
         </Panel>
         <div className="flex flex-col gap-space-3 pt-space-3">
           <p className="text-small text-ink-muted">{t("lifecycle.hint")}</p>

@@ -1,7 +1,13 @@
 // What a pattern's edit page shows, which its address keeps.
 
 /** The edit page's sections, in the order of their buttons. */
-export const patternSections = ["calls-for", "parts"] as const;
+export const patternSections = [
+  "calls-for",
+  "gauge",
+  "abbreviations",
+  "parts",
+  "finishing",
+] as const;
 
 export type PatternSection = (typeof patternSections)[number];
 

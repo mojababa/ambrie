@@ -743,7 +743,7 @@
       "estimatedHours": "Procenjeno vreme izrade (sati)",
       "estimatedHoursHint": "Za jedan komad, npr. 6,5. Ostavi prazno ako još ne znaš.",
       "overview": "Beleške",
-      "overviewHint": "Kako treba da izgleda, ideje, gustina…",
+      "overviewHint": "Kako treba da izgleda, ideje…",
       "noOverview": "Još nema beleški.",
       "links": "Linkovi",
       "linksHint": "Video snimci, blogovi ili druge stranice koje otvaraš uz šemu.",
@@ -769,7 +769,10 @@
     "sections": {
       "label": "Odeljci",
       "calls-for": "Potrebno",
-      "parts": "Delovi"
+      "gauge": "Gustina",
+      "abbreviations": "Skraćenice",
+      "parts": "Delovi",
+      "finishing": "Završna obrada"
     },
     "materials": {
       "title": "Potrebno",
@@ -803,6 +806,35 @@
       "moveDown": "Pomeri dole",
       "delete": "Obriši",
       "slotActions": "{label}: radnje"
+    },
+    "gauge": {
+      "placeholder": "npr. 22 pb × 24 kruga = 10 cm kukicom od 3,5 mm",
+      "save": "Sačuvaj gustinu"
+    },
+    "abbreviations": {
+      "intro": "Ovaj spisak se sam popunjava bodovima iz tvojih redova.",
+      "none": "Još nema bodova u tvojim redovima.",
+      "own": "Tvoje skraćenice",
+      "placeholder": "npr. rb – reljefni bod",
+      "save": "Sačuvaj skraćenice",
+      "ofStitch": "{name} ({stitch})",
+      "stitches": {
+        "magic-ring": "magični krug",
+        "chain": "lančić",
+        "slip-stitch": "klizni bod",
+        "single": "polubod",
+        "half-double": "polustubić",
+        "double": "stubić",
+        "treble": "dupli stubić",
+        "double-treble": "trostruki stubić",
+        "increase": "povećanje",
+        "decrease": "smanjenje",
+        "invisible-decrease": "nevidljivo smanjenje"
+      },
+      "loops": {
+        "back": "samo zadnja petlja",
+        "front": "samo prednja petlja"
+      }
     },
     "instructions": {
       "title": "Uputstvo",
@@ -850,6 +882,10 @@
       "readsAs": "{count, plural, one {Čita se kao # bod:} few {Čita se kao # boda:} other {Čita se kao # bodova:}}",
       "notRead": "Ne čita se kao bodovi, ali se čuva kako je napisano.",
       "mismatch": "Zbir bodova je {parsed}, a ne {expected}."
+    },
+    "finishing": {
+      "placeholder": "npr. Prišij uši između 5. i 6. kruga glave.",
+      "save": "Sačuvaj završnu obradu"
     },
     "lifecycle": {
       "archive": "Arhiviraj",

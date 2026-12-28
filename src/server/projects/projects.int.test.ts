@@ -23,7 +23,7 @@ import {
   deletePattern,
   updatePatternDetails,
   updatePatternLinks,
-  updatePatternOverview,
+  updatePatternTexts,
 } from "@/server/patterns/patterns";
 
 import { addPhoto, preparePhotoUpload } from "./photos";
@@ -252,7 +252,7 @@ describe("the snapshot", () => {
       }),
     );
     value(
-      await updatePatternOverview(ctx, {
+      await updatePatternTexts(ctx, {
         id: bunny.id,
         overview: "Tall and thin",
       }),

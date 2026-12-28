@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { patternTexts } from "@/lib/patterns";
 import {
   byFormRow,
   inputsRefusal,
@@ -45,7 +46,7 @@ import {
   restorePattern,
   updatePatternDetails,
   updatePatternLinks,
-  updatePatternOverview,
+  updatePatternTexts,
   type PatternLink,
 } from "@/server/patterns/patterns";
 import type { FieldErrors, Result } from "@/server/result";
@@ -163,15 +164,16 @@ export async function updatePatternDetailsAction(
   return { error: null, saved: true };
 }
 
-/** Changes the notes, its overview, of the pattern `id`. */
-export async function updatePatternOverviewAction(
+/** Changes the free texts sent, each under its name, of the pattern `id`. */
+export async function updatePatternTextsAction(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
   const ctx = await requireWorkspaceContext();
-  const result = await updatePatternOverview(ctx, {
+  const sent = patternTexts.filter((name) => form.has(name));
+  const result = await updatePatternTexts(ctx, {
     id: text(form, "id"),
-    overview: text(form, "overview"),
+    ...Object.fromEntries(sent.map((name) => [name, text(form, name)])),
   });
   if (!result.ok) return refusal(result.error, form);
   refresh();

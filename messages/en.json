@@ -743,7 +743,7 @@
       "estimatedHours": "Estimated hours to make",
       "estimatedHoursHint": "For one piece, e.g. 6.5. Leave it blank if you don't know yet.",
       "overview": "Notes",
-      "overviewHint": "What it should look like, ideas, gauge…",
+      "overviewHint": "What it should look like, ideas…",
       "noOverview": "No notes yet.",
       "links": "Links",
       "linksHint": "Videos, blog posts or other pages to open alongside the pattern.",
@@ -769,7 +769,10 @@
     "sections": {
       "label": "Sections",
       "calls-for": "Calls for",
-      "parts": "Parts"
+      "gauge": "Gauge",
+      "abbreviations": "Abbreviations",
+      "parts": "Parts",
+      "finishing": "Finishing"
     },
     "materials": {
       "title": "Calls for",
@@ -803,6 +806,35 @@
       "moveDown": "Move down",
       "delete": "Delete",
       "slotActions": "{label}: actions"
+    },
+    "gauge": {
+      "placeholder": "e.g. 22 sc × 24 rounds = 10 cm with a 3.5 mm hook",
+      "save": "Save gauge"
+    },
+    "abbreviations": {
+      "intro": "This list fills in from the stitches your rows use.",
+      "none": "No stitches in your rows yet.",
+      "own": "Your own abbreviations",
+      "placeholder": "e.g. bob – bobble stitch",
+      "save": "Save abbreviations",
+      "ofStitch": "{stitch} {name}",
+      "stitches": {
+        "magic-ring": "magic ring",
+        "chain": "chain",
+        "slip-stitch": "slip stitch",
+        "single": "{terminology, select, uk {double crochet} other {single crochet}}",
+        "half-double": "{terminology, select, uk {half treble crochet} other {half double crochet}}",
+        "double": "{terminology, select, uk {treble crochet} other {double crochet}}",
+        "treble": "{terminology, select, uk {double treble crochet} other {treble crochet}}",
+        "double-treble": "{terminology, select, uk {triple treble crochet} other {double treble crochet}}",
+        "increase": "increase",
+        "decrease": "decrease",
+        "invisible-decrease": "invisible decrease"
+      },
+      "loops": {
+        "back": "back loop only",
+        "front": "front loop only"
+      }
     },
     "instructions": {
       "title": "Instructions",
@@ -850,6 +882,10 @@
       "readsAs": "{count, plural, one {Reads as # stitch:} other {Reads as # stitches:}}",
       "notRead": "Not read as stitches, but kept as you wrote it.",
       "mismatch": "The stitches add up to {parsed}, not {expected}."
+    },
+    "finishing": {
+      "placeholder": "e.g. Sew the ears between rounds 5 and 6 of the head.",
+      "save": "Save finishing"
     },
     "lifecycle": {
       "archive": "Archive",

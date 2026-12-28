@@ -1,32 +1,51 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useId } from "react";
 
 import {
-  updatePatternOverviewAction,
+  updatePatternTextsAction,
   type FormState,
 } from "@/app/[locale]/(app)/patterns/actions";
 import { useSentValues } from "@/components/app/use-sent-values";
 import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToastAfter } from "@/components/ui/toast";
+import type { PatternText } from "@/lib/patterns";
+import { cn } from "@/lib/utils";
 
 import { PatternFormError } from "./pattern-form-error";
 
 const initialState: FormState = { error: null };
 
-/** A pattern's notes (its `overview`), saved where they are. */
-export function NotesForm({
+/**
+ * One of a pattern's free texts, saved alone and where it is. Its `label`
+ * is only shown when `labelShown`: a panel's title says the same.
+ */
+export function PatternTextForm({
   patternId,
-  overview,
+  name,
+  text,
+  label,
+  labelShown = false,
+  placeholder,
+  save,
 }: {
   patternId: string;
-  overview: string;
+  name: PatternText;
+  text: string;
+  label: string;
+  labelShown?: boolean;
+  placeholder: string;
+  /** What its button says. */
+  save: string;
 }) {
   const t = useTranslations("Patterns.pattern");
+  const inputId = useId();
   const [state, action, pending] = useSaveAction(
-    updatePatternOverviewAction,
+    updatePatternTextsAction,
     initialState,
     "save-failed",
   );
@@ -36,12 +55,15 @@ export function NotesForm({
   return (
     <form key={sent.key} action={action} className="flex flex-col gap-space-3">
       <input type="hidden" name="id" value={patternId} />
+      <Label htmlFor={inputId} className={cn(!labelShown && "sr-only")}>
+        {label}
+      </Label>
       <Textarea
-        name="overview"
-        aria-label={t("overview")}
+        id={inputId}
+        name={name}
         rows={6}
-        defaultValue={sent.value("overview") ?? overview}
-        placeholder={t("overviewHint")}
+        defaultValue={sent.value(name) ?? text}
+        placeholder={placeholder}
         // Once saved, it shows what was sent: nothing typed since is lost.
         readOnly={pending}
         className="min-h-32"
@@ -49,7 +71,7 @@ export function NotesForm({
       <PatternFormError code={state.error} />
       <div>
         <Button type="submit" variant="outline" disabled={pending}>
-          {pending ? t("saving") : t("saveNotes")}
+          {pending ? t("saving") : save}
         </Button>
       </div>
     </form>

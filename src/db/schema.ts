@@ -465,8 +465,17 @@ export const patterns = pgTable(
     difficulty: patternDifficulty(),
     /** How long one piece takes to make. Null when not given. */
     estimatedHours: numeric({ precision: 8, scale: 2 }),
-    /** Free text: what it should look like, notes, gauge. */
+    /** Its notes, free text: what it should look like, ideas. */
     overview: text().notNull().default(""),
+    /** Free text, like the two after it: e.g. 22 sc × 24 rounds = 10 cm. */
+    gauge: text().notNull().default(""),
+    /**
+     * The maker's own abbreviations. Those of the stitches its rows use
+     * aren't stored: they're worked out from the rows.
+     */
+    abbreviations: text().notNull().default(""),
+    /** What's left once its parts are made, such as sewing them together. */
+    finishing: text().notNull().default(""),
     /** Set while archived: hidden by default, kept for history. */
     archivedAt: timestamp({ withTimezone: true }),
     ...timestamps,

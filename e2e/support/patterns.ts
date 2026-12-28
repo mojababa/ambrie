@@ -12,7 +12,10 @@ export async function editPattern(page: Page) {
 }
 
 /** The button of a section of the edit page. */
-export const sectionButton = (page: Page, name: "Calls for" | "Parts") =>
+export const sectionButton = (
+  page: Page,
+  name: "Calls for" | "Gauge" | "Abbreviations" | "Parts" | "Finishing",
+) =>
   page
     .getByRole("group", { name: "Sections" })
     .getByRole("button", { name, exact: true });
