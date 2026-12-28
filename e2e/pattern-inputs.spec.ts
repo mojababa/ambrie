@@ -1,67 +1,45 @@
 import { expect, test } from "@playwright/test";
 
-import { newMaker, signUp, verifyEmail } from "./support/account";
-import { newEmailAddress } from "./support/mailbox";
+import { newMaker } from "./support/account";
+import { newPattern } from "./support/patterns";
 
-// On a phone (see playwright.config.ts): a refused pattern marks every wrong
-// input where it was typed, a link by its row, and its hours say what they
-// take before anything is typed.
+// On a phone (see playwright.config.ts): a new pattern asks only for its name,
+// and a refused form marks every wrong input where it was typed, a link by
+// its row.
 
-test("a refused pattern marks every wrong input, and saves once fixed", async ({
+test("a new pattern takes only a name, and says so without one", async ({
   page,
 }) => {
-  const email = newEmailAddress();
-  await signUp(page, email);
-  await verifyEmail(page, email);
+  await newMaker(page);
   await page.goto("/patterns/new");
   const main = page.getByRole("main");
   const name = main.getByLabel("Name");
-  const hours = main.getByLabel("Estimated hours to make");
-  const addresses = main.getByRole("textbox", { name: "Web address" });
-  const labels = main.getByRole("textbox", { name: "Label (optional)" });
-
-  // The hours show what they are in and an example number.
-  await expect(main.getByText("h", { exact: true })).toBeVisible();
-  await expect(hours).toHaveAttribute("placeholder", "6.5");
-  await expect(hours).toHaveAttribute("inputmode", "decimal");
-
-  await name.fill("Sleepy bunny");
-  await hours.fill("six");
-  await addresses.first().fill("example.com/bunny");
-  await labels.first().fill("Notes");
-  await main.getByRole("button", { name: "Add link" }).click();
-  await labels.nth(1).fill("Video");
-  await page.getByRole("button", { name: "Add pattern" }).click();
-
-  // Both wrong inputs are marked, each with its message under it, and
-  // focus is on the first one to fix.
-  await expect(hours).toHaveAttribute("aria-invalid", "true");
-  await expect(hours).toHaveAccessibleDescription(
-    /^Add the hours as a number above 0, like 6\.5 or 0\.25, or leave it blank\./,
-  );
-  await expect(addresses.nth(1)).toHaveAttribute("aria-invalid", "true");
-  await expect(addresses.nth(1)).toHaveAccessibleDescription(
-    "Add the link's web address, or remove this link.",
-  );
-  await expect(hours).toBeFocused();
-  for (const right of [name, addresses.first()]) {
-    await expect(right).not.toHaveAttribute("aria-invalid");
-  }
-  // Nothing is reported for the whole form.
-  await expect(main.getByRole("alert")).toHaveCount(0);
-  // And every value is still there.
-  await expect(name).toHaveValue("Sleepy bunny");
-  await expect(hours).toHaveValue("six");
-  await expect(addresses.first()).toHaveValue("example.com/bunny");
-  await expect(labels.first()).toHaveValue("Notes");
-  await expect(labels.nth(1)).toHaveValue("Video");
-
-  await hours.fill("6.5");
-  await addresses.nth(1).fill("youtu.be/dQw4w9WgXcQ");
-  await page.getByRole("button", { name: "Add pattern" }).click();
-  await expect(page).toHaveURL(/\/patterns\/[0-9a-f-]{36}$/);
+  const add = main.getByRole("button", { name: "Add pattern" });
   await expect(
-    page.getByRole("heading", { level: 1, name: "Sleepy bunny" }),
+    main.getByRole("heading", { level: 1, name: "New pattern" }),
+  ).toBeVisible();
+  await expect(main.locator("input:visible, select, textarea")).toHaveCount(1);
+
+  // Left blank, or with only spaces, it's marked with how to fix it.
+  for (const blank of ["", " "]) {
+    await name.fill(blank);
+    await add.click();
+    await expect(name).toHaveAccessibleDescription(
+      "Give it a name so you can find it later.",
+    );
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await expect(name).toBeFocused();
+    await expect(main.getByRole("alert")).toHaveCount(0);
+    await expect(page).toHaveURL("/patterns/new");
+    await page.reload();
+  }
+
+  // Named, it opens where the rest is added.
+  await name.fill("Sleepy bunny");
+  await add.click();
+  await expect(page).toHaveURL(/\/patterns\/[0-9a-f-]{36}\/edit$/);
+  await expect(
+    main.getByRole("heading", { level: 1, name: "Sleepy bunny" }),
   ).toBeVisible();
 });
 
@@ -69,12 +47,7 @@ test("a pattern's details, links and notes each save on their own, where they ar
   page,
 }) => {
   await newMaker(page);
-  await page.goto("/patterns/new");
-  await page.getByLabel("Name").fill("Sleepy bunny");
-  await page.getByRole("button", { name: "Add pattern" }).click();
-  await expect(page).toHaveURL(/\/patterns\/[0-9a-f-]{36}$/);
-  await page.getByRole("link", { name: "Edit", exact: true }).click();
-  await expect(page).toHaveURL(/\/edit$/);
+  await newPattern(page);
   const editUrl = page.url();
   const main = page.getByRole("main");
   const tuckedAway = page
@@ -96,6 +69,10 @@ test("a pattern's details, links and notes each save on their own, where they ar
   const dialog = page.getByRole("dialog", { name: "Edit details" });
   const name = dialog.getByLabel("Name");
   const hours = dialog.getByLabel("Estimated hours to make");
+  // The hours show what they are in and an example number.
+  await expect(dialog.getByText("h", { exact: true })).toBeVisible();
+  await expect(hours).toHaveAttribute("placeholder", "6.5");
+  await expect(hours).toHaveAttribute("inputmode", "decimal");
   // Past the browser's own check: only the server refuses it.
   await name.fill(" ");
   await dialog.getByLabel("Difficulty").selectOption({ label: "Easy" });
@@ -110,6 +87,8 @@ test("a pattern's details, links and notes each save on their own, where they ar
   await expect(name).toBeFocused();
   await expect(hours).toHaveValue("six");
   await expect(dialog.getByLabel("Difficulty")).toHaveValue("easy");
+  // Nothing is reported for the whole form.
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
 
   // Fixed, they are saved, and what isn't saved yet stays as typed.
   await name.fill("Wide-awake bunny");
@@ -176,11 +155,7 @@ test("a pattern part whose save fails unexpectedly keeps what was typed", async 
   page,
 }) => {
   await newMaker(page);
-  await page.goto("/patterns/new");
-  await page.getByLabel("Name").fill("Sleepy bunny");
-  await page.getByRole("button", { name: "Add pattern" }).click();
-  await expect(page).toHaveURL(/\/patterns\/[0-9a-f-]{36}$/);
-  await page.goto(`${page.url()}/edit`);
+  await newPattern(page);
   const main = page.getByRole("main");
   const notes = main.getByRole("textbox", { name: "Notes" });
   const address = main.getByRole("textbox", { name: "Web address" });

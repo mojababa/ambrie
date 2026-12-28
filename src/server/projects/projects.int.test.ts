@@ -3,6 +3,7 @@ import { describe, expect } from "vitest";
 
 import { createTestFileStore } from "@tests/integration/file-store";
 import { createWorkspace, test as base } from "@tests/integration/fixtures";
+import { patternWith } from "@tests/integration/patterns";
 
 import { workspaces } from "@/db/schema";
 import { fileDownloadUrl, type StorageContext } from "@/server/files/files";
@@ -19,7 +20,6 @@ import {
 } from "@/server/patterns/instructions";
 import {
   archivePattern,
-  createPattern,
   deletePattern,
   updatePatternDetails,
   updatePatternLinks,
@@ -83,7 +83,7 @@ async function bunnyPattern(ctx: StorageContext) {
     overview: "Soft and round",
     links: [{ url: "https://example.com/video", label: "Video" }],
   };
-  const { id } = value(await createPattern(ctx, pattern));
+  const id = await patternWith(ctx, pattern);
   const head = value(
     await addPart(ctx, { patternId: id, name: "Head", repeatCount: "" }),
   );

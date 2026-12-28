@@ -116,15 +116,7 @@ type Supplies = Awaited<ReturnType<typeof supplies>>;
  * eyes).
  */
 async function bunnyPattern(ctx: StorageContext, s: Supplies) {
-  const { id } = value(
-    await createPattern(ctx, {
-      name: "Sleepy bunny",
-      difficulty: "",
-      estimatedHours: "",
-      overview: "",
-      links: [],
-    }),
-  );
+  const { id } = value(await createPattern(ctx, { name: "Sleepy bunny" }));
   const slot = (details: Partial<Parameters<typeof addMaterialSlot>[1]>) =>
     addMaterialSlot(ctx, {
       patternId: id,

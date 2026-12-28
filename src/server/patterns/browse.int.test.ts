@@ -1,26 +1,23 @@
 import { describe, expect } from "vitest";
 
 import { createWorkspace, test } from "@tests/integration/fixtures";
+import { patternWith } from "@tests/integration/patterns";
 import type { WorkspaceContext } from "@/server/context";
 
 import { browsePatterns, type BrowseFilter } from "./browse";
 import { addPart, addRow } from "./instructions";
-import { archivePattern, createPattern } from "./patterns";
+import { archivePattern } from "./patterns";
 
-async function addPattern(
+function addPattern(
   ctx: WorkspaceContext,
   name: string,
   details: { overview?: string; links?: string[] } = {},
 ) {
-  const created = await createPattern(ctx, {
+  return patternWith(ctx, {
     name,
-    difficulty: "",
-    estimatedHours: "",
-    overview: details.overview ?? "",
-    links: (details.links ?? []).map((url) => ({ url, label: "" })),
+    overview: details.overview,
+    links: details.links?.map((url) => ({ url, label: "" })),
   });
-  if (!created.ok) throw new Error(created.error);
-  return created.value.id;
 }
 
 async function browsedNames(ctx: WorkspaceContext, filter?: BrowseFilter) {

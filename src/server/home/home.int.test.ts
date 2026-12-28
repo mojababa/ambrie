@@ -73,15 +73,7 @@ async function yarn(ctx: MemberContext, name = "Cotton Gold", threshold = "") {
 
 /** A pattern without written rows. */
 async function pattern(ctx: MemberContext, name = "Bear") {
-  return value(
-    await createPattern(ctx, {
-      name,
-      difficulty: "",
-      estimatedHours: "",
-      overview: "",
-      links: [],
-    }),
-  );
+  return value(await createPattern(ctx, { name }));
 }
 
 /**

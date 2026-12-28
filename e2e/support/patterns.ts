@@ -1,6 +1,23 @@
 import { expect, type Page } from "@playwright/test";
 
-// A pattern's edit page, in English.
+// Adding a pattern, and its edit page, in English.
+
+const editUrl = /\/patterns\/[0-9a-f-]{36}\/edit$/;
+
+/** Adds a pattern, which opens its edit page, on Parts. */
+export async function newPattern(page: Page, name = "Sleepy bunny") {
+  await page.goto("/patterns/new");
+  await nameNewPattern(page, name);
+}
+
+/** The same, from the form for a new pattern, already open. */
+export async function nameNewPattern(page: Page, name = "Sleepy bunny") {
+  const main = page.getByRole("main");
+  await main.getByLabel("Name").fill(name);
+  await main.getByRole("button", { name: "Add pattern" }).click();
+  await expect(page).toHaveURL(editUrl);
+  await expect(main.getByRole("heading", { level: 1, name })).toBeVisible();
+}
 
 /** Opens the pattern's edit page from its own page, on Parts. */
 export async function editPattern(page: Page) {
@@ -8,7 +25,7 @@ export async function editPattern(page: Page) {
     .getByRole("main")
     .getByRole("link", { name: "Edit", exact: true })
     .click();
-  await expect(page).toHaveURL(/\/patterns\/[0-9a-f-]{36}\/edit$/);
+  await expect(page).toHaveURL(editUrl);
 }
 
 /** The button of a section of the edit page. */

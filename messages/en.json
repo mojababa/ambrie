@@ -733,6 +733,7 @@
       "backToPatterns": "All patterns",
       "backToPattern": "Back to the pattern",
       "newTitle": "New pattern",
+      "newIntro": "Just a name for now. Next, add its files or start writing.",
       "editTitle": "Edit pattern",
       "edit": "Edit",
       "editDetails": "Edit details",

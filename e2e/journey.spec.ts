@@ -4,7 +4,7 @@ import { signUp, verifyEmail } from "./support/account";
 import { figure } from "./support/figure";
 import { newEmailAddress } from "./support/mailbox";
 import { openVariant } from "./support/inventory";
-import { addPart, editPattern, sectionButton } from "./support/patterns";
+import { addPart, nameNewPattern, sectionButton } from "./support/patterns";
 
 const region = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
@@ -75,9 +75,7 @@ test("maker stocks yarn, makes a pattern, sells it and sees the profit", async (
   // A bunny pattern: a Body of two rows, needing 100 g of yarn.
   await openSection(page, "Patterns");
   await main.getByRole("link", { name: "New pattern" }).click();
-  await main.getByLabel("Name").fill("Sleepy bunny");
-  await page.getByRole("button", { name: "Add pattern" }).click();
-  await editPattern(page);
+  await nameNewPattern(page);
   await addPart(page, "Body");
   const body = region(page, "Body");
   for (const instruction of ["6 sc in MR", "inc x6"]) {

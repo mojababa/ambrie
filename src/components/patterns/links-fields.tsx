@@ -30,13 +30,13 @@ const newRow = (): LinkRow => ({ key: `new-${nextKey++}`, url: "", label: "" });
  * (`linkUrl.<row>`), and its refusal stays with the row as rows move.
  */
 export function LinksFields({
-  links = [],
+  links,
   state,
   sent,
   pending,
 }: {
   /** What the rows start from, unless the form was refused. */
-  links?: PatternLink[];
+  links: PatternLink[];
   /** The form's, for why addresses were refused. */
   state: FormState;
   sent: SentForm;

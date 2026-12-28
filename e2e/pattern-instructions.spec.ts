@@ -5,6 +5,7 @@ import { newEmailAddress } from "./support/mailbox";
 import {
   addPart,
   editPattern,
+  newPattern,
   openPart,
   partList,
   region,
@@ -37,9 +38,8 @@ test("maker writes a pattern's instructions part by part, row by row", async ({
   await signUp(page, email);
   await verifyEmail(page, email);
 
-  await page.goto("/patterns/new");
-  await page.getByLabel("Name").fill("Sleepy bunny");
-  await page.getByRole("button", { name: "Add pattern" }).click();
+  await newPattern(page);
+  await page.getByRole("link", { name: "Back to the pattern" }).click();
   await expect(page.getByText("No written instructions yet.")).toBeVisible();
   await editPattern(page);
   await expect(sectionButton(page, "Parts")).toHaveAttribute(
@@ -170,10 +170,7 @@ test("maker types rows with the stitch buttons, in their own terms", async ({
   await signUp(page, email);
   await verifyEmail(page, email);
 
-  await page.goto("/patterns/new");
-  await page.getByLabel("Name").fill("Round cushion");
-  await page.getByRole("button", { name: "Add pattern" }).click();
-  await editPattern(page);
+  await newPattern(page, "Round cushion");
   await addPart(page, "Top");
 
   // The buttons type at the cursor, joined the way rows are written.

@@ -7,6 +7,7 @@ import {
   test as base,
 } from "@tests/integration/fixtures";
 import { addVariant, createItem } from "@tests/integration/inventory";
+import { patternWith } from "@tests/integration/patterns";
 
 import type { MemberContext } from "@/server/accounts/workspace-context";
 import { setWorkspacePricing } from "@/server/accounts/workspaces";
@@ -14,7 +15,6 @@ import type { StorageContext } from "@/server/files/files";
 import { createCategory } from "@/server/inventory/categories";
 import { recordPurchase } from "@/server/ledger/transactions";
 import { addMaterialSlot } from "@/server/patterns/materials";
-import { createPattern } from "@/server/patterns/patterns";
 import { createProject, moveProject } from "@/server/projects/projects";
 import { addWorkSession } from "@/server/projects/work-sessions";
 
@@ -55,17 +55,8 @@ async function buy(
   );
 }
 
-async function newPattern(ctx: StorageContext, estimatedHours = "") {
-  return value(
-    await createPattern(ctx, {
-      name: "Sleepy bunny",
-      difficulty: "",
-      estimatedHours,
-      overview: "",
-      links: [],
-    }),
-  ).id;
-}
+const newPattern = (ctx: StorageContext, estimatedHours = "") =>
+  patternWith(ctx, { name: "Sleepy bunny", estimatedHours });
 
 const offerDetails: OfferInput = {
   name: "Sleepy bunny",

@@ -117,8 +117,8 @@ function linksInput(form: FormData) {
 }
 
 /**
- * The state of a form with links once refused: a link's address keyed by
- * the form's row, as the form lists them.
+ * The state of the links form once refused: a link's address keyed by the
+ * form's row, as the form lists them.
  */
 function linksRefusal(
   result: { error?: PatternError; fieldErrors?: FieldErrors<PatternError> },
@@ -131,20 +131,16 @@ function linksRefusal(
   );
 }
 
+/** Adds a pattern by its name, and leads to its edit page for the rest. */
 export async function createPatternAction(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
   const ctx = await requireWorkspaceContext();
-  const { links, rows } = linksInput(form);
-  const result = await createPattern(ctx, {
-    ...(await detailsInput(form)),
-    overview: text(form, "overview"),
-    links,
-  });
-  if (!result.ok) return linksRefusal(result, rows, form);
+  const result = await createPattern(ctx, { name: text(form, "name") });
+  if (!result.ok) return inputsRefusal(result, form);
   await leaveToast("saved");
-  redirect(`/patterns/${result.value.id}`);
+  redirect(`/patterns/${result.value.id}/edit`);
 }
 
 // Each of the edit page's forms saves alone, and stays on the page.

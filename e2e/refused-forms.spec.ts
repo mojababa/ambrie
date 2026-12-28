@@ -2,6 +2,7 @@ import { expect, type Page, type Route, test } from "@playwright/test";
 
 import { signUp, verifyEmail } from "./support/account";
 import { newEmailAddress } from "./support/mailbox";
+import { newPattern } from "./support/patterns";
 
 // A form the server refuses keeps what was typed and chosen, so only the
 // wrong value needs fixing before sending it again.
@@ -16,10 +17,7 @@ test("a refused project keeps every choice and value typed", async ({
   page,
 }) => {
   await signedUp(page);
-  await page.goto("/patterns/new");
-  await page.getByLabel("Name").fill("Sleepy bunny");
-  await page.getByRole("button", { name: "Add pattern" }).click();
-  await expect(page).toHaveURL(/\/patterns\/[0-9a-f-]{36}$/);
+  await newPattern(page);
 
   await page.goto("/projects/new");
   const pattern = page.getByLabel("Pattern");

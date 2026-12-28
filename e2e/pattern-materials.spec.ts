@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { signUp, verifyEmail } from "./support/account";
 import { newEmailAddress } from "./support/mailbox";
 import { addToInventory } from "./support/inventory";
-import { editPattern, sectionButton } from "./support/patterns";
+import { editPattern, newPattern, sectionButton } from "./support/patterns";
 
 /** Slows what the page downloads, as a poor connection does, until undone. */
 async function slowDownloads(page: Page) {
@@ -35,9 +35,8 @@ test("maker lists what a pattern calls for", async ({ page }) => {
   // A yarn to suggest, counted in grams.
   await addToInventory(page, { name: "Cotton DK", unit: "Grams" });
 
-  await page.goto("/patterns/new");
-  await page.getByLabel("Name").fill("Sleepy bunny");
-  await page.getByRole("button", { name: "Add pattern" }).click();
+  await newPattern(page);
+  await page.getByRole("link", { name: "Back to the pattern" }).click();
   await expect(page.getByText("No requirements listed yet.")).toBeVisible();
   await editPattern(page);
   await sectionButton(page, "Calls for").click();

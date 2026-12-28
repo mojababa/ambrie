@@ -36,13 +36,7 @@ const test = base.extend<{ ctx: Ctx }>({
 });
 
 async function newPattern(ctx: Ctx, name = "Sleepy bunny") {
-  const created = await createPattern(ctx, {
-    name,
-    difficulty: "",
-    estimatedHours: "",
-    overview: "",
-    links: [],
-  });
+  const created = await createPattern(ctx, { name });
   if (!created.ok) throw new Error(created.error);
   return created.value.id;
 }

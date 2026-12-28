@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { newMaker } from "./support/account";
 import { addToInventory, openVariant } from "./support/inventory";
-import { addPart, editPattern, sectionButton } from "./support/patterns";
+import { addPart, newPattern, sectionButton } from "./support/patterns";
 
 const main = (page: Page) => page.getByRole("main");
 const heading = (page: Page, name: string) =>
@@ -288,10 +288,7 @@ test("a variant's page leads to where its projects stopped, and to patterns for 
   const roseUrl = page.url();
 
   // A bear in Rose: a Body and a Head, of two rows each.
-  await page.goto("/patterns/new");
-  await page.getByLabel("Name").fill("Bear");
-  await page.getByRole("button", { name: "Add pattern" }).click();
-  await editPattern(page);
+  await newPattern(page, "Bear");
   await sectionButton(page, "Calls for").click();
   const add = region(page, "Add a requirement");
   await add.getByLabel("Name").fill("Colour A");

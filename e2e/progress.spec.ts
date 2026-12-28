@@ -2,7 +2,7 @@ import { expect, test, type Page, type Request } from "@playwright/test";
 
 import { signUp, verifyEmail } from "./support/account";
 import { newEmailAddress } from "./support/mailbox";
-import { addPart, editPattern } from "./support/patterns";
+import { addPart, newPattern } from "./support/patterns";
 
 const region = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
@@ -47,10 +47,7 @@ test("maker follows a pattern row by row with bookmarks and ticks", async ({
   const main = page.getByRole("main");
 
   // A bear: a Body of two rows and an Arm made twice.
-  await page.goto("/patterns/new");
-  await page.getByLabel("Name").fill("Bear");
-  await page.getByRole("button", { name: "Add pattern" }).click();
-  await editPattern(page);
+  await newPattern(page, "Bear");
   await addPart(page, "Body");
   await addRow(page, "Body", "6 sc in MR");
   await addRow(page, "Body", "inc x6");

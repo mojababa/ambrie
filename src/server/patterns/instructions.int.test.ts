@@ -19,13 +19,7 @@ import {
 import { createPattern } from "./patterns";
 
 async function newPattern(ctx: WorkspaceContext) {
-  const created = await createPattern(ctx, {
-    name: "Sleepy bunny",
-    difficulty: "",
-    estimatedHours: "",
-    overview: "",
-    links: [],
-  });
+  const created = await createPattern(ctx, { name: "Sleepy bunny" });
   if (!created.ok) throw new Error(created.error);
   return created.value.id;
 }

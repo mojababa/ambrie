@@ -129,13 +129,7 @@ async function newOffer(ctx: StorageContext, input: Partial<OfferInput> = {}) {
 }
 
 async function newPattern(ctx: StorageContext, name: string) {
-  const created = await createPattern(ctx, {
-    name,
-    difficulty: "",
-    estimatedHours: "",
-    overview: "",
-    links: [],
-  });
+  const created = await createPattern(ctx, { name });
   if (!created.ok) throw new Error(created.error);
   return created.value.id;
 }

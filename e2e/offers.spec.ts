@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { signUp, verifyEmail } from "./support/account";
 import { newEmailAddress } from "./support/mailbox";
+import { newPattern } from "./support/patterns";
 
 test("maker lists an offer, makes a piece of it and sees it in stock", async ({
   page,
@@ -11,10 +12,7 @@ test("maker lists an offer, makes a piece of it and sees it in stock", async ({
   await verifyEmail(page, email);
 
   // A pattern to make the offer's pieces from.
-  await page.goto("/patterns/new");
-  await page.getByLabel("Name").fill("Bunny pattern");
-  await page.getByRole("button", { name: "Add pattern" }).click();
-  await expect(page).toHaveURL(/\/patterns\/[0-9a-f-]{36}$/);
+  await newPattern(page, "Bunny pattern");
 
   // The offer, made to order until a piece is done.
   await page.goto("/offers");
@@ -96,11 +94,12 @@ test("maker sets their rate and markup and prices an offer from its estimate", a
     workspace.getByRole("status").filter({ hasText: "Saved." }),
   ).toBeVisible();
 
-  await page.goto("/patterns/new");
-  await page.getByLabel("Name").fill("Bunny pattern");
-  await page.getByLabel("Estimated hours to make").fill("3");
-  await page.getByRole("button", { name: "Add pattern" }).click();
-  await expect(page).toHaveURL(/\/patterns\/[0-9a-f-]{36}$/);
+  await newPattern(page, "Bunny pattern");
+  await page.getByRole("button", { name: "Edit details" }).click();
+  const details = page.getByRole("dialog", { name: "Edit details" });
+  await details.getByLabel("Estimated hours to make").fill("3");
+  await details.getByRole("button", { name: "Save" }).click();
+  await expect(details).toBeHidden();
 
   // Priced from the pattern's estimate at the workspace's rate.
   await page.goto("/offers/new");

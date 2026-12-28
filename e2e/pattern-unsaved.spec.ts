@@ -1,22 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { newMaker } from "./support/account";
-import {
-  addPart,
-  editPattern,
-  region,
-  sectionButton,
-} from "./support/patterns";
+import { addPart, newPattern, region, sectionButton } from "./support/patterns";
 
 // The edit page asks before it's left with something typed and not saved.
 
-/** A new pattern's edit page. */
-async function newPattern(page: Page) {
+/** A new maker's new pattern, on its edit page. */
+async function startPattern(page: Page) {
   await newMaker(page);
-  await page.goto("/patterns/new");
-  await page.getByLabel("Name").fill("Sleepy bunny");
-  await page.getByRole("button", { name: "Add pattern" }).click();
-  await editPattern(page);
+  await newPattern(page);
 }
 
 const editUrl = /\/patterns\/[0-9a-f-]{36}\/edit/;
@@ -37,7 +29,7 @@ const notes = (page: Page) => page.getByRole("textbox", { name: "Notes" });
 const back = (page: Page) => page.evaluate(() => history.back());
 
 test("a link asks before it leaves text that isn't saved", async ({ page }) => {
-  await newPattern(page);
+  await startPattern(page);
   // Typed in a section that isn't open any more.
   await sectionButton(page, "Gauge").click();
   await gauge(page).fill("22 sc × 24 rounds\n= 10 cm");
@@ -73,7 +65,7 @@ test("a link asks before it leaves text that isn't saved", async ({ page }) => {
 });
 
 test("Back asks too, but not between sections", async ({ page }) => {
-  await newPattern(page);
+  await startPattern(page);
   await sectionButton(page, "Finishing").click();
   await notes(page).fill("Floppy ears.");
   await page.goBack();
@@ -89,7 +81,7 @@ test("Back asks too, but not between sections", async ({ page }) => {
 
   await back(page);
   await answer(page, "Leave").click();
-  await expect(page).toHaveURL(patternUrl);
+  await expect(page).toHaveURL("/patterns/new");
   await expect(question(page)).toBeHidden();
   await page.goForward();
   await expect(page).toHaveURL(editUrl);
@@ -99,7 +91,7 @@ test("Back asks too, but not between sections", async ({ page }) => {
 test("closing the tab or reloading asks, in the browser's own words", async ({
   page,
 }) => {
-  await newPattern(page);
+  await startPattern(page);
   const asked: string[] = [];
   let stay = true;
   page.on("dialog", async (dialog) => {
@@ -126,7 +118,7 @@ test("closing the tab or reloading asks, in the browser's own words", async ({
 });
 
 test("only what a save hasn't kept is asked about", async ({ page }) => {
-  await newPattern(page);
+  await startPattern(page);
   const main = page.getByRole("main");
   const address = main.getByRole("textbox", { name: "Web address" });
   const saveLinks = main.getByRole("button", { name: "Save links" });
@@ -174,7 +166,7 @@ test("only what a save hasn't kept is asked about", async ({ page }) => {
 });
 
 test("archiving and logging out ask before they leave", async ({ page }) => {
-  await newPattern(page);
+  await startPattern(page);
   await notes(page).fill("Floppy ears.");
   await page.getByRole("button", { name: "Log out" }).click();
   await answer(page, "Stay").click();
