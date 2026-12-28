@@ -7,7 +7,7 @@ import { SectionIcon } from "@/components/app/section-icon";
 import { StoredImage } from "@/components/app/stored-image";
 import { buttonVariants } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
-import { cardStyle, itemLinkStyle } from "@/components/ui/styles";
+import { cardStyle, coveringLinkStyle } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
 import type {
   BrowsedPattern,
@@ -122,10 +122,7 @@ function PatternCard({
       <div className="flex flex-1 flex-col gap-space-2 px-space-1 pb-space-1">
         <div className="flex flex-col gap-0.5">
           <h2 className="font-heading text-title-sm break-words">
-            <Link
-              href={href}
-              className={cn(itemLinkStyle, "after:absolute after:inset-0")}
-            >
+            <Link href={href} className={coveringLinkStyle}>
               {name}
             </Link>
           </h2>

@@ -740,7 +740,7 @@
     },
     "archived": "Arhivirano",
     "card": {
-      "onYourHook": "{count, plural, =1 {Trenutno na tvojoj kukici} other {Trenutno na tvojoj kukici: #}}",
+      "onYourHook": "{count, plural, =1 {Trenutno na tvojoj heklici} other {Trenutno na tvojoj heklici: #}}",
       "made": "{count, plural, =0 {Još nije izrađena} =1 {Izrađena jednom} =2 {Izrađena dvaput} one {Izrađena # put} few {Izrađena # puta} other {Izrađena # puta}}",
       "startProject": "Započni projekat po šemi {name}",
       "parts": "{count, plural, one {# deo} few {# dela} other {# delova}}",

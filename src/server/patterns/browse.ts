@@ -200,11 +200,14 @@ export async function browseMakingPatterns(
   filter: ViewFilter = {},
 ): Promise<MakingPattern[]> {
   const making = await browsePatterns(ctx, { ...filter, view: "making" });
-  const ofThese = inArray(
-    patternParts.patternId,
-    making.map(({ id }) => id),
+  const ofThese = and(
+    eq(patterns.workspaceId, ctx.workspaceId),
+    inArray(
+      patterns.id,
+      making.map(({ id }) => id),
+    ),
   );
-  const [written, counted] = await Promise.all([
+  const [written, rowsWithCount] = await Promise.all([
     ctx.db
       .select({
         patternId: patternParts.patternId,
@@ -212,6 +215,7 @@ export async function browseMakingPatterns(
         rows: count(patternRows.id),
       })
       .from(patternParts)
+      .innerJoin(patterns, eq(patterns.id, patternParts.patternId))
       .leftJoin(patternRows, eq(patternRows.partId, patternParts.id))
       .where(ofThese)
       .groupBy(patternParts.patternId),
@@ -224,11 +228,12 @@ export async function browseMakingPatterns(
       })
       .from(patternRows)
       .innerJoin(patternParts, eq(patternParts.id, patternRows.partId))
+      .innerJoin(patterns, eq(patterns.id, patternParts.patternId))
       .where(and(ofThese, isNotNull(patternRows.stitchCount))),
   ]);
   const writtenOf = new Map(written.map((row) => [row.patternId, row]));
   const toCheck = new Map<string, number>();
-  for (const { patternId, instruction, stitchCount } of counted) {
+  for (const { patternId, instruction, stitchCount } of rowsWithCount) {
     const row = parseCrochetRow(instruction, terminology);
     if (!countMismatch(row, stitchCount)) continue;
     toCheck.set(patternId, (toCheck.get(patternId) ?? 0) + 1);
