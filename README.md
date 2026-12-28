@@ -188,6 +188,14 @@ The landing, log-in, sign-up, password, check-email and offline pages, and the f
 
 A shared link shows `/<locale>/link-preview.png`, drawn at build time by `src/components/public/link-preview/` with the fonts beside it (the image renderer can't use the page's). The root layout's metadata points every page to it, at `BETTER_AUTH_URL`, so redeploy after changing that. A page that sets its own `openGraph` must name the image again.
 
+## Patched packages
+
+`patches/` holds changes to packages that no release has yet, which `pnpm install` applies.
+
+- **`next@16.5.3`**: a React fix, [facebook/react#38593](https://github.com/facebook/react/pull/38593), in the React that Next.js bundles. Without it, a page left soon after something on it was removed can show a list twice when it's returned to ([#160](https://github.com/mojababa/ambrie/issues/160)). It changes only the development and production builds of `react-dom`, not the profiling or experimental ones.
+
+A patch is for one version, so upgrading Next.js stops `pnpm install` with `ERR_PNPM_UNUSED_PATCH`. Delete the patch and its line in `pnpm-workspace.yaml`, install, and run `e2e/returning.spec.ts`. If it passes, the new version has the fix. If it fails, make the same change to the new version with `pnpm patch`.
+
 ## Working together
 
 `main` is the only long-lived branch, and merging to it deploys to production. Work on a branch cut from `main`, open a pull request to `main`, and merge it once CI passes; no approval is needed. A pull request must also be up to date with `main` before it can merge, so after someone else's merge use **Update branch** and let CI run again.

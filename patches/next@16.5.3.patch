@@ -1,0 +1,148 @@
+diff --git a/dist/compiled/react-dom/cjs/react-dom-client.development.js b/dist/compiled/react-dom/cjs/react-dom-client.development.js
+index 79a749f673bc97ab5480e9fe30b73b4695f226d8..cb827e0bd032cef72a2399d08b162f4fe3029f03 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-client.development.js
++++ b/dist/compiled/react-dom/cjs/react-dom-client.development.js
+@@ -17655,7 +17655,7 @@
+           (null === finishedWork.return || 13 !== finishedWork.return.tag)
+             ? ((prevProfilerEffectDuration._visibility &=
+                 ~OffscreenPassiveEffectsConnected),
+-              recursivelyTraverseDisconnectPassiveEffects(finishedWork),
++              recursivelyTraverseDisconnectPassiveEffects(finishedWork, !0),
+               (finishedWork.mode & ProfileMode) !== NoMode &&
+                 0 <= componentEffectStartTime &&
+                 0 <= componentEffectEndTime &&
+@@ -17687,9 +17687,15 @@
+       componentEffectSpawnedUpdate = prevEffectDidSpawnUpdate;
+       componentEffectErrors = prevEffectErrors;
+     }
+-    function recursivelyTraverseDisconnectPassiveEffects(parentFiber) {
+-      var deletions = parentFiber.deletions;
+-      if (0 !== (parentFiber.flags & 16)) {
++    function recursivelyTraverseDisconnectPassiveEffects(
++      parentFiber,
++      includeWorkInProgressEffects
++    ) {
++      var childShouldIncludeWorkInProgressEffects =
++          includeWorkInProgressEffects &&
++          0 !== (parentFiber.subtreeFlags & 10256),
++        deletions = parentFiber.deletions;
++      if (includeWorkInProgressEffects && 0 !== (parentFiber.flags & 16)) {
+         if (null !== deletions)
+           for (var i = 0; i < deletions.length; i++) {
+             var childToDelete = deletions[i],
+@@ -17714,10 +17720,16 @@
+         detachAlternateSiblings(parentFiber);
+       }
+       for (parentFiber = parentFiber.child; null !== parentFiber; )
+-        disconnectPassiveEffect(parentFiber),
++        disconnectPassiveEffect(
++          parentFiber,
++          childShouldIncludeWorkInProgressEffects
++        ),
+           (parentFiber = parentFiber.sibling);
+     }
+-    function disconnectPassiveEffect(finishedWork) {
++    function disconnectPassiveEffect(
++      finishedWork,
++      includeWorkInProgressEffects
++    ) {
+       var prevEffectStart = pushComponentEffectStart(),
+         prevEffectDuration = pushComponentEffectDuration(),
+         prevEffectErrors = pushComponentEffectErrors(),
+@@ -17731,16 +17743,25 @@
+             finishedWork.return,
+             Passive
+           );
+-          recursivelyTraverseDisconnectPassiveEffects(finishedWork);
++          recursivelyTraverseDisconnectPassiveEffects(
++            finishedWork,
++            includeWorkInProgressEffects
++          );
+           break;
+         case 22:
+           var instance = finishedWork.stateNode;
+           instance._visibility & OffscreenPassiveEffectsConnected &&
+             ((instance._visibility &= ~OffscreenPassiveEffectsConnected),
+-            recursivelyTraverseDisconnectPassiveEffects(finishedWork));
++            recursivelyTraverseDisconnectPassiveEffects(
++              finishedWork,
++              includeWorkInProgressEffects
++            ));
+           break;
+         default:
+-          recursivelyTraverseDisconnectPassiveEffects(finishedWork);
++          recursivelyTraverseDisconnectPassiveEffects(
++            finishedWork,
++            includeWorkInProgressEffects
++          );
+       }
+       (finishedWork.mode & ProfileMode) !== NoMode &&
+         0 <= componentEffectStartTime &&
+@@ -20459,7 +20480,7 @@
+       setIsStrictModeForDevtools(!0);
+       try {
+         disappearLayoutEffects(fiber, NoLayoutEffectTraversalFlags),
+-          disconnectPassiveEffect(fiber),
++          disconnectPassiveEffect(fiber, !1),
+           reappearLayoutEffects(
+             root,
+             fiber.alternate,
+diff --git a/dist/compiled/react-dom/cjs/react-dom-client.production.js b/dist/compiled/react-dom/cjs/react-dom-client.production.js
+index 63615d102d1dfbb66836d2ebe9df876059730f1e..094afecfb791fbcb5695e6d13227dfda46e83b15 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-client.production.js
++++ b/dist/compiled/react-dom/cjs/react-dom-client.production.js
+@@ -11893,16 +11893,21 @@ function commitPassiveUnmountOnFiber(finishedWork) {
+       instance._visibility & 2 &&
+       (null === finishedWork.return || 13 !== finishedWork.return.tag)
+         ? ((instance._visibility &= -3),
+-          recursivelyTraverseDisconnectPassiveEffects(finishedWork))
++          recursivelyTraverseDisconnectPassiveEffects(finishedWork, !0))
+         : recursivelyTraversePassiveUnmountEffects(finishedWork);
+       break;
+     default:
+       recursivelyTraversePassiveUnmountEffects(finishedWork);
+   }
+ }
+-function recursivelyTraverseDisconnectPassiveEffects(parentFiber) {
+-  var deletions = parentFiber.deletions;
+-  if (0 !== (parentFiber.flags & 16)) {
++function recursivelyTraverseDisconnectPassiveEffects(
++  parentFiber,
++  includeWorkInProgressEffects
++) {
++  var childShouldIncludeWorkInProgressEffects =
++      includeWorkInProgressEffects && 0 !== (parentFiber.subtreeFlags & 10256),
++    deletions = parentFiber.deletions;
++  if (includeWorkInProgressEffects && 0 !== (parentFiber.flags & 16)) {
+     if (null !== deletions)
+       for (var i = 0; i < deletions.length; i++) {
+         var childToDelete = deletions[i];
+@@ -11921,16 +11926,25 @@ function recursivelyTraverseDisconnectPassiveEffects(parentFiber) {
+       case 11:
+       case 15:
+         commitHookEffectListUnmount(8, deletions, deletions.return);
+-        recursivelyTraverseDisconnectPassiveEffects(deletions);
++        recursivelyTraverseDisconnectPassiveEffects(
++          deletions,
++          childShouldIncludeWorkInProgressEffects
++        );
+         break;
+       case 22:
+         i = deletions.stateNode;
+         i._visibility & 2 &&
+           ((i._visibility &= -3),
+-          recursivelyTraverseDisconnectPassiveEffects(deletions));
++          recursivelyTraverseDisconnectPassiveEffects(
++          deletions,
++          childShouldIncludeWorkInProgressEffects
++        ));
+         break;
+       default:
+-        recursivelyTraverseDisconnectPassiveEffects(deletions);
++        recursivelyTraverseDisconnectPassiveEffects(
++          deletions,
++          childShouldIncludeWorkInProgressEffects
++        );
+     }
+     parentFiber = parentFiber.sibling;
+   }
