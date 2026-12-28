@@ -4,19 +4,20 @@ import { createWorkspace, test } from "@tests/integration/fixtures";
 import { patternWith } from "@tests/integration/patterns";
 import type { WorkspaceContext } from "@/server/context";
 
-import { browsePatterns, type BrowseFilter } from "./browse";
+import { browsePatterns, countPatternViews, type BrowseFilter } from "./browse";
 import { addPart, addRow } from "./instructions";
-import { archivePattern } from "./patterns";
+import { archivePattern, setPatternTested } from "./patterns";
 
 function addPattern(
   ctx: WorkspaceContext,
   name: string,
-  details: { overview?: string; links?: string[] } = {},
+  details: { overview?: string; links?: string[]; tested?: boolean } = {},
 ) {
   return patternWith(ctx, {
     name,
     overview: details.overview,
     links: details.links?.map((url) => ({ url, label: "" })),
+    tested: details.tested,
   });
 }
 
@@ -105,5 +106,88 @@ describe("browsing patterns", () => {
 
     expect(await browsedNames(ctx)).toEqual(["Sleepy bunny"]);
     expect(await browsedNames(ctx, { archived: true })).toEqual(["Old whale"]);
+  });
+
+  test("splits them into Ready to make and In the making by Tested", async ({
+    ctx,
+  }) => {
+    const bunny = await addPattern(ctx, "Sleepy bunny", { tested: true });
+    await addPattern(ctx, "Whale");
+    await addPattern(ctx, "Amigurumi owl", { tested: true });
+    await addPattern(await createWorkspace(), "Someone else's fox", {
+      tested: true,
+    });
+
+    expect(await browsedNames(ctx, { view: "ready" })).toEqual([
+      "Amigurumi owl",
+      "Sleepy bunny",
+    ]);
+    expect(await browsedNames(ctx, { view: "making" })).toEqual(["Whale"]);
+
+    await setPatternTested(ctx, { id: bunny, tested: false });
+
+    expect(await browsedNames(ctx, { view: "making" })).toEqual([
+      "Sleepy bunny",
+      "Whale",
+    ]);
+  });
+
+  test("lists every active pattern without a view, tested or not", async ({
+    ctx,
+  }) => {
+    await addPattern(ctx, "Sleepy bunny", { tested: true });
+    await addPattern(ctx, "Whale");
+
+    expect(await browsedNames(ctx)).toEqual(["Sleepy bunny", "Whale"]);
+  });
+
+  test("searches and filters within a view", async ({ ctx }) => {
+    const links = ["https://example.com/bunny"];
+    await addPattern(ctx, "Sleepy bunny", { links, tested: true });
+    await addPattern(ctx, "Plain bunny", { tested: true });
+    await addPattern(ctx, "Bunny blanket", { links });
+    await addPattern(ctx, "Whale", { links });
+    const filter = { search: "bunny", contentType: "link" };
+
+    expect(await browsedNames(ctx, { ...filter, view: "ready" })).toEqual([
+      "Sleepy bunny",
+    ]);
+    expect(await browsedNames(ctx, { ...filter, view: "making" })).toEqual([
+      "Bunny blanket",
+    ]);
+  });
+
+  test("shows the archived patterns of a view only", async ({ ctx }) => {
+    await addPattern(ctx, "Sleepy bunny", { tested: true });
+    await archivePattern(
+      ctx,
+      await addPattern(ctx, "Old whale", { tested: true }),
+    );
+    await archivePattern(ctx, await addPattern(ctx, "Half an owl"));
+
+    expect(await browsedNames(ctx, { view: "ready", archived: true })).toEqual([
+      "Old whale",
+    ]);
+    expect(await browsedNames(ctx, { view: "making", archived: true })).toEqual(
+      ["Half an owl"],
+    );
+  });
+});
+
+describe("counting the patterns of each view", () => {
+  test("counts the workspace's active ones", async ({ ctx }) => {
+    expect(await countPatternViews(ctx)).toEqual({ ready: 0, making: 0 });
+
+    await addPattern(ctx, "Sleepy bunny", { tested: true });
+    await addPattern(ctx, "Whale");
+    await addPattern(ctx, "Owl");
+    await archivePattern(
+      ctx,
+      await addPattern(ctx, "Old whale", { tested: true }),
+    );
+    await archivePattern(ctx, await addPattern(ctx, "Half an owl"));
+    await addPattern(await createWorkspace(), "Someone else's fox");
+
+    expect(await countPatternViews(ctx)).toEqual({ ready: 1, making: 2 });
   });
 });

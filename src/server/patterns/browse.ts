@@ -1,6 +1,7 @@
 import {
   and,
   asc,
+  count,
   eq,
   exists,
   ilike,
@@ -24,6 +25,7 @@ import {
   isPatternContentType,
   patternContentTypes,
   type PatternContentType,
+  type PatternView,
 } from "@/lib/patterns";
 import { fromDecimal } from "@/lib/typed-numbers";
 import type { WorkspaceContext } from "@/server/context";
@@ -32,6 +34,8 @@ import { containing } from "@/server/search";
 import type { Pattern } from "./patterns";
 
 export type BrowseFilter = {
+  /** Only the patterns of this view. Without one, tested or not. */
+  view?: PatternView;
   /** Part of a pattern's name or overview. */
   search?: string;
   /** Only patterns holding this kind of content. Ignored unless known. */
@@ -74,6 +78,9 @@ export async function browsePatterns(
       ? isNotNull(patterns.archivedAt)
       : isNull(patterns.archivedAt),
   ];
+  if (filter.view) {
+    conditions.push(eq(patterns.tested, filter.view === "ready"));
+  }
   const search = filter.search?.trim();
   if (search) {
     const likePattern = containing(search);
@@ -116,4 +123,23 @@ export async function browsePatterns(
     contents: patternContentTypes.filter((_, index) => row.holds[index]),
     coverId: row.coverId,
   }));
+}
+
+/** How many active patterns the workspace has in each view. */
+export async function countPatternViews(
+  ctx: WorkspaceContext,
+): Promise<Record<PatternView, number>> {
+  const rows = await ctx.db
+    .select({ tested: patterns.tested, count: count() })
+    .from(patterns)
+    .where(
+      and(
+        eq(patterns.workspaceId, ctx.workspaceId),
+        isNull(patterns.archivedAt),
+      ),
+    )
+    .groupBy(patterns.tested);
+  const having = (tested: boolean) =>
+    rows.find((row) => row.tested === tested)?.count ?? 0;
+  return { ready: having(true), making: having(false) };
 }

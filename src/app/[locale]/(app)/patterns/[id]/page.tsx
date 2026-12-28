@@ -109,6 +109,7 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
         </div>
       </div>
       {pattern.archived && <Notice tone="calm">{t("archivedNotice")}</Notice>}
+      {!pattern.tested && <Notice tone="calm">{t("makingNotice")}</Notice>}
       <PatternSection title={t("overview")}>
         {pattern.overview ? (
           <WrittenText>{pattern.overview}</WrittenText>

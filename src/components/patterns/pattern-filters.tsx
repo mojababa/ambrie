@@ -8,23 +8,23 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { FilterChips } from "@/components/ui/filter-chips";
 import { SearchField } from "@/components/ui/search-field";
 import { cardStyle } from "@/components/ui/styles";
+import { isNarrowed, wholeListHref } from "@/lib/list-address";
+import {
+  defaultView,
+  noFilters,
+  patternsHref,
+  type PatternSearch,
+} from "@/lib/pattern-search";
 import { patternContentTypes } from "@/lib/patterns";
 import { cn } from "@/lib/utils";
 
-export type PatternSearchParams = {
-  q: string;
-  /** A kind of content patterns must hold (`content` in the URL). */
-  content: string;
-  archived: boolean;
-};
-
 /**
  * The pattern list's search and filters, as a GET form: the URL holds them,
- * so a filtered view can be bookmarked.
+ * so a filtered list can be bookmarked. The view stays as it is.
  */
-export function PatternFilters({ current }: { current: PatternSearchParams }) {
+export function PatternFilters({ current }: { current: PatternSearch }) {
   const t = useTranslations("Patterns");
-  const filtered = current.q || current.content || current.archived;
+  const address = { current, noFilters, hrefOf: patternsHref };
   // The URL may change by a link, or by going back: inputs start over then.
   const inputsKey = JSON.stringify(current);
 
@@ -34,6 +34,9 @@ export function PatternFilters({ current }: { current: PatternSearchParams }) {
       role="search"
       className={cn(cardStyle, "flex flex-col gap-space-4 p-space-4")}
     >
+      {current.view !== defaultView && (
+        <input type="hidden" name="view" value={current.view} />
+      )}
       <SearchField
         key={inputsKey}
         label={t("search")}
@@ -65,9 +68,9 @@ export function PatternFilters({ current }: { current: PatternSearchParams }) {
         <Button type="submit" variant="outline">
           {t("filter")}
         </Button>
-        {filtered && (
+        {isNarrowed(address) && (
           <Link
-            href="/patterns"
+            href={wholeListHref(address)}
             className={buttonVariants({ variant: "text" })}
           >
             {t("clearFilters")}

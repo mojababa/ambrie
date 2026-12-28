@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { signUp, verifyEmail } from "./support/account";
 import { expectAmbrieLogo } from "./support/logo";
 import { newEmailAddress } from "./support/mailbox";
-import { addPart, newPattern } from "./support/patterns";
+import { addPart, markTested, newPattern } from "./support/patterns";
 
 const region = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
@@ -87,6 +87,7 @@ test("maker continues from their bookmarks and stops the timer from home", async
   await addRow(page, "Arm", "sc x5");
 
   // Start it, and stop mid-row on the Body's second row.
+  await markTested(page);
   await page.goto("/patterns");
   await page.getByRole("link", { name: "Bear" }).click();
   await page.getByRole("link", { name: "Start a project" }).click();

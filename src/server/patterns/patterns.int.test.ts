@@ -13,6 +13,7 @@ import {
   deletePattern,
   getPattern,
   restorePattern,
+  setPatternTested,
   updatePatternDetails,
   updatePatternLinks,
   updatePatternTexts,
@@ -47,6 +48,7 @@ describe("creating a pattern", () => {
       gauge: "",
       abbreviations: "",
       finishing: "",
+      tested: false,
       archived: false,
       links: [],
     });
@@ -322,6 +324,56 @@ describe("saving a pattern's texts", () => {
       expect(result).toEqual({ ok: false, error: "not-found" });
       expect(await getPattern(other, theirs)).toEqual(before);
     });
+  });
+});
+
+describe("marking a pattern Tested", () => {
+  test("switches it on and off again, and changes nothing else", async ({
+    ctx,
+  }) => {
+    const id = await addBunny(ctx);
+    const before = await getPattern(ctx, id);
+
+    const on = await setPatternTested(ctx, { id, tested: true });
+
+    expect(on).toEqual({ ok: true, value: undefined });
+    expect(await getPattern(ctx, id)).toEqual({ ...before, tested: true });
+
+    const off = await setPatternTested(ctx, { id, tested: false });
+
+    expect(off).toEqual({ ok: true, value: undefined });
+    expect(await getPattern(ctx, id)).toEqual(before);
+  });
+
+  test.for([[true], [false]] as const)(
+    "stays as it was (%s) through archiving and restoring",
+    async ([tested], { ctx }) => {
+      const id = await addBunny(ctx);
+      await setPatternTested(ctx, { id, tested });
+
+      await archivePattern(ctx, id);
+      expect(await getPattern(ctx, id)).toMatchObject({
+        archived: true,
+        tested,
+      });
+
+      await restorePattern(ctx, id);
+      expect(await getPattern(ctx, id)).toMatchObject({
+        archived: false,
+        tested,
+      });
+    },
+  );
+
+  test("another workspace's can't be changed", async ({ ctx }) => {
+    const other = await createWorkspace();
+    const theirs = await addBunny(other);
+
+    expect(await setPatternTested(ctx, { id: theirs, tested: true })).toEqual({
+      ok: false,
+      error: "not-found",
+    });
+    expect(await getPattern(other, theirs)).toMatchObject({ tested: false });
   });
 });
 
