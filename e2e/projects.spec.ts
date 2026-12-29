@@ -2,7 +2,16 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { newMaker, signUp, verifyEmail } from "./support/account";
 import { newEmailAddress } from "./support/mailbox";
-import { newPattern } from "./support/patterns";
+import {
+  addPart,
+  addRow,
+  backToPattern,
+  newPattern,
+  region,
+  sectionButton,
+  startPattern,
+  writeText,
+} from "./support/patterns";
 
 /** A column of the project board. */
 const column = (page: Page, status: string) =>
@@ -82,7 +91,7 @@ test("maker starts a project from a pattern and moves it on the board", async ({
   await page.getByRole("link", { name: "Edit" }).click();
   await page.getByLabel("Due date").fill("2027-01-15");
   await page.getByLabel(/Agreed price/).fill("30");
-  await page.getByLabel("Notes").fill("Blue eyes");
+  await page.getByRole("textbox", { name: "Notes" }).fill("Blue eyes");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(main.getByText("January 15, 2027")).toBeVisible();
   await expect(main.getByText(/RSD\s30\.00/)).toBeVisible();
@@ -210,4 +219,71 @@ test("a work in progress left for months is still welcome", async ({
   await expect(column(page, "Wishlist").getByRole("listitem")).toHaveText([
     "Someday shawl",
   ]);
+});
+
+test("a project shows its pattern's gauge, abbreviations and finishing around the instructions", async ({
+  page,
+}) => {
+  const main = page.getByRole("main");
+  await startPattern(page);
+  await main.getByRole("textbox", { name: "Notes" }).fill("Soft and round");
+  const notesSaved = page.waitForResponse(
+    (response) => response.request().method() === "POST",
+  );
+  await main.getByRole("button", { name: "Save notes" }).click();
+  await (await notesSaved).finished();
+  await writeText(page, "Gauge", "22 sc = 10 cm");
+  await writeText(page, "Abbreviations", "bob: bobble");
+  await writeText(page, "Finishing", "Sew the arms on.");
+  await sectionButton(page, "Parts").click();
+  await addPart(page, "Head");
+  await addRow(page, "Head", "6 sc in MR");
+  await backToPattern(page);
+  await page.getByRole("link", { name: "Start a project" }).click();
+  await page.getByRole("button", { name: "Start project" }).click();
+
+  await expect(region(page, "Pattern notes")).toContainText("Soft and round");
+  await expect(region(page, "Gauge")).toContainText("22 sc = 10 cm");
+  await expect(region(page, "Finishing")).toContainText("Sew the arms on.");
+  const abbreviations = region(page, "Abbreviations");
+  await expect(abbreviations).toContainText("bob: bobble");
+  await expect(abbreviations).toContainText("single crochet");
+  const headings = await main
+    .getByRole("heading", { level: 2 })
+    .allTextContents();
+  const shown = [
+    "Notes",
+    "Pattern notes",
+    "Gauge",
+    "Abbreviations",
+    "Instructions",
+    "Finishing",
+  ];
+  expect(headings.filter((heading) => shown.includes(heading))).toEqual(shown);
+  // They're only read here.
+  for (const name of ["Gauge", "Abbreviations", "Finishing"]) {
+    await expect(region(page, name).getByRole("textbox")).toHaveCount(0);
+    await expect(region(page, name).getByRole("button")).toHaveCount(0);
+  }
+
+  // Its rows are read in the maker's terms: there's no sc in UK ones.
+  const project = page.url();
+  await page.goto("/settings");
+  await page.getByLabel("UK terms").check();
+  await page.getByRole("button", { name: "Save stitch names" }).click();
+  await expect(page.getByText("Saved.")).toBeVisible();
+  await page.goto(project);
+  await expect(abbreviations).toContainText("bob: bobble");
+  await expect(abbreviations).not.toContainText("single crochet");
+
+  // Freeform work has none of them.
+  await page.goto("/projects/new");
+  await page.getByLabel("Name").fill("Scarf");
+  await page.getByRole("button", { name: "Start project" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Scarf" }),
+  ).toBeVisible();
+  for (const name of shown.slice(1)) {
+    await expect(region(page, name)).toHaveCount(0);
+  }
 });

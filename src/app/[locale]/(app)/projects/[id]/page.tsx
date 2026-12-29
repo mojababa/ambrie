@@ -8,6 +8,10 @@ import { Suspense } from "react";
 import { StoredImage } from "@/components/app/stored-image";
 import { PatternViewer } from "@/components/patterns/pattern-viewer";
 import {
+  AbbreviationsSection,
+  TextSection,
+} from "@/components/patterns/written-pattern";
+import {
   ProjectLifecycleButtons,
   ProjectMove,
 } from "@/components/projects/project-actions";
@@ -30,7 +34,9 @@ import { FactList } from "@/components/ui/fact-list";
 import { Loader } from "@/components/ui/loader";
 import { linkStyle, photoFrameStyle } from "@/components/ui/styles";
 import { startOfDay } from "@/lib/dates";
+import { abbreviationsIn } from "@/lib/notation/abbreviations";
 import { viewedLinks } from "@/lib/pattern-links";
+import { instructionsOf } from "@/lib/patterns";
 import { fromMinorUnits, moneyFormat } from "@/lib/money";
 import { isFinished, reserves } from "@/lib/projects";
 import { cn } from "@/lib/utils";
@@ -66,9 +72,10 @@ export default function ProjectPage({
 }
 
 async function ProjectDetails({ params }: { params: Promise<{ id: string }> }) {
-  const [t, tFiles, format, ctx, { id }] = await Promise.all([
+  const [t, tFiles, tSections, format, ctx, { id }] = await Promise.all([
     getTranslations("Projects"),
     getTranslations("Patterns.files"),
+    getTranslations("Patterns.sections"),
     getFormatter(),
     requireWorkspaceContext(),
     params,
@@ -226,12 +233,16 @@ async function ProjectDetails({ params }: { params: Promise<{ id: string }> }) {
           <EmptyStateInline>{t("project.noNotes")}</EmptyStateInline>
         )}
       </section>
-      {project.overview && (
-        <section className="flex flex-col gap-space-3">
-          <h2 className="text-title-md">{t("project.overview")}</h2>
-          <p className="break-words whitespace-pre-wrap">{project.overview}</p>
-        </section>
-      )}
+      <TextSection title={t("project.overview")} text={project.overview} />
+      <TextSection title={tSections("gauge")} text={project.gauge} />
+      <AbbreviationsSection
+        abbreviations={abbreviationsIn(
+          instructionsOf(project.parts),
+          terminology,
+        )}
+        own={project.abbreviations}
+        terminology={terminology}
+      />
       {project.progress.rows > 0 && (
         <section
           aria-label={t("project.instructions")}
@@ -245,6 +256,7 @@ async function ProjectDetails({ params }: { params: Promise<{ id: string }> }) {
           />
         </section>
       )}
+      <TextSection title={tSections("finishing")} text={project.finishing} />
       <ProjectPhotos
         projectId={project.id}
         photos={project.photos}
