@@ -3,18 +3,17 @@ import { expect, test, type Page } from "@playwright/test";
 import { pdfFile } from "./support/files";
 import {
   addPart,
+  addRow,
+  backToPattern,
   editPattern,
   region,
-  sectionButton,
   startPattern,
+  writeText,
 } from "./support/patterns";
 
 // A pattern's page: what's written on the left, everything about it beside.
 
 const main = (page: Page) => page.getByRole("main");
-
-const backToPattern = (page: Page) =>
-  main(page).getByRole("link", { name: "Back to the pattern" }).click();
 
 /** Fills in the pattern's links (without https://) on its edit page, and saves them. */
 async function saveLinks(page: Page, links: { url: string; label: string }[]) {
@@ -175,48 +174,22 @@ test("a pattern reads in US or UK terms, and stays as it was written", async ({
   await page.getByRole("textbox", { name: "Notes" }).fill("Swatch in sc.");
   await main(page).getByRole("button", { name: "Save notes" }).click();
   await addPart(page, "The dc part");
-  const part = region(page, "The dc part");
-  const addRow = async (instruction: string, note = "") => {
-    await part.getByLabel("Instruction").fill(instruction);
-    await part.getByRole("textbox", { name: "Note" }).fill(note);
-    await part.getByRole("button", { name: "Add row" }).click();
-    await expect(part.getByLabel("Instruction")).toHaveValue("");
-  };
   const terms = main(page).getByRole("group", { name: "Stitch terms" });
   const us = terms.getByRole("button", { name: "US terms" });
   const uk = terms.getByRole("button", { name: "UK terms" });
 
   // Nothing in it is different in UK terms yet.
-  await addRow("6 inc in MR");
+  await addRow(page, "The dc part", "6 inc in MR");
   await backToPattern(page);
   await expect(region(page, "Parts")).toContainText("6 inc in MR");
   await expect(terms).toHaveCount(0);
 
   await editPattern(page);
-  await addRow("2 sc, dc, sc2tog", "Loose sl st here");
-  await addRow("Sc in each st around");
-  const write = async (
-    section: "Gauge" | "Abbreviations" | "Finishing",
-    label: string,
-    text: string,
-  ) => {
-    await sectionButton(page, section).click();
-    const box = region(page, section).getByRole("textbox", { name: label });
-    await box.fill(text);
-    const saved = page.waitForResponse(
-      (response) => response.request().method() === "POST",
-    );
-    const save = region(page, section).getByRole("button", {
-      name: `Save ${section.toLowerCase()}`,
-    });
-    await save.click();
-    await (await saved).finished();
-    // "Saving…" until then.
-    await expect(save).toBeEnabled();
-  };
-  await write("Gauge", "Gauge", "22 sc = 10 cm");
-  await write("Abbreviations", "Your own abbreviations", "bob – 5 dc together");
-  await write("Finishing", "Finishing", "Single crochet the edge.");
+  await addRow(page, "The dc part", "2 sc, dc, sc2tog", "Loose sl st here");
+  await addRow(page, "The dc part", "Sc in each st around");
+  await writeText(page, "Gauge", "22 sc = 10 cm");
+  await writeText(page, "Abbreviations", "bob – 5 dc together");
+  await writeText(page, "Finishing", "Single crochet the edge.");
   await backToPattern(page);
 
   const inUs = {

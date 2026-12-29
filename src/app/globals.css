@@ -2,7 +2,14 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Paper is always in the light theme: the dark one is for screens. */
+@custom-variant dark {
+  @media screen {
+    &:is(.dark *) {
+      @slot;
+    }
+  }
+}
 
 /* The Inventory's view, on <html> (src/lib/inventory-view.ts): Cards when
    nothing says otherwise. */
@@ -156,36 +163,38 @@
 }
 
 /* The theme class goes on <html>: the aliases below are resolved there. */
-.dark {
-  /* For what the browser draws: date pickers, checkboxes, scrollbars. */
-  color-scheme: dark;
+@media screen {
+  .dark {
+    /* For what the browser draws: date pickers, checkboxes, scrollbars. */
+    color-scheme: dark;
 
-  --pink: #ff7ab8;
-  --pink-deep: #ffa3cc;
-  --pink-tint: #33232f;
-  --action: var(--lemon);
-  --surface-ground: #1c1a22;
-  --surface-sidebar: #16141b;
-  --surface-card: #27242e;
-  --surface-inner: #211e27;
-  --surface-track: #3b3743;
-  --border: #37333f;
-  --border-strong: #6e6878;
-  --border-dashed: #5a5463;
-  --ink: #fbf3f1;
-  --ink-secondary: #dcd6e0;
-  --ink-muted: #beb9c6;
-  --ink-inverse: #1c1a22;
-  --shelf: #4a3a44;
-  --shelf-shadow: #3a2c35;
-  --low-stock-bg: #3a321c;
-  --calm-bg: #1f3329;
-  --error: #d7a8f5;
-  --error-bg: #2e2238;
-  --hobby-crochet-tint: #3a2431;
-  --hobby-knitting-tint: #3a321c;
-  --hobby-cross-stitch-tint: #1f3329;
-  --hobby-sewing-tint: #2c2540;
+    --pink: #ff7ab8;
+    --pink-deep: #ffa3cc;
+    --pink-tint: #33232f;
+    --action: var(--lemon);
+    --surface-ground: #1c1a22;
+    --surface-sidebar: #16141b;
+    --surface-card: #27242e;
+    --surface-inner: #211e27;
+    --surface-track: #3b3743;
+    --border: #37333f;
+    --border-strong: #6e6878;
+    --border-dashed: #5a5463;
+    --ink: #fbf3f1;
+    --ink-secondary: #dcd6e0;
+    --ink-muted: #beb9c6;
+    --ink-inverse: #1c1a22;
+    --shelf: #4a3a44;
+    --shelf-shadow: #3a2c35;
+    --low-stock-bg: #3a321c;
+    --calm-bg: #1f3329;
+    --error: #d7a8f5;
+    --error-bg: #2e2238;
+    --hobby-crochet-tint: #3a2431;
+    --hobby-knitting-tint: #3a321c;
+    --hobby-cross-stitch-tint: #1f3329;
+    --hobby-sewing-tint: #2c2540;
+  }
 }
 
 /* The other tokens as utilities, by name: bg-surface-card, p-space-4,
@@ -265,6 +274,25 @@
   }
   @variant dark {
     --niche-tile: var(--niche-tile-dark);
+  }
+}
+
+/*
+ * A section's heading that isn't left alone at the bottom of a printed page.
+ * Firefox ignores `break-after: avoid`, so on paper the heading also
+ * reserves room for the first lines after it, which are drawn in that room:
+ * with less than that left on the page, it moves to the next. That's for text
+ * that can go on over pages: Firefox gives up on it before a taller box that
+ * can't be split. The gap under
+ * it is `space-3`.
+ */
+@utility keep-with-next {
+  break-after: avoid;
+  @media print {
+    --keep-room: 8rem;
+    break-inside: avoid;
+    padding-bottom: var(--keep-room);
+    margin-bottom: calc(var(--space-3) - var(--keep-room));
   }
 }
 
@@ -400,9 +428,11 @@
   --chart-expenses: #de5813;
 }
 
-.dark {
-  --chart-income: #338ced;
-  --chart-expenses: #e76624;
+@media screen {
+  .dark {
+    --chart-income: #338ced;
+    --chart-expenses: #e76624;
+  }
 }
 
 @theme inline {
@@ -473,7 +503,7 @@
     @apply size-4.5 shrink-0 accent-pink-deep;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground print:bg-white;
   }
   html {
     @apply font-sans;

@@ -37,6 +37,13 @@ export async function editPattern(page: Page) {
   await expect(page).toHaveURL(editUrl);
 }
 
+/** Goes back to the pattern's own page from its edit page. */
+export const backToPattern = (page: Page) =>
+  page
+    .getByRole("main")
+    .getByRole("link", { name: "Back to the pattern" })
+    .click();
+
 /** The button of a section of the edit page. */
 export const sectionButton = (
   page: Page,
@@ -93,4 +100,38 @@ export async function addPart(page: Page, name: string, howMany = "") {
   await form.getByLabel("How many to make").fill(howMany);
   await form.getByRole("button", { name: "Add part" }).click();
   await expect(region(page, name)).toBeVisible();
+}
+
+/** Adds a row, with a `note` if any, to the open part, called `part`. */
+export async function addRow(
+  page: Page,
+  part: string,
+  instruction: string,
+  note = "",
+) {
+  const open = region(page, part);
+  await open.getByLabel("Instruction").fill(instruction);
+  await open.getByRole("textbox", { name: "Note" }).fill(note);
+  await open.getByRole("button", { name: "Add row" }).click();
+  await expect(open.getByLabel("Instruction")).toHaveValue("");
+}
+
+/** Writes one of the pattern's texts in its section, and saves it. */
+export async function writeText(
+  page: Page,
+  section: "Gauge" | "Abbreviations" | "Finishing",
+  text: string,
+) {
+  await sectionButton(page, section).click();
+  await region(page, section).getByRole("textbox").fill(text);
+  const saved = page.waitForResponse(
+    (response) => response.request().method() === "POST",
+  );
+  const save = region(page, section).getByRole("button", {
+    name: `Save ${section.toLowerCase()}`,
+  });
+  await save.click();
+  await (await saved).finished();
+  // "Saving…" until then.
+  await expect(save).toBeEnabled();
 }

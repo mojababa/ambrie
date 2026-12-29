@@ -51,6 +51,25 @@ export type PatternText = (typeof patternTexts)[number];
 /** A free text as typed, but for blank lines around it. */
 export const trimText = (text: string) => text.replace(/^\s*\n|\s+$/g, "");
 
+/**
+ * Whether anything of a pattern is written here: what it calls for, a text to
+ * follow, or a row. Its notes are about the pattern, not part of it, and a
+ * part without rows says nothing yet.
+ */
+export function isWritten(
+  pattern: Record<Exclude<PatternText, "overview">, string>,
+  slots: readonly unknown[],
+  parts: { rows: readonly unknown[] }[],
+): boolean {
+  return (
+    slots.length > 0 ||
+    pattern.gauge !== "" ||
+    pattern.abbreviations !== "" ||
+    pattern.finishing !== "" ||
+    parts.some((part) => part.rows.length > 0)
+  );
+}
+
 /** What every row of `parts` says to do, in order. */
 export function instructionsOf(
   parts: { rows: { instruction: string }[] }[],

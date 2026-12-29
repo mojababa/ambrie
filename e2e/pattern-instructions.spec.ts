@@ -140,12 +140,16 @@ test("maker writes a pattern's instructions part by part, row by row", async ({
     /Ear.*Make 2/,
     "Head",
   ]);
-  await expect(instructions.getByRole("listitem")).toHaveText([
-    /^1\..*4 sc in MR \(4\)/,
-    /^1\..*6 sc in MR \(6\)/,
-    /^2\..*\(sc, inc\) x6 \(18\).*Place the eyes/,
-    /^3\..*inc x6, sc around/,
-  ]);
+  // As shown: a part's first row has its name again, for paper only.
+  await expect(instructions.getByRole("listitem")).toHaveText(
+    [
+      /^1\.[^]*4 sc in MR \(4\)/,
+      /^1\.[^]*6 sc in MR \(6\)/,
+      /^2\.[^]*\(sc, inc\) x6 \(18\)[^]*Place the eyes/,
+      /^3\.[^]*inc x6, sc around/,
+    ],
+    { useInnerText: true },
+  );
 
   // The instructions' own page, from before they were on the edit page,
   // leads to them.

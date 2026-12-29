@@ -12,7 +12,7 @@ import { abbreviationsIn } from "@/lib/notation/abbreviations";
 import type { Terminology } from "@/lib/notation/terminology";
 import { translateTerms } from "@/lib/notation/translate";
 import type { ViewedLink } from "@/lib/pattern-links";
-import { instructionsOf } from "@/lib/patterns";
+import { instructionsOf, isWritten } from "@/lib/patterns";
 import { cn } from "@/lib/utils";
 import type { PatternAttachment } from "@/server/patterns/attachments";
 import type { PatternPart } from "@/server/patterns/instructions";
@@ -32,6 +32,10 @@ import { TermsSwitch } from "./terms-switch";
  *
  * What names stitches can be read in the other terms than the maker's own,
  * `terminology`, which it's taken to be written in.
+ *
+ * It's also what a printed pattern is, after its name. On paper, the columns
+ * around its rows are blocks: not every browser keeps a row whole inside a
+ * flex box that runs over pages.
  */
 export function WrittenPattern({
   pattern,
@@ -83,7 +87,7 @@ export function WrittenPattern({
   const { gauge, own, finishing, shownParts } = texts[shown];
   const switchable = JSON.stringify(texts.us) !== JSON.stringify(texts.uk);
 
-  if (!slots.length && !gauge && !own && !partsWithRows.length && !finishing) {
+  if (!isWritten(pattern, slots, parts)) {
     return (
       <PatternElsewhere
         patternId={pattern.id}
@@ -97,6 +101,7 @@ export function WrittenPattern({
       className={cn(
         cardStyle,
         "flex flex-col gap-space-7 p-space-5 sm:p-space-6",
+        "print:block print:space-y-space-7 print:border-0 print:bg-transparent print:p-0",
       )}
     >
       {switchable && <TermsSwitch shown={shown} onChange={setChosen} />}
@@ -122,8 +127,8 @@ export function WrittenPattern({
         </WrittenSection>
       )}
       {partsWithRows.length > 0 && (
-        <WrittenSection title={t("parts")}>
-          <InstructionsView parts={shownParts} />
+        <WrittenSection title={t("parts")} titleClassName="print:hidden">
+          <InstructionsView title={t("parts")} parts={shownParts} />
         </WrittenSection>
       )}
       {finishing && (
@@ -138,14 +143,20 @@ export function WrittenPattern({
 /** One section of the written pattern, under its `title`. */
 function WrittenSection({
   title,
+  titleClassName = "keep-with-next",
   children,
 }: {
   title: string;
+  /** On paper: kept with what follows, unless that shows it itself. */
+  titleClassName?: string;
   children: ReactNode;
 }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-space-3">
-      <h2 className="text-title-md">{title}</h2>
+    <section
+      aria-label={title}
+      className="flex flex-col gap-space-3 print:block print:space-y-space-3"
+    >
+      <h2 className={cn("text-title-md", titleClassName)}>{title}</h2>
       {children}
     </section>
   );
