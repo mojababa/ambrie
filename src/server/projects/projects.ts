@@ -33,8 +33,8 @@ import { parseMoney } from "@/lib/typed-numbers";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import type { WorkspaceContext } from "@/server/context";
 import {
-  copyingFiles,
   deleteFiles,
+  withFileCopies,
   workspaceFiles,
   type StorageContext,
   type TxStorage,
@@ -288,7 +288,7 @@ export async function createProject(
   if (!valid.ok) return valid;
   if (patternId !== null && !isId(patternId)) return err("pattern-not-found");
 
-  return copyingFiles(ctx, async (tx, discardOnRollback) => {
+  return withFileCopies(ctx, async (tx, discardOnRollback) => {
     const offer = offerId ? await linkableOffer(tx, offerId) : null;
     if (offerId && !offer) return err("offer-not-found");
     const snapshot = patternId ? await patternSnapshot(tx, patternId) : null;
@@ -588,7 +588,7 @@ export async function duplicateProject(
   id: string,
 ): Promise<Result<{ id: string }, "not-found">> {
   if (!isId(id)) return err("not-found");
-  const copied = await copyingFiles(ctx, async (tx, discardOnRollback) => {
+  const copied = await withFileCopies(ctx, async (tx, discardOnRollback) => {
     const [original] = await tx.db
       .select()
       .from(projects)

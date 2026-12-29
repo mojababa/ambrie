@@ -8,6 +8,7 @@ import { patternWith } from "@tests/integration/patterns";
 import { fileDownloadUrl, type StorageContext } from "@/server/files/files";
 import { archiveCategory, createCategory } from "@/server/inventory/categories";
 import { archiveItem } from "@/server/inventory/items";
+import { archiveVariant } from "@/server/inventory/variants";
 import { createOffer, getOffer } from "@/server/offers/offers";
 import {
   createProject,
@@ -307,16 +308,16 @@ describe("copying a pattern", () => {
     ctx,
   }) => {
     const { id, yarnId, cottonId, roseId } = await bunnyPattern(ctx);
-    // Archiving an item, or a category, leaves the rest as it was.
-    await archiveItem(ctx, cottonId);
-    await archiveCategory(ctx, yarnId);
+    value(await archiveVariant(ctx, roseId));
+    value(await archiveItem(ctx, cottonId));
+    value(await archiveCategory(ctx, yarnId));
 
     const [slot] = await getMaterialSlots(ctx, await copyOf(ctx, id));
 
     expect(slot).toMatchObject({
       category: { id: yarnId, archived: true },
       suggestedItem: { id: cottonId, archived: true },
-      suggestedVariant: { id: roseId },
+      suggestedVariant: { id: roseId, archived: true },
     });
   });
 

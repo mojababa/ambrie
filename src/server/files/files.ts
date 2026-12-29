@@ -293,6 +293,9 @@ export type CopiedFiles = {
   discard: () => Promise<void>;
 };
 
+/** Takes the `discard` of copies made, to run should they not be saved. */
+export type DiscardOnRollback = (discard: CopiedFiles["discard"]) => void;
+
 /**
  * Copies `owner`'s files `fileIds`, bytes and all, recording the copies in
  * `ctx.db` (the caller's transaction), so that what they are attached to
@@ -362,12 +365,9 @@ export async function copyFiles(
  * `copyFiles`, whose `discard` it hands to `discardOnRollback`: should the
  * transaction not commit, the copies' bytes are deleted again.
  */
-export async function copyingFiles<T>(
+export async function withFileCopies<T>(
   ctx: StorageContext,
-  work: (
-    tx: TxStorage,
-    discardOnRollback: (discard: CopiedFiles["discard"]) => void,
-  ) => Promise<T>,
+  work: (tx: TxStorage, discardOnRollback: DiscardOnRollback) => Promise<T>,
 ): Promise<T> {
   const discards: CopiedFiles["discard"][] = [];
   try {

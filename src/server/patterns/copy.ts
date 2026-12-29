@@ -16,9 +16,9 @@ import type { Locale } from "@/i18n/config";
 import { messages } from "@/i18n/messages";
 import {
   copyFiles,
-  copyingFiles,
+  withFileCopies,
   workspaceFiles,
-  type CopiedFiles,
+  type DiscardOnRollback,
   type StorageContext,
   type TxStorage,
 } from "@/server/files/files";
@@ -28,8 +28,9 @@ import { getAttachments } from "./attachments";
 import { lockPattern } from "./pattern-lock";
 
 // Making a copy of a pattern: a second pattern with everything the first
-// has, sharing none of it: its files are copied in storage too, so that
-// either can be deleted. Each record but a file is copied as it's stored, whatever its columns, so that one added later is copied too.
+// has, sharing none of it. Its files are copied in storage too, so that
+// either pattern can be deleted. What's written is copied as it's stored,
+// whatever its columns, so that a column added later is copied too.
 
 /** What a copied record gets anew, from its columns' defaults. */
 const anew = { id: undefined, createdAt: undefined, updatedAt: undefined };
@@ -48,7 +49,7 @@ export async function copyPattern(
     messages: messages[locale],
     namespace: "Patterns.copy",
   });
-  return copyingFiles(ctx, async (tx, discardOnRollback) => {
+  return withFileCopies(ctx, async (tx, discardOnRollback) => {
     // Locked, so that the original holds still while it's copied.
     if (!(await lockPattern(tx, id))) return err("not-found");
     const [original] = await tx.db
@@ -129,7 +130,7 @@ async function copyAttachments(
   ctx: TxStorage,
   from: string,
   patternId: string,
-  discardOnRollback: (discard: CopiedFiles["discard"]) => void,
+  discardOnRollback: DiscardOnRollback,
 ) {
   const attached = await getAttachments(ctx, from);
   const { copies, discard } = await copyFiles(

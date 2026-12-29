@@ -164,7 +164,7 @@ function PatternHeader({
         <h1 className="text-title-lg break-words">{pattern.name}</h1>
         <PatternFacts pattern={pattern} className="print:hidden" />
       </div>
-      <div className="flex flex-wrap gap-space-3 print:hidden">
+      <div className="flex flex-wrap items-start gap-space-3 print:hidden">
         {!pattern.archived && (
           <Link
             href={`/projects/new?pattern=${pattern.id}`}
