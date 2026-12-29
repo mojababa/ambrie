@@ -1,32 +1,37 @@
+"use client";
+
 import { ExternalLink, FileText, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { cardStyle } from "@/components/ui/styles";
 import { abbreviationsIn } from "@/lib/notation/abbreviations";
 import type { Terminology } from "@/lib/notation/terminology";
+import { differsByTerms, translateTerms } from "@/lib/notation/translate";
 import type { ViewedLink } from "@/lib/pattern-links";
+import { instructionsOf } from "@/lib/patterns";
 import { cn } from "@/lib/utils";
 import type { PatternAttachment } from "@/server/patterns/attachments";
-import {
-  instructionsOf,
-  type PatternPart,
-} from "@/server/patterns/instructions";
+import type { PatternPart } from "@/server/patterns/instructions";
 import type { MaterialSlot } from "@/server/patterns/materials";
 import type { Pattern } from "@/server/patterns/patterns";
 
 import { AbbreviationList } from "./abbreviation-list";
 import { InstructionsView } from "./instructions-view";
 import { MaterialsList } from "./materials-list";
+import { TermsSwitch } from "./terms-switch";
 
 /**
  * A pattern as it's followed, from what it calls for to its finishing. What
  * has nothing in it is left out, a part without rows too. With nothing
  * written at all, it leads to where the pattern is: its first PDF, or else
  * its first link.
+ *
+ * What names stitches can be read in the other terms than the maker's own,
+ * `terminology`, which it's taken to be written in.
  */
 export function WrittenPattern({
   pattern,
@@ -44,12 +49,38 @@ export function WrittenPattern({
   links: ViewedLink[];
 }) {
   const t = useTranslations("Patterns.sections");
-  const { gauge, abbreviations: own, finishing } = pattern;
+  // Unset, it's the setting, also when that changes while the page is kept.
+  const [chosen, setChosen] = useState<Terminology>();
+  const shown = chosen ?? terminology;
+  // Next.js keeps the page when it's left: the next visit starts anew.
+  useLayoutEffect(() => () => setChosen(undefined), []);
+
   const partsWithRows = parts.filter((part) => part.rows.length > 0);
   const abbreviations = abbreviationsIn(
     instructionsOf(partsWithRows),
     terminology,
+    shown,
   );
+  const inShown = (text: string) => translateTerms(text, terminology, shown);
+  const gauge = inShown(pattern.gauge);
+  const own = inShown(pattern.abbreviations);
+  const finishing = inShown(pattern.finishing);
+  const shownParts = partsWithRows.map((part) => ({
+    ...part,
+    rows: part.rows.map((row) => ({
+      ...row,
+      instruction: inShown(row.instruction),
+      note: inShown(row.note),
+    })),
+  }));
+  const switchable = [
+    pattern.gauge,
+    pattern.abbreviations,
+    pattern.finishing,
+    ...partsWithRows.flatMap(({ rows }) =>
+      rows.flatMap((row) => [row.instruction, row.note]),
+    ),
+  ].some((text) => differsByTerms(text, terminology));
 
   if (!slots.length && !gauge && !own && !partsWithRows.length && !finishing) {
     return (
@@ -67,6 +98,7 @@ export function WrittenPattern({
         "flex flex-col gap-space-7 p-space-5 sm:p-space-6",
       )}
     >
+      {switchable && <TermsSwitch shown={shown} onChange={setChosen} />}
       {slots.length > 0 && (
         <WrittenSection title={t("calls-for")}>
           <MaterialsList slots={slots} />
@@ -82,7 +114,7 @@ export function WrittenPattern({
           {abbreviations.length > 0 && (
             <AbbreviationList
               abbreviations={abbreviations}
-              terminology={terminology}
+              terminology={shown}
             />
           )}
           {own && <WrittenText>{own}</WrittenText>}
@@ -90,7 +122,7 @@ export function WrittenPattern({
       )}
       {partsWithRows.length > 0 && (
         <WrittenSection title={t("parts")}>
-          <InstructionsView parts={partsWithRows} />
+          <InstructionsView parts={shownParts} />
         </WrittenSection>
       )}
       {finishing && (

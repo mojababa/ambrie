@@ -810,6 +810,11 @@
       "finishing": "Završna obrada"
     },
     "tested": "Isprobana",
+    "terms": {
+      "label": "Nazivi bodova",
+      "us": "Američki nazivi",
+      "uk": "Britanski nazivi"
+    },
     "materials": {
       "title": "Potrebno",
       "intro": "Navedi potreban materijal za jedan komad, npr. Boja A – osnovna, 100 g DK pamuka. Boje imenuj po ulozi, a ne po određenoj pređi: svaki projekat bira svoje.",

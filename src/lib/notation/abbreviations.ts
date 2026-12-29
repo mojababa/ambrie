@@ -24,20 +24,21 @@ export type Abbreviation =
 
 /**
  * Each stitch and loop the rows with these `instructions` use, once: the
- * stitches, then the loops, whatever order the rows use them in. Read, and
- * abbreviated, in `terminology`. A row that can't be read as stitches adds
- * nothing.
+ * stitches, then the loops, whatever order the rows use them in. Read in
+ * `terminology`, and abbreviated in `shownIn`. A row that can't be read as
+ * stitches adds nothing.
  */
 export function abbreviationsIn(
   instructions: string[],
   terminology: Terminology,
+  shownIn: Terminology = terminology,
 ): Abbreviation[] {
   const used = new Set<string>();
   for (const instruction of instructions) {
     const row = parseCrochetRow(instruction, terminology);
     if (row.status !== "parsed") continue;
     for (const token of row.tokens) {
-      used.add(stitchLabel(token, terminology));
+      used.add(stitchLabel(token, shownIn));
       if (token.loop) used.add(loopLabels[token.loop]);
     }
   }
@@ -46,7 +47,7 @@ export function abbreviationsIn(
     // An increase of a named stitch goes after a plain one.
     [undefined, ...crochetStitches].map((base) => ({
       kind: "stitch" as const,
-      label: stitchLabel({ stitch, base }, terminology),
+      label: stitchLabel({ stitch, base }, shownIn),
       stitch,
       base,
     })),

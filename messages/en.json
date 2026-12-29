@@ -810,6 +810,11 @@
       "finishing": "Finishing"
     },
     "tested": "Tested",
+    "terms": {
+      "label": "Stitch terms",
+      "us": "US terms",
+      "uk": "UK terms"
+    },
     "materials": {
       "title": "Calls for",
       "intro": "List what one piece calls for, like Colour A – main, 100 g of DK cotton. Name colours by their role, not by a particular yarn: each project picks its own.",

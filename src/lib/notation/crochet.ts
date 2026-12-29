@@ -130,6 +130,19 @@ const bases: CrochetStitch[] = ["single", "half-double", "double", "treble"];
 /** A stitch as named: `sc2tog` is a decrease made of single crochets. */
 type Named = { stitch: CrochetStitch; base?: CrochetStitch };
 
+/** What `terminology` calls each stitch: its label, then its aliases. */
+export function stitchNames(
+  terminology: Terminology,
+): [string, CrochetStitch][] {
+  return [
+    ...crochetStitches.map((stitch): [string, CrochetStitch] => [
+      labels[terminology][stitch],
+      stitch,
+    ]),
+    ...Object.entries(aliases[terminology]),
+  ];
+}
+
 /**
  * Every name of a stitch in `terminology`, as its words (see `lex`): its
  * label, its aliases, and increases and decreases of a basic stitch
@@ -138,10 +151,7 @@ type Named = { stitch: CrochetStitch; base?: CrochetStitch };
 function vocabulary(terminology: Terminology): Map<string, Named> {
   const names = new Map<string, Named>();
   const label = labels[terminology];
-  for (const [stitch, name] of Object.entries(label)) {
-    names.set(lex(name).join(" "), { stitch: stitch as CrochetStitch });
-  }
-  for (const [name, stitch] of Object.entries(aliases[terminology])) {
+  for (const [name, stitch] of stitchNames(terminology)) {
     names.set(lex(name).join(" "), { stitch });
   }
   for (const base of bases) {

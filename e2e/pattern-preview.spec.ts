@@ -1,7 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { pdfFile } from "./support/files";
-import { addPart, editPattern, region, startPattern } from "./support/patterns";
+import {
+  addPart,
+  editPattern,
+  region,
+  sectionButton,
+  startPattern,
+} from "./support/patterns";
 
 // A pattern's page: what's written on the left, everything about it beside.
 
@@ -160,4 +166,123 @@ test("the projects made from a pattern are listed with it, and open", async ({
   await expect(
     main(page).getByRole("link", { name: "Start a project" }),
   ).toHaveCount(0);
+});
+
+test("a pattern reads in US or UK terms, and stays as it was written", async ({
+  page,
+}) => {
+  await startPattern(page);
+  await page.getByRole("textbox", { name: "Notes" }).fill("Swatch in sc.");
+  await main(page).getByRole("button", { name: "Save notes" }).click();
+  await addPart(page, "The dc part");
+  const part = region(page, "The dc part");
+  const addRow = async (instruction: string, note = "") => {
+    await part.getByLabel("Instruction").fill(instruction);
+    await part.getByRole("textbox", { name: "Note" }).fill(note);
+    await part.getByRole("button", { name: "Add row" }).click();
+    await expect(part.getByLabel("Instruction")).toHaveValue("");
+  };
+  const terms = main(page).getByRole("group", { name: "Stitch terms" });
+  const us = terms.getByRole("button", { name: "US terms" });
+  const uk = terms.getByRole("button", { name: "UK terms" });
+
+  // Nothing in it is different in UK terms yet.
+  await addRow("6 inc in MR");
+  await backToPattern(page);
+  await expect(region(page, "Parts")).toContainText("6 inc in MR");
+  await expect(terms).toHaveCount(0);
+
+  await editPattern(page);
+  await addRow("2 sc, dc, sc2tog", "Loose sl st here");
+  await addRow("Sc in each st around");
+  const write = async (
+    section: "Gauge" | "Abbreviations" | "Finishing",
+    label: string,
+    text: string,
+  ) => {
+    await sectionButton(page, section).click();
+    const box = region(page, section).getByRole("textbox", { name: label });
+    await box.fill(text);
+    const saved = page.waitForResponse(
+      (response) => response.request().method() === "POST",
+    );
+    const save = region(page, section).getByRole("button", {
+      name: `Save ${section.toLowerCase()}`,
+    });
+    await save.click();
+    await (await saved).finished();
+    // "Saving…" until then.
+    await expect(save).toBeEnabled();
+  };
+  await write("Gauge", "Gauge", "22 sc = 10 cm");
+  await write("Abbreviations", "Your own abbreviations", "bob – 5 dc together");
+  await write("Finishing", "Finishing", "Single crochet the edge.");
+  await backToPattern(page);
+
+  const inUs = {
+    Gauge: ["22 sc = 10 cm"],
+    Abbreviations: ["scsingle crochet", "dcdouble crochet", "bob – 5 dc"],
+    Parts: ["2 sc, dc, sc2tog", "Loose sl st here", "Sc in each st around"],
+    Finishing: ["Single crochet the edge."],
+  };
+  const inUk = {
+    Gauge: ["22 dc = 10 cm"],
+    Abbreviations: ["dcdouble crochet", "trtreble crochet", "bob – 5 tr"],
+    Parts: ["2 dc, tr, dc2tog", "Loose ss here", "Dc in each st around"],
+    Finishing: ["Double crochet the edge."],
+  };
+  const expectWritten = async (texts: Record<string, string[]>) => {
+    for (const [section, shown] of Object.entries(texts)) {
+      for (const text of shown) {
+        await expect(region(page, section)).toContainText(text);
+      }
+    }
+    // A part's name and the notes are the maker's words.
+    await expect(region(page, "Parts")).toContainText("The dc part");
+    await expect(region(page, "Notes")).toContainText("Swatch in sc.");
+  };
+
+  await expect(us).toHaveAttribute("aria-pressed", "true");
+  await expect(uk).toHaveAttribute("aria-pressed", "false");
+  await expectWritten(inUs);
+
+  // By keyboard.
+  await us.focus();
+  await page.keyboard.press("Tab");
+  await expect(uk).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(uk).toHaveAttribute("aria-pressed", "true");
+  await expect(us).toHaveAttribute("aria-pressed", "false");
+  await expectWritten(inUk);
+
+  // The next visit is in the maker's own terms again, whichever way.
+  await main(page).getByRole("link", { name: "All patterns" }).click();
+  await expect(page).toHaveURL(/\/patterns$/);
+  await page.goBack();
+  await expect(us).toHaveAttribute("aria-pressed", "true");
+  await expectWritten(inUs);
+  await uk.click();
+  await expectWritten(inUk);
+  await page.reload();
+  await expect(us).toHaveAttribute("aria-pressed", "true");
+  await expectWritten(inUs);
+
+  // On a phone, the switch fits.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(uk).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+
+  // For a maker who writes in UK terms, that's what it's taken to be in.
+  await page.goto("/settings");
+  await page.getByLabel("UK terms").check();
+  await page.getByRole("button", { name: "Save stitch names" }).click();
+  await expect(page.getByText("Saved.")).toBeVisible();
+  await page.goBack();
+  await page.reload();
+  await expect(uk).toHaveAttribute("aria-pressed", "true");
+  await expect(region(page, "Parts")).toContainText("2 sc, dc, sc2tog");
+  await us.click();
+  await expect(region(page, "Parts")).toContainText("2 sc, sc, sc2tog");
 });
