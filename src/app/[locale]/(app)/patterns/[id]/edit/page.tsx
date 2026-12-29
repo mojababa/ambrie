@@ -23,7 +23,7 @@ import { Loader } from "@/components/ui/loader";
 import { Notice } from "@/components/ui/notice";
 import { Panel } from "@/components/ui/panel";
 import { abbreviationsIn } from "@/lib/notation/abbreviations";
-import { noFilters, patternsHref } from "@/lib/pattern-search";
+import { listHrefOf } from "@/lib/pattern-search";
 import { instructionsOf } from "@/lib/patterns";
 import { getStitchTerminology } from "@/server/accounts/preferences";
 import { getAttachments } from "@/server/patterns/attachments";
@@ -73,14 +73,7 @@ async function EditPattern({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <BackLink
-        // Back to the view it's in.
-        href={patternsHref({
-          ...noFilters,
-          q: "",
-          view: pattern.tested ? "ready" : "making",
-        })}
-      >
+      <BackLink href={listHrefOf(pattern)}>
         {t("pattern.backToPatterns")}
       </BackLink>
       <EditHeader

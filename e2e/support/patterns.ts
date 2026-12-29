@@ -38,7 +38,7 @@ export async function editPattern(page: Page) {
 }
 
 /** Opens the pattern's own page, the preview, from its edit page. */
-export const backToPattern = (page: Page) =>
+export const openPreview = (page: Page) =>
   page
     .getByRole("main")
     .getByRole("link", { name: "Preview", exact: true })

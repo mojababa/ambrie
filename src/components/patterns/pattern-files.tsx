@@ -3,14 +3,18 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { StoredImage } from "@/components/app/stored-image";
-import { itemLinkStyle, listStyle } from "@/components/ui/styles";
+import {
+  itemLinkStyle,
+  listStyle,
+  panelListStyle,
+} from "@/components/ui/styles";
 import { fileUrl } from "@/lib/files";
 import { cn } from "@/lib/utils";
 import type { PatternAttachment } from "@/server/patterns/attachments";
 
 /** A list of files or links: a card of its own, or rows of a panel. */
 export const fileListStyle = (inPanel: boolean) =>
-  inPanel ? "flex flex-col divide-y border-t" : listStyle;
+  inPanel ? panelListStyle : listStyle;
 
 /** What one of them opens, by its icon and name, inside its link. */
 export function FileName({

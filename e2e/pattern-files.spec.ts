@@ -4,7 +4,7 @@ import { signUp, verifyEmail } from "./support/account";
 import { pdfFile, pngFile } from "./support/files";
 import { filterButton, panel } from "./support/filters";
 import { newEmailAddress } from "./support/mailbox";
-import { editPattern, newPattern } from "./support/patterns";
+import { editPattern, newPattern, openPreview } from "./support/patterns";
 
 /** Whether the image has loaded (it is served through a redirect). */
 async function expectLoaded(image: Locator) {
@@ -25,7 +25,7 @@ test("maker attaches a PDF and pictures to a pattern, reads the PDF on a phone a
   await verifyEmail(page, email);
 
   await newPattern(page);
-  await page.getByRole("link", { name: "Preview", exact: true }).click();
+  await openPreview(page);
   const files = page.getByRole("region", { name: "Files and links" });
   await expect(files).toContainText("No files or links yet.");
   await editPattern(page);
@@ -61,7 +61,7 @@ test("maker attaches a PDF and pictures to a pattern, reads the PDF on a phone a
   await expectLoaded(page.getByRole("img", { name: "Cover of Sleepy bunny" }));
 
   // The pattern shows its cover, pictures and PDF.
-  await page.getByRole("link", { name: "Preview", exact: true }).click();
+  await openPreview(page);
   await expectLoaded(page.getByRole("img", { name: "Cover of Sleepy bunny" }));
   await expectLoaded(files.getByRole("img", { name: "Front.png" }));
 

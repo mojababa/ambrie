@@ -4,8 +4,8 @@ import { pngFile } from "./support/files";
 import {
   addPart,
   addRow,
-  backToPattern,
   editPattern,
+  openPreview,
   region,
   sectionButton,
   startPattern,
@@ -44,14 +44,14 @@ test("a printed pattern holds what's written, in the terms showing, dark on whit
     page.getByRole("group", { name: "Front.png: actions" }),
   ).toBeVisible();
   await addPart(page, "Head");
-  await backToPattern(page);
+  await openPreview(page);
   await expect(main(page)).toContainText("Nothing written yet.");
   await expect(printButton(page)).toHaveCount(0);
   expect(await printout(page)).toEqual(["Sleepy bunny"]);
 
   await editPattern(page);
   await writeText(page, "Gauge", "22 sc = 10 cm");
-  await backToPattern(page);
+  await openPreview(page);
   await expect(printButton(page)).toBeVisible();
   // What browsers name a saved PDF after.
   await expect(page).toHaveTitle("Sleepy bunny");
@@ -61,7 +61,7 @@ test("a printed pattern holds what's written, in the terms showing, dark on whit
   await writeText(page, "Finishing", "Weave in the ends.");
   await sectionButton(page, "Parts").click();
   await addRow(page, "Head", "2 sc, dc");
-  await backToPattern(page);
+  await openPreview(page);
 
   await printButton(page).click();
   await expect(page.locator("html")).toHaveAttribute("data-printed", "1");
@@ -111,7 +111,7 @@ test("a long pattern runs over pages without splitting a row or leaving a part's
     await addPart(page, part);
     for (const number of numbers) await addRow(page, part, row(part, number));
   }
-  await backToPattern(page);
+  await openPreview(page);
   await expect(region(page, "Parts")).toContainText("Ears-6-ends");
 
   const everything = [

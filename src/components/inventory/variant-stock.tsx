@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
 import { Panel } from "@/components/ui/panel";
-import { linkStyle } from "@/components/ui/styles";
+import { linkStyle, panelListStyle } from "@/components/ui/styles";
 import { startOfDay } from "@/lib/dates";
 import { minorUnitDigits, type Currency } from "@/lib/currencies";
 import type { ItemMeasure } from "@/lib/materials";
@@ -154,7 +154,7 @@ export function StockHistory({
   return (
     <Panel title={t("stock.history")} className={className}>
       {history.length ? (
-        <ul className="flex flex-col divide-y border-t">
+        <ul className={panelListStyle}>
           {history.map((transaction) => (
             <HistoryEntry
               key={transaction.id}

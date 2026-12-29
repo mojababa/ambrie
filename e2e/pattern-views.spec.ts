@@ -4,6 +4,7 @@ import {
   addPart,
   editUrl,
   markTested,
+  openPreview,
   region,
   startPattern,
   testedButton,
@@ -42,8 +43,11 @@ test("Tested moves a pattern to Ready to make, and back", async ({ page }) => {
   await expectListed(page, "Sleepy bunny");
   await page.getByRole("link", { name: "Sleepy bunny" }).click();
   await expect(page).toHaveURL(editUrl);
-  await page.getByRole("link", { name: "Preview", exact: true }).click();
+  await openPreview(page);
   await expect(note).toBeVisible();
+  // Back to the view that has it.
+  await page.getByRole("link", { name: "All patterns" }).click();
+  await expect(page).toHaveURL("/patterns?view=making");
 
   // It saves at once, by keyboard too, and is still on after a reload.
   await page.goto(edit);
@@ -59,7 +63,7 @@ test("Tested moves a pattern to Ready to make, and back", async ({ page }) => {
   await expectListed(page, "Sleepy bunny");
   await page.goto(edit);
 
-  await page.getByRole("link", { name: "Preview", exact: true }).click();
+  await openPreview(page);
   await expect(
     page.getByRole("link", { name: "Start a project" }),
   ).toBeVisible();
@@ -83,7 +87,7 @@ test("Tested moves a pattern to Ready to make, and back", async ({ page }) => {
   await page.keyboard.press("Space");
   await expect(main(page).getByRole("alert")).toBeHidden();
   await expect(testedButton(page)).toHaveAttribute("aria-pressed", "false");
-  await page.getByRole("link", { name: "Preview", exact: true }).click();
+  await openPreview(page);
   await expect(note).toBeVisible();
 });
 

@@ -4,8 +4,8 @@ import { pdfFile } from "./support/files";
 import {
   addPart,
   addRow,
-  backToPattern,
   editPattern,
+  openPreview,
   region,
   startPattern,
   writeText,
@@ -39,13 +39,13 @@ test("a pattern that isn't written here opens where it is", async ({
   page,
 }) => {
   await startPattern(page);
-  await backToPattern(page);
+  await openPreview(page);
   await expect(main(page)).toContainText("Nothing written yet.");
 
   // A link, until there's a PDF.
   await editPattern(page);
   await saveLinks(page, [{ url: "example.com/bunny", label: "Bunny blog" }]);
-  await backToPattern(page);
+  await openPreview(page);
   await expect(
     main(page).getByRole("heading", { name: "Bunny blog" }),
   ).toBeVisible();
@@ -60,7 +60,7 @@ test("a pattern that isn't written here opens where it is", async ({
   await expect(
     page.getByRole("group", { name: "Bunny chart.pdf: actions" }),
   ).toBeVisible();
-  await backToPattern(page);
+  await openPreview(page);
   await expect(openLink).toHaveCount(0);
   const openPdf = main(page).getByRole("link", { name: "Open the PDF" });
   await openPdf.click();
@@ -73,14 +73,14 @@ test("a pattern that isn't written here opens where it is", async ({
   // rows isn't something yet.
   await editPattern(page);
   await addPart(page, "Head");
-  await backToPattern(page);
+  await openPreview(page);
   await expect(openPdf).toBeVisible();
   await editPattern(page);
   const head = region(page, "Head");
   await head.getByLabel("Instruction").fill("6 sc in MR");
   await head.getByRole("button", { name: "Add row" }).click();
   await expect(head.getByLabel("Instruction")).toHaveValue("");
-  await backToPattern(page);
+  await openPreview(page);
   await expect(region(page, "Parts")).toContainText("6 sc in MR");
   await expect(openPdf).toHaveCount(0);
 });
@@ -96,7 +96,7 @@ test("a video plays at the top of the column beside the pattern", async ({
     { url: "youtu.be/dQw4w9WgXcQ", label: "Ears, step by step" },
     { url: "example.com/bunny", label: "Bunny blog" },
   ]);
-  await backToPattern(page);
+  await openPreview(page);
 
   const beside = page.getByRole("complementary", {
     name: "About this pattern",
@@ -136,7 +136,7 @@ test("the projects made from a pattern are listed with it, and open", async ({
   page,
 }) => {
   await startPattern(page);
-  await backToPattern(page);
+  await openPreview(page);
   const made = region(page, "Made from this");
   await expect(made).toContainText("Nothing yet.");
   const pattern = page.url();
@@ -180,7 +180,7 @@ test("a pattern reads in US or UK terms, and stays as it was written", async ({
 
   // Nothing in it is different in UK terms yet.
   await addRow(page, "The dc part", "6 inc in MR");
-  await backToPattern(page);
+  await openPreview(page);
   await expect(region(page, "Parts")).toContainText("6 inc in MR");
   await expect(terms).toHaveCount(0);
 
@@ -190,7 +190,7 @@ test("a pattern reads in US or UK terms, and stays as it was written", async ({
   await writeText(page, "Gauge", "22 sc = 10 cm");
   await writeText(page, "Abbreviations", "bob – 5 dc together");
   await writeText(page, "Finishing", "Single crochet the edge.");
-  await backToPattern(page);
+  await openPreview(page);
 
   const inUs = {
     Gauge: ["22 sc = 10 cm"],
@@ -230,7 +230,7 @@ test("a pattern reads in US or UK terms, and stays as it was written", async ({
 
   // The next visit is in the maker's own terms again, whichever way.
   await main(page).getByRole("link", { name: "All patterns" }).click();
-  await expect(page).toHaveURL(/\/patterns$/);
+  await expect(page).toHaveURL("/patterns?view=making");
   await page.goBack();
   await expect(us).toHaveAttribute("aria-pressed", "true");
   await expectWritten(inUs);

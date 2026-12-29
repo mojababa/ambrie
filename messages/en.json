@@ -220,7 +220,8 @@
       "intro": "Yarn, hooks and notions, from skeins to scraps."
     },
     "patterns": {
-      "title": "Patterns"
+      "title": "Patterns",
+      "intro": "Your patterns, ready whenever you are. The ones you're still writing wait in the making."
     },
     "projects": {
       "title": "Projects"
@@ -981,7 +982,6 @@
       "remove": "Remove",
       "confirmRemove": "Remove {name}? The file is deleted for good.",
       "fileActions": "{name}: actions",
-      "view": "Read",
       "openImage": "Open {name}",
       "download": "Download",
       "coverOf": "Cover of {name}"

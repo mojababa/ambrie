@@ -8,6 +8,7 @@ import {
   editPattern,
   newPattern,
   openPart,
+  openPreview,
   partList,
   region,
   sectionButton,
@@ -40,7 +41,7 @@ test("maker writes a pattern's instructions part by part, row by row", async ({
   await verifyEmail(page, email);
 
   await newPattern(page);
-  await page.getByRole("link", { name: "Preview", exact: true }).click();
+  await openPreview(page);
   await expect(page.getByText("Nothing written yet.")).toBeVisible();
   await editPattern(page);
   await expect(sectionButton(page, "Parts")).toHaveAttribute(
@@ -134,7 +135,7 @@ test("maker writes a pattern's instructions part by part, row by row", async ({
   await expect(ear).toBeVisible();
 
   // The pattern shows the instructions grouped by part.
-  await page.getByRole("link", { name: "Preview", exact: true }).click();
+  await openPreview(page);
   const instructions = region(page, "Parts");
   await expect(instructions.getByRole("heading", { level: 3 })).toHaveText([
     /Ear.*Make 2/,

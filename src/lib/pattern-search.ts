@@ -56,6 +56,19 @@ export function parsePatternSearch(
   };
 }
 
+/** The address of the pattern list that has `pattern`, to go back to. */
+export function listHrefOf(pattern: {
+  tested: boolean;
+  archived: boolean;
+}): string {
+  return patternsHref({
+    ...noFilters,
+    q: "",
+    view: pattern.tested ? "ready" : "making",
+    archived: pattern.archived,
+  });
+}
+
 /** The address of the pattern list showing `search`. */
 export function patternsHref(search: PatternSearch): string {
   const params = new URLSearchParams();
