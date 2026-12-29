@@ -160,7 +160,7 @@ function PatternHeader({
   const t = useTranslations("Patterns.pattern");
   return (
     <header className="flex flex-wrap items-start justify-between gap-space-3">
-      <div className="flex min-w-0 flex-col gap-space-1">
+      <div className="flex min-w-0 flex-col gap-space-2">
         <h1 className="text-title-lg break-words">{pattern.name}</h1>
         <PatternFacts pattern={pattern} className="print:hidden" />
       </div>

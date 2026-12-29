@@ -37,11 +37,11 @@ export async function editPattern(page: Page) {
   await expect(page).toHaveURL(editUrl);
 }
 
-/** Goes back to the pattern's own page from its edit page. */
+/** Opens the pattern's own page, the preview, from its edit page. */
 export const backToPattern = (page: Page) =>
   page
     .getByRole("main")
-    .getByRole("link", { name: "Back to the pattern" })
+    .getByRole("link", { name: "Preview", exact: true })
     .click();
 
 /** The button of a section of the edit page. */

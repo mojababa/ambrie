@@ -739,8 +739,7 @@
       "onYourHook": "{count, plural, =1 {Trenutno na tvojoj heklici} other {Trenutno na tvojoj heklici: #}}",
       "made": "{count, plural, =0 {Još nije izrađena} =1 {Izrađena jednom} =2 {Izrađena dvaput} one {Izrađena # put} few {Izrađena # puta} other {Izrađena # puta}}",
       "startProject": "Započni projekat po šemi {name}",
-      "parts": "{count, plural, one {# deo} few {# dela} other {# delova}}",
-      "countsToCheck": "{count, plural, one {Proveri broj bodova u # redu} few {Proveri broj bodova u # reda} other {Proveri broj bodova u # redova}}"
+      "parts": "{count, plural, one {# deo} few {# dela} other {# delova}}"
     },
     "hours": "{count, plural, one {# sat} few {# sata} other {# sati}}",
     "difficulties": {
@@ -756,6 +755,7 @@
       "newIntro": "Za početak samo naziv. Posle dodaješ fajlove ili pišeš šemu.",
       "editTitle": "Izmena šeme",
       "edit": "Izmeni",
+      "preview": "Pregled",
       "editDetails": "Izmeni detalje",
       "name": "Naziv",
       "namePlaceholder": "npr. Pospani zeka",
@@ -888,8 +888,8 @@
       "intro": "Podeli šemu na delove, npr. Glava, Telo i Ruka, svaki sa svojim numerisanim redovima ili krugovima.",
       "rowsHint": "Dodirni red da ga izmeniš, pomeriš, kopiraš ili obrišeš.",
       "noParts": "Još nema delova. Dodaj prvi, npr. Glava.",
-      "noRows": "Još nema redova.",
       "rowCount": "{count, plural, one {# red} few {# reda} other {# redova}}",
+      "countsToCheck": "{count, plural, one {Proveri broj bodova u # redu} few {Proveri broj bodova u # reda} other {Proveri broj bodova u # redova}}",
       "make": "Izradi {count}",
       "row": "Red {number}",
       "stitches": "{count, plural, one {# bod} few {# boda} other {# bodova}}",
@@ -906,6 +906,7 @@
       "note": "Beleška",
       "notePlaceholder": "Nije obavezno, npr. sada napuni glavu",
       "addRow": "Dodaj red",
+      "nextRow": "Sledeći: {number}. red",
       "addingRow": "Dodaje se…",
       "save": "Sačuvaj",
       "saving": "Čuva se…",

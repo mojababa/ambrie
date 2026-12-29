@@ -132,7 +132,7 @@ test("gauge, abbreviations and finishing are written in sections of their own", 
   await expect(
     abbreviations.getByText("No stitches in your rows yet."),
   ).toBeVisible();
-  await main.getByRole("link", { name: "Back to the pattern" }).click();
+  await main.getByRole("link", { name: "Preview", exact: true }).click();
   const beside = ["Files and links", "Made from this", "Notes"];
   await expect(headings).toHaveText(beside);
 
@@ -181,7 +181,7 @@ test("gauge, abbreviations and finishing are written in sections of their own", 
   await expect(page).toHaveURL(/section=finishing/);
 
   // The pattern's page has them in the order they're followed.
-  await main.getByRole("link", { name: "Back to the pattern" }).click();
+  await main.getByRole("link", { name: "Preview", exact: true }).click();
   await expect(headings).toHaveText([
     "Gauge",
     "Abbreviations",

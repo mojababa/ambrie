@@ -29,7 +29,7 @@ export function AbbreviationList({
       {abbreviations.map((abbreviation) => (
         <div key={abbreviation.label} className="contents">
           <dt className="font-semibold">{abbreviation.label}</dt>
-          <dd className="break-words text-ink-muted">
+          <dd className="break-words text-ink-secondary">
             {fullName(abbreviation)}
           </dd>
         </div>

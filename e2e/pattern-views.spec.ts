@@ -10,6 +10,9 @@ import {
   viewLink,
 } from "./support/patterns";
 
+// So that a test can stop a save: one sent through the worker can slip past it.
+test.use({ serviceWorkers: "block" });
+
 // The pattern list's two views, and Tested, which decides between them.
 
 const main = (page: Page) => page.getByRole("main");
@@ -39,7 +42,7 @@ test("Tested moves a pattern to Ready to make, and back", async ({ page }) => {
   await expectListed(page, "Sleepy bunny");
   await page.getByRole("link", { name: "Sleepy bunny" }).click();
   await expect(page).toHaveURL(editUrl);
-  await page.getByRole("link", { name: "Back to the pattern" }).click();
+  await page.getByRole("link", { name: "Preview", exact: true }).click();
   await expect(note).toBeVisible();
 
   // It saves at once, by keyboard too, and is still on after a reload.
@@ -51,8 +54,12 @@ test("Tested moves a pattern to Ready to make, and back", async ({ page }) => {
   await expect(testedButton(page)).toBeFocused();
   await page.reload();
   await expect(testedButton(page)).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("link", { name: "All patterns" }).click();
+  await expect(page).toHaveURL("/patterns");
+  await expectListed(page, "Sleepy bunny");
+  await page.goto(edit);
 
-  await page.getByRole("link", { name: "Back to the pattern" }).click();
+  await page.getByRole("link", { name: "Preview", exact: true }).click();
   await expect(
     page.getByRole("link", { name: "Start a project" }),
   ).toBeVisible();
@@ -76,7 +83,7 @@ test("Tested moves a pattern to Ready to make, and back", async ({ page }) => {
   await page.keyboard.press("Space");
   await expect(main(page).getByRole("alert")).toBeHidden();
   await expect(testedButton(page)).toHaveAttribute("aria-pressed", "false");
-  await page.getByRole("link", { name: "Back to the pattern" }).click();
+  await page.getByRole("link", { name: "Preview", exact: true }).click();
   await expect(note).toBeVisible();
 });
 
@@ -98,6 +105,8 @@ test("a card says how far its pattern is, and opens it", async ({ page }) => {
   await head.getByLabel("Stitches").fill("7");
   await head.getByRole("button", { name: "Add row" }).click();
   // Saved: the form is empty again, and the warning is the row's own.
+  await expect(head).toContainText("Next: row 2");
+  await expect(head).toContainText("1 count to check");
   await expect(head.getByLabel("Instruction")).toHaveValue("");
   await expect(
     head.getByText("The stitches add up to 6, not 7."),

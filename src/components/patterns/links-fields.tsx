@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 
 import type { FormState } from "@/app/[locale]/(app)/patterns/actions";
 import type { PatternError } from "@/app/[locale]/(app)/patterns/errors";
@@ -34,6 +35,7 @@ export function LinksFields({
   state,
   sent,
   pending,
+  children,
 }: {
   /** What the rows start from, unless the form was refused. */
   links: PatternLink[];
@@ -42,6 +44,8 @@ export function LinksFields({
   sent: SentForm;
   /** Whether the form is being sent: the rows wait, so nothing typed is lost. */
   pending: boolean;
+  /** Beside the button that adds a row: the form's own. */
+  children: ReactNode;
 }) {
   const t = useTranslations("Patterns.pattern");
   const tError = useTranslations("Patterns.errors");
@@ -120,7 +124,7 @@ export function LinksFields({
           </li>
         ))}
       </ul>
-      <div>
+      <div className="flex flex-wrap gap-space-3">
         <Button
           type="button"
           variant="outline"
@@ -130,6 +134,7 @@ export function LinksFields({
           <Plus aria-hidden />
           {t("addLink")}
         </Button>
+        {children}
       </div>
     </fieldset>
   );

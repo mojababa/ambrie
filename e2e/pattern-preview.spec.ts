@@ -67,7 +67,7 @@ test("a pattern that isn't written here opens where it is", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: "Bunny chart.pdf" }),
   ).toBeVisible();
-  await backToPattern(page);
+  await main(page).getByRole("link", { name: "Back to the pattern" }).click();
 
   // Once something is written, that's what the page shows. A part without
   // rows isn't something yet.

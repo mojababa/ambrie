@@ -14,6 +14,8 @@ import {
 } from "@/components/forms/refused-inputs";
 import { useSaveAction } from "@/components/forms/use-save-action";
 import { Button } from "@/components/ui/button";
+import { cardStyle } from "@/components/ui/styles";
+import { cn } from "@/lib/utils";
 
 import { PatternFormError } from "./pattern-form-error";
 
@@ -36,7 +38,7 @@ export function NewPatternForm() {
       key={sent.key}
       ref={formRef}
       action={action}
-      className="flex flex-col gap-space-6"
+      className={cn(cardStyle, "flex flex-col gap-space-5 p-space-5")}
     >
       <LabeledInput
         label={t("name")}

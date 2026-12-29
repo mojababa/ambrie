@@ -40,7 +40,7 @@ test("maker writes a pattern's instructions part by part, row by row", async ({
   await verifyEmail(page, email);
 
   await newPattern(page);
-  await page.getByRole("link", { name: "Back to the pattern" }).click();
+  await page.getByRole("link", { name: "Preview", exact: true }).click();
   await expect(page.getByText("Nothing written yet.")).toBeVisible();
   await editPattern(page);
   await expect(sectionButton(page, "Parts")).toHaveAttribute(
@@ -134,7 +134,7 @@ test("maker writes a pattern's instructions part by part, row by row", async ({
   await expect(ear).toBeVisible();
 
   // The pattern shows the instructions grouped by part.
-  await page.getByRole("link", { name: "Back to the pattern" }).click();
+  await page.getByRole("link", { name: "Preview", exact: true }).click();
   const instructions = region(page, "Parts");
   await expect(instructions.getByRole("heading", { level: 3 })).toHaveText([
     /Ear.*Make 2/,

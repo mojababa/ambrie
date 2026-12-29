@@ -98,7 +98,7 @@ test("maker stocks yarn, makes a pattern, sells it and sees the profit", async (
   await expect(addRequirement.getByLabel("Name")).toHaveValue("");
 
   // Start a project from it; its requirement takes the Mint yarn: 100 g is 2 skeins.
-  await page.getByRole("link", { name: "Back to the pattern" }).click();
+  await page.getByRole("link", { name: "Preview", exact: true }).click();
   await page.getByRole("link", { name: "Start a project" }).click();
   await page.getByRole("button", { name: "Start project" }).click();
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}#materials$/);

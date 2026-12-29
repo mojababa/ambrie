@@ -15,7 +15,7 @@ export function PatternThumbnail({
 }) {
   return (
     // Its size and corners are the design system's own; none has a token.
-    <span className="flex h-[70px] w-14 shrink-0 items-center justify-center overflow-hidden rounded-t-[28px] rounded-b-[8px] bg-surface-track">
+    <span className="flex h-[70px] w-14 shrink-0 items-center justify-center overflow-hidden rounded-t-[28px] rounded-b-[8px] bg-hobby-crochet-tint">
       {coverId ? (
         <StoredImage
           fileId={coverId}

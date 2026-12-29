@@ -53,13 +53,12 @@ function LinksListForm({ patternId, links }: LinksFormProps) {
         state={state}
         sent={sent}
         pending={pending}
-      />
-      <PatternFormError code={state.error} />
-      <div>
+      >
         <Button type="submit" variant="outline" disabled={pending}>
           {pending ? t("saving") : t("saveLinks")}
         </Button>
-      </div>
+      </LinksFields>
+      <PatternFormError code={state.error} />
     </form>
   );
 }

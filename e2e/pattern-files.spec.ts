@@ -25,7 +25,7 @@ test("maker attaches a PDF and pictures to a pattern, reads the PDF on a phone a
   await verifyEmail(page, email);
 
   await newPattern(page);
-  await page.getByRole("link", { name: "Back to the pattern" }).click();
+  await page.getByRole("link", { name: "Preview", exact: true }).click();
   const files = page.getByRole("region", { name: "Files and links" });
   await expect(files).toContainText("No files or links yet.");
   await editPattern(page);
@@ -61,7 +61,7 @@ test("maker attaches a PDF and pictures to a pattern, reads the PDF on a phone a
   await expectLoaded(page.getByRole("img", { name: "Cover of Sleepy bunny" }));
 
   // The pattern shows its cover, pictures and PDF.
-  await page.getByRole("link", { name: "Back to the pattern" }).click();
+  await page.getByRole("link", { name: "Preview", exact: true }).click();
   await expectLoaded(page.getByRole("img", { name: "Cover of Sleepy bunny" }));
   await expectLoaded(files.getByRole("img", { name: "Front.png" }));
 

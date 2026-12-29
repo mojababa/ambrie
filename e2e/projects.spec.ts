@@ -54,7 +54,7 @@ test("maker starts a project from a pattern and moves it on the board", async ({
   await main.getByRole("button", { name: "Save notes" }).click();
   // Leaving asks nothing once they're saved.
   await expect(main.getByRole("button", { name: "Save notes" })).toBeEnabled();
-  await main.getByRole("link", { name: "Back to the pattern" }).click();
+  await main.getByRole("link", { name: "Preview", exact: true }).click();
   await expect(main.getByText("Soft and round")).toBeVisible();
   await page.getByRole("link", { name: "Start a project" }).click();
 

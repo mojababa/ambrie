@@ -39,7 +39,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ListMotion } from "@/components/ui/list-motion";
 import { Panel } from "@/components/ui/panel";
-import { cardStyle } from "@/components/ui/styles";
+import { cardStyle, dashedStyle } from "@/components/ui/styles";
 import { Textarea } from "@/components/ui/textarea";
 import { countMismatch } from "@/lib/notation/count-mismatch";
 import { parseCrochetRow } from "@/lib/notation/crochet";
@@ -51,6 +51,7 @@ import type { PatternPart, PatternRow } from "@/server/patterns/instructions";
 
 import { PartHeading, RowText } from "./instructions-view";
 import { ArrangeButton } from "./arrange-button";
+import { CountsToCheck } from "./counts-to-check";
 import { IconButton } from "./icon-button";
 import { PatternFormError } from "./pattern-form-error";
 import { CountMismatchWarning, RowPreview } from "./row-preview";
@@ -72,6 +73,10 @@ type Arrange = (form: FormData) => void;
 function typedCount(input: string): number | null {
   return /^\d+$/.test(input.trim()) ? Number(input) : null;
 }
+
+/** How `row`'s stitches differ from its count, if they do. */
+const rowMismatch = (row: PatternRow, terminology: Terminology) =>
+  countMismatch(parseCrochetRow(row.instruction, terminology), row.stitchCount);
 
 /**
  * Edits a pattern's written instructions on the spot: a list of its parts,
@@ -228,7 +233,7 @@ function PartList({
                   type="button"
                   aria-current={part.id === openId ? "true" : undefined}
                   onClick={() => onOpen(part.id)}
-                  className="flex min-h-control w-full cursor-pointer items-center gap-space-2 rounded-md px-space-2 py-space-2 text-left transition-colors duration-motion-fast ease-settle hover:bg-surface-track aria-[current=true]:bg-surface-track aria-[current=true]:font-semibold"
+                  className="flex min-h-control w-full cursor-pointer items-center gap-space-2 rounded-md px-space-2 py-space-2 text-left transition-colors duration-motion-fast ease-settle hover:bg-surface-track aria-[current=true]:bg-pink-tint aria-[current=true]:font-semibold"
                 >
                   <span className="min-w-0 flex-1 break-words">
                     {part.name}
@@ -278,9 +283,13 @@ function PartList({
         <Button
           ref={addButton}
           type="button"
-          variant="outline"
+          variant="text"
           onClick={() => setAdding(true)}
-          className="self-start"
+          // As wide as the parts above it, which it adds to.
+          className={cn(
+            dashedStyle,
+            "-mx-space-2 justify-start rounded-md px-space-2",
+          )}
         >
           <Plus aria-hidden />
           {t("addPart")}
@@ -315,6 +324,9 @@ function PartEditor({
   const [editingRow, setEditingRow] = useState<string>();
   const [addingRows, setAddingRows] = useState(part.rows.length === 0);
   const target = { of: "part", id: part.id } as const;
+  const countsToCheck = part.rows.filter((row) =>
+    rowMismatch(row, terminology),
+  ).length;
 
   return (
     <section
@@ -331,7 +343,7 @@ function PartEditor({
         />
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-space-2">
-          <PartHeading part={part} as="h2" />
+          <PartHeading part={part} as="h2" className="text-title-md" />
           <div
             role="group"
             aria-label={t("partActions", { name: part.name })}
@@ -384,6 +396,7 @@ function PartEditor({
           </div>
         </div>
       )}
+      <CountsToCheck count={countsToCheck} />
       {part.rows.length > 0 && (
         <p className="text-small text-ink-muted">{t("rowsHint")}</p>
       )}
@@ -429,10 +442,10 @@ function PartEditor({
       </ListMotion>
       {/* A part without rows always offers to add the first. */}
       {addingRows || part.rows.length === 0 ? (
-        <div className="flex flex-col gap-space-2 border-t pt-space-3">
-          {part.rows.length === 0 && (
-            <p className="text-small text-ink-muted">{t("noRows")}</p>
-          )}
+        <div className="flex flex-col gap-space-3 rounded-card-sm bg-surface-ground p-space-4">
+          <p className="font-semibold">
+            {t("nextRow", { number: part.rows.length + 1 })}
+          </p>
           <RowForm
             target={{ partId: part.id }}
             terminology={terminology}
@@ -481,10 +494,7 @@ function RowItem({
   const t = useTranslations("Patterns.instructions");
   const target = { of: "row", id: row.id } as const;
   const actionsId = useId();
-  const mismatch = countMismatch(
-    parseCrochetRow(row.instruction, terminology),
-    row.stitchCount,
-  );
+  const mismatch = rowMismatch(row, terminology);
 
   return (
     <>
@@ -493,7 +503,7 @@ function RowItem({
         aria-expanded={selected}
         aria-controls={actionsId}
         onClick={onSelect}
-        className="-mx-space-2 flex min-h-control cursor-pointer items-center gap-space-3 rounded-md px-space-2 py-space-2 text-left transition-colors duration-motion-fast ease-settle hover:bg-surface-track aria-expanded:bg-surface-track"
+        className="-mx-space-2 flex min-h-control cursor-pointer items-baseline gap-space-3 rounded-md px-space-2 py-2.5 text-left transition-colors duration-motion-fast ease-settle hover:bg-surface-track aria-expanded:bg-surface-track"
       >
         <RowText row={row} />
       </button>

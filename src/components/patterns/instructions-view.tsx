@@ -39,7 +39,7 @@ export function RowText({ row }: { row: PatternRow }) {
     <>
       <span
         aria-hidden
-        className="w-8 shrink-0 text-right text-ink-muted tabular-nums"
+        className="w-8 shrink-0 text-right font-medium text-ink-secondary tabular-nums"
       >
         {format.number(row.number)}.
       </span>

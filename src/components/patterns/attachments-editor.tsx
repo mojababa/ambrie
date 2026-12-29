@@ -160,7 +160,7 @@ export function AttachmentsEditor({
 }
 
 /** A thumbnail of an image, or a PDF icon. */
-export function AttachmentPreview({
+function AttachmentPreview({
   attachment,
 }: {
   attachment: Pick<PatternAttachment, "id" | "kind">;

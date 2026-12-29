@@ -36,7 +36,7 @@ test("maker lists what a pattern calls for", async ({ page }) => {
   await addToInventory(page, { name: "Cotton DK", unit: "Grams" });
 
   await newPattern(page);
-  await page.getByRole("link", { name: "Back to the pattern" }).click();
+  await page.getByRole("link", { name: "Preview", exact: true }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Sleepy bunny" }),
   ).toBeVisible();
@@ -97,7 +97,7 @@ test("maker lists what a pattern calls for", async ({ page }) => {
   );
 
   // The pattern lists what it calls for.
-  await page.getByRole("link", { name: "Back to the pattern" }).click();
+  await page.getByRole("link", { name: "Preview", exact: true }).click();
   await expect(page).toHaveURL(/\/patterns\/[0-9a-f-]{36}$/);
   await expect(requirements(page)).toHaveText([
     /Safety eyes.*2 pieces/,
