@@ -33,6 +33,7 @@ import { parseMoney } from "@/lib/typed-numbers";
 import { getWorkspace } from "@/server/accounts/workspaces";
 import type { WorkspaceContext } from "@/server/context";
 import {
+  copyingFiles,
   deleteFiles,
   workspaceFiles,
   type StorageContext,
@@ -254,30 +255,6 @@ async function validateDetails(
     agreedPrice,
     notes: tidyNotes(input.notes),
   });
-}
-
-/**
- * Runs `work` in a transaction that may copy stored files (through
- * `writeSnapshot`, which hands `discardOnRollback` how to delete each
- * batch of copies): should the transaction not commit, the copies' bytes
- * are deleted again.
- */
-async function copyingFiles<T>(
-  ctx: StorageContext,
-  work: (
-    tx: TxStorage,
-    discardOnRollback: (discard: () => Promise<void>) => void,
-  ) => Promise<T>,
-): Promise<T> {
-  const discards: (() => Promise<void>)[] = [];
-  try {
-    return await ctx.db.transaction((tx) =>
-      work({ ...ctx, db: tx }, (discard) => discards.push(discard)),
-    );
-  } catch (error) {
-    for (const discard of discards) await discard();
-    throw error;
-  }
 }
 
 /**

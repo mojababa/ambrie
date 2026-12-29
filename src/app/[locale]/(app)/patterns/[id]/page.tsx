@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { cache, Suspense } from "react";
 
+import { CopyButton } from "@/components/patterns/copy-button";
 import { MadeProjects } from "@/components/patterns/made-projects";
 import { PatternAside } from "@/components/patterns/pattern-aside";
 import { PatternCover } from "@/components/patterns/pattern-cover";
@@ -179,6 +180,7 @@ function PatternHeader({
           {t("edit")}
         </Link>
         {printable && <PrintButton />}
+        <CopyButton patternId={pattern.id} />
       </div>
     </header>
   );

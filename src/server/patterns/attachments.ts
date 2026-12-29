@@ -14,7 +14,6 @@ import {
   type UploadError,
   type UploadRequest,
 } from "@/server/files/files";
-import type { WorkspaceContext } from "@/server/context";
 import { isId } from "@/server/inventory/values";
 import { err, ok, type Result } from "@/server/result";
 
@@ -80,7 +79,7 @@ export async function attachUpload(
 
 /** The pattern's attachments, in the order they were attached. */
 export async function getAttachments(
-  ctx: WorkspaceContext,
+  ctx: Queries,
   patternId: string,
 ): Promise<PatternAttachment[]> {
   if (!isId(patternId)) return [];

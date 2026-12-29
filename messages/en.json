@@ -790,6 +790,11 @@
       "print": "Print",
       "about": "About this pattern"
     },
+    "copy": {
+      "make": "Make a copy",
+      "making": "Copying…",
+      "name": "{name} (copy)"
+    },
     "madeFrom": {
       "title": "Made from this",
       "none": "Nothing yet. It's here whenever you'd like to start.",
@@ -957,7 +962,8 @@
       "invalid-quantity": "Add an amount above 0, with up to 3 decimals, like 1500 or 2.5.",
       "invalid-unit": "Choose a unit.",
       "invalid-suggestion": "That suggested material no longer fits, so reload the page and choose again.",
-      "save-failed": "That didn't save. Your work is still here, so try again in a moment."
+      "save-failed": "That didn't save. Your work is still here, so try again in a moment.",
+      "copy-failed": "That didn't copy, so try again in a moment."
     },
     "files": {
       "title": "Files",

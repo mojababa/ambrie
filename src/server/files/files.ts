@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { and, eq, inArray, or, type SQL } from "drizzle-orm";
+import { and, eq, inArray, or, sql, type SQL } from "drizzle-orm";
 
 import type { Executor } from "@/db/client";
 import { files } from "@/db/schema";
@@ -30,8 +30,8 @@ import type { FileStore, UploadTarget } from "./store";
 //
 // Files are then downloaded through `fileDownloadUrl`, which only hands out
 // URLs for the files of the workspace and user asking, copied with
-// `copyFiles` (a project keeps copies of its pattern's) and removed with
-// `deleteFiles`.
+// `copyFiles` (a project keeps copies of its pattern's, and so does a copy of
+// the pattern) and removed with `deleteFiles`.
 //
 // Uploads prepared but never recorded leave their bytes in storage: nothing
 // clears them up yet.
@@ -296,7 +296,9 @@ export type CopiedFiles = {
 /**
  * Copies `owner`'s files `fileIds`, bytes and all, recording the copies in
  * `ctx.db` (the caller's transaction), so that what they are attached to
- * keeps them when the originals are deleted.
+ * keeps them when the originals are deleted. Each copy's `createdAt` is
+ * later than that of the one before it in `fileIds`, as a pattern's files
+ * are listed by it.
  */
 export async function copyFiles(
   ctx: FileAccess,
@@ -328,13 +330,23 @@ export async function copyFiles(
     .from(files)
     .where(and(owner.owns, inArray(files.id, [...fileIds])));
   try {
-    for (const { id, key: original, ...file } of originals) {
+    for (const fileId of fileIds) {
+      const found = originals.find(({ id }) => id === fileId);
+      if (!found) continue;
+      const { id, key: original, ...file } = found;
       const key = `${owner.folder}${randomUUID()}`;
-      await ctx.files.copy(original, key);
+      // Before it's made: copying can fail with the copy already stored.
       copiedKeys.push(key);
+      await ctx.files.copy(original, key);
       const [copy] = await ctx.db
         .insert(files)
-        .values({ ...owner.column, key, ...file })
+        .values({
+          ...owner.column,
+          key,
+          ...file,
+          // The default is the same all transaction long.
+          createdAt: sql`clock_timestamp()`,
+        })
         .returning({ id: files.id });
       copies.set(id, copy.id);
     }
@@ -343,6 +355,29 @@ export async function copyFiles(
     throw error;
   }
   return { copies, discard };
+}
+
+/**
+ * Runs `work` in a transaction that may copy stored files with
+ * `copyFiles`, whose `discard` it hands to `discardOnRollback`: should the
+ * transaction not commit, the copies' bytes are deleted again.
+ */
+export async function copyingFiles<T>(
+  ctx: StorageContext,
+  work: (
+    tx: TxStorage,
+    discardOnRollback: (discard: CopiedFiles["discard"]) => void,
+  ) => Promise<T>,
+): Promise<T> {
+  const discards: CopiedFiles["discard"][] = [];
+  try {
+    return await ctx.db.transaction((tx) =>
+      work({ ...ctx, db: tx }, (discard) => discards.push(discard)),
+    );
+  } catch (error) {
+    for (const discard of discards) await discard();
+    throw error;
+  }
 }
 
 /**
