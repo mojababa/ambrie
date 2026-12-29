@@ -22,6 +22,7 @@ import { Notice } from "@/components/ui/notice";
 import { Panel } from "@/components/ui/panel";
 import { viewedLinks } from "@/lib/pattern-links";
 import { isWritten } from "@/lib/patterns";
+import { cn } from "@/lib/utils";
 import { getStitchTerminology } from "@/server/accounts/preferences";
 import { getAttachments } from "@/server/patterns/attachments";
 import { getInstructions } from "@/server/patterns/instructions";
@@ -73,13 +74,11 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
     ]);
   if (!pattern) notFound();
   const links = viewedLinks(pattern.links);
+  const written = isWritten(pattern, slots, parts);
 
   return (
     <>
-      <PatternHeader
-        pattern={pattern}
-        printable={isWritten(pattern, slots, parts)}
-      />
+      <PatternHeader pattern={pattern} printable={written} />
       {pattern.archived && (
         <Notice tone="calm" className="print:hidden">
           {t("pattern.archivedNotice")}
@@ -93,7 +92,9 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-space-5 lg:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_420px] print:block">
         {/* Only as tall as it is; the other column runs all the way down, for
             a video to stay in view in it. */}
-        <div className="min-w-0 lg:self-start">
+        <div
+          className={cn("min-w-0 lg:self-start", !written && "print:hidden")}
+        >
           <WrittenPattern
             pattern={pattern}
             slots={slots}

@@ -33,9 +33,9 @@ import { TermsSwitch } from "./terms-switch";
  * What names stitches can be read in the other terms than the maker's own,
  * `terminology`, which it's taken to be written in.
  *
- * It's also what a printed pattern is, after its name. On paper its columns
- * are blocks, down to the rows: not every browser keeps a row whole, or a
- * heading with what follows, inside a flex box that runs over pages.
+ * It's also what a printed pattern is, after its name. On paper, the columns
+ * around its rows are blocks: not every browser keeps a row whole inside a
+ * flex box that runs over pages.
  */
 export function WrittenPattern({
   pattern,
@@ -127,8 +127,8 @@ export function WrittenPattern({
         </WrittenSection>
       )}
       {partsWithRows.length > 0 && (
-        <WrittenSection title={t("parts")}>
-          <InstructionsView parts={shownParts} />
+        <WrittenSection title={t("parts")} titleClassName="print:hidden">
+          <InstructionsView title={t("parts")} parts={shownParts} />
         </WrittenSection>
       )}
       {finishing && (
@@ -143,9 +143,12 @@ export function WrittenPattern({
 /** One section of the written pattern, under its `title`. */
 function WrittenSection({
   title,
+  titleClassName = "keep-with-next",
   children,
 }: {
   title: string;
+  /** On paper: kept with what follows, unless that shows it itself. */
+  titleClassName?: string;
   children: ReactNode;
 }) {
   return (
@@ -153,7 +156,7 @@ function WrittenSection({
       aria-label={title}
       className="flex flex-col gap-space-3 print:block print:space-y-space-3"
     >
-      <h2 className="keep-with-next text-title-md">{title}</h2>
+      <h2 className={cn("text-title-md", titleClassName)}>{title}</h2>
       {children}
     </section>
   );

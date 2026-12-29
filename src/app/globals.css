@@ -278,10 +278,13 @@
 }
 
 /*
- * A heading that isn't left alone at the bottom of a printed page. Firefox
- * ignores `break-after: avoid`, so on paper the heading also reserves room
- * for the first lines after it, which are drawn in that room: with less than
- * that left on the page, it moves to the next. The gap under it is `space-2`.
+ * A section's heading that isn't left alone at the bottom of a printed page.
+ * Firefox ignores `break-after: avoid`, so on paper the heading also
+ * reserves room for the first lines after it, which are drawn in that room:
+ * with less than that left on the page, it moves to the next. That's for text
+ * that can go on over pages: Firefox gives up on it before a taller box that
+ * can't be split. The gap under
+ * it is `space-3`.
  */
 @utility keep-with-next {
   break-after: avoid;
@@ -289,7 +292,7 @@
     --keep-room: 8rem;
     break-inside: avoid;
     padding-bottom: var(--keep-room);
-    margin-bottom: calc(var(--space-2) - var(--keep-room));
+    margin-bottom: calc(var(--space-3) - var(--keep-room));
   }
 }
 

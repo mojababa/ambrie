@@ -3,10 +3,13 @@ import { expect, test, type Page } from "@playwright/test";
 import { pngFile } from "./support/files";
 import {
   addPart,
+  addRow,
+  backToPattern,
   editPattern,
   region,
   sectionButton,
   startPattern,
+  writeText,
 } from "./support/patterns";
 import { printout } from "./support/printout";
 
@@ -14,38 +17,8 @@ import { printout } from "./support/printout";
 
 const main = (page: Page) => page.getByRole("main");
 
-const backToPattern = (page: Page) =>
-  main(page).getByRole("link", { name: "Back to the pattern" }).click();
-
 const printButton = (page: Page) =>
   main(page).getByRole("button", { name: "Print", exact: true });
-
-/** Adds a row to the open part, called `part`. */
-async function addRow(page: Page, part: string, instruction: string) {
-  const open = region(page, part);
-  await open.getByLabel("Instruction").fill(instruction);
-  await open.getByRole("button", { name: "Add row" }).click();
-  await expect(open.getByLabel("Instruction")).toHaveValue("");
-}
-
-/** Writes one of the pattern's texts on its edit page, and saves it. */
-async function write(
-  page: Page,
-  section: "Gauge" | "Abbreviations" | "Finishing",
-  text: string,
-) {
-  await sectionButton(page, section).click();
-  await region(page, section).getByRole("textbox").fill(text);
-  const saved = page.waitForResponse(
-    (response) => response.request().method() === "POST",
-  );
-  const save = region(page, section).getByRole("button", {
-    name: `Save ${section.toLowerCase()}`,
-  });
-  await save.click();
-  await (await saved).finished();
-  await expect(save).toBeEnabled();
-}
 
 test("a printed pattern holds what's written, in the terms showing, dark on white", async ({
   page,
@@ -74,15 +47,16 @@ test("a printed pattern holds what's written, in the terms showing, dark on whit
   await backToPattern(page);
   await expect(main(page)).toContainText("Nothing written yet.");
   await expect(printButton(page)).toHaveCount(0);
+  expect(await printout(page)).toEqual(["Sleepy bunny"]);
 
   await editPattern(page);
-  await write(page, "Gauge", "22 sc = 10 cm");
+  await writeText(page, "Gauge", "22 sc = 10 cm");
   await backToPattern(page);
   await expect(printButton(page)).toBeVisible();
 
   await editPattern(page);
-  await write(page, "Abbreviations", "bob – 5 dc together");
-  await write(page, "Finishing", "Weave in the ends.");
+  await writeText(page, "Abbreviations", "bob – 5 dc together");
+  await writeText(page, "Finishing", "Weave in the ends.");
   await sectionButton(page, "Parts").click();
   await addRow(page, "Head", "2 sc, dc");
   await backToPattern(page);
@@ -128,9 +102,9 @@ test("a long pattern runs over pages without splitting a row or leaving a part's
   await startPattern(page);
   const parts = ["Head", "Body", "Ears"];
   const numbers = [1, 2, 3, 4, 5, 6];
-  // Each is a few lines long on paper.
+  // Each is a few lines long on paper, and a part's first longer.
   const row = (part: string, number: number) =>
-    `${part}-${number}-starts ${"and so on, all the way around, ".repeat(9)}${part}-${number}-ends`;
+    `${part}-${number}-starts ${"and so on, all the way around, ".repeat(number === 1 ? 20 : 9)}${part}-${number}-ends`;
   for (const part of parts) {
     await addPart(page, part);
     for (const number of numbers) await addRow(page, part, row(part, number));
