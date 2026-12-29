@@ -27,6 +27,18 @@ async function confirming(page: Page, name: string) {
   return question;
 }
 
+/**
+ * Ticks the first row of the open project's part `part`, and waits for it to
+ * save: it shows at once, and leaving the page before then would lose it.
+ */
+async function finishFirstRow(page: Page, part: string) {
+  const saved = page.waitForResponse(
+    (response) => response.request().method() === "POST",
+  );
+  await region(page, part).getByLabel("Row 1 done").check();
+  await (await saved).finished();
+}
+
 /** Adds the yarn Cotton DK, 50 g a skein, and opens its only variant. */
 async function addYarn(page: Page) {
   await addToInventory(page, {
@@ -355,15 +367,13 @@ test("a variant's page leads to where its projects stopped, and to patterns for 
   await expect(page).toHaveURL(project);
 
   // One bookmark: straight to it.
-  await region(page, "Body").getByLabel("Row 1 done").check();
-  await page.waitForLoadState("networkidle");
+  await finishFirstRow(page, "Body");
   await page.goto(roseUrl);
   await using.getByRole("link", { name: "Bear" }).click();
   await expect(page).toHaveURL(/\/projects\/.+#bookmark-/);
 
   // Several: a choice of them, or the project itself.
-  await region(page, "Head").getByLabel("Row 1 done").check();
-  await page.waitForLoadState("networkidle");
+  await finishFirstRow(page, "Head");
   await page.goto(roseUrl);
   await using.getByRole("button", { name: "Bear" }).click();
   const chooser = page.getByRole("dialog", {
