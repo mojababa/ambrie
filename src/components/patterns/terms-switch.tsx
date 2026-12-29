@@ -15,7 +15,7 @@ export function TermsSwitch({
     <div
       role="group"
       aria-label={t("label")}
-      className="flex flex-wrap gap-0.5 self-end rounded-pill bg-surface-track p-space-1"
+      className="flex flex-wrap gap-0.5 self-end rounded-pill bg-surface-track p-space-1 print:hidden"
     >
       {terminologies.map((terminology) => (
         <button

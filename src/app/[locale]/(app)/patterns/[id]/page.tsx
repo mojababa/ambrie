@@ -9,6 +9,7 @@ import { MadeProjects } from "@/components/patterns/made-projects";
 import { PatternAside } from "@/components/patterns/pattern-aside";
 import { PatternCover } from "@/components/patterns/pattern-cover";
 import { PatternFacts } from "@/components/patterns/pattern-facts";
+import { PrintButton } from "@/components/patterns/print-button";
 import {
   WrittenPattern,
   WrittenText,
@@ -20,6 +21,7 @@ import { Loader } from "@/components/ui/loader";
 import { Notice } from "@/components/ui/notice";
 import { Panel } from "@/components/ui/panel";
 import { viewedLinks } from "@/lib/pattern-links";
+import { isWritten } from "@/lib/patterns";
 import { getStitchTerminology } from "@/server/accounts/preferences";
 import { getAttachments } from "@/server/patterns/attachments";
 import { getInstructions } from "@/server/patterns/instructions";
@@ -38,8 +40,10 @@ export default function PatternPage({
 }: PageProps<"/[locale]/patterns/[id]">) {
   const t = useTranslations("Patterns.pattern");
   return (
-    <main className="flex flex-col gap-space-6">
-      <BackLink href="/patterns">{t("backToPatterns")}</BackLink>
+    <main className="flex flex-col gap-space-6 print:block print:space-y-space-6">
+      <BackLink href="/patterns" className="print:hidden">
+        {t("backToPatterns")}
+      </BackLink>
       <Suspense fallback={<Loader />}>
         <PatternDetails params={params} />
       </Suspense>
@@ -47,7 +51,11 @@ export default function PatternPage({
   );
 }
 
-/** The pattern to read, beside everything about it. */
+/**
+ * The pattern to read, beside everything about it. Printed, it's the name
+ * and the written pattern alone, whichever way it's printed: the rest is
+ * hidden on paper (`print:hidden`).
+ */
 async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
   const [t, ctx, { id }] = await Promise.all([
     getTranslations("Patterns"),
@@ -68,14 +76,21 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <PatternHeader pattern={pattern} />
+      <PatternHeader
+        pattern={pattern}
+        printable={isWritten(pattern, slots, parts)}
+      />
       {pattern.archived && (
-        <Notice tone="calm">{t("pattern.archivedNotice")}</Notice>
+        <Notice tone="calm" className="print:hidden">
+          {t("pattern.archivedNotice")}
+        </Notice>
       )}
       {!pattern.tested && (
-        <Notice tone="calm">{t("pattern.makingNotice")}</Notice>
+        <Notice tone="calm" className="print:hidden">
+          {t("pattern.makingNotice")}
+        </Notice>
       )}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-space-5 lg:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-space-5 lg:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_420px] print:block">
         {/* Only as tall as it is; the other column runs all the way down, for
             a video to stay in view in it. */}
         <div className="min-w-0 lg:self-start">
@@ -115,15 +130,21 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
 }
 
 /** The pattern's name and facts, and the ways on from here. */
-function PatternHeader({ pattern }: { pattern: Pattern }) {
+function PatternHeader({
+  pattern,
+  printable,
+}: {
+  pattern: Pattern;
+  printable: boolean;
+}) {
   const t = useTranslations("Patterns.pattern");
   return (
     <header className="flex flex-wrap items-start justify-between gap-space-3">
       <div className="flex min-w-0 flex-col gap-space-1">
         <h1 className="text-title-lg break-words">{pattern.name}</h1>
-        <PatternFacts pattern={pattern} />
+        <PatternFacts pattern={pattern} className="print:hidden" />
       </div>
-      <div className="flex flex-wrap gap-space-3">
+      <div className="flex flex-wrap gap-space-3 print:hidden">
         {!pattern.archived && (
           <Link
             href={`/projects/new?pattern=${pattern.id}`}
@@ -138,6 +159,7 @@ function PatternHeader({ pattern }: { pattern: Pattern }) {
         >
           {t("edit")}
         </Link>
+        {printable && <PrintButton />}
       </div>
     </header>
   );

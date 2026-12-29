@@ -103,7 +103,7 @@ export function Toaster() {
           column beside the sidebar. */}
       <div
         role="status"
-        className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-space-4 md:bottom-space-8 md:pl-sidebar"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-space-4 md:bottom-space-8 md:pl-sidebar print:hidden"
       >
         {toast && (
           <div

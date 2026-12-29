@@ -12,7 +12,7 @@ export function PartHeading({
 }) {
   const t = useTranslations("Patterns.instructions");
   return (
-    <Heading className="flex flex-wrap items-baseline gap-x-space-2 text-title-sm">
+    <Heading className="keep-with-next flex flex-wrap items-baseline gap-x-space-2 text-title-sm">
       <span className="min-w-0 break-words">{part.name}</span>
       {part.repeatCount > 1 && (
         <span className="font-body text-small text-ink-muted">
@@ -64,14 +64,20 @@ export function RowText({ row }: { row: PatternRow }) {
 /** A pattern's written instructions, row by row, grouped by part. */
 export function InstructionsView({ parts }: { parts: PatternPart[] }) {
   return (
-    <div className="flex flex-col gap-space-5">
+    <div className="flex flex-col gap-space-5 print:block print:space-y-space-5">
       {parts.map((part) => (
-        <section key={part.id} className="flex flex-col gap-space-2">
+        <section
+          key={part.id}
+          className="flex flex-col gap-space-2 print:block print:space-y-space-2"
+        >
           <PartHeading part={part} />
           {part.rows.length > 0 && (
-            <ol className="flex flex-col gap-1.5">
+            <ol className="flex flex-col gap-1.5 print:block print:space-y-1.5">
               {part.rows.map((row) => (
-                <li key={row.id} className="flex gap-space-3">
+                <li
+                  key={row.id}
+                  className="flex break-inside-avoid gap-space-3"
+                >
                   <RowText row={row} />
                 </li>
               ))}

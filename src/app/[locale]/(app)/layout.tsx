@@ -21,11 +21,11 @@ import { Toaster } from "@/components/ui/toast";
 //
 // Mobile first: a top bar and a bottom tab bar on phones; from `md` up, the
 // design system's sidebar beside a main column of at most `content-max`, unless
-// a page sets a smaller maximum.
+// a page sets a smaller maximum. On paper, only the page itself.
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-1 flex-col md:flex-row">
-      <aside className="hidden w-sidebar shrink-0 flex-col gap-space-6 overflow-y-auto bg-surface-sidebar px-space-3 py-space-6 md:sticky md:top-0 md:flex md:h-dvh">
+    <div className="flex flex-1 flex-col md:flex-row print:block">
+      <aside className="hidden w-sidebar shrink-0 flex-col gap-space-6 overflow-y-auto bg-surface-sidebar px-space-3 py-space-6 md:sticky md:top-0 md:flex md:h-dvh print:hidden">
         <div className="flex items-center justify-between gap-space-2">
           <Link
             href="/home"
@@ -42,7 +42,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <LogOutButton showLabel />
       </aside>
 
-      <header className="flex items-center justify-between gap-space-2 border-b bg-surface-sidebar px-space-4 py-space-2 md:hidden">
+      <header className="flex items-center justify-between gap-space-2 border-b bg-surface-sidebar px-space-4 py-space-2 md:hidden print:hidden">
         <Link href="/home" className="flex min-h-control items-center">
           <Logo />
         </Link>
@@ -54,9 +54,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <div className="flex min-w-0 flex-1 flex-col px-space-4 pt-space-6 pb-24 md:px-[clamp(var(--space-5),4vw,var(--space-14))] md:pt-space-10 md:pb-space-10">
+      <div className="flex min-w-0 flex-1 flex-col px-space-4 pt-space-6 pb-24 md:px-[clamp(var(--space-5),4vw,var(--space-14))] md:pt-space-10 md:pb-space-10 print:block print:p-0">
         {/* globals.css limits what's in it to `content-max`. */}
-        <div data-slot="app-content" className="flex w-full flex-1 flex-col">
+        <div
+          data-slot="app-content"
+          className="flex w-full flex-1 flex-col print:block"
+        >
           <Suspense fallback={<Loader />}>
             <SessionGate>{children}</SessionGate>
           </Suspense>
@@ -68,7 +71,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
       <Toaster />
 
-      <div className="md:hidden">
+      <div className="md:hidden print:hidden">
         <AppTabBarNav />
       </div>
     </div>

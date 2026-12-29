@@ -47,7 +47,7 @@ export function PatternAside({
       ref={asideRef}
       aria-label={t("pattern.about")}
       className={cn(
-        "flex min-w-0 flex-col gap-space-5",
+        "flex min-w-0 flex-col gap-space-5 print:hidden",
         // What gets the focus never stops under the video.
         playing && "lg:[&_:is(a,button)]:scroll-mt-80",
       )}

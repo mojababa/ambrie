@@ -5,9 +5,12 @@ import type { MaterialSlot } from "@/server/patterns/materials";
 /** A pattern's material slots, in order. */
 export function MaterialsList({ slots }: { slots: MaterialSlot[] }) {
   return (
-    <ul className="flex max-w-2xl flex-col divide-y">
+    <ul className="flex max-w-2xl flex-col divide-y print:block print:max-w-none">
       {slots.map((slot) => (
-        <li key={slot.id} className="py-space-3 first:pt-0 last:pb-0">
+        <li
+          key={slot.id}
+          className="break-inside-avoid py-space-3 first:pt-0 last:pb-0"
+        >
           <SlotText slot={slot} />
         </li>
       ))}
