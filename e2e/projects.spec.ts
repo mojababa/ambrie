@@ -227,8 +227,11 @@ test("a project shows its pattern's gauge, abbreviations and finishing around th
   const main = page.getByRole("main");
   await startPattern(page);
   await main.getByRole("textbox", { name: "Notes" }).fill("Soft and round");
+  const notesSaved = page.waitForResponse(
+    (response) => response.request().method() === "POST",
+  );
   await main.getByRole("button", { name: "Save notes" }).click();
-  await expect(main.getByRole("button", { name: "Save notes" })).toBeEnabled();
+  await (await notesSaved).finished();
   await writeText(page, "Gauge", "22 sc = 10 cm");
   await writeText(page, "Abbreviations", "bob: bobble");
   await writeText(page, "Finishing", "Sew the arms on.");

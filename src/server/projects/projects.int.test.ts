@@ -119,6 +119,14 @@ async function bunnyPattern(ctx: StorageContext) {
   return { id, pattern, headId: head.id, firstRowId: firstRow.id, chart };
 }
 
+/** Other free texts than the bunny pattern's, to edit it with. */
+const otherTexts = {
+  overview: "Tall and thin",
+  gauge: "18 sc = 10 cm",
+  abbreviations: "",
+  finishing: "Leave the arms off.",
+};
+
 async function attach(
   ctx: StorageContext,
   patternId: string,
@@ -261,15 +269,7 @@ describe("the snapshot", () => {
         name: "Wide-awake bunny",
       }),
     );
-    value(
-      await updatePatternTexts(ctx, {
-        id: bunny.id,
-        overview: "Tall and thin",
-        gauge: "18 sc = 10 cm",
-        abbreviations: "",
-        finishing: "Leave the arms off.",
-      }),
-    );
+    value(await updatePatternTexts(ctx, { id: bunny.id, ...otherTexts }));
     value(await updatePatternLinks(ctx, { id: bunny.id, links: [] }));
     value(
       await updatePart(ctx, {
@@ -614,15 +614,7 @@ describe("duplicating a project", () => {
     });
     value(await moveProject(ctx, { id, to: "in_progress" }));
     // What's copied is the project's, not what the pattern says by now.
-    value(
-      await updatePatternTexts(ctx, {
-        id: bunny.id,
-        overview: "Tall and thin",
-        gauge: "18 sc = 10 cm",
-        abbreviations: "",
-        finishing: "Leave the arms off.",
-      }),
-    );
+    value(await updatePatternTexts(ctx, { id: bunny.id, ...otherTexts }));
 
     const copy = value(await duplicateProject(ctx, id)).id;
 

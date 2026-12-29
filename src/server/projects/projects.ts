@@ -143,14 +143,16 @@ export type Project = {
   /** In minor units of the workspace currency. */
   agreedPrice: number | null;
   notes: string;
-  /**
-   * The pattern's Notes, as the interface calls them: like the next three,
-   * as they were when the project started.
-   */
+  /** The pattern's notes, as they were when the project started. */
   overview: string;
+  /** The pattern's, as it was when the project started. */
   gauge: string;
-  /** The maker's own, besides those of the stitches the project's rows use. */
+  /**
+   * The maker's own from the pattern, as they were when the project started:
+   * those of the stitches the project's rows use aren't among them.
+   */
   abbreviations: string;
+  /** The pattern's, as it was when the project started. */
   finishing: string;
   /** Part instances, in display order, each with its rows. */
   parts: ProjectPart[];

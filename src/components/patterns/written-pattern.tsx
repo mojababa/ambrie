@@ -167,7 +167,7 @@ export function AbbreviationsSection({
   );
 }
 
-/** One section of the written pattern, under its `title`. */
+/** One section of a written pattern, or of a project's copy, under its `title`. */
 function WrittenSection({
   title,
   titleClassName = "keep-with-next",
