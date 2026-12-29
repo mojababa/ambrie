@@ -73,8 +73,8 @@ function value<T>(
 
 /**
  * A pattern for an amigurumi bunny: a Head made once and an Arm made
- * twice, with an overview, a link and two attachments (a chart and a
- * cover photo).
+ * twice, with an overview, a gauge, abbreviations, finishing, a link and two
+ * attachments (a chart and a cover photo).
  */
 async function bunnyPattern(ctx: StorageContext) {
   const pattern = {
@@ -82,6 +82,9 @@ async function bunnyPattern(ctx: StorageContext) {
     difficulty: "",
     estimatedHours: "",
     overview: "Soft and round",
+    gauge: "22 sc × 24 rounds = 10 cm",
+    abbreviations: "bob: bobble",
+    finishing: "Sew the arms on.",
     links: [{ url: "https://example.com/video", label: "Video" }],
   };
   const id = await patternWith(ctx, pattern);
@@ -165,6 +168,9 @@ describe("starting a project", () => {
       agreedPrice: 4550,
       notes: "Pastel colours",
       overview: "",
+      gauge: "",
+      abbreviations: "",
+      finishing: "",
       parts: [],
       links: [],
       attachments: [],
@@ -189,6 +195,9 @@ describe("starting a project", () => {
       status: "wishlist",
       pattern: { id: bunny.id, name: "Sleepy bunny", archived: false },
       overview: "Soft and round",
+      gauge: "22 sc × 24 rounds = 10 cm",
+      abbreviations: "bob: bobble",
+      finishing: "Sew the arms on.",
       links: [{ url: "https://example.com/video", label: "Video" }],
     });
     expect(project?.parts[0].rows).toEqual([
@@ -256,6 +265,9 @@ describe("the snapshot", () => {
       await updatePatternTexts(ctx, {
         id: bunny.id,
         overview: "Tall and thin",
+        gauge: "18 sc = 10 cm",
+        abbreviations: "",
+        finishing: "Leave the arms off.",
       }),
     );
     value(await updatePatternLinks(ctx, { id: bunny.id, links: [] }));
@@ -601,6 +613,16 @@ describe("duplicating a project", () => {
       notes: "Blue eyes",
     });
     value(await moveProject(ctx, { id, to: "in_progress" }));
+    // What's copied is the project's, not what the pattern says by now.
+    value(
+      await updatePatternTexts(ctx, {
+        id: bunny.id,
+        overview: "Tall and thin",
+        gauge: "18 sc = 10 cm",
+        abbreviations: "",
+        finishing: "Leave the arms off.",
+      }),
+    );
 
     const copy = value(await duplicateProject(ctx, id)).id;
 
@@ -622,7 +644,13 @@ describe("duplicating a project", () => {
       })),
     });
     expect(withoutIds(duplicate)).toEqual(withoutIds(original));
-    expect(duplicate.status).toBe("planned");
+    expect(duplicate).toMatchObject({
+      status: "planned",
+      overview: "Soft and round",
+      gauge: "22 sc × 24 rounds = 10 cm",
+      abbreviations: "bob: bobble",
+      finishing: "Sew the arms on.",
+    });
     expect(original.status).toBe("in_progress");
     expect(await instructions(ctx, copy)).toEqual([
       "Head: 6 sc in MR / inc x6",
@@ -660,6 +688,7 @@ describe("duplicating a project", () => {
       ok: false,
       error: "not-found",
     });
+    expect(Object.values(await getBoard(ctx)).flat()).toEqual([]);
   });
 });
 

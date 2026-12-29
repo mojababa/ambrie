@@ -8,7 +8,10 @@ import { useLayoutEffect, useState, type ReactNode } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { cardStyle } from "@/components/ui/styles";
-import { abbreviationsIn } from "@/lib/notation/abbreviations";
+import {
+  abbreviationsIn,
+  type Abbreviation,
+} from "@/lib/notation/abbreviations";
 import type { Terminology } from "@/lib/notation/terminology";
 import { translateTerms } from "@/lib/notation/translate";
 import type { ViewedLink } from "@/lib/pattern-links";
@@ -110,33 +113,57 @@ export function WrittenPattern({
           <MaterialsList slots={slots} />
         </WrittenSection>
       )}
-      {gauge && (
-        <WrittenSection title={t("gauge")}>
-          <WrittenText>{gauge}</WrittenText>
-        </WrittenSection>
-      )}
-      {(abbreviations.length > 0 || own) && (
-        <WrittenSection title={t("abbreviations")}>
-          {abbreviations.length > 0 && (
-            <AbbreviationList
-              abbreviations={abbreviations}
-              terminology={shown}
-            />
-          )}
-          {own && <WrittenText>{own}</WrittenText>}
-        </WrittenSection>
-      )}
+      <TextSection title={t("gauge")} text={gauge} />
+      <AbbreviationsSection
+        abbreviations={abbreviations}
+        own={own}
+        terminology={shown}
+      />
       {partsWithRows.length > 0 && (
         <WrittenSection title={t("parts")} titleClassName="print:hidden">
           <InstructionsView title={t("parts")} parts={shownParts} />
         </WrittenSection>
       )}
-      {finishing && (
-        <WrittenSection title={t("finishing")}>
-          <WrittenText>{finishing}</WrittenText>
-        </WrittenSection>
-      )}
+      <TextSection title={t("finishing")} text={finishing} />
     </div>
+  );
+}
+
+/** A section of free text, left out when there's none. */
+export function TextSection({ title, text }: { title: string; text: string }) {
+  if (!text) return null;
+  return (
+    <WrittenSection title={title}>
+      <WrittenText>{text}</WrittenText>
+    </WrittenSection>
+  );
+}
+
+/**
+ * The automatic `abbreviations`, in `terminology`, then the maker's `own`.
+ * Left out when there are neither.
+ */
+export function AbbreviationsSection({
+  abbreviations,
+  own,
+  terminology,
+}: {
+  abbreviations: Abbreviation[];
+  own: string;
+  terminology: Terminology;
+}) {
+  const t = useTranslations("Patterns.sections");
+  if (!abbreviations.length && !own) return null;
+  return (
+    <WrittenSection title={t("abbreviations")}>
+      {abbreviations.length > 0 && (
+        <AbbreviationList
+          abbreviations={abbreviations}
+          terminology={terminology}
+        />
+      )}
+      {own && <WrittenText>{own}</WrittenText>}
+    </WrittenSection>
   );
 }
 

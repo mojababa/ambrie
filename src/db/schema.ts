@@ -640,7 +640,7 @@ export const patternMaterialSlots = pgTable(
 // ── Projects ──────────────────────────────────────────────────────────────────
 //
 // The pieces being made, one piece each, tracked on the board. A project
-// started from a pattern holds a snapshot of it (overview, parts, rows,
+// started from a pattern holds a snapshot of it (its free texts, parts, rows,
 // links, attachments): copies the project owns, which later edits to the
 // pattern never touch.
 
@@ -670,8 +670,15 @@ export const projects = pgTable(
      * to can only be archived (docs/adr/0001).
      */
     offerId: uuid().references(() => offers.id),
-    /** The pattern's overview, as it was when the project started. */
+    /** The pattern's free texts, as they were when the project started. */
     overview: text().notNull().default(""),
+    gauge: text().notNull().default(""),
+    /**
+     * The maker's own abbreviations. Those of the stitches the project's rows
+     * use aren't stored: they're worked out from the rows.
+     */
+    abbreviations: text().notNull().default(""),
+    finishing: text().notNull().default(""),
     /** The maker's own: changes they made, and the like. */
     notes: text().notNull().default(""),
     /** Who it is made for, for a commission. Empty when not given. */

@@ -143,8 +143,15 @@ export type Project = {
   /** In minor units of the workspace currency. */
   agreedPrice: number | null;
   notes: string;
-  /** The pattern's overview, as it was when the project started. */
+  /**
+   * The pattern's Notes, as the interface calls them: like the next three,
+   * as they were when the project started.
+   */
   overview: string;
+  gauge: string;
+  /** The maker's own, besides those of the stitches the project's rows use. */
+  abbreviations: string;
+  finishing: string;
   /** Part instances, in display order, each with its rows. */
   parts: ProjectPart[];
   /** Its parts and rows done, over all its part instances. */
@@ -301,7 +308,7 @@ export async function createProject(
         name: valid.value.name || offer?.name || snapshot!.name,
         patternId,
         offerId,
-        overview: snapshot?.overview ?? "",
+        ...snapshot?.texts,
       })
       .returning({ id: projects.id });
     if (snapshot) {
@@ -607,7 +614,7 @@ export async function duplicateProject(
         status: original.status === "wishlist" ? "wishlist" : "planned",
         patternId: original.patternId,
         offerId: original.offerId,
-        overview: original.overview,
+        ...snapshot.texts,
         notes: original.notes,
         clientName: original.clientName,
         dueDate: original.dueDate,
@@ -783,6 +790,9 @@ export async function getProject(
     agreedPrice: row.agreedPrice,
     notes: row.notes,
     overview: row.overview,
+    gauge: row.gauge,
+    abbreviations: row.abbreviations,
+    finishing: row.finishing,
     parts: instances,
     progress: projectProgress(
       instances.map((part) => ({

@@ -14,6 +14,7 @@ import {
   projectParts,
   projectRows,
 } from "@/db/schema";
+import type { PatternText } from "@/lib/patterns";
 import {
   copyFiles,
   workspaceFiles,
@@ -30,7 +31,7 @@ import {
 import type { Project } from "./projects";
 
 // What a project copies from its pattern when it starts, and from another
-// project when it is duplicated: its overview, part instances with their
+// project when it is duplicated: its free texts, part instances with their
 // rows, links, attachments and materials. The copies are the project's
 // own, so later edits to where they came from never reach it.
 
@@ -41,7 +42,8 @@ type SnapshotRow = {
 };
 
 export type Snapshot = {
-  overview: string;
+  /** Its free texts, by the project's columns for them. */
+  texts: Record<PatternText, string>;
   /** Part instances, in display order. */
   parts: { name: string; instance: number | null; rows: SnapshotRow[] }[];
   links: { url: string; label: string }[];
@@ -65,8 +67,13 @@ export async function patternSnapshot(
   const [pattern] = await ctx.db
     .select({
       name: patterns.name,
-      overview: patterns.overview,
       archivedAt: patterns.archivedAt,
+      texts: {
+        overview: patterns.overview,
+        gauge: patterns.gauge,
+        abbreviations: patterns.abbreviations,
+        finishing: patterns.finishing,
+      },
     })
     .from(patterns)
     .where(eq(patterns.id, patternId));
@@ -120,7 +127,7 @@ export async function patternSnapshot(
 
   return {
     name: pattern.name,
-    overview: pattern.overview,
+    texts: pattern.texts,
     parts: parts.flatMap((part) =>
       Array.from({ length: part.repeatCount }, (_, index) => ({
         name: part.name,
@@ -140,7 +147,12 @@ export function projectSnapshot(
   materials: MaterialCopy[],
 ): Snapshot {
   return {
-    overview: project.overview,
+    texts: {
+      overview: project.overview,
+      gauge: project.gauge,
+      abbreviations: project.abbreviations,
+      finishing: project.finishing,
+    },
     parts: project.parts.map(({ name, instance, rows }) => ({
       name,
       instance,
@@ -172,8 +184,8 @@ export async function rowsByPart<Row extends { partId: string }>(
 
 /**
  * Gives the new project `projectId` the parts, rows, links, materials and
- * copies of the attachments in `snapshot` (its overview is the caller's
- * to save).
+ * copies of the attachments in `snapshot` (its texts are the caller's to
+ * save).
  * Hands `discardOnRollback` how to delete the copies' stored bytes as soon
  * as they exist, for the caller to run should its transaction not commit.
  */
