@@ -51,6 +51,13 @@ export type PatternText = (typeof patternTexts)[number];
 /** A free text as typed, but for blank lines around it. */
 export const trimText = (text: string) => text.replace(/^\s*\n|\s+$/g, "");
 
+/** What every row of `parts` says to do, in order. */
+export function instructionsOf(
+  parts: { rows: { instruction: string }[] }[],
+): string[] {
+  return parts.flatMap((part) => part.rows.map((row) => row.instruction));
+}
+
 /** The kinds of file a pattern can have attached. */
 export const patternAttachmentKinds = [
   "pdf",

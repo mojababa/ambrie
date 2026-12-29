@@ -21,12 +21,10 @@ import { Loader } from "@/components/ui/loader";
 import { Notice } from "@/components/ui/notice";
 import { Panel } from "@/components/ui/panel";
 import { abbreviationsIn } from "@/lib/notation/abbreviations";
+import { instructionsOf } from "@/lib/patterns";
 import { getStitchTerminology } from "@/server/accounts/preferences";
 import { getAttachments } from "@/server/patterns/attachments";
-import {
-  getInstructions,
-  instructionsOf,
-} from "@/server/patterns/instructions";
+import { getInstructions } from "@/server/patterns/instructions";
 import {
   getMaterialChoices,
   getMaterialSlots,

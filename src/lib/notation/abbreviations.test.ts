@@ -4,8 +4,12 @@ import { abbreviationsIn } from "./abbreviations";
 import type { Terminology } from "./terminology";
 
 /** Each abbreviation with what it stands for: `sc = single`. */
-const listed = (rows: string[], terminology: Terminology) =>
-  abbreviationsIn(rows, terminology).map((abbreviation) =>
+const listed = (
+  rows: string[],
+  terminology: Terminology,
+  shownIn?: Terminology,
+) =>
+  abbreviationsIn(rows, terminology, shownIn).map((abbreviation) =>
     abbreviation.kind === "loop"
       ? `${abbreviation.label} = ${abbreviation.loop} loop`
       : `${abbreviation.label} = ${abbreviation.stitch}` +
@@ -41,6 +45,18 @@ describe("the abbreviations rows use", () => {
       "dtr = treble",
       "trtr = double-treble",
     ]);
+  });
+
+  test("are shown in other terms than the rows are written in", () => {
+    expect(listed(["sl st, sc, dc, hdc2tog, inc"], "us", "uk")).toEqual([
+      "ss = slip-stitch",
+      "dc = single",
+      "tr = double",
+      "inc = increase",
+      "htr dec = decrease of half-double",
+    ]);
+    // An htr isn't read in US terms, so it's no more a stitch in UK ones.
+    expect(listed(["htr 6", "tr 3"], "us", "uk")).toEqual(["dtr = treble"]);
   });
 
   test("have the loops after the stitches", () => {
