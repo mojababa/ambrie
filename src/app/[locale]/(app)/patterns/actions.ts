@@ -22,6 +22,7 @@ import {
   removeAttachment,
   setCover,
 } from "@/server/patterns/attachments";
+import { copyPattern } from "@/server/patterns/copy";
 import {
   addPart,
   addRow,
@@ -140,6 +141,19 @@ export async function createPatternAction(
   const ctx = await requireWorkspaceContext();
   const result = await createPattern(ctx, { name: text(form, "name") });
   if (!result.ok) return inputsRefusal(result, form);
+  await leaveToast("saved");
+  redirect(`/patterns/${result.value.id}/edit`);
+}
+
+/** Makes a copy of the pattern `id`, and leads to its edit page. */
+export async function copyPatternAction(
+  _previous: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const ctx = await requireStorageContext();
+  const { locale } = await requireUser();
+  const result = await copyPattern(ctx, { id: text(form, "id"), locale });
+  if (!result.ok) return refusal(result.error, form);
   await leaveToast("saved");
   redirect(`/patterns/${result.value.id}/edit`);
 }

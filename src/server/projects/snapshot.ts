@@ -17,7 +17,7 @@ import {
 import {
   copyFiles,
   workspaceFiles,
-  type CopiedFiles,
+  type DiscardOnRollback,
   type TxStorage,
 } from "@/server/files/files";
 import { lockPattern } from "@/server/patterns/pattern-lock";
@@ -181,7 +181,7 @@ export async function writeSnapshot(
   ctx: TxStorage,
   projectId: string,
   snapshot: Snapshot,
-  discardOnRollback: (discard: CopiedFiles["discard"]) => void,
+  discardOnRollback: DiscardOnRollback,
 ): Promise<void> {
   const parts = snapshot.parts.map((part, position) => ({
     id: randomUUID(),

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { cache, Suspense } from "react";
 
+import { CopyButton } from "@/components/patterns/copy-button";
 import { MadeProjects } from "@/components/patterns/made-projects";
 import { PatternAside } from "@/components/patterns/pattern-aside";
 import { PatternCover } from "@/components/patterns/pattern-cover";
@@ -163,7 +164,7 @@ function PatternHeader({
         <h1 className="text-title-lg break-words">{pattern.name}</h1>
         <PatternFacts pattern={pattern} className="print:hidden" />
       </div>
-      <div className="flex flex-wrap gap-space-3 print:hidden">
+      <div className="flex flex-wrap items-start gap-space-3 print:hidden">
         {!pattern.archived && (
           <Link
             href={`/projects/new?pattern=${pattern.id}`}
@@ -179,6 +180,7 @@ function PatternHeader({
           {t("edit")}
         </Link>
         {printable && <PrintButton />}
+        <CopyButton patternId={pattern.id} />
       </div>
     </header>
   );
