@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { differsByTerms, translateTerms } from "./translate";
+import { translateTerms } from "./translate";
 
 describe("a text in US terms, read in UK ones", () => {
   test.each([
@@ -26,6 +26,8 @@ describe("a text in UK terms, read in US ones", () => {
     ["2 dc, tr, 3 dtr", "2 sc, dc, 3 tr"],
     ["ss, dc, htr, tr, dtr, trtr", "sl st, sc, hdc, dc, tr, dtr"],
     ["dc2tog, htr inc, ttr", "sc2tog, hdc inc, dtr"],
+    // Written like in US patterns already.
+    ["3 sl sts, slst, SL st to first dc", "3 sl sts, slst, SL st to first sc"],
     ["dc in each st around, then tr", "sc in each st around, then dc"],
   ])("%s", (text, expected) => {
     expect(translateTerms(text, "uk", "us")).toBe(expected);
@@ -70,7 +72,15 @@ describe("full names of the basic stitches", () => {
       "2 single crochets, a front post double crochet",
       "2 double crochets, a front post treble crochet",
     ],
-    ["half-double\ncrochet", "half-treble\ncrochet"],
+    ["half-double  crochet", "half-treble  crochet"],
+    ["1 half double in next st", "1 half treble in next st"],
+    // Words of two lines, or either side of a dash, aren't one name.
+    [
+      "Work 1 treble\nCrochet around the edge",
+      "Work 1 double treble\nCrochet around the edge",
+    ],
+    ["1 treble - crochet loosely", "1 double treble - crochet loosely"],
+    ["6 sl\nst", "6 sl\nst"],
     ["1 treble in the corner", "1 double treble in the corner"],
     // One the app doesn't know isn't the shorter name inside it.
     ["triple treble crochet", "triple treble crochet"],
@@ -84,9 +94,10 @@ describe("full names of the basic stitches", () => {
 
   test.each([
     // UK patterns often leave "crochet" out after a treble.
-    ["1 treble, 2 half trebles", "1 double crochet, 2 half double crochets"],
+    ["1 treble, 2 half trebles", "1 double crochet, 2 half doubles"],
     ["1 double treble, 1 triple treble", "1 treble, 1 double treble"],
     ["quadruple treble", "quadruple treble"],
+    ["1 treble\n\nCrochet hook 4 mm", "1 double crochet\n\nCrochet hook 4 mm"],
   ])("%j from UK to US", (text, expected) => {
     expect(translateTerms(text, "uk", "us")).toBe(expected);
   });
@@ -96,6 +107,7 @@ describe("capitals are kept", () => {
   test.each([
     ["Sc 6, SC 6, SC2TOG, Sc2tog", "Dc 6, DC 6, DC2TOG, Dc2tog"],
     ["Sl st, SL ST, Sl St", "Ss, SS, Ss"],
+    ["SCs, DCs, HDCS, Scs, SL STs", "DCs, TRs, HTRS, Dcs, SS"],
     ["Single crochet, Single Crochet", "Double crochet, Double Crochet"],
     [
       "Treble Crochet, TREBLE CROCHET",
@@ -110,13 +122,4 @@ describe("capitals are kept", () => {
       "Sl st, SL ST, Sc, Double crochet",
     );
   });
-});
-
-test("whether a text written in some terms has anything to change", () => {
-  expect(differsByTerms("Sew on with sc", "us")).toBe(true);
-  expect(differsByTerms("Work 1 treble", "uk")).toBe(true);
-  expect(differsByTerms("6 inc in MR, ch 1", "us")).toBe(false);
-  // An htr is no stitch in US terms.
-  expect(differsByTerms("htr 6", "us")).toBe(false);
-  expect(differsByTerms("", "uk")).toBe(false);
 });

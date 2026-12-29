@@ -1,7 +1,7 @@
 // Text about crochet, from US stitch terms into UK ones or back.
 
 import { stitchLabel, stitchNames, type CrochetStitch } from "./crochet";
-import { terminologies, type Terminology } from "./terminology";
+import type { Terminology } from "./terminology";
 
 /** The full names of the stitches that US and UK patterns name differently. */
 const fullNames: Record<Terminology, Partial<Record<CrochetStitch, string>>> = {
@@ -24,54 +24,51 @@ const fullNames: Record<Terminology, Partial<Record<CrochetStitch, string>>> = {
 /** Taller stitches than the app knows, which end in the name of one it does. */
 const tallerNames = ["triple treble", "quadruple treble"];
 
-/** A treble is often written without its "crochet"; other stitches aren't. */
+/** These are often written without their "crochet"; the others aren't. */
 const withoutCrochet = (name: string) =>
-  name.replace(/(?<=treble) crochet$/, "");
+  name.replace(/(?<=treble|half double) crochet$/, "");
+
+const withoutSpaces = (name: string) => name.replaceAll(" ", "");
 
 /** What to write in `to` for each name in `from`, in lower case. */
 function translations(from: Terminology, to: Terminology): Map<string, string> {
-  const names = new Map<string, string>();
-  function add(name: string, translated: string) {
-    names.set(name, translated);
-    names.set(`${name}s`, `${translated}s`);
-  }
-
-  for (const name of tallerNames) add(name, name);
+  const names = new Map(tallerNames.map((name) => [name, name]));
   for (const [stitch, name] of Object.entries(fullNames[from])) {
     const translated = fullNames[to][stitch as CrochetStitch]!;
-    add(withoutCrochet(name), withoutCrochet(translated));
-    add(name, translated);
+    names.set(withoutCrochet(name), withoutCrochet(translated));
+    names.set(name, translated);
   }
   for (const [name, stitch] of stitchNames(from)) {
     const translated = stitchLabel({ stitch }, to);
-    // Written the same in both: whichever of its names is used stays.
+    // The same in both, whichever of its names is used, or already as `to`
+    // writes it: a UK pattern may have `sl st` too.
     if (translated === stitchLabel({ stitch }, from)) continue;
-    add(name, translated);
-    // Several are "ss" too.
-    if (stitch === "slip-stitch") names.set(`${name}s`, translated);
+    if (withoutSpaces(translated) === withoutSpaces(name)) continue;
+    names.set(name, translated);
   }
   return names;
 }
 
-/** Whatever may be between the words of a name, as in `half-double crochet`. */
-const gap = /[\s-]+/g;
+/** What may be between the words of a name on one line: `half-double crochet`. */
+const gap = /-|[^\S\r\n]+/g;
 
-/** The names to replace, and how to find them in a text. */
+/** The names to replace, and how to find them in a text, one or several. */
 function dictionary(from: Terminology, to: Terminology) {
   const names = translations(from, to);
   const longestFirst = [...names.keys()].sort((a, b) => b.length - a.length);
   const anyName = longestFirst
-    .map((name) => name.replaceAll(" ", gap.source))
+    .map((name) => name.replaceAll(" ", `(?:${gap.source})`))
     .join("|");
   // Whole words only, but next to a number too, as in `2sc` or `sc2tog`.
-  const pattern = new RegExp(`(?<!\\p{L})(?:${anyName})(?!\\p{L})`, "giu");
+  const pattern = new RegExp(`(?<!\\p{L})(${anyName})(s?)(?!\\p{L})`, "giu");
   return { names, pattern };
 }
 
-const dictionaries = {
+/** By the terms a text is written in: there's only one other to read it in. */
+const dictionaries: Record<Terminology, ReturnType<typeof dictionary>> = {
   us: dictionary("us", "uk"),
   uk: dictionary("uk", "us"),
-} satisfies Record<Terminology, unknown>;
+};
 
 const capitalized = (word: string) =>
   word.charAt(0).toUpperCase() + word.slice(1);
@@ -108,18 +105,11 @@ export function translateTerms(
 ): string {
   if (from === to) return text;
   const { names, pattern } = dictionaries[from];
-  return text.replace(pattern, (written) => {
-    const translated = names.get(written.toLowerCase().replace(gap, " "));
-    return translated ? writtenLike(written, translated) : written;
+  return text.replace(pattern, (written, name: string, plural: string) => {
+    const translated = names.get(name.toLowerCase().replace(gap, " "));
+    if (translated === undefined) return written;
+    // Several slip stitches are `ss` too.
+    const ending = translated === "ss" ? "" : plural;
+    return writtenLike(name, translated) + ending;
   });
-}
-
-/** Whether `text`, written in `terminology`, reads differently in other terms. */
-export function differsByTerms(
-  text: string,
-  terminology: Terminology,
-): boolean {
-  return terminologies.some(
-    (other) => translateTerms(text, terminology, other) !== text,
-  );
 }

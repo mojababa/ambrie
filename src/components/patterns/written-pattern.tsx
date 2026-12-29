@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { cardStyle } from "@/components/ui/styles";
 import { abbreviationsIn } from "@/lib/notation/abbreviations";
 import type { Terminology } from "@/lib/notation/terminology";
-import { differsByTerms, translateTerms } from "@/lib/notation/translate";
+import { translateTerms } from "@/lib/notation/translate";
 import type { ViewedLink } from "@/lib/pattern-links";
 import { instructionsOf } from "@/lib/patterns";
 import { cn } from "@/lib/utils";
@@ -61,26 +61,27 @@ export function WrittenPattern({
     terminology,
     shown,
   );
-  const inShown = (text: string) => translateTerms(text, terminology, shown);
-  const gauge = inShown(pattern.gauge);
-  const own = inShown(pattern.abbreviations);
-  const finishing = inShown(pattern.finishing);
-  const shownParts = partsWithRows.map((part) => ({
-    ...part,
-    rows: part.rows.map((row) => ({
-      ...row,
-      instruction: inShown(row.instruction),
-      note: inShown(row.note),
-    })),
-  }));
-  const switchable = [
-    pattern.gauge,
-    pattern.abbreviations,
-    pattern.finishing,
-    ...partsWithRows.flatMap(({ rows }) =>
-      rows.flatMap((row) => [row.instruction, row.note]),
-    ),
-  ].some((text) => differsByTerms(text, terminology));
+  /** Everything the switch changes, but for the automatic abbreviations. */
+  function textsIn(terms: Terminology) {
+    const translate = (text: string) =>
+      translateTerms(text, terminology, terms);
+    return {
+      gauge: translate(pattern.gauge),
+      own: translate(pattern.abbreviations),
+      finishing: translate(pattern.finishing),
+      shownParts: partsWithRows.map((part) => ({
+        ...part,
+        rows: part.rows.map((row) => ({
+          ...row,
+          instruction: translate(row.instruction),
+          note: translate(row.note),
+        })),
+      })),
+    };
+  }
+  const texts = { us: textsIn("us"), uk: textsIn("uk") };
+  const { gauge, own, finishing, shownParts } = texts[shown];
+  const switchable = JSON.stringify(texts.us) !== JSON.stringify(texts.uk);
 
   if (!slots.length && !gauge && !own && !partsWithRows.length && !finishing) {
     return (
