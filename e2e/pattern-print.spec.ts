@@ -53,6 +53,8 @@ test("a printed pattern holds what's written, in the terms showing, dark on whit
   await writeText(page, "Gauge", "22 sc = 10 cm");
   await backToPattern(page);
   await expect(printButton(page)).toBeVisible();
+  // What browsers name a saved PDF after.
+  await expect(page).toHaveTitle("Sleepy bunny");
 
   await editPattern(page);
   await writeText(page, "Abbreviations", "bob – 5 dc together");

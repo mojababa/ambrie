@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 
 import { MadeProjects } from "@/components/patterns/made-projects";
 import { PatternAside } from "@/components/patterns/pattern-aside";
@@ -29,11 +29,29 @@ import { getInstructions } from "@/server/patterns/instructions";
 import { getMaterialSlots } from "@/server/patterns/materials";
 import { getPattern, type Pattern } from "@/server/patterns/patterns";
 import { getProjectsMadeFrom } from "@/server/projects/projects";
-import { requireWorkspaceContext } from "@/server/session";
+import {
+  currentWorkspaceContext,
+  requireWorkspaceContext,
+} from "@/server/session";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("AppPages.patterns");
-  return { title: t("title") };
+/** Read once per request, for the title and the page. */
+const readPattern = cache(getPattern);
+
+/**
+ * The title is the pattern's name alone, without the app's: browsers name a
+ * PDF saved from the print window after it.
+ */
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/patterns/[id]">): Promise<Metadata> {
+  const [t, ctx, { id }] = await Promise.all([
+    getTranslations("AppPages.patterns"),
+    // The page redirects when there's no one to read it for.
+    currentWorkspaceContext(),
+    params,
+  ]);
+  const pattern = ctx && (await readPattern(ctx, id));
+  return { title: pattern ? { absolute: pattern.name } : t("title") };
 }
 
 export default function PatternPage({
@@ -65,7 +83,7 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
   ]);
   const [pattern, slots, parts, terminology, attachments, projects] =
     await Promise.all([
-      getPattern(ctx, id),
+      readPattern(ctx, id),
       getMaterialSlots(ctx, id),
       getInstructions(ctx, id),
       getStitchTerminology(ctx),
