@@ -84,6 +84,8 @@ test("maker switches the theme in settings, and it survives a reload", async ({
   await expectTheme(page, "dark");
 
   await page.goto("/settings");
+  // It shows the choice once the page is ready to take another.
+  await expect(page.getByLabel("Theme")).toHaveValue("dark");
   await page.getByLabel("Theme").selectOption("Light");
   await page.emulateMedia({ colorScheme: "dark" });
   await page.reload();
