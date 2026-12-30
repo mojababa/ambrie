@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Panel, PanelRow, panelRowStyle } from "@/components/ui/panel";
+import { panelListStyle } from "@/components/ui/styles";
 import type { SuggestingPattern } from "@/server/patterns/materials";
 
 /**
@@ -21,7 +22,7 @@ export function VariantPatterns({
   const format = useFormatter();
   return (
     <Panel title={t("patterns.title")} className={className}>
-      <ul className="flex flex-col divide-y border-t">
+      <ul className={panelListStyle}>
         {patterns.map(({ id, name, variants }) => (
           <li key={id}>
             <Link href={`/patterns/${id}`} className={panelRowStyle}>

@@ -220,7 +220,8 @@
       "intro": "Yarn, hooks and notions, from skeins to scraps."
     },
     "patterns": {
-      "title": "Patterns"
+      "title": "Patterns",
+      "intro": "Your patterns, ready whenever you are. The ones you're still writing wait in the making."
     },
     "projects": {
       "title": "Projects"
@@ -739,8 +740,7 @@
       "onYourHook": "{count, plural, =1 {On your hook now} other {# on your hook now}}",
       "made": "{count, plural, =0 {Not made yet} =1 {Made once} =2 {Made twice} other {Made # times}}",
       "startProject": "Start a project from {name}",
-      "parts": "{count, plural, one {# part} other {# parts}}",
-      "countsToCheck": "{count, plural, one {# count to check} other {# counts to check}}"
+      "parts": "{count, plural, one {# part} other {# parts}}"
     },
     "hours": "{count, plural, one {# hour} other {# hours}}",
     "difficulties": {
@@ -756,6 +756,7 @@
       "newIntro": "Just a name for now. Next, add its files or start writing.",
       "editTitle": "Edit pattern",
       "edit": "Edit",
+      "preview": "Preview",
       "editDetails": "Edit details",
       "name": "Name",
       "namePlaceholder": "e.g. Sleepy bunny",
@@ -888,8 +889,8 @@
       "intro": "Organise the pattern into parts, like Head, Body and Arm, each with its numbered rows or rounds.",
       "rowsHint": "Tap a row to edit, move, copy or delete it.",
       "noParts": "No parts yet. Add the first one, e.g. Head.",
-      "noRows": "No rows yet.",
       "rowCount": "{count, plural, one {# row} other {# rows}}",
+      "countsToCheck": "{count, plural, one {# count to check} other {# counts to check}}",
       "make": "Make {count}",
       "row": "Row {number}",
       "stitches": "{count, plural, one {# stitch} other {# stitches}}",
@@ -906,6 +907,7 @@
       "note": "Note",
       "notePlaceholder": "Optional, e.g. stuff the head now",
       "addRow": "Add row",
+      "nextRow": "Next: row {number}",
       "addingRow": "Adding…",
       "save": "Save",
       "saving": "Saving…",
@@ -980,7 +982,6 @@
       "remove": "Remove",
       "confirmRemove": "Remove {name}? The file is deleted for good.",
       "fileActions": "{name}: actions",
-      "view": "Read",
       "openImage": "Open {name}",
       "download": "Download",
       "coverOf": "Cover of {name}"

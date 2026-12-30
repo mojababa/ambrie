@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { newMaker } from "./support/account";
-import { newPattern } from "./support/patterns";
+import { newPattern, openPreview } from "./support/patterns";
 
 // On a phone (see playwright.config.ts): a new pattern asks only for its name,
 // and a refused form marks every wrong input where it was typed, a link by
@@ -101,7 +101,7 @@ test("a pattern's details, links and notes each save on their own, where they ar
   await expect(
     main.getByRole("heading", { level: 1, name: "Wide-awake bunny" }),
   ).toBeVisible();
-  await expect(main.getByText("Easy · 6.5 hours")).toBeVisible();
+  await expect(main.getByText(/^Easy\s*6\.5 hours$/)).toBeVisible();
   await expect(notes).toHaveValue("Floppy ears.");
   await expect(labels.nth(1)).toHaveValue("Video");
   await expect(tuckedAway).toBeHidden({ timeout: 6_000 });
@@ -144,7 +144,7 @@ test("a pattern's details, links and notes each save on their own, where they ar
   await expect(notes).toHaveValue("Floppy ears.");
 
   // The pattern's page has all of it.
-  await main.getByRole("link", { name: "Back to the pattern" }).click();
+  await openPreview(page);
   await expect(
     main.getByRole("heading", { level: 1, name: "Wide-awake bunny" }),
   ).toBeVisible();

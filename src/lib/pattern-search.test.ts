@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import {
+  listHrefOf,
   parsePatternSearch,
   patternsHref,
   type PatternSearch,
@@ -45,6 +46,15 @@ describe("the pattern list's address", () => {
         archived: "1",
       }),
     ).toEqual(search);
+  });
+
+  test("leads back from a pattern to the list that has it", () => {
+    const listOf = (tested: boolean, archived: boolean) =>
+      listHrefOf({ tested, archived });
+    expect(listOf(true, false)).toBe("/patterns");
+    expect(listOf(false, false)).toBe("/patterns?view=making");
+    expect(listOf(true, true)).toBe("/patterns?archived=1");
+    expect(listOf(false, true)).toBe("/patterns?view=making&archived=1");
   });
 
   test("passes over what it doesn't know, and repeats", () => {

@@ -69,9 +69,15 @@ export function PatternAside({
         <AttachmentLists
           attachments={attachments}
           pdfHref={(id) => `/patterns/${patternId}/files/${id}`}
+          inPanel
         />
         {links.length > 0 && (
-          <LinkList links={links} playing={playing} onPlay={setPlaying} />
+          <LinkList
+            links={links}
+            playing={playing}
+            onPlay={setPlaying}
+            inPanel
+          />
         )}
       </Panel>
       {children}

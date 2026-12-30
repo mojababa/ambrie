@@ -1,12 +1,50 @@
-import { FileText } from "lucide-react";
+import { FileText, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { StoredImage } from "@/components/app/stored-image";
-import { itemLinkStyle, listStyle } from "@/components/ui/styles";
+import {
+  itemLinkStyle,
+  listStyle,
+  panelListStyle,
+} from "@/components/ui/styles";
 import { fileUrl } from "@/lib/files";
 import { cn } from "@/lib/utils";
 import type { PatternAttachment } from "@/server/patterns/attachments";
+
+/** A list of files or links: a card of its own, or rows of a panel. */
+export const fileListStyle = (inPanel: boolean) =>
+  inPanel ? panelListStyle : listStyle;
+
+/** What one of them opens, by its icon and name, inside its link. */
+export function FileName({
+  icon: Icon,
+  name,
+  inPanel,
+}: {
+  icon: LucideIcon;
+  name: string;
+  inPanel: boolean;
+}) {
+  if (!inPanel) {
+    return (
+      <>
+        <Icon aria-hidden className="size-4.5 shrink-0" />
+        <span className="min-w-0 truncate">{name}</span>
+      </>
+    );
+  }
+  return (
+    <>
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-surface-track text-ink">
+        <Icon aria-hidden className="size-4.5" />
+      </span>
+      <span className="min-w-0 font-semibold wrap-anywhere text-pink-deep">
+        {name}
+      </span>
+    </>
+  );
+}
 
 /**
  * Attached PDFs, each opening at `pdfHref` (the app's viewer), and
@@ -15,9 +53,11 @@ import type { PatternAttachment } from "@/server/patterns/attachments";
 export function AttachmentLists({
   attachments,
   pdfHref,
+  inPanel = false,
 }: {
   attachments: Pick<PatternAttachment, "id" | "name" | "kind">[];
   pdfHref: (fileId: string) => string;
+  inPanel?: boolean;
 }) {
   const t = useTranslations("Patterns.files");
   const pdfs = attachments.filter((attachment) => attachment.kind === "pdf");
@@ -27,18 +67,18 @@ export function AttachmentLists({
   return (
     <>
       {pdfs.length > 0 && (
-        <ul className={listStyle}>
+        <ul className={fileListStyle(inPanel)}>
           {pdfs.map((pdf) => (
             <li key={pdf.id}>
               <Link
                 href={pdfHref(pdf.id)}
                 className={cn(
                   itemLinkStyle,
-                  "flex min-h-control items-center gap-space-3 px-space-4 py-space-3",
+                  "flex min-h-control items-center gap-space-3",
+                  inPanel ? "py-space-2" : "px-space-4 py-space-3",
                 )}
               >
-                <FileText aria-hidden className="size-5 shrink-0" />
-                <span className="min-w-0 truncate">{pdf.name}</span>
+                <FileName icon={FileText} name={pdf.name} inPanel={inPanel} />
               </Link>
             </li>
           ))}

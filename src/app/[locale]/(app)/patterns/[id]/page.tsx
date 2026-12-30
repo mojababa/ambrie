@@ -22,6 +22,7 @@ import { Loader } from "@/components/ui/loader";
 import { Notice } from "@/components/ui/notice";
 import { Panel } from "@/components/ui/panel";
 import { viewedLinks } from "@/lib/pattern-links";
+import { listHrefOf } from "@/lib/pattern-search";
 import { isWritten } from "@/lib/patterns";
 import { cn } from "@/lib/utils";
 import { getStitchTerminology } from "@/server/accounts/preferences";
@@ -58,12 +59,8 @@ export async function generateMetadata({
 export default function PatternPage({
   params,
 }: PageProps<"/[locale]/patterns/[id]">) {
-  const t = useTranslations("Patterns.pattern");
   return (
     <main className="flex flex-col gap-space-6 print:block print:space-y-space-6">
-      <BackLink href="/patterns" className="print:hidden">
-        {t("backToPatterns")}
-      </BackLink>
       <Suspense fallback={<Loader />}>
         <PatternDetails params={params} />
       </Suspense>
@@ -97,6 +94,9 @@ async function PatternDetails({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
+      <BackLink href={listHrefOf(pattern)} className="print:hidden">
+        {t("pattern.backToPatterns")}
+      </BackLink>
       <PatternHeader pattern={pattern} printable={written} />
       {pattern.archived && (
         <Notice tone="calm" className="print:hidden">
@@ -160,7 +160,7 @@ function PatternHeader({
   const t = useTranslations("Patterns.pattern");
   return (
     <header className="flex flex-wrap items-start justify-between gap-space-3">
-      <div className="flex min-w-0 flex-col gap-space-1">
+      <div className="flex min-w-0 flex-col gap-space-2">
         <h1 className="text-title-lg break-words">{pattern.name}</h1>
         <PatternFacts pattern={pattern} className="print:hidden" />
       </div>

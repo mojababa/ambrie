@@ -3,7 +3,12 @@ import { expect, test, type Page } from "@playwright/test";
 import { signUp, verifyEmail } from "./support/account";
 import { newEmailAddress } from "./support/mailbox";
 import { addToInventory } from "./support/inventory";
-import { editPattern, newPattern, sectionButton } from "./support/patterns";
+import {
+  editPattern,
+  newPattern,
+  openPreview,
+  sectionButton,
+} from "./support/patterns";
 
 /** Slows what the page downloads, as a poor connection does, until undone. */
 async function slowDownloads(page: Page) {
@@ -36,7 +41,7 @@ test("maker lists what a pattern calls for", async ({ page }) => {
   await addToInventory(page, { name: "Cotton DK", unit: "Grams" });
 
   await newPattern(page);
-  await page.getByRole("link", { name: "Back to the pattern" }).click();
+  await openPreview(page);
   await expect(
     page.getByRole("heading", { level: 1, name: "Sleepy bunny" }),
   ).toBeVisible();
@@ -97,7 +102,7 @@ test("maker lists what a pattern calls for", async ({ page }) => {
   );
 
   // The pattern lists what it calls for.
-  await page.getByRole("link", { name: "Back to the pattern" }).click();
+  await openPreview(page);
   await expect(page).toHaveURL(/\/patterns\/[0-9a-f-]{36}$/);
   await expect(requirements(page)).toHaveText([
     /Safety eyes.*2 pieces/,

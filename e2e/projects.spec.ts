@@ -5,8 +5,8 @@ import { newEmailAddress } from "./support/mailbox";
 import {
   addPart,
   addRow,
-  backToPattern,
   newPattern,
+  openPreview,
   region,
   sectionButton,
   startPattern,
@@ -54,7 +54,7 @@ test("maker starts a project from a pattern and moves it on the board", async ({
   await main.getByRole("button", { name: "Save notes" }).click();
   // Leaving asks nothing once they're saved.
   await expect(main.getByRole("button", { name: "Save notes" })).toBeEnabled();
-  await main.getByRole("link", { name: "Back to the pattern" }).click();
+  await openPreview(page);
   await expect(main.getByText("Soft and round")).toBeVisible();
   await page.getByRole("link", { name: "Start a project" }).click();
 
@@ -238,7 +238,7 @@ test("a project shows its pattern's gauge, abbreviations and finishing around th
   await sectionButton(page, "Parts").click();
   await addPart(page, "Head");
   await addRow(page, "Head", "6 sc in MR");
-  await backToPattern(page);
+  await openPreview(page);
   await page.getByRole("link", { name: "Start a project" }).click();
   await page.getByRole("button", { name: "Start project" }).click();
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -16,11 +17,13 @@ import { PatternLifecycleButtons } from "@/components/patterns/pattern-lifecycle
 import { PatternThumbnail } from "@/components/patterns/pattern-thumbnail";
 import { PatternTextForm } from "@/components/patterns/text-form";
 import { BackLink } from "@/components/ui/back-link";
+import { buttonVariants } from "@/components/ui/button";
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Loader } from "@/components/ui/loader";
 import { Notice } from "@/components/ui/notice";
 import { Panel } from "@/components/ui/panel";
 import { abbreviationsIn } from "@/lib/notation/abbreviations";
+import { listHrefOf } from "@/lib/pattern-search";
 import { instructionsOf } from "@/lib/patterns";
 import { getStitchTerminology } from "@/server/accounts/preferences";
 import { getAttachments } from "@/server/patterns/attachments";
@@ -70,8 +73,8 @@ async function EditPattern({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <BackLink href={`/patterns/${pattern.id}`}>
-        {t("pattern.backToPattern")}
+      <BackLink href={listHrefOf(pattern)}>
+        {t("pattern.backToPatterns")}
       </BackLink>
       <EditHeader
         pattern={pattern}
@@ -185,7 +188,10 @@ async function EditPattern({ params }: { params: Promise<{ id: string }> }) {
   );
 }
 
-/** The pattern's cover, name and facts, with the pen that changes them. */
+/**
+ * The pattern's cover, name and facts, with the pen that changes them, and
+ * the way to its page, the preview.
+ */
 function EditHeader({
   pattern,
   coverId,
@@ -193,27 +199,37 @@ function EditHeader({
   pattern: Pattern;
   coverId?: string;
 }) {
-  const t = useTranslations("Patterns.files");
+  const t = useTranslations("Patterns");
   return (
-    <header className="flex items-center gap-space-4">
-      <PatternThumbnail
-        coverId={coverId}
-        alt={t("coverOf", { name: pattern.name })}
-      />
-      <div className="flex min-w-0 flex-col gap-space-1">
-        <div className="flex items-start gap-space-2">
-          <h1 className="min-w-0 text-title-lg break-words">{pattern.name}</h1>
-          <PatternDetailsDialog
-            pattern={{
-              id: pattern.id,
-              name: pattern.name,
-              difficulty: pattern.difficulty,
-              estimatedHours: pattern.estimatedHours,
-            }}
-          />
+    <header className="flex flex-wrap items-center justify-between gap-x-space-6 gap-y-space-4">
+      <div className="flex min-w-0 items-center gap-space-4">
+        <PatternThumbnail
+          coverId={coverId}
+          alt={t("files.coverOf", { name: pattern.name })}
+        />
+        <div className="flex min-w-0 flex-col gap-space-2">
+          <div className="flex items-start gap-space-2">
+            <h1 className="min-w-0 text-title-lg break-words">
+              {pattern.name}
+            </h1>
+            <PatternDetailsDialog
+              pattern={{
+                id: pattern.id,
+                name: pattern.name,
+                difficulty: pattern.difficulty,
+                estimatedHours: pattern.estimatedHours,
+              }}
+            />
+          </div>
+          <PatternFacts pattern={pattern} />
         </div>
-        <PatternFacts pattern={pattern} />
       </div>
+      <Link
+        href={`/patterns/${pattern.id}`}
+        className={buttonVariants({ variant: "outline" })}
+      >
+        {t("pattern.preview")}
+      </Link>
     </header>
   );
 }
