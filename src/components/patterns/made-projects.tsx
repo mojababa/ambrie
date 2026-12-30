@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Panel, PanelRow, panelRowStyle } from "@/components/ui/panel";
+import { panelListStyle } from "@/components/ui/styles";
 import type { MadeProject } from "@/server/projects/projects";
 
 /** The projects started from a pattern, each with its status. */
@@ -18,7 +19,7 @@ export function MadeProjects({
   return (
     <Panel title={t("Patterns.madeFrom.title")}>
       {projects.length ? (
-        <ul className="flex flex-col divide-y border-t">
+        <ul className={panelListStyle}>
           {projects.map(({ id, name, status }) => (
             <li key={id}>
               <Link href={`/projects/${id}`} className={panelRowStyle}>

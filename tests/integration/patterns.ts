@@ -1,3 +1,4 @@
+import type { PatternText } from "@/lib/patterns";
 import type { WorkspaceContext } from "@/server/context";
 import {
   createPattern,
@@ -13,10 +14,9 @@ type PatternInput = {
   name: string;
   difficulty?: string;
   estimatedHours?: string;
-  overview?: string;
   links?: readonly { url: string; label: string }[];
   tested?: boolean;
-};
+} & Partial<Record<PatternText, string>>;
 
 /**
  * Adds a pattern with more than a name, as its maker does: by its name, then
@@ -29,9 +29,9 @@ export async function patternWith(
     name,
     difficulty = "",
     estimatedHours = "",
-    overview,
     links,
     tested,
+    ...texts
   }: PatternInput,
 ): Promise<string> {
   const { id } = saved(await createPattern(ctx, { name }));
@@ -40,7 +40,9 @@ export async function patternWith(
       await updatePatternDetails(ctx, { id, name, difficulty, estimatedHours }),
     );
   }
-  if (overview) saved(await updatePatternTexts(ctx, { id, overview }));
+  if (Object.values(texts).some(Boolean)) {
+    saved(await updatePatternTexts(ctx, { id, ...texts }));
+  }
   if (links) saved(await updatePatternLinks(ctx, { id, links }));
   if (tested) saved(await setPatternTested(ctx, { id, tested }));
   return id;

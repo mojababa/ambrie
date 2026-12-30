@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { ContinueTo } from "@/components/projects/continue-to";
 import { EmptyStateInline } from "@/components/ui/empty-state";
 import { Panel, PanelRow, panelRowStyle } from "@/components/ui/panel";
+import { panelListStyle } from "@/components/ui/styles";
 import type { ReservingProject } from "@/server/projects/materials";
 
 import { useFormatAmount, type AmountMeasure } from "./use-format-amount";
@@ -27,7 +28,7 @@ export function VariantProjects({
         {t("Inventory.projects.hint")}
       </p>
       {projects.length ? (
-        <ul className="flex flex-col divide-y border-t">
+        <ul className={panelListStyle}>
           {projects.map((project) => (
             <li key={project.projectId}>
               <ContinueTo

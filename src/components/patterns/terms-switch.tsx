@@ -23,7 +23,7 @@ export function TermsSwitch({
           type="button"
           aria-pressed={terminology === shown}
           onClick={() => onChange(terminology)}
-          className="min-h-control cursor-pointer rounded-pill px-space-4 text-label text-ink-secondary transition-colors duration-motion-fast ease-settle hover:text-ink aria-pressed:bg-lavender aria-pressed:text-on-accent"
+          className="min-h-control cursor-pointer rounded-pill px-space-3 text-small font-semibold text-ink-secondary transition-colors duration-motion-fast ease-settle hover:text-ink aria-pressed:bg-lavender aria-pressed:text-on-accent sm:px-space-4"
         >
           {t(terminology)}
         </button>

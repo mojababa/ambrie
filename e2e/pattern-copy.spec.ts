@@ -2,8 +2,8 @@ import { expect, test, type Page, type Route } from "@playwright/test";
 
 import { pngFile } from "./support/files";
 import {
-  backToPattern,
   editUrl,
+  openPreview,
   startPattern,
   viewLink,
 } from "./support/patterns";
@@ -38,7 +38,7 @@ test("a copy opens on its edit page, and pressing the button twice makes only on
     .setInputFiles([pngFile("Front.png", [230, 120, 150])]);
   const file = page.getByRole("group", { name: "Front.png: actions" });
   await expect(file).toBeVisible();
-  await backToPattern(page);
+  await openPreview(page);
   await expect(copyButton(page)).toBeVisible();
   const original = page.url();
 
@@ -62,7 +62,7 @@ test("pressing it twice before the page is interactive makes only one copy", asy
   page,
 }) => {
   await startPattern(page);
-  await backToPattern(page);
+  await openPreview(page);
   await expect(copyButton(page)).toBeVisible();
 
   let interactive = () => {};
@@ -81,7 +81,7 @@ test("pressing it twice before the page is interactive makes only one copy", asy
 
 test("a copy that fails says so, and can be tried again", async ({ page }) => {
   await startPattern(page);
-  await backToPattern(page);
+  await openPreview(page);
 
   const offline = (route: Route) =>
     route.request().method() === "POST" ? route.abort() : route.fallback();

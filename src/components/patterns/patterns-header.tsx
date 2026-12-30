@@ -14,7 +14,10 @@ export function PatternsHeader({
   const t = useTranslations();
   return (
     <header className="flex flex-wrap items-center justify-between gap-space-3">
-      <h1 className="text-title-lg">{t("AppPages.patterns.title")}</h1>
+      <div className="flex flex-col gap-space-1">
+        <h1 className="text-title-lg">{t("AppPages.patterns.title")}</h1>
+        <p className="text-ink-muted">{t("AppPages.patterns.intro")}</p>
+      </div>
       <div className="flex flex-wrap items-center gap-space-3">
         {children}
         <Link href="/patterns/new" className={buttonVariants()}>

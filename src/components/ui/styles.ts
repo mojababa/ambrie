@@ -13,6 +13,9 @@ export const columnRowStyle = "-mb-px border-b shadow-[1px_0_0_var(--border)]";
 /** A list as one card, a row per item. */
 export const listStyle = `flex flex-col divide-y ${cardStyle}`;
 
+/** A list inside a card or `Panel`, a row per item, with a line above each. */
+export const panelListStyle = "flex flex-col divide-y border-t";
+
 /**
  * A dashed outline: room for something that isn't there yet. 1.5px is the
  * design system's own; it has no token.

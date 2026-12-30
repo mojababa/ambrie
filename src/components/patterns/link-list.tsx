@@ -4,9 +4,11 @@ import { ExternalLink, PanelRight, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import { itemLinkStyle, listStyle } from "@/components/ui/styles";
+import { itemLinkStyle } from "@/components/ui/styles";
 import type { ViewedLink } from "@/lib/pattern-links";
 import { cn } from "@/lib/utils";
+
+import { FileName, fileListStyle } from "./pattern-files";
 
 /**
  * A pattern's links, each opening in a new tab. On wide screens a video can
@@ -16,19 +18,24 @@ export function LinkList({
   links,
   playing,
   onPlay,
+  inPanel = false,
 }: {
   links: ViewedLink[];
   /** The one that plays now. */
   playing: ViewedLink | undefined;
   onPlay: (link: ViewedLink) => void;
+  inPanel?: boolean;
 }) {
   const t = useTranslations("Patterns.pattern");
   return (
-    <ul className={listStyle}>
+    <ul className={fileListStyle(inPanel)}>
       {links.map((link) => (
         <li
           key={link.id}
-          className="flex flex-wrap items-center justify-between gap-x-space-3 px-space-4 py-space-2"
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-x-space-3 py-space-2",
+            !inPanel && "px-space-4",
+          )}
         >
           <a
             href={link.url}
@@ -36,11 +43,10 @@ export function LinkList({
             rel="noopener noreferrer"
             className={cn(
               itemLinkStyle,
-              "flex min-h-control min-w-0 items-center gap-space-2",
+              "flex min-h-control min-w-0 items-center gap-space-3",
             )}
           >
-            <ExternalLink aria-hidden className="size-4 shrink-0" />
-            <span className="truncate">{link.title}</span>
+            <FileName icon={ExternalLink} name={link.title} inPanel={inPanel} />
             <span className="sr-only">{t("opensInNewTab")}</span>
           </a>
           {link.embed && (

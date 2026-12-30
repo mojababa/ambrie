@@ -73,7 +73,8 @@ export function EditSections({
               </Activity>
             ))}
           </div>
-          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-space-5 @min-[720px]:grid-cols-2 @min-[1000px]:grid-cols-[minmax(0,1fr)]">
+          {/* In two columns, the first, the longest, has one to itself. */}
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-space-5 @min-[720px]:grid-cols-2 @min-[720px]:grid-rows-[auto_1fr] @min-[720px]:*:first:row-span-2 @min-[1000px]:grid-cols-[minmax(0,1fr)] @min-[1000px]:grid-rows-none @min-[1000px]:*:first:row-span-1">
             {children}
           </div>
         </div>
