@@ -65,6 +65,36 @@ test("the address keeps the section and the part", async ({ page }) => {
   await expect(page.getByText("No parts yet.")).toBeVisible();
 });
 
+test("Back opens the part before while the page still loads", async ({
+  page,
+}) => {
+  await startPattern(page);
+  for (const part of ["Head", "Ear", "Tail"]) await addPart(page, part);
+  await openPart(page, "Ear");
+  await openPart(page, "Head");
+  await sectionButton(page, "Calls for").click();
+  await page.reload();
+  await expect(region(page, "Calls for")).toBeVisible();
+
+  // Back past a reload, Next.js may load the page twice: the second time is
+  // when Back used to change the address alone, and the buttons stopped.
+  let loads = 0;
+  const loadsAgain = page
+    .waitForRequest(
+      (request) => /\/edit\?.*_rsc=/.test(request.url()) && ++loads === 2,
+      { timeout: 2_000 },
+    )
+    .catch(() => null);
+  await page.goBack();
+  await expect(region(page, "Head")).toBeVisible();
+  await loadsAgain;
+  await page.goBack();
+  await expect(region(page, "Ear")).toBeVisible();
+  await openPart(page, "Tail");
+  await sectionButton(page, "Gauge").click();
+  await expect(region(page, "Gauge")).toBeVisible();
+});
+
 test("the first part stays open as it moves", async ({ page }) => {
   await startPattern(page);
   await addPart(page, "Head");
